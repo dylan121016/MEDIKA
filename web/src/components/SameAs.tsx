@@ -1,0 +1,60 @@
+// "May be the same as … Same?": a record importers could not safely merge on their own
+// (typed or confirmed by the person, a different start, or another strength). The person
+// decides; Haven never changes the existing record without them.
+
+import { useState } from "react";
+import { api } from "../api/client";
+import type { HealthRecord } from "../api/types";
+import { useApp } from "../app/state";
+import { errorWords, toApiError } from "../lib/hooks";
+import { sameAsPatch } from "../lib/merge";
+import { sourceWords } from "./Panel";
+
+export function SameAsNote({ keep, other, onDone }: { keep: HealthRecord; other: HealthRecord; onDone: () => void }) {
+  const { toast } = useApp();
+  const [busy, setBusy] = useState(false);
+  const run = async (f: () => Promise<unknown>, done: string) => {
+    setBusy(true);
+    try {
+      await f();
+      toast(done);
+      onDone();
+    } catch (e) {
+      toast(errorWords(toApiError(e)));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <p className="same-as soft small" role="group" aria-label={`May be the same as ${other.title}`}>
+      May be the same as {other.title} (from {sourceWords(other.source)}). Same?{" "}
+      <button
+        type="button"
+        className="link-quiet"
+        disabled={busy}
+        onClick={() =>
+          void run(async () => {
+            const patch = sameAsPatch(keep, other);
+            if (Object.keys(patch).length) await api.updateRecord(keep.id, patch);
+            await api.deleteRecord(other.id);
+          }, "Kept as one")
+        }
+      >
+        Same
+      </button>{" "}
+      <button
+        type="button"
+        className="link-quiet"
+        disabled={busy}
+        onClick={() =>
+          void run(async () => {
+            const { same_as: _a, same_as_reason: _b, ...detail } = other.detail ?? {};
+            await api.updateRecord(other.id, { detail });
+          }, "Kept both")
+        }
+      >
+        Different
+      </button>
+    </p>
+  );
+}

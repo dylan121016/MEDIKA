@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+server/dist/
+server/build/
+*.egg-info/
+
+# Node
+node_modules/
+web/dist/
+*.tsbuildinfo
+
+# Local data: never commit a vault, models or secrets
+.dev-vault/
+*.db
+*.db-wal
+*.db-shm
+*.gguf
+.env
+.env.*
+
+# macOS
+.DS_Store
+
+# NOTE: server/haven/webdist/ is the built interface and MUST stay committed (design §3).
+macos/build/
+
+# iPhone build products and personal Xcode state
+companion/build/
+companion/DerivedData/
+xcuserdata/
+*.xcuserstate

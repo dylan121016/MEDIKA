@@ -1,0 +1,512 @@
+# openFDA drug labels per (RxNorm ingredient, prescription|otc). Chosen 2026-12-08 from the openFDA
+# drug label export by data/select_labels.py: homeopathic and empty labels excluded; the default
+# label is the most common route and oral solid form, immediate release, generic, with an
+# interactions section, current format, newest; an 'alt' row is the label of another form
+# families use (auto-injector, pen, inhaler, nasal spray, eye drops, cream, patch, oral liquid).
+# Columns: ingredient, kind, set_id, effective_time, generic name, labeler, forms, default|alt.
+acetaminophen	rx	8481d9f3-d2a5-457f-b92c-99445d063c8f	20260921	ACETAMINOPHEN	Somerset Therapeutics, LLC	injection	default
+acetaminophen	otc	a4ff94b9-c248-4cd3-8491-38e9555cc22e	20261126	ACETAMINOPHEN	Aurohealth LLC	tablet	default
+acetaminophen	otc	6ec12573-03d6-40c1-9945-d345b401e062	20261030	ACETAMINOPHEN	PAI Holdings, LLC dba PAI Pharma	liquid	alt
+acetaminophen / codeine	rx	ff77a959-c77a-4911-8f7c-e2a3e24a6305	20261201	ACETAMINOPHEN AND CODEINE PHOSPHATE	Bryant Ranch Prepack	tablet	default
+acetaminophen / hydrocodone	rx	136bbd47-7a54-493f-9158-a84d39221d6c	20261008	HYDROCODONE BITARTRATE AND ACETAMINOPHEN	Granules Pharmaceuticals Inc.	tablet,capsule	default
+acetaminophen / oxycodone	rx	a8206207-ad09-83df-e053-2995a90a78b7	20250605	OXYCODONE HYDROCHLORIDE	DIRECT RX	tablet	default
+acyclovir	rx	a1086845-ba08-4fb2-81dc-aea9c68bf2c3	20260910	ACYCLOVIR	REMEDYREPACK INC.	tablet	default
+acyclovir	rx	4cc7d67f-35fa-4238-a581-4810645083cf	20260813	ACYCLOVIR	Cardinal Health 107, LLC	capsule	alt
+acyclovir	rx	878615c2-09ea-44ce-8c30-7a7f16acb20c	20260618	ACYCLOVIR	Alembic Pharmaceuticals Inc.	topical	alt
+adalimumab	rx	c24655e5-796e-4127-b716-92f08d649c83	20251017	ADALIMUMAB-BWWD	Cordavis Limited	autoinjector	default
+adalimumab	rx	4cab600d-6950-409f-a6d8-d447da22cd95	20261012	ADALIMUMAB-AQVH	Meitheal Pharmaceuticals Inc.	pen	alt
+adapalene	rx	5f8189a2-a7ec-441b-993c-fed28b3ae24f	20260415	ADAPALENE	Bryant Ranch Prepack	topical	default
+adapalene	otc	5fef4866-60b1-901c-e063-6394a90a7613	20261110	ADAPALENE	Ambi, LLC	topical	default
+albendazole	rx	8de337eb-92e1-15b5-e053-2a95a90ac4f1	20260727	ALBENDAZOLE	Golden State Medical Supply, Inc.	tablet	default
+albuterol	rx	52e209ac-7156-4496-ba5a-42ee59d45deb	20261001	ALBUTEROL SULFATE	A-S Medication Solutions	inhaler	default
+albuterol	rx	5d62969b-2ad9-6cf0-e063-6394a90ac2f0	20261009	ALBUTEROL SULFATE	Redpharm Drug	nebuliser	alt
+alendronate	rx	b63421af-ec03-1de7-e053-2a95a90abec6	20261016	ALENDRONATE SODIUM TABLET	Marlex Pharmaceuticals, Inc.	tablet	default
+allopurinol	rx	682dd8b8-fc6e-47c5-95b7-82d7ad96b750	20261105	ALLOPURINOL	Accord Healthcare Inc.	tablet	default
+alprazolam	rx	7538d0d0-346e-4c3e-8f7a-c1cac8ec8ed3	20261116	ALPRAZOLAM	PD-Rx Pharmaceuticals, Inc.	tablet	default
+aluminum hydroxide	otc	60a54d4e-89c2-4329-86bf-a288527f37b5	20251215	ALUMINUM HYDROXIDE	ATLANTIC BIOLOGICALS CORP.	liquid	default
+amiodarone	rx	5520f11d-968d-4f4f-bf57-d14369c0d746	20261110	AMIODARONE HYDROCHLORIDE	Chartwell RX, LLC	tablet	default
+amitriptyline	rx	dcdeb999-412e-475f-a21d-2e0ac42d136e	20261130	AMITRIPTYLINE HYDROCHLORIDE	Bryant Ranch Prepack	tablet	default
+amlodipine	rx	d889c656-f024-4e18-b83c-68a7707945d8	20261117	AMLODIPINE BESYLATE	Preferred Pharmaceuticals Inc.	tablet	default
+amlodipine / benazepril	rx	02e233c4-48d1-456d-8fc8-f99a06ef854a	20261102	AMLODIPINE AND BENAZEPRIL HYDROCHLORIDE	PD-Rx Pharmaceuticals, Inc.	capsule	default
+amoxicillin	rx	13bd4214-9b7f-425b-af5f-fc1ddc678230	20261124	AMOXICILLIN	Sandoz Inc	capsule,tablet,liquid	default
+amoxicillin / clavulanate	rx	cc445a39-d84c-4b76-9fb8-ae302e7cd96b	20261116	AMOXICILLIN AND CLAVULANATE POTASSIUM	PD-Rx Pharmaceuticals, Inc.	tablet,capsule,liquid,chewable	default
+amphetamine	rx	9817a519-fdb0-474a-92f4-2e485c9cb047	20260204	AMPHETAMINE SULFATE	Bryant Ranch Prepack	tablet	default
+anastrozole	rx	da6ae05c-81e9-492a-a4c9-be3f1f367b59	20261110	ANASTROZOLE	Chartwell RX, LLC	tablet	default
+apixaban	rx	19a60552-374d-4b8b-a8ce-ceae252ea5ba	20240523	APIXABAN	Amneal Pharmaceuticals of New York LLC	tablet	default
+aripiprazole	rx	a280fe6a-18c7-48d1-bbfb-b6d7c7b58cf3	20261123	ARIPIPRAZOLE	REMEDYREPACK INC.	tablet	default
+aspirin	otc	63fcd93a-b1db-44ba-8f2b-055a7deb205d	20261130	ASPIRIN	Rugby Laboratories	tablet	default
+aspirin	otc	39e142a7-8590-4e1e-8319-6904fb57cc8a	20261105	ASPIRIN	L.N.K. International, Inc.	chewable,tablet	alt
+atenolol	rx	95761173-1c95-46b2-a08f-fbc3e70daba8	20261112	ATENOLOL	PD-Rx Pharmaceuticals, Inc.	tablet	default
+atomoxetine	rx	d4fe9217-1853-4f8b-9a93-77e511554ca1	20261201	ATOMOXETINE	Bryant Ranch Prepack	capsule	default
+atorvastatin	rx	9786388d-ac8d-4646-9fe4-b33e8fda86b2	20261127	ATORVASTATIN CALCIUM	REMEDYREPACK INC.	tablet	default
+azathioprine	rx	59f3219f-898f-4d05-a430-c2b3f5255af1	20260610	AZATHIOPRINE	Amneal Pharmaceuticals NY LLC	tablet	default
+azithromycin	rx	12e39d3d-de16-4735-8897-cbf82148a3f5	20261130	AZITHROMYCIN	REMEDYREPACK INC.	tablet	default
+azithromycin	rx	6cb41b00-0589-42d0-9e3e-230385768875	20261117	AZITHROMYCIN	Preferred Pharmaceuticals Inc.	liquid	alt
+bacitracin	otc	5f1ead65-29e8-8b32-e063-6294a90a194e	20261031	BACITRACIN ZINC	Savvy Care & Cosmetics Pvt. Ltd.	topical	default
+baclofen	rx	95755a7b-4a9f-45ea-a381-d3f661150efe	20261116	BACLOFEN	PD-Rx Pharmaceuticals, Inc.	tablet	default
+beclomethasone	rx	a27795ec-4309-4a40-8dc2-12d0ec5bf12b	20260915	BECLOMETHASONE DIPROPIONATE	Aurolife Pharma LLC	inhaler	default
+benazepril	rx	ff732cfa-9ded-4226-b464-19c90a6865ae	20260819	BENAZEPRIL HYDROCHLORIDE	ANI Pharmaceuticals, Inc.	tablet,capsule	default
+benzonatate	rx	93f4935b-ba15-4a99-bfa9-96ca99a1ddc1	20261109	BENZONATATE	Bryant Ranch Prepack	capsule	default
+benzoyl peroxide	rx	641981e6-460b-44dd-8146-306c47e5367c	20250811	BENZOYL PEROXIDE	Mayne Pharma Commercial LLC	topical	default
+benzoyl peroxide	otc	9e8d684f-3ad5-43cd-b6ce-fb196747cc8e	20260923	BENZOYL PEROXIDE	Stratus Pharmaceuticals	topical	default
+bisacodyl	otc	6b85af55-35db-4630-8bc0-9ff4fbf5990a	20261014	BISACODYL	Major Pharmaceuticals	tablet	default
+bisoprolol	rx	6517d564-ea55-4084-a8ab-34fea548c24e	20261111	BISOPROLOL FUMARATE	ANI Pharmaceuticals, Inc.	tablet	default
+brimonidine	rx	146be56d-ba0f-448a-b3b1-61a16c59ae4b	20261020	BRIMONIDINE TARTRATE	Sagent Pharmaceuticals	eye	default
+brimonidine	rx	c899b329-cc5e-4443-8e94-451314de47c9	20240731	BRIMONIDINE	Padagis Israel Pharmaceuticals Ltd	topical	alt
+brimonidine	otc	022de945-0b26-40ae-8e88-d3fe2464d106	20260331	BRIMONIDINE TARTRATE	Bausch & Lomb Incorporated	eye	default
+brompheniramine	otc	004e104b-d6ff-48d5-8685-cd1bff45399a	20260814	BROMPHENIRAMINE MALEATE	CVS PHARMACY, INC.	liquid	default
+budesonide	rx	dd74e446-7c1b-4f02-9c73-ba716572ee77	20260320	BUDESONIDE INHALATION	Preferred Pharmaceuticals, Inc.	nebuliser	default
+budesonide	rx	e7aca8d1-159e-4aac-b92d-3a69a8edceec	20261125	BUDESONIDE	Major Pharmaceuticals	capsule	alt
+budesonide	rx	ae1105cd-69fc-4c15-937f-c535304341c2	20261026	BUDESONIDE	Rubicon Holdings Inc.	inhaler	alt
+budesonide	otc	9d519bf3-8d9b-5208-13c5-308edc24aca7	20261027	BUDESONIDE	Walgreens	nasal	default
+budesonide / formoterol	rx	d6cc66c9-6f97-4ea8-a787-30a048004c77	20260424	BUDESONIDE AND FORMOTEROL FUMARATE DIHYDRATE	Sportpharm LLC	inhaler	default
+bumetanide	rx	c5d87c7c-3d03-4a9a-8f07-382371c55169	20260911	BUMETANIDE	REMEDYREPACK INC.	tablet	default
+buprenorphine	rx	b52cea0e-688f-4beb-bf7d-f228b81dbd23	20261111	BUPRENORPHINE HCL	Camber Pharmaceuticals, Inc.	tablet	default
+buprenorphine	rx	2738feae-316e-426f-971c-5f142ac01b60	20260529	BUPRENORPHINE	Rhodes Pharmaceuticals LLC	patch	alt
+bupropion	rx	af5b1cc8-f078-4a7b-b64a-4cb2de1e5721	20261201	BUPROPION HYDROCHLORIDE	Bryant Ranch Prepack	tablet er	default
+buspirone	rx	ead6f36e-bb7e-4003-a8d1-94eb67a5dce8	20261110	BUSPIRONE HYDROCHLORIDE	REMEDYREPACK INC.	tablet,capsule	default
+cabergoline	rx	8562f94f-a59a-4893-aefc-ea6547b01e92	20261117	CABERGOLINE	Cranbury Pharmaceuticals, LLC	tablet	default
+calcium carbonate	otc	d761954f-940e-4833-87b7-173a921aade1	20261023	CALCIUM CARBONATE	Rugby Laboratories	tablet,chewable	default
+canagliflozin	rx	4e946ba3-02c4-4a10-9d5e-f2d87b534dc3	20260921	CANAGLIFLOZIN	A-S Medication Solutions	tablet,capsule	default
+carbamazepine	rx	e68998cb-5f91-4d7e-85a6-555efb8b0384	20261023	CARBAMAZEPINE	NIVAGEN PHARMACEUTICALS, INC.	tablet,capsule	default
+carbidopa	rx	55b99f22-9eb2-4df6-9979-bc4c3af5e454	20251217	CARBIDOPA	Edenbridge Pharmaceuticals LLC.	tablet	default
+carbidopa / levodopa	rx	a855cdc7-9697-4048-a400-5699b07452af	20261124	CARBIDOPA AND LEVODOPA	REMEDYREPACK INC.	tablet	default
+carbidopa / levodopa	rx	4ce99f65-5857-448c-b22a-9b3b64de69e2	20260429	CARBIDOPA AND LEVODOPA	REMEDYREPACK INC.	capsule er	alt
+carisoprodol	rx	1f08f4af-37c2-49b5-a4e3-284414f866fa	20261103	CARISOPRODOL	PD-Rx Pharmaceuticals, Inc.	tablet	default
+carvedilol	rx	454054f1-0730-41b3-844a-c7b65f1b47c5	20261130	CARVEDILOL	Golden State Medical Supply, Inc.	tablet	default
+carvedilol	rx	fa6b4014-e9d7-4074-95fc-4b48d91da83b	20260606	CARVEDILOL PHOSPHATE	Amneal Pharmaceuticals of New York LLC	capsule er	alt
+cefdinir	rx	e296387e-eb20-4451-a184-f91748a4e9c7	20261113	CEFDINIR	PD-Rx Pharmaceuticals, Inc.	capsule	default
+cefdinir	rx	efb5a975-75ec-46e1-ba84-f68d0b9bf36f	20261022	CEFDINIR	Ascend Laboratories, LLC	liquid	alt
+cefuroxime	rx	2af94304-8118-41c7-e054-00144ff8d46c	20261111	CEFUROXIME AXETIL	PD-Rx Pharmaceuticals, Inc.	tablet,capsule	default
+celecoxib	rx	b99f7199-e407-442d-849f-6a1c4837e12f	20261116	CELECOXIB	REMEDYREPACK INC.	capsule	default
+cephalexin	rx	88a744d8-a95e-4c63-8b25-52f5039b6ba1	20261202	CEPHALEXIN	Bryant Ranch Prepack	capsule	default
+cephalexin	rx	9fc5cfb0-7ba0-4669-b79c-270b6a9ff573	20261029	CEPHALEXIN	REMEDYREPACK INC.	liquid	alt
+cetirizine	rx	7e94be37-0971-44b3-9857-f56330d810b6	20260325	CETIRIZINE HYDROCHLORIDE	Preferred Pharmaceuticals Inc.	liquid	default
+cetirizine	otc	03c0a599-072a-10ef-e063-6394a90a9698	20261130	CETIRIZINE HYDROCHLORIDE	PD-Rx Pharmaceuticals, Inc.	tablet	default
+cetirizine	otc	4a181a38-ac94-8d00-e063-6394a90a6bf6	20261116	CETIRIZINE HCL	WALGREEN COMPANY	capsule	alt
+cetirizine	otc	6a5549b3-e0a9-40e1-b80d-b81b2f1932c9	20261029	CETIRIZINE HCL	Meijer Distribution Inc	liquid	alt
+chlorpheniramine	otc	54681242-c861-4415-b5c0-d3ab55b62be1	20240517	CHLORPHENIRAMINE MALEATE	Bryant Ranch Prepack	tablet	default
+chlorthalidone	rx	645734ab-d6aa-4368-9a5a-b550e2717770	20261023	CHLORTHALIDONE	Umedica Laboratories USA Inc.	tablet	default
+cimetidine	rx	28fd7158-a617-436a-8f5c-71ffbaafe527	20261116	CIMETIDINE	PD-Rx Pharmaceuticals, Inc.	tablet	default
+cimetidine	otc	ea0f2e8e-59e5-41d6-9cd5-545b81c902e4	20261019	CIMETIDINE	L. Perrigo Company	tablet	default
+ciprofloxacin	rx	cfda82e4-8660-447e-a881-b87165a31e9a	20261113	CIPROFLOXACIN HYDROCHLORIDE	PD-Rx Pharmaceuticals, Inc.	tablet,capsule	default
+ciprofloxacin	rx	4caf49d9-b06f-4d57-aac3-cc64ae12cc95	20260712	CIPROFLOXACIN	HAWAII REPACK, INC	eye	alt
+citalopram	rx	31a18cdf-b0aa-18f5-e054-00144ff8d46c	20261111	CITALOPRAM HYDROBROMIDE	PD-Rx Pharmaceuticals, Inc.	tablet,capsule	default
+clarithromycin	rx	ba216276-b0bd-420a-9e0d-090bdfcc2460	20261112	CLARITHROMYCIN	PD-Rx Pharmaceuticals, Inc.	tablet	default
+clindamycin	rx	cd2ca915-5672-440d-a14e-b4d3b6a522f3	20261202	CLINDAMYCIN HYDROCHLORIDE	Bryant Ranch Prepack	capsule	default
+clindamycin	rx	b52bdaf7-3b54-4165-9ab0-9dfa08170e47	20261116	CLINDAMYCIN PHOSPHATE	Mylan Pharmaceuticals Inc.	eye,topical	alt
+clobetasol	rx	26ccb1d8-c466-e238-e063-6394a90a0069	20261110	CLOBETASOL PROPIONATE	The J. Molner Company LLC	topical	default
+clonazepam	rx	9a74ea97-1c00-4d96-a06f-81c183943dc6	20261028	CLONAZEPAM	PD-Rx Pharmaceuticals, Inc.	tablet	default
+clonidine	rx	100a31f2-9a8e-4245-a09c-05583c3244c3	20261130	CLONIDINE HYDROCHLORIDE	Bryant Ranch Prepack	tablet	default
+clonidine	rx	05d520bf-3ab7-4337-9f38-4418e5e7e1e9	20261008	CLONIDINE TRANSDERMAL SYSTEM	TruPharma, LLC	patch	alt
+clopidogrel	rx	602d4863-a62e-24d8-e063-6394a90a359e	20261113	CLOPIDOGREL BISULFATE	NuCare Pharmaceuticals, Inc.	tablet	default
+clotrimazole	rx	53cafc9f-7761-83a9-e063-6294a90a3437	20261104	CLOTRIMAZOLE	Redpharm Drug	topical	default
+clotrimazole	otc	797931a2-470c-453d-992f-59fd0c4232e2	20261124	CLOTRIMAZOLE	A-S Medication Solutions	topical	default
+clozapine	rx	d36c298b-7292-46e0-898f-43d3e11c3cf4	20261123	CLOZAPINE	American Health Packaging	tablet	default
+colchicine	rx	f818ffe0-43df-4cc6-bc86-00b2c79b06fc	20261123	COLCHICINE	REMEDYREPACK INC.	tablet,capsule	default
+cyclobenzaprine	rx	51d85ea8-8317-4a76-a108-20383f118ad4	20261105	CYCLOBENZAPRINE HYDROCHLORIDE	REMEDYREPACK INC.	tablet	default
+cyclobenzaprine	rx	550d3e5a-c95f-4094-a500-1a02ea35a18d	20261009	CYCLOBENZAPRINE HYDROCHLORIDE	Preferred Pharmaceuticals, Inc.	capsule er	alt
+cyclosporine	rx	7bb2078d-17c2-4e6a-9f61-26c7ecbce945	20261201	CYCLOSPORINE	Devatis Inc.	eye	default
+cyclosporine	rx	aaf79e72-26bf-4152-9cd1-10d8c30fa4fe	20260918	CYCLOSPORINE	Aurobindo Pharma Limited	capsule	alt
+dabigatran	rx	e7eff2fc-3fac-4ad5-985b-2b8cc28eb84a	20261106	DABIGATRAN ETEXILATE	A-S Medication Solutions	capsule	default
+dapagliflozin	rx	e17a2702-dd6b-46f9-ab7b-4f1365e0bf54	20261202	DAPAGLIFLOZIN	A-S Medication Solutions	tablet	default
+desmopressin	rx	1b966e11-966e-41bc-ab20-76d29196ca20	20261028	DESMOPRESSIN ACETATE	The J. Molner Company LLC	injection	default
+desmopressin	rx	1ac423b8-27a6-4cef-4a82-c50bf81b4f49	20260910	DESMOPRESSIN ACETATE	Apotex Corp.	nasal	alt
+desmopressin	rx	72aeef35-c102-b628-0219-9822651887eb	20260910	DESMOPRESSIN ACETATE	Apotex Corp.	tablet	alt
+desvenlafaxine	rx	5e78c812-7fe6-4a4e-8465-0415df2e9851	20261102	DESVENLAFAXINE SUCCINATE	Bryant Ranch Prepack	tablet er	default
+dexamethasone	rx	bfaa71cb-e517-8d94-f64b-8cdbf7b8fbf2	20261111	DEXAMETHASONE	Apotex Corp.	tablet	default
+dexamethasone	rx	6bdcefbe-51e3-4ca4-afda-5aeca7b6fa73	20220831	DEXAMETHASONE SODIUM PHOSPHATE	Bausch & Lomb Incorporated	eye	alt
+dexamethasone	otc	201adf67-773c-34a2-e063-6394a90ac525	20251015	DEXAMETHASONE OINTMENT	Guangdong Quadrant Ecological Technology Co., Ltd.	topical	default
+dexlansoprazole	rx	55c550b4-eb8b-4e69-9c09-fa5125a52e65	20261104	DEXLANSOPRAZOLE	REMEDYREPACK INC.	capsule	default
+dextroamphetamine	rx	9aea6b7c-729c-484d-b625-c3591b63b350	20261130	DEXTROAMPHETAMINE SULFATE	Lupin Pharmaceuticals,Inc.	tablet	default
+dextromethorphan	otc	baf9e8c3-804e-43d6-837f-37d1246c035f	20261014	DEXTROMETHORPHAN HYDROBROMIDE	GLENMARK THERAPEUTICS INC., USA	capsule	default
+dextromethorphan	otc	956f0bd4-3266-4754-9bd2-ac480e3bcbce	20261125	DEXTROMETHORPHAN POLISTIREX	CVS Pharmacy	liquid er	alt
+diazepam	rx	2f799120-0d08-47cd-8183-a98f0267c845	20261105	DIAZEPAM	Aurobindo Pharma Limited	tablet	default
+diclofenac	rx	86461915-9bc1-43d4-8d92-6eef3e56bd90	20261201	DICLOFENAC POTASSIUM	Bryant Ranch Prepack	tablet	default
+diclofenac	rx	39dfffb0-612a-48f3-8db5-1a59899b91e9	20260127	DICLOFENAC SODIUM	Bausch & Lomb Incorporated	eye	alt
+diclofenac	rx	f3f60cd3-8f1f-4ca4-9621-805b4a6c35a8	20210121	DICLOFENAC SODIUM	Asclemed USA, Inc.	patch	alt
+diclofenac	rx	0379c918-1717-40ab-81cc-268116950fd5	20261016	DICLOFENAC SODIUM	A-S Medication Solutions	topical	alt
+diclofenac	otc	f439445d-046e-4220-a4a7-13d750ee0949	20261127	DICLOFENAC SODIUM	Hisamitsu America, Inc.	topical	default
+dicyclomine	rx	f5dd6ecc-440d-6c47-e053-2a95a90a92d3	20261111	DICYCLOMINE HYDROCHLORIDE	QPharma, Inc.	capsule,tablet	default
+digoxin	rx	dba3b3f7-3ff2-4996-8653-b0e54a398bf9	20261130	DIGOXIN	ANI Pharmaceuticals, Inc.	tablet	default
+diltiazem	rx	850566b1-0c8e-42bc-85fa-c8ee710f34ba	20261104	DILTIAZEM HYDROCHLORIDE	Macleods Pharmaceuticals Limited	capsule er	default
+diltiazem	rx	f7137458-0db3-7ecd-e053-6394a90a5f95	20260805	DILTIAZEM HYDROCHLORIDE	Slate Run Pharmaceuticals, LLC	tablet,capsule er	alt
+diphenhydramine	rx	b6f7426f-157a-43c9-a3d3-9501a65c61c5	20260928	DIPHENHYDRAMINE HYDROCHLORIDE	REMEDYREPACK INC.	injection	default
+diphenhydramine	otc	b356b46c-b19c-439b-81e6-ad1e4f9a510f	20261110	DIPHENHYDRAMINE HCL	REMEDYREPACK INC.	capsule	default
+diphenhydramine	otc	316d11fe-a173-a1dd-e063-6394a90af499	20261022	MANTRA SLEEP AID WILD CHERRY	MOREMED INC.	liquid	alt
+diphenhydramine	otc	b89c80aa-27ae-4fce-b574-8ee64bbae275	20261028	DIPHENHYDRAMINE HCL	Bi-Mart	tablet	alt
+diphenhydramine	otc	44811828-c32e-17fc-e063-6294a90add48	20251126	ITCH RELIEF GEL	Neilmed Pharmaceuticals Inc.	topical	alt
+docusate	otc	4e30b602-1ac2-48e6-a8b0-fd1dc97a3f48	20260408	DOCUSATE SODIUM	Preferred Pharmaceuticals Inc.	capsule	default
+docusate	otc	60b2a513-a38e-e24e-e063-6394a90a5193	20261120	DOCUSATE SODIUM	MARKSANS PHARMA LIMITED	liquid	alt
+donepezil	rx	603c07bb-61bf-410f-8abf-01ef09d61c14	20260910	DONEPEZIL HYDROCHLORIDE	ASCLEMED USA INC.	tablet	default
+dorzolamide	rx	4698e4e1-c5f6-4db1-9328-74464a85afea	20261114	DORZOLAMIDE HYDROCHLORIDE	Micro Labs Limited	eye	default
+doxazosin	rx	dcaf1417-8849-47f3-b400-e41dd8e9ba18	20261008	DOXAZOSIN	A-S Medication Solutions	tablet	default
+doxepin	rx	df3b6be0-6a64-4174-b351-dab2061f290e	20261111	DOXEPIN HYDROCHLORIDE	Major Pharmaceuticals	capsule	default
+doxepin	rx	b4c4c0c7-5372-488c-82ad-4a0f8bb0e427	20260924	DOXEPIN HYDROCHLORIDE	Bryant Ranch Prepack	tablet	alt
+doxepin	rx	0d4bff5c-4e3d-459e-aba2-9c4c34b5ba7b	20260921	DOXEPIN HYDROCHLORIDE	Sun Pharmaceutical Industries, Inc.	topical	alt
+doxycycline	rx	7fb99e0c-10f6-2924-7940-84e52e7e2a36	20260910	DOXYCYCLINE	Apotex Corp.	capsule,tablet	default
+doxylamine	otc	c29f6f9a-7b55-30c3-e053-2995a90a9de7	20261109	DOXYLAMINE SUCCINATE	The Procter & Gamble Manufacturing Company	tablet	default
+dulaglutide	rx	af4e38a6-ad3f-480c-ae82-5ac6c7735b99	20250703	DULAGLUTIDE	A-S Medication Solutions	pen	default
+duloxetine	rx	618234d2-5ef0-60ca-e063-6394a90a417a	20261130	DULOXETINE	Coupler LLC	capsule	default
+empagliflozin	rx	942a82a4-cbbd-4e44-9965-8d03f767912b	20261124	EMPAGLIFLOZIN	A-S Medication Solutions	tablet	default
+enalapril	rx	2061543d-67e7-46b6-aa56-cafa11ae4b93	20261110	ENALAPRIL MALEATE	Bryant Ranch Prepack	tablet	default
+enalapril	rx	9391b8d8-2217-4838-8976-1a5ad90ef4ca	20261102	ENALAPRIL MALEATE	Bionpharma Inc.	liquid	alt
+epinephrine	rx	cc4ebb51-6020-4339-a36a-ec2380b7d28e	20261103	EPINEPHRINE	GLENMARK PHARMACEUTICALS INC., USA	injection	default
+epinephrine	rx	a8e98483-9404-43bc-8800-b827c63c5134	20261012	EPINEPHRINE	Sportpharm LLC	autoinjector	alt
+epinephrine	rx	a1758142-a905-401d-8961-05829f51023a	20261111	EPINEPHRINE	ARS Pharmaceuticals Operations, Inc.	nasal	alt
+epinephrine	otc	755005b8-165b-b667-e053-2991aa0a3651	20260626	EPINEPHRINE HYDROCHLORIDE	Gingi-Pak a Division of the Belport	other	default
+eplerenone	rx	3a3047f2-0155-4a07-955f-839a312cf879	20260828	EPLERENONE	American Health Packaging	tablet	default
+ergocalciferol	rx	a80436e0-b507-4e7b-9a60-a9d5ddc4a045	20261020	ERGOCALCIFEROL	REMEDYREPACK INC.	capsule	default
+erythromycin	rx	e54d66fa-93bb-4339-a75e-194a2e4488aa	20261113	ERYTHROMYCIN	PD-Rx Pharmaceuticals, Inc.	tablet	default
+erythromycin	rx	5ddd708a-9238-fea1-e063-6394a90a37b1	20261015	ERYTHROMYCIN	Redpharm Drug	eye	alt
+erythromycin	rx	581d7430-1a80-42a6-befb-4c3ae8140392	20261117	ERYTHROMYCIN	Amneal Pharmaceuticals LLC	liquid	alt
+erythromycin	rx	9a63da11-01be-4c63-a260-e6bdbb4a7a69	20251031	ERYTHROMYCIN	Padagis Israel Pharmaceuticals Ltd	topical	alt
+escitalopram	rx	de803217-6d32-4ef8-afe7-02462f37bf0c	20261112	ESCITALOPRAM	American Health Packaging	tablet	default
+esomeprazole	rx	1e92676a-6c59-796d-e063-6294a90aaab4	20261125	ESOMEPRAZOLE MAGNESIUM	Advanced Rx of Tennessee, LLC	capsule	default
+esomeprazole	rx	f539006f-39bb-40b2-8fa0-0d0b489c4840	20260928	ESOMEPRAZOLE MAGNESIUM	ANI Pharmaceuticals, Inc.	liquid	alt
+esomeprazole	otc	c1435a38-b816-45a1-a0f6-4ad0c5b6da58	20261109	ESOMEPRAZOLE MAGNESIUM DIHYDRATE	CVS WOONSOCKET PRESCRIPTION CENTER, INCORPORATED	capsule	default
+estradiol	rx	477cb52e-8ce2-491f-94a0-869ff60bf7ab	20261015	ESTRADIOL	REMEDYREPACK INC.	tablet	default
+estradiol	rx	bf185599-2138-4083-9c52-2b95dce09ae0	20261110	ESTRADIOL	Noven Therapeutics, LLC	patch	alt
+estradiol	rx	e84ad638-6768-41aa-b2b8-e2514ef63881	20260821	ESTRADIOL	Trigen Laboratories, LLC	topical	alt
+eszopiclone	rx	fef87d8d-f375-4b00-8765-957ef076bf1a	20261130	ESZOPICLONE	Golden State Medical Supply, Inc.	tablet	default
+etanercept	rx	a002b40c-097d-47a5-957f-7a7b1807af7f	20241031	ETANERCEPT	Immunex Corporation	autoinjector	default
+ethinyl estradiol / levonorgestrel	rx	44fbc5ae-5682-471f-a12a-955e8b4d233a	20260130	LEVONORGESTREL AND ETHINYL ESTRADIOL	Glenmark Pharmaceuticals Inc., USA	tablet	default
+ethinyl estradiol / norethindrone	rx	cf549b5a-2707-4020-9f94-dab1260e1664	20260129	NORETHINDRONE ACETATE AND ETHINYL ESTRADIOL	Glenmark Pharmaceuticals Inc., USA	tablet	default
+etodolac	rx	19e56606-cc91-47d6-980d-5469c0147f74	20261103	ETODOLAC	Zoraya Pharmaceuticals LLC	tablet	default
+etodolac	rx	86c7b7b8-3a98-e5f4-c558-5b5caede6377	20260911	ETODOLAC	Apotex Corp.	capsule	alt
+ezetimibe	rx	6407d7f3-fd92-4c36-b561-f95ab7ebe055	20260910	EZETIMIBE	Safecor Health, LLC	tablet,capsule	default
+ezetimibe / simvastatin	rx	52a46269-2262-4052-a3ff-5455523f591f	20260901	EZETIMIBE AND SIMVASTATIN	NORTHSTAR RX LLC	tablet,capsule	default
+famotidine	rx	09ef39a4-c6b3-4395-8211-3f551dc44830	20261111	FAMOTIDINE	PD-Rx Pharmaceuticals, Inc.	tablet	default
+famotidine	rx	4af90b5d-f47a-4436-8e24-4cb7e5b758b3	20260804	FAMOTIDINE	NorthStar Rx LLC	liquid	alt
+famotidine	otc	d8df03ab-7c5c-4c8b-a3fb-6c6081e081e7	20261202	FAMOTIDINE	Amerisource Bergen	tablet	default
+febuxostat	rx	154ad94e-b775-4a10-ab0f-2874a0782db9	20261130	FEBUXOSTAT	Ascend Laboratories, LLC	tablet	default
+fenofibrate	rx	3f4e5db8-5bfb-4b24-8465-9757cbaad2be	20261112	FENOFIBRATE	Major Pharmaceuticals	tablet	default
+fenofibrate	rx	3a69e15a-eda6-4a6e-8934-6881e4370521	20261103	FENOFIBRATE	ANI Pharmaceuticals, Inc.	capsule	alt
+fentanyl	rx	58dcd3f7-e3d8-4929-a186-8f680a51ff11	20261023	FENTANYL CITRATE	Phlow Corp.	injection	default
+fentanyl	rx	e15a7e9b-8025-49dd-9a6d-bafcccf1959f	20260430	FENTANYL TRANSDERMAL	SpecGx LLC	patch	alt
+ferrous sulfate	otc	58dd4f30-980b-44bc-9f8e-8d4626854b91	20241226	FERROUS SULFATE	Richmond Pharmaceuticals, Inc.	tablet	default
+fexofenadine	otc	852c8ad2-fc7d-4728-b2c6-f64b960fe2ab	20260718	FEXOFENADINE HYDROCHLORIDE	Walmart Inc.	tablet	default
+finasteride	rx	61e6cbb8-ddd2-4e07-b182-6348f216858b	20261130	FINASTERIDE	Bryant Ranch Prepack	tablet	default
+fluconazole	rx	91adb548-9875-47e9-8054-578ed8c7572e	20261123	FLUCONAZOLE	REMEDYREPACK INC.	tablet	default
+fluoxetine	rx	d0f00a25-1aec-42fd-a301-d3710ae3e1f3	20261130	FLUOXETINE	Aurobindo Pharma Limited	capsule	default
+fluoxetine	rx	5336ce59-7a6c-4db9-8512-299cc5e599c0	20261110	FLUOXETINE	Aurobindo Pharma Limited	tablet,capsule	alt
+fluticasone	rx	534d78c5-4ba0-4ab1-e063-6294a90a8ff7	20261123	FLUTICASONE PROPIONATE	Golden State Medical Supply, Inc.	nasal	default
+fluticasone	rx	348cbd8c-edeb-499c-961d-3aeb5cc2cef1	20260728	FLUTICASONE PROPIONATE	Sportpharm LLC	inhaler	alt
+fluticasone	rx	c4d361d4-d480-4fb2-8cc7-4cc3e57838dc	20240501	FLUTICASONE PROPIONATE	Padagis Israel Pharmaceuticals Ltd	topical	alt
+fluticasone	otc	535b2575-8af8-d951-e063-6394a90ac72d	20261130	FLUTICASONE PROPIONATE	YYBA CORP	nasal	default
+fluticasone / salmeterol	rx	ccf98c0a-fc40-4e08-bdf2-145fe4537db5	20261006	FLUTICASONE PROPIONATE AND SALMETEROL	A-S Medication Solutions	inhaler	default
+folic acid	rx	1b050122-73e9-48c7-9b26-431eaadddcfe	20261104	FOLIC ACID	Bryant Ranch Prepack	tablet	default
+formoterol	rx	07afdf7e-c480-4806-b469-a6a460522bc0	20261124	FORMOTEROL FUMARATE	Alembic Pharmaceuticals Inc.	nebuliser	default
+furosemide	rx	12719d48-49b8-422d-a7ae-9e3a29adbb50	20261124	FUROSEMIDE	REMEDYREPACK INC.	tablet	default
+gabapentin	rx	3f1535d9-6c3b-4355-a2ef-eb6ee33054a5	20261116	GABAPENTIN	REMEDYREPACK INC.	capsule	default
+gabapentin	rx	5fa25226-50a6-2532-e063-6294a90adc2b	20261106	GABAPENTIN	St. Mary's Medical Park Pharmacy	tablet	alt
+gemfibrozil	rx	75cac02c-56e3-4dfe-b1e2-4ce166b28833	20260410	GEMFIBROZIL	Northstar RxLLC	tablet	default
+glimepiride	rx	9b74fbac-9e04-4927-9981-1e3dace89c6d	20261201	GLIMEPIRIDE	Accord Healthcare Inc	tablet	default
+glimepiride	rx	41bf4a72-9288-50a1-e063-6394a90a5e7c	20260119	GLIMEPIRIDE	Coupler LLC	capsule,tablet	alt
+glipizide	rx	a59e2aaf-692c-4696-817b-3fed7a9dc52c	20261104	GLIPIZIDE	Bryant Ranch Prepack	tablet	default
+glucagon	rx	32ba41fa-4158-40af-8cb2-03693c248994	20260619	GLUCAGON	Sportpharm LLC	nasal	default
+glyburide	rx	524eec41-37ee-419a-b7a1-d23e888ae6ab	20260612	GLYBURIDE	REMEDYREPACK INC.	tablet	default
+guaifenesin	rx	c648e711-e944-4574-83b3-ccce8732384e	20250602	GUAIFENESIN	Bryant Ranch Prepack	tablet er	default
+guaifenesin	otc	fedf43d0-d6d1-4f50-bbab-396701e45cb2	20261126	GUAIFENESIN 1200 MG	MARKSANS PHARMA LIMITED	tablet er	default
+guanfacine	rx	400be431-ad6c-4783-a513-ca8b47bf43ee	20260504	GUANFACINE	Major Pharmaceuticals	tablet	default
+haloperidol	rx	8ca14b79-6671-4e44-aa34-6564a92aa197	20261015	HALOPERIDOL	Cardinal Health 107, LLC	tablet	default
+hydralazine	rx	f9f56326-6d72-47d3-89ac-3625b8a6d713	20240906	HYDRALAZINE HYDROCHLORIDE	Macleods Pharmaceuticals Limited	tablet	default
+hydrochlorothiazide	rx	60f8b83f-75b7-03f0-e063-6394a90a77bc	20261123	HYDROCHLOROTHIAZIDE	Aphena Pharma Solutions - Tennessee, LLC	tablet	default
+hydrochlorothiazide	rx	0789baef-3424-43ab-a3fb-4908172da565	20261116	HYDROCHLOROTHIAZIDE	REMEDYREPACK INC.	capsule	alt
+hydrochlorothiazide / lisinopril	rx	3bea11a3-eb07-46b2-9b91-f8a48a2f3b7e	20261012	LISINOPRIL AND HYDROCHLOROTHIAZIDE TABLETS	REMEDYREPACK INC.	tablet	default
+hydrochlorothiazide / losartan	rx	dcb39c6b-430d-4b3d-ba6f-5bf1efe116aa	20261112	LOSARTAN POTASSIUM AND HYDROCHLOROTHIAZIDE	PD-Rx Pharmaceuticals, Inc.	tablet	default
+hydrocodone	rx	f7b55d14-0980-b680-8ceb-7489ff65455e	20251007	HYDROCODONE BITARTRATE	Alvogen Inc.	tablet er	default
+hydrocortisone	rx	61498a40-3b3c-4066-89c8-d99686e2d638	20260708	HYDROCORTISONE	Derm Ventures LLC	topical	default
+hydrocortisone	rx	8537f8c9-e5e4-4c99-b834-c381b34924d3	20261116	HYDROCORTISONE	REMEDYREPACK INC.	tablet	alt
+hydrocortisone	otc	9f0b09e7-6cfd-4fd6-8631-67799edf4e08	20261026	HYDROCORTISONE ACETATE	Sun Pharmaceutical Industries, Inc.	topical	default
+hydromorphone	rx	59d88866-e1ba-9d97-e063-6394a90a7b27	20260825	HYDROMORPHONE HYDROCHLORIDE	Redpharm Drug	tablet	default
+hydroquinone	rx	be22c3e0-8760-1568-e053-2995a90a112a	20261124	HYDROQUINONE	Marlex Pharmaceuticals, Inc.	topical	default
+hydroxychloroquine	rx	96f613f3-bc73-45e9-8327-cabb54a40c0f	20261124	HYDROXYCHLOROQUINE SULFATE	REMEDYREPACK INC.	tablet	default
+hydroxyzine	rx	8f41912e-12ce-4174-a0fb-cfb4888d8d58	20261116	HYDROXYZINE HYDROCHLORIDE	REMEDYREPACK INC.	tablet	default
+hydroxyzine	rx	53153595-41b9-4b2d-8b7d-0ffd29fdd1d8	20261106	HYDROXYZINE PAMOATE	PD-Rx Pharmaceuticals, Inc.	capsule	alt
+hyoscyamine	rx	fc7566e6-c043-fcd4-e053-6294a90a77e5	20261111	HYOSCYAMINE SULFATE	QPharma, Inc.	tablet	default
+ibuprofen	rx	ba86e936-ef72-43e5-aebf-f2c788fe2266	20260820	IBUPROFEN	Major Pharmaceuticals	tablet	default
+ibuprofen	otc	113dd693-6abe-1a0f-e063-6394a90a167e	20261201	IBUPROFEN	Amazon.com Services LLC	tablet	default
+ibuprofen	otc	59c8bfc5-f410-32e3-e063-6294a90a420b	20261124	IBUPROFEN	CVS Pharmacy	capsule	alt
+ibuprofen	otc	d72d8ee8-bd90-4c1f-89ff-68b198b3f650	20261112	IBUPROFEN	Guardian Drug Company	liquid	alt
+indomethacin	rx	5de437bd-f091-92f5-e063-6294a90aabf2	20261015	INDOMETHACIN	NuCare Pharmaceuticals, Inc.	capsule	default
+insulin glargine	rx	536a4b0a-4b7c-2d23-e063-6294a90a7b7c	20260720	INSULIN GLARGINE-ALDY	Lanexa Biologics, LLC	pen	default
+insulin lispro	rx	2be14cbb-197a-4da8-82c8-2443594e7f6f	20260918	INSULIN LISPRO	A-S Medication Solutions	pen	default
+ipratropium	rx	ac641027-929e-694d-80cd-bf770dc51aa6	20260911	IPRATROPIUM BROMIDE	Apotex Corp.	nasal	default
+ipratropium	rx	6b730dd7-4d93-403a-bfd2-fa0efa298b75	20260724	IPRATROPIUM BROMIDE	Cardinal Health 107, LLC	nebuliser	alt
+irbesartan	rx	bc07bbf5-b1c6-4854-b6af-e06520c20728	20261109	IRBESARTAN	Bryant Ranch Prepack	tablet	default
+isoniazid	rx	312cd403-b211-64ef-e063-6394a90aab88	20261106	ISONIAZID	Marlex Pharmaceuticals, Inc.	tablet	default
+isosorbide	rx	73a1e6c0-71d0-4ba1-bbca-c067479e487d	20261109	ISOSORBIDE DINITRATE	Bryant Ranch Prepack	tablet	default
+isotretinoin	rx	9f1c8971-c6dc-4708-848b-5cee50b6c32a	20261104	ISOTRETINOIN	Amneal Pharmaceuticals LLC	capsule	default
+ivermectin	rx	104a5045-94b1-4022-bc49-719521f30f0d	20260303	IVERMECTIN	A-S Medication Solutions	tablet	default
+ivermectin	rx	1061e454-d1dc-4293-b18d-9c8717fbbb40	20251023	IVERMECTIN	Bryant Ranch Prepack	topical	alt
+ivermectin	otc	0d405318-3db5-41b6-a248-a6c1cfe7a765	20261008	IVERMECTIN	Belmora LLC	topical	default
+ketoconazole	rx	a878a39d-6d26-4ede-9667-b3e201ffc337	20251024	KETOCONAZOLE	Bryant Ranch Prepack	topical	default
+ketoconazole	rx	1d598696-c6f3-4b7c-ad73-949d2089df35	20260810	KETOCONAZOLE	Amerisyn LLC	tablet	alt
+ketoconazole	otc	3ca20a09-0a55-6f38-e063-6294a90a44be	20260212	ISHANCARE BALANITIS CLEANSING	Shenzhen Ishan Technology Co., Ltd	topical	default
+ketorolac	rx	63b73913-246d-4e5b-bdc9-c202980d8777	20261027	KETOROLAC TROMETHAMINE	Cardinal Health 107, LLC	injection	default
+ketorolac	rx	6905c57a-5c9a-414d-8034-c3598726a044	20261005	KETOROLAC TROMETHAMINE	Sportpharm LLC	eye	alt
+ketorolac	rx	eda4b884-527c-42d3-971b-4d1678e5adbf	20261124	KETOROLAC TROMETHAMINE	Bionpharma Inc.	tablet	alt
+labetalol	rx	e2e50571-d8c1-43e7-b90f-877ba1c35c9b	20260831	LABETALOL HYDROCHLORIDE	REMEDYREPACK INC.	tablet	default
+lacosamide	rx	e3658b3c-f193-41a2-acc7-0bb912e27173	20261113	LACOSAMIDE	REMEDYREPACK INC.	tablet	default
+lacosamide	rx	614490ce-a62c-4222-8e4b-ce802cf63028	20261127	LACOSAMIDE	Aurobindo Pharma Limited	liquid	alt
+lactulose	rx	8b79d0d6-b9e3-436e-bab7-01451b6f45cd	20261019	LACTULOSE	American Health Packaging	liquid	default
+lamotrigine	rx	50fcf452-2d21-493e-a1dd-0c6ea9ac6184	20261202	LAMOTRIGINE	Glenmark Pharmaceuticals Inc., USA	tablet,liquid,chewable	default
+lansoprazole	rx	a9dd7e56-1aee-5f0b-e053-2995a90a43bf	20261125	LANSOPRAZOLE	Golden State Medical Supply, Inc.	capsule	default
+lansoprazole	rx	7daa1721-f92b-4096-b19e-4d27fc8acb51	20260824	LANSOPRAZOLE	Cardinal Health 107, LLC	tablet	alt
+lansoprazole	otc	a8d09f97-4c39-4aa7-a9a0-4fd2a59836bb	20260803	LANSOPRAZOLE	Amazon.com Services LLC	capsule	default
+lansoprazole	otc	d0a7e6e0-9a76-4a5a-aed7-aa976a174c0e	20260812	LANSOPRAZOLE	Amazon.com Services LLC	tablet	alt
+latanoprost	rx	bfd773ed-c461-4732-b1ba-0c240f3fdae0	20241001	LATANOPROST	Proficient Rx LP	eye	default
+letrozole	rx	32d7dd83-a3ef-41fe-e063-6394a90ae62a	20261113	LETROZOLE TABLETS	Golden State Medical Supply, Inc.	tablet	default
+levetiracetam	rx	100d7618-b8e6-43f5-a4e2-6fd728de9d3f	20260911	LEVETIRACETAM	Cardinal Health 107, LLC	tablet,capsule	default
+levetiracetam	rx	483a42b9-c8f3-4f8b-98be-fcac5ab23c7c	20261130	LEVETIRACETAM	NorthStar Rx LLC	liquid	alt
+levocetirizine	rx	8f308352-5854-409e-8bf7-bc9958cc3c5e	20261123	LEVOCETIRIZINE DIHYDROCHLORIDE	Preferred Pharmaceuticals, Inc.	tablet	default
+levocetirizine	rx	2965ef46-18db-4615-9dce-bfb0f0b3366a	20250731	LEVOCETIRIZINE DIHYDROCHLORIDE	Padagis Israel Pharmaceuticals Ltd	liquid	alt
+levocetirizine	otc	78ff8e86-ee5b-4626-aa81-49e974febf1d	20261011	LEVOCETIRIZINE DIHYDROCHLORIDE	Micro Labs Limited	tablet	default
+levofloxacin	rx	814450ae-439e-4a5d-8c60-9b21b6f14be5	20261105	LEVOFLOXACIN	PD-Rx Pharmaceuticals, Inc.	tablet,capsule	default
+levonorgestrel	rx	9f44ff35-e052-49cd-a1c2-0bfd87d49309	20260304	LEVONORGESTREL	Bayer HealthCare Pharmaceuticals Inc.	other	default
+levonorgestrel	otc	51afe483-1834-0528-e063-6294a90ac75d	20260917	LEVONORGESTREL	Julie Products Inc.	tablet	default
+levothyroxine	rx	4ddcaec1-a58f-340b-9bc1-bbe048b8c885	20261130	LEVOTHYROXINE SODIUM	Alvogen, Inc.	tablet	default
+lidocaine	rx	65760723-75cd-472c-96e1-7d05f95b4686	20260204	LIDOCAINE HYDROCHLORIDE	Sagent Pharmaceuticals	topical	default
+lidocaine	rx	0748b9e3-1247-4eeb-8158-3d641b2ad85d	20261029	LIDOCAINE	REMEDYREPACK INC.	patch	alt
+lidocaine	otc	6062d3fb-bb26-0c06-e063-6394a90a8e1d	20261116	LIDOCAINE	Guangzhou Liuquanmiao Import & Export Trade Co., Ltd.	topical	default
+lidocaine	otc	1eec782d-0e56-43d2-b842-da0ae47c5dc9	20260826	LIDOCAINE 4%	Global America Group LLC	patch	alt
+liothyronine	rx	76fa4eb6-fefa-4e97-9543-f81e465743e6	20261112	LIOTHYRONINE SODIUM	PD-Rx Pharmaceuticals, Inc.	tablet	default
+liraglutide	rx	0450d8a2-a88e-4849-9788-ed4f5246f223	20261030	LIRAGLUTIDE	Lupin Pharmaceuticals, Inc.	pen	default
+lisdexamfetamine	rx	ecad4442-a644-18e3-6ff2-fdbac45eec47	20260917	LISDEXAMFETAMINE DIMESYLATE	Apotex Corp.	capsule	default
+lisdexamfetamine	rx	3a79b2ab-4131-4978-99a0-0119df57d5fe	20260924	LISDEXAMFETAMINE DIMESYLATE	SpecGx LLC	chewable,tablet,capsule	alt
+lisinopril	rx	a33d860a-1e17-45b7-aede-51ab3223bebd	20261116	LISINOPRIL	REMEDYREPACK INC.	tablet	default
+lisinopril	rx	cfd31165-5902-4c94-8fff-2940faa983c1	20261123	LISINOPRIL	QPharma, Inc.	capsule,tablet	alt
+lithium	rx	bd4b07d3-ce42-440f-aec3-19f4d1c445a9	20260320	LITHIUM CARBONATE	REMEDYREPACK INC.	tablet er	default
+lithium	rx	16ebe1f9-501d-468b-a37d-f6a46f8f32d1	20261016	LITHIUM CARBONATE	PD-Rx Pharmaceuticals, Inc.	capsule,liquid,tablet	alt
+lithium	rx	be1346df-4a39-45e8-874b-e2a496847fd5	20261023	LITHIUM	REMEDYREPACK INC.	liquid	alt
+loperamide	rx	3310a3c2-389a-4b27-a478-67c905789854	20261113	LOPERAMIDE HYDROCHLORIDE	PD-Rx Pharmaceuticals, Inc.	capsule	default
+loperamide	otc	069e7979-a223-4819-b6cf-ea2731bf156b	20261201	LOPERAMIDE HCL 2 MG	Unifirst First Aid Corporation	tablet	default
+loperamide	otc	5159e18e-042f-0625-e063-6394a90a5bdb	20260909	LOPERAMIDE HYDROCHLORIDE	Kroger	capsule,tablet	alt
+loperamide	otc	7030f4ed-3cd1-428e-9cae-3b14933d41f5	20261023	LOPERAMIDE HCL	ATLANTIC BIOLOGICALS CORP.	liquid	alt
+loratadine	rx	0d74af21-3ef7-418b-a2ef-78737b0af288	20250613	LORATADINE	Bryant Ranch Prepack	tablet	default
+loratadine	otc	d778c4d2-184a-4dc8-9351-66d81d0618f2	20260528	LORATADINE	Preferred Pharmaceuticals Inc.	tablet	default
+loratadine	otc	f7962107-f79a-4a04-af8d-f7b989e51f2c	20261027	LORATADINE	Walgreen Company	liquid	alt
+lorazepam	rx	93f047e2-1c32-4496-9904-29f2fd570636	20261201	LORAZEPAM	Proficient Rx LP	tablet	default
+losartan	rx	372ba4ad-26ca-4675-8475-4b664fbecba9	20261124	LOSARTAN POTASSIUM	PD-Rx Pharmaceuticals, Inc.	tablet	default
+lovastatin	rx	ac86821f-d741-4ab1-bd03-ce8797dd4f34	20261113	LOVASTATIN	PD-Rx Pharmaceuticals, Inc.	tablet	default
+lurasidone	rx	b3e9cc86-0c5c-444f-ab57-f4d1a6865035	20261111	LURASIDONE HYDROCHLORIDE	Aurobindo Pharma Limited	tablet	default
+magnesium hydroxide	otc	572adfaf-6e26-42e5-b65d-6d356a0bdfa9	20260206	MAGNESIUM HYDROXIDE	Atlantis Consumer Healthcare, Inc.	capsule	default
+magnesium oxide	otc	0bb322a5-fb92-14de-e063-6294a90a4c1b	20261026	MAGNESIUM OXIDE	Marlex Pharmaceuticals Inc	tablet	default
+meclizine	rx	5d2ff762-041d-74ed-e063-6394a90ac588	20261006	MECLIZINE	St. Mary's Medical Park Pharmacy	tablet	default
+meclizine	otc	3ffa63f2-ea06-4be0-9f59-162c2a9604fc	20260401	MECLIZINE HCL 12.5 MG	Proficient Rx LP	tablet	default
+meclizine	otc	cf79ac74-017e-4fb4-85d3-4ea944080e89	20261112	MECLIZINE HCL 25MG	PD-Rx Pharmaceuticals, Inc.	chewable,tablet	alt
+medroxyprogesterone	rx	437edd12-2c08-4df4-8cf7-64c47e4779ac	20261113	MEDROXYPROGESTERONE ACETATE	PD-Rx Pharmaceuticals, Inc.	tablet	default
+meloxicam	rx	58556555-ec1f-4977-8c9b-ad77606c3cbb	20261116	MELOXICAM	REMEDYREPACK INC.	tablet	default
+memantine	rx	0e6977ef-6a0a-4bd9-b500-6ceb15abbd5e	20261120	MEMANTINE HYDROCHLORIDE	REMEDYREPACK INC.	tablet,capsule	default
+metformin	rx	88af3365-1145-45a1-ab0f-1c794f0c13db	20261201	METFORMIN HYDROCHLORIDE	Bryant Ranch Prepack	tablet,capsule	default
+metformin / sitagliptin	rx	337bf03c-c1be-4246-b4b2-eca9fc0fee34	20261124	SITAGLIPTIN AND METFORMIN HYDROCHLORIDE	Laurus Labs Limited	tablet,capsule	default
+methadone	rx	540edd43-165d-4257-b989-3bccc8f54afb	20260909	METHADONE HYDROCHLORIDE	American Health Packaging	tablet	default
+methadone	rx	14f7b1d8-344a-4eaa-a1bf-bc1a00c3ab58	20260729	METHADONE HYDROCHLORIDE	SpecGx LLC	liquid	alt
+methimazole	rx	f69edfa9-0efb-4fe8-aeab-50f7baeebb6a	20260909	METHIMAZOLE	REMEDYREPACK INC.	tablet	default
+methocarbamol	rx	72f36d28-15d2-30f6-e053-2a91aa0ad1ce	20261130	METHOCARBAMOL TABLETS	NuCare Pharmaceuticals,Inc.	tablet	default
+methotrexate	rx	aafd97c1-3a0a-42b2-845a-a9db9bb7d876	20261029	METHOTREXATE	American Health Packaging	tablet	default
+methylphenidate	rx	35be77db-fbe3-487e-a220-a08a11aaec28	20261014	METHYLPHENIDATE HYDROCHLORIDE	Aurolife Pharma, LLC	tablet	default
+methylphenidate	rx	e45c75dc-d381-475b-b649-a871c8a36e60	20261014	METHYLPHENIDATE HYDROCHLORIDE	Lannett Company, LLC	capsule er	alt
+methylphenidate	rx	2cf1b26b-199d-4c7f-ab64-4805a9def2cc	20260511	METHYLPHENIDATE HYDROCHLORIDE	KVK-Tech, Inc.	liquid	alt
+methylphenidate	rx	1643b6a5-80da-4d4f-8c5f-feb907875702	20251007	METHYLPHENIDATE	Mylan Pharmaceuticals Inc.	patch	alt
+methylprednisolone	rx	d2a0e52c-f724-40e6-9d2a-5f1487c104b6	20260831	METHYLPREDNISOLONE	REMEDYREPACK INC.	tablet	default
+metoclopramide	rx	998f1782-bbfa-469b-9fe1-c612e8588f70	20261130	METOCLOPRAMIDE	American Health Packaging	tablet	default
+metoclopramide	rx	3cc8ca5b-8b71-4c77-a181-9ce154597b9a	20220228	METOCLOPRAMIDE HYDROCHLORIDE	PAI Holdings, LLC dba PAI Pharma	liquid	alt
+metoprolol	rx	5da82411-1a22-465f-9663-8299a1424e02	20261117	METOPROLOL	Preferred Pharmaceuticals Inc.	tablet	default
+metronidazole	rx	c239f6e3-6fde-47a9-801e-9d5be2b83de3	20261124	METRONIDAZOLE	REMEDYREPACK INC.	tablet	default
+metronidazole	rx	4040db14-750f-6d20-e054-00144ff8d46c	20260826	METRONIDAZOLE	NuCare Pharmaceuticals, Inc.	capsule	alt
+metronidazole	rx	585d2553-e19f-4227-82db-e4c2034863bf	20250915	METRONIDAZOLE VAGINAL GEL, 1.3 %	Encube Ethicals, Inc.	eye,topical	alt
+metronidazole	otc	4923cdbf-a3a3-02f4-e063-6394a90ab889	20260124	FIRMING ANTIBACTERIAL	Jiangxi He-Oumei Health Industry Co., Ltd.	other	default
+minocycline	rx	3e74e8a3-2670-97f5-e063-6394a90a361e	20260803	MINOCYCLINE HYDROCHLORIDE	PD-Rx Pharmaceuticals, Inc.	tablet,capsule er	default
+minoxidil	rx	0b4fc036-9497-442b-b629-c4b386932789	20260825	MINOXIDIL	American Health Packaging	tablet	default
+minoxidil	otc	42c489ff-7369-4fce-9653-8b250a8e07fc	20261203	MINOXIDIL	Aurohealth LLC	topical	default
+mirabegron	rx	0562af5d-1a1a-4174-be46-ca37f9d2bdbe	20261123	MIRABEGRON	REMEDYREPACK INC.	tablet er	default
+mirtazapine	rx	bb134141-6069-4b86-abac-7783bf5df60d	20261201	MIRTAZAPINE	ANI Pharmaceuticals, Inc.	tablet	default
+misoprostol	rx	c842c35f-6a64-4ecc-95a1-41b6d056047e	20261104	MISOPROSTOL	Bryant Ranch Prepack	tablet	default
+misoprostol	otc	45f92be2-0677-5989-e063-6394a90af280	20251215	TOENAIL FUNGUS TREATMENT LIQUID	Guangzhou Qiexiran Cosmetics Co., Ltd.	topical	default
+modafinil	rx	013450dd-cd42-46c7-98d6-9a2925761978	20260714	MODAFINIL	Preferred Pharmaceuticals Inc.	tablet,capsule	default
+mometasone	rx	831f7694-8153-4a79-a453-48020b26f035	20260717	MOMETASONE FUROATE	Preferred Pharmaceuticals Inc.	topical	default
+mometasone	rx	48f7ba0d-33e0-163b-2fa0-f85062768fd5	20260914	MOMETASONE FUROATE	Apotex Corp.	nasal	alt
+mometasone	otc	48ba8c52-73b6-4ee9-ba13-756a645a9183	20241125	MOMETASONE FUROATE	Aurohealth LLC	nasal	default
+montelukast	rx	9beb1510-f3af-4269-a9d0-e2bd41ac369b	20261201	MONTELUKAST SODIUM	Bryant Ranch Prepack	tablet,chewable	default
+morphine	rx	f915420d-981d-455b-b4cf-67c8e201a136	20261124	MORPHINE SULFATE	American Health Packaging	tablet,capsule er	default
+morphine	rx	67f0ee8d-696e-4c08-9007-3df0e3988bad	20260826	MORPHINE SULFATE	Precision Dose, Inc.	liquid	alt
+mupirocin	rx	da2f7d4e-82c6-4790-8eea-3a97e5b30734	20250528	MUPIROCIN	ATLANTIC BIOLOGICALS CORP.	topical	default
+mycophenolate mofetil	rx	75a76397-bb62-4014-8488-949a711b25f0	20261026	MYCOPHENOLATE MOFETIL	American Health Packaging	capsule,tablet	default
+mycophenolate mofetil	rx	bbe03c1d-02ca-4d39-ace6-6f47e916d5b7	20261013	MYCOPHENOLATE MOFETIL	Rising Pharma Holdings, Inc.	liquid	alt
+nabumetone	rx	75c51686-9c5e-4c13-acf4-2d04502eedda	20261104	NABUMETONE	PD-Rx Pharmaceuticals, Inc.	tablet	default
+naloxone	rx	21d20dff-6efe-481e-a5a0-9c80ded73ca9	20260630	NALXONE HYDROCHLORIDE	Civica, Inc.	injection	default
+naloxone	rx	f8fcda15-8ba6-e66a-e053-6294a90a385c	20240128	NALOXONE HCL	HF Acquisition Co LLC, DBA HealthFirst	nasal	alt
+naloxone	otc	b5d40220-f194-4835-b70c-f304ecb222d5	20261110	NALOXONE HYDROCHLORIDE	Padagis Israel Pharmaceuticals Ltd	nasal	default
+naltrexone	rx	838a1e88-1179-4a2a-a737-8ce008bb96a7	20261130	NALTREXONE HYDROCHLORIDE	Bryant Ranch Prepack	tablet	default
+naproxen	rx	ee0a80d6-669d-4f1c-b7bb-1ca8f1982a4b	20261112	NAPROXEN	REMEDYREPACK INC.	tablet,capsule	default
+naproxen	otc	1c9384c1-52f8-4482-88fc-5f5b6d770c42	20261130	NAPROXEN SODIUM	Cintas Corporation	tablet	default
+naproxen	otc	ba4f927a-4bbe-0d87-e053-2995a90a8c20	20261005	NAPROXEN SODIUM	Bionpharma Inc.	capsule	alt
+nebivolol	rx	5418f2b2-3e23-4e7a-b4df-36a1515c9a12	20261029	NEBIVOLOL	American Health Packaging	tablet	default
+neomycin	rx	461f62b9-b9ec-43f2-aee7-0895638105b8	20260424	NEOMYCIN SULFATE	REMEDYREPACK INC.	tablet	default
+neomycin	otc	4978bb06-8b7c-9a44-e063-6294a90ac4cf	20260212	NEOMYCIN SULFATE	Aldermed Inc.	topical	default
+niacin	rx	8eff9205-84ac-e69d-e053-2995a90aad4b	20260415	NIACIN	Golden State Medical Supply, Inc.	tablet er	default
+nicotine	rx	acb7d02d-249b-4645-ac1b-8ff9a56dd244	20250529	NICOTINE	Pharmacia & Upjohn Company LLC	nasal	default
+nicotine	otc	fdee1637-8049-4bc5-b196-b6d854c9f9f3	20240305	NICOTINE POLACRILEX	Haleon US Holdings LLC	tablet	default
+nicotine	otc	5f70d586-e8fd-5294-e063-6394a90a1386	20261104	NICOTINE PATCHES	Zhejiang FTA Shengzuozhi Biotechnology Co., LTD	patch	alt
+nicotine	otc	59b0c0e9-dc03-ec1e-e063-6394a90a8a87	20260823	QUIT SMOKING PATCHES	Shenzhen yuehaotong Technology Co., Ltd	topical	alt
+nifedipine	rx	86c1bdae-c749-4ec3-90f6-7ebe8e76c461	20261116	NIFEDIPINE	PD-Rx Pharmaceuticals, Inc.	tablet er	default
+nitrofurantoin	rx	87505f8f-2056-4e55-adf5-5b7309081d7c	20260901	NITROFURANTOIN	REMEDYREPACK INC.	capsule	default
+nitroglycerin	rx	5dbd638f-35b6-366c-e063-6294a90a5c5e	20261013	NITROGLYCERIN	NuCare Pharmaceuticals, Inc.	tablet	default
+nitroglycerin	rx	4f85d2e0-2e37-fcd1-276d-5a6466554289	20200226	NITROGLYCERIN	Dr. Reddy's Laboratories, Inc.	patch	alt
+nitroglycerin	rx	c17c997b-0e90-4105-888b-2de22d2bf697	20260528	NITROGLYCERIN	Encube Ethicals, Inc.	topical	alt
+norethindrone	rx	e31dee3e-beee-4e4e-ab15-50298c030de6	20261122	NORETHINDRONE	Apotex Corp.	tablet	default
+nortriptyline	rx	cb4d1a69-60ae-4fdc-8af8-059959cf7265	20260818	NORTRIPTYLINE HYDROCHLORIDE	Bryant Ranch Prepack	capsule	default
+nystatin	rx	7d8a30ab-465e-4804-a06b-afd689e16683	20261112	NYSTATIN	Aurobindo Pharma Limited	topical	default
+nystatin	rx	b25cbae5-eaf5-4501-b013-02c778ca4a4e	20261117	NYSTATIN	Genus Lifesciences Inc.	liquid	alt
+ofloxacin	rx	53f7ec2e-5b4c-4f8c-b8ba-7f8844e0c01b	20261123	OFLOXACIN OPHTHALMIC SOLUTION USP, 0.3%	Caplin Steriles Limited	eye	default
+olanzapine	rx	4d768cfe-3b20-4127-95b9-b4151b28afcc	20261124	OLANZAPINE	Aurobindo Pharma Limited	tablet	default
+olmesartan	rx	37e59db2-6d89-4593-ad00-35d77ab9d013	20261110	OLMESARTAN MEDOXOMIL	A-S Medication Solutions	tablet	default
+olopatadine	rx	3aa27224-7b72-38eb-0c21-b8d73525ee85	20260915	OLOPATADINE HYDROCHLORIDE	Apotex Corp.	nasal	default
+olopatadine	otc	cc178825-1a4e-6bca-a00d-aa28d5abe589	20260915	OLOPATADINE HYDROCHLORIDE	Apotex Corp.	eye	default
+omeprazole	rx	afda9d2c-b141-4c32-a5b4-e850974b30a3	20261120	OMEPRAZOLE	Major Pharmaceuticals	capsule	default
+omeprazole	otc	230e1aca-6644-4e6d-a6e1-9ba04cdcc8a8	20261202	OMEPRAZOLE	CARDINAL HEALTH 110, LLC. DBA LEADER	tablet	default
+omeprazole	otc	0186d317-fbef-ba4c-450f-5955db30a414	20261201	OMEPRAZOLE	Target Corporation	capsule	alt
+ondansetron	rx	61206929-9fbf-cb6a-e063-6394a90a792c	20261125	ONDANSETRON	Advanced Rx of Tennessee, LLC	tablet	default
+oseltamivir	rx	613c8c4d-e647-4a4b-ac9b-c39aaa781ace	20261111	OSELTAMIVIR PHOSPHATE	Slate Run Pharmaceuticals, LLC	capsule	default
+oseltamivir	rx	82df3237-636b-7bf9-3ba0-2b476e74bf4c	20261006	OSELTAMIVIR PHOSPHATE	Alvogen Inc.	liquid	alt
+oxaprozin	rx	e881dca6-004e-1c3e-e053-2a95a90a02ab	20260522	OXAPROZIN	ST MARY'S MEDICAL PARK PHARMACY	tablet	default
+oxcarbazepine	rx	c7718f8b-63e2-40b9-b519-e687cfc2cacf	20261116	OXCARBAZEPINE	REMEDYREPACK INC.	tablet	default
+oxcarbazepine	rx	d3684d55-0564-4849-bdf6-b91f22a3e28c	20261201	OXCARBAZEPINE	Marlex Pharmaceuticals, Inc	liquid	alt
+oxybutynin	rx	7769ad3d-6228-4b2d-8f44-4efe990d3fad	20261120	OXYBUTYNIN CHLORIDE	Major Pharmaceuticals	tablet	default
+oxybutynin	otc	8cdc5b4d-ff8d-4010-97d7-313422a0b868	20240815	OXYBUTYNIN	Allergan, Inc.	patch	default
+oxycodone	rx	aa7ac2bf-d9ed-445d-b394-4d3fe39780ca	20261105	OXYCODONE HYDROCHLORIDE	American Health Packaging	tablet	default
+oxycodone	rx	5451bcaa-0aca-4581-bcea-2f9c2a33b260	20260915	OXYCODONE HYDROCHLORIDE	SpecGx LLC	liquid	alt
+oxymetazoline	rx	8a7f2400-5e18-4215-8d2c-f55881706107	20260508	OXYMETAZOLINE HYDROCHLORIDE	Sun Pharmaceutical Industries, Inc.	topical	default
+oxymetazoline	otc	34a79f8b-32b7-48db-a895-c942cc795292	20260716	OXYMETAZOLINE HYDROCHLORIDE	Sun Pharmaceutical Industries, Inc.	nasal	default
+oxymetazoline	otc	69d3f1fe-b476-4f84-8c5e-94957b74b46c	20260904	OXYMETAZOLINE HYDROCHLORIDE	DR. FRIEDMAN'S NO MORE NOSEBLEED KIT INC.	topical	alt
+paliperidone	rx	d93b2c88-fc61-49c6-afc8-2eaed82027b8	20261110	PALIPERIDONE	REMEDYREPACK INC.	tablet er	default
+pantoprazole	rx	fbd035d0-529c-6033-e053-6294a90abf07	20261111	PANTOPRAZOLE SODIUM	QPharma Inc	tablet	default
+paroxetine	rx	326e8ab0-6886-4749-9544-885b37070051	20261124	PAROXETINE HYDROCHLORIDE	Aurobindo Pharma Limited	tablet,capsule	default
+penicillin v	rx	ceddc406-4a17-471f-917e-63b4b03779ea	20261112	PENICILLIN V POTASSIUM	PD-Rx Pharmaceuticals, Inc.	tablet	default
+permethrin	rx	d0d6b1ac-2f3a-433b-ba2b-832be3e0f93f	20260813	PERMETHRIN CREAM 5% W/W	Preferred Pharmaceuticals Inc.	topical	default
+permethrin	otc	056fb377-34dd-4d33-83d7-c895b105f574	20221121	PERMETHRIN	L. Perrigo Company	topical	default
+phenazopyridine	rx	20681450-859a-45b0-825c-760cbbd95ac6	20261130	PHENAZOPYRIDINE HYDROCHLORIDE	Westminster Pharmaceuticals, LLC	tablet	default
+phenazopyridine	otc	57482f71-80d3-b20d-e063-6394a90a0cf4	20261028	CYSTEX MAX STRENGTH UTI PAIN RELIEF	Clarion Brands LLC	tablet	default
+phenylephrine	rx	c7026b15-1228-4acb-beed-4474fcdbb972	20261020	PHENYLEPHRINE HYDROCHLORIDE	Fresenius Kabi USA, LLC	injection	default
+phenylephrine	rx	1767c4b7-36a0-4e64-9091-2af22161402f	20260730	PHENYLEPHRINE HYDROCHLORIDE	Lifestar Pharma LLC	eye	alt
+phenylephrine	otc	16fddca9-a66b-41e6-9423-eaf091d3971e	20261201	PHENYLEPHRINE HYDROCHLORIDE	Unifirst First Aid Corporation	tablet	default
+phenylephrine	otc	0d8a009c-30b5-4f12-90bd-f8aa1110243f	20261111	PHENYLEPHRINE HYDROCHLORIDE	CARDINAL HEALTH	nasal	alt
+phenytoin	rx	618272bb-eda8-8f65-e063-6394a90a9beb	20261130	PHENYTOIN SODIUM	Coupler LLC	capsule	default
+phenytoin	rx	f9fe4c92-2761-4cb4-9cf3-7066e240e014	20250917	PHENYTOIN	American Health Packaging	liquid	alt
+phenytoin	rx	3580e6a8-f7c3-44a0-a1eb-2a84ae589d21	20260522	PHENYTOIN	Prasco Laboratories	tablet,chewable	alt
+pioglitazone	rx	04577c39-a9c0-4c66-a775-4c79e2c3dea5	20260915	PIOGLITAZONE HYDROCHLORIDE	REMEDYREPACK INC.	tablet	default
+polyethylene glycol 3350	otc	3ebe9191-8e0a-41cf-b759-82ecce4f50e4	20261123	POLYETHYLENE GLYCOL 3350	Rite Aid Corporation	liquid	default
+potassium chloride	rx	a9d68a40-75e3-4c5c-b5d7-1d6160527fa7	20261123	POTASSIUM CHLORIDE	Major Pharmaceuticals	tablet er	default
+potassium chloride	rx	ccaaa3a2-a273-41c7-9e54-429539ea0140	20261014	POTASSIUM CHLORIDE	PD-Rx Pharmaceuticals, Inc.	capsule er	alt
+potassium chloride	rx	a64d7151-09a6-474c-83fc-36c7cf582d32	20261105	POTASSIUM CHLORIDE	Par Health	liquid	alt
+potassium chloride	otc	5a546950-3f03-7abf-e063-6294a90a1968	20260831	KALIUM MURIATICUM	Total Operations Management LLC DBA:Bestmade Natural Products Micro	tablet	default
+potassium citrate	rx	164d9d05-fbb1-4d99-8ba3-ff9c172aa8ca	20260714	POTASSIUM CITRATE	Rising Pharma Holdings, Inc.	tablet,capsule er	default
+pramipexole	rx	29b639e3-25a5-4c2f-b4ea-a119db79fe0c	20260909	PRAMIPEXOLE DIHYDROCHLORIDE	A-S Medication Solutions	tablet	default
+prasugrel	rx	944c195a-de24-a44c-8baa-84b624b5ddcb	20261116	PRASUGREL	Panacea Biotec Limited	tablet	default
+pravastatin	rx	6c011348-a236-47d3-bbef-3e0b956dd080	20261201	PRAVASTATIN SODIUM	Accord Healthcare Inc.	tablet	default
+prazosin	rx	960f4d8d-6683-44ff-a3a7-e0f922e621b9	20261110	PRAZOSIN HYDROCHLORIDE	REMEDYREPACK INC.	capsule	default
+prednisolone	rx	ebbc1751-9381-4db1-89ff-ae5a2963fb2c	20240418	PREDNISOLONE SODIUM PHOSPHATE	Ingenus Pharmaceuticals, LLC	tablet	default
+prednisolone	rx	dd32d625-fb2f-4c51-89fe-cdccdf0201b9	20260803	PREDNISOLONE ACETATE	A-S Medication Solutions	eye	alt
+prednisolone	rx	96de9cad-2fb7-4947-87ae-4db57563a83a	20260904	PREDNISOLONE SODIUM PHOSPHATE	ATLANTIC BIOLOGICALS CORP.	liquid	alt
+prednisone	rx	01bdc479-1f1f-af94-837c-12e7e861321a	20260923	PREDNISONE	Dr. Reddys Laboratories Inc.	tablet	default
+pregabalin	rx	11034861-eef2-4996-8082-afc3c1769171	20261127	PREGABALIN	Aurobindo Pharma Limited	capsule	default
+prochlorperazine	rx	45f56f93-50a7-4cd3-bce2-f97a80556651	20261013	PROCHLORPERAZINE MALEATE	Cardinal Health 107, LLC	tablet	default
+progesterone	rx	d7619751-47b4-47c9-b716-e2a704b350c8	20260916	PROGESTERONE	REMEDYREPACK INC.	capsule	default
+progesterone	otc	37cf297c-6bf3-bd82-e063-6294a90a3272	20250601	PROGEST-OIL-1OZ-SB	Shyne Brands/BIOLabs PRO	patch	default
+promethazine	rx	9e4e57fa-4ce3-4b7b-be5a-381801ed0386	20261028	PROMETHAZINE HYDROCHLORIDE	REMEDYREPACK INC.	tablet	default
+propranolol	rx	1c275a7b-2e85-4990-b3ad-6c675d6c2d7b	20261111	PROPRANOLOL HYDROCHLORIDE	Bryant Ranch Prepack	tablet	default
+propranolol	rx	5dbeb127-ed90-cc0b-e063-6394a90a03e1	20261013	PROPRANOLOL HYDROCHLORIDE	Aphena Pharma Solutions - Tennessee, LLC	capsule er	alt
+propylthiouracil	rx	d819e532-09ac-434a-84a6-636c4204c7aa	20260827	PROPYLTHIOURACIL	American Health Packaging	tablet	default
+pseudoephedrine	otc	658b0fe8-d564-4f79-bbb2-939c518651b7	20261009	PSEUDOEPHEDRINE HYDROCHLORIDE	Major Pharmaceuticals	tablet,capsule	default
+quetiapine	rx	e6e25ef9-2671-489e-8eca-58bedb4f59ab	20261201	QUETIAPINE FUMARATE	NorthStar Rx LLC	tablet,capsule	default
+quinapril	rx	a62d0ed3-8fcc-45fb-9246-b57b08a11f60	20240530	QUINAPRIL HYDROCHLORIDE	Bryant Ranch Prepack	tablet	default
+rabeprazole	rx	63e0b7ca-6b2d-42a9-b9d4-4523b8a20425	20261013	RABEPRAZOLE SODIUM	REMEDYREPACK INC.	tablet	default
+raloxifene	rx	e2967d3c-238c-40cf-b3d8-89482a502928	20261123	RALOXIFENE HYDROCHLORIDE	Major Pharmaceuticals	tablet	default
+ramipril	rx	245d3580-77c6-4c0f-b324-c8514b792c59	20261111	RAMIPRIL	Bryant Ranch Prepack	capsule	default
+ranitidine	rx	fcf27c99-8bd4-41fb-bff8-38fed9de76d9	20260924	RANITIDINE	Atland Pharmaceuticals, LLC	tablet	default
+ranitidine	otc	12a38e29-130c-6d41-1753-acccb0b41efe	20250523	RANITIDINE	Dr. Reddy's Laboratories Limited	tablet	default
+rifampin	rx	b389b1a3-672f-47e3-916c-4a9c044b211b	20241010	RIFAMPIN	ANI Pharmaceuticals, Inc.	capsule	default
+risedronate	rx	dddcd321-4d2e-4643-bf3c-7b752b33ba39	20260330	RISEDRONATE SODIUM	Teva Pharmaceuticals USA, Inc.	tablet	default
+risperidone	rx	be388943-fe0c-4c82-ac8e-3df9f77b2891	20261120	RISPERIDONE	PD-Rx Pharmaceuticals, Inc.	tablet,capsule	default
+risperidone	rx	c4582bdf-5eda-438c-98b4-0517500501e8	20261127	RISPERIDONE	Aurobindo Pharma Limited	liquid	alt
+rivaroxaban	rx	e98f6d83-5172-97a1-ee41-5d7d1d8ba2fd	20261021	RIVAROXABAN	Apotex Corp.	tablet	default
+rizatriptan	rx	07e66554-bc85-4853-9f40-1249617630a9	20261130	RIZATRIPTAN BENZOATE	Ascend Laboratories, LLC	tablet,capsule	default
+ropinirole	rx	6d1a0f9f-5fa0-43fa-83b9-0d18a129fd0c	20260902	ROPINIROLE	Alembic Pharmaceuticals Inc.	tablet	default
+rosuvastatin	rx	e4f6f29b-9d44-4389-9aa8-01000f94775e	20261201	ROSUVASTATIN	Bryant Ranch Prepack	tablet	default
+sacubitril / valsartan	rx	d2edb4e8-bb34-4ff2-8504-43a8691dac3f	20261201	SACUBITRIL AND VALSARTAN	A-S Medication Solutions	tablet	default
+salicylic acid	rx	41eaa88c-a980-ea4f-e063-6294a90a411a	20260924	SALICYLIC ACID	PureTek Corporation	topical	default
+salicylic acid	otc	5fd43a0b-91d9-5b80-e063-6394a90a4d35	20261109	SALICYLIC ACID	FlexiGo Inc	topical	default
+salicylic acid	otc	6103dd50-8d7d-9b80-e063-6394a90a4df5	20261124	WART REMOVER	Guangzhou Intently Skin Source Cosmetics Co., Ltd.	patch	alt
+salmeterol	rx	12d9728e-6b5c-4aee-bfb0-745e542ed2e4	20221010	SALMETEROL XINAFOATE	GlaxoSmithKline LLC	inhaler	default
+scopolamine	rx	804f580a-a6b9-4dca-b480-be3576682aa9	20261014	SCOPOLAMINE	A-S Medication Solutions	patch	default
+semaglutide	rx	42bdd912-2393-44c4-b7e0-47672ca28991	20260730	SEMAGLUTIDE	A-S Medication Solutions	pen	default
+sertraline	rx	dc97a895-8c2f-4891-85f3-7f45e2396140	20261111	SERTRALINE HYDROCHLORIDE	QPharma, Inc.	tablet	default
+sertraline	rx	a6d0f35c-f4f4-456d-b8d9-d56297261ad6	20261030	SERTRALINE HYDROCHLORIDE	Umedica Laboratories USA Inc.	capsule	alt
+sildenafil	rx	5fa4920c-ec29-b879-e063-6294a90adcad	20261106	SILDENAFIL	NuCare Pharmaceuticals, Inc.	tablet	default
+simvastatin	rx	c85d6d02-6cf6-4995-a590-cfca302ea0c9	20261103	SIMVASTATIN	Bryant Ranch Prepack	tablet,capsule	default
+sitagliptin	rx	683de3e1-5d39-4dbd-a9e0-e84943dd9ed3	20261125	SITAGLIPTIN	Zydus Pharmaceuticals (USA) Inc.	tablet	default
+sodium bicarbonate	rx	5ae65432-04a1-4b6b-8536-2535064fc782	20261015	SODIUM BICARBONATE	Sun Pharmaceutical Industries, Inc.	injection	default
+sodium bicarbonate	otc	ebf340c9-0b6d-13d2-e053-2995a90ae338	20260924	SODIUM BICARBONATE	Major Pharmaceuticals	tablet	default
+sodium bicarbonate	otc	2a373589-aec3-b294-e063-6394a90a39f1	20250108	CARING MILL BUG BITE RELIEF WIPES	Shenzhen Shierjie Biological Engineering Co., LTD	topical	alt
+sodium fluoride	rx	56efb346-c715-463d-9260-f7fcfbd2b70f	20260908	SODIUM FLUORIDE	Westminster Pharmaceuticals, LLC	other	default
+sodium fluoride	rx	1822c957-0bd6-4e86-a030-80e6e428063a	20260908	SODIUM FLUORIDE	Westminster Pharmaceuticals, LLC	topical	alt
+sodium fluoride	otc	354c1eda-ec5b-a8c7-e063-6294a90a871d	20261019	BUBBLE GUM FLAVOR TOOTHPASTE FOR KIDS 25G 50G	WORLD DENTISTS ASSOCIATION AMERICA LIMITED	other	default
+sodium fluoride	otc	4a0edab5-ae36-91b5-e063-6294a90aa685	20260821	POP ON TOOTHPASTE.	POPONSMILES,LLC	topical	alt
+solifenacin	rx	fbd6e753-1ed2-418a-8667-c674b215eabb	20260922	SOLIFENACIN SUCCINATE	Macleods Pharmaceuticals Limited	tablet	default
+spironolactone	rx	4239da9e-dd0c-9af0-e063-6394a90a3cbb	20261201	SPIRONOLACTONE	NuCare Pharmaceuticals,Inc.	tablet	default
+sucralfate	rx	536b8c00-13ab-4397-a754-63a1c92bf883	20260902	SUCRALFATE	Preferred Pharmaceuticals Inc.	tablet	default
+sucralfate	rx	92c8672a-c6b8-4ec8-a815-c30bdd960ac7	20261028	SUCRALFATE	Cardinal Health 107, LLC	liquid	alt
+sulfamethoxazole / trimethoprim	rx	d60c218c-6529-4944-af0b-a9dc720f32e9	20260902	SULFAMETHOXAZOLE AND TRIMETHOPRIM	Preferred Pharmaceuticals Inc.	tablet	default
+sulfamethoxazole / trimethoprim	rx	c6171b62-835c-465e-905e-97f70438186e	20260902	SULFAMETHOXAZOLE AND TRIMETHOPRIM	Preferred Pharmaceuticals Inc.	liquid	alt
+sumatriptan	rx	1bf70380-8272-4c0d-8841-d39ef2772351	20261110	SUMATRIPTAN SUCCINATE	Golden State Medical Supply, Inc.	tablet	default
+sumatriptan	rx	f235152e-dd8d-4679-9d9f-404fe5ff4fba	20261116	SUMATRIPTAN SUCCINATE	Sun Pharmaceutical Industries, Inc.	autoinjector	alt
+sumatriptan	rx	7328ab4f-2985-448d-8724-8f1b55693b41	20260415	SUMATRIPTAN	Bryant Ranch Prepack	nasal	alt
+tacrolimus	rx	34ec4989-6933-4237-ae1e-50a0cb90a2fe	20261130	TACROLIMUS	Golden State Medical Supply, Inc.	capsule	default
+tacrolimus	rx	c2d2e3a1-f346-4245-b445-6dd44e371180	20260415	TACROLIMUS	Glenmark Pharmaceuticals Inc., USA	topical	alt
+tadalafil	rx	415bd983-86f3-4f38-917a-9805024f31cb	20261116	TADALAFIL	REMEDYREPACK INC.	tablet	default
+tamoxifen	rx	8c0eb763-420a-4106-ba56-526b53a7f72b	20260319	TAMOXIFEN CITRATE	Bryant Ranch Prepack	tablet	default
+tamsulosin	rx	8cb27f78-2d5d-4640-b7b5-ed06973c8133	20261125	TAMSULOSIN HYDROCHLORIDE	Aurobindo Pharma Limited	capsule	default
+tapentadol	rx	5b769a76-5ca5-b2e9-e063-6394a90a1b1b	20260914	TAPENTADOL HYDROCHLORIDE	AvKARE	tablet	default
+telmisartan	rx	56a72ddf-c2a2-45ce-91b1-1fcfbff52c10	20261102	TELMISARTAN	PD-Rx Pharmaceuticals, Inc.	tablet	default
+temazepam	rx	0e752dda-f00f-4123-b59f-aa911b897a5a	20261110	TEMAZEPAM	Bryant Ranch Prepack	capsule	default
+terazosin	rx	5a95be60-b242-9183-e063-6394a90a89e6	20261125	TERAZOSIN HYDROCHLORIDE	Amerisyn LLC	capsule	default
+terbinafine	rx	2df111dc-ecac-4161-9e22-38436eb37c1f	20261112	TERBINAFINE HYDROCHLORIDE	PD-Rx Pharmaceuticals, Inc.	tablet	default
+terbinafine	otc	a2665bd2-358d-41a0-81b9-18f40a9fe198	20261026	TERBINAFINE HYDROCHLORIDE	Sportpharm LLC	topical	default
+testosterone	rx	6909596e-4bf7-4e11-8029-b89740a30aec	20261110	TESTOSTERONE CYPIONATE	Hospira, Inc.	injection	default
+testosterone	rx	7d655d6d-01da-488c-bd4e-c7fbe0ace38c	20261202	TESTOSTERONE GEL, 1%	Encube Ethicals, Inc.	patch	alt
+testosterone	rx	ca5d4865-356b-45e7-b603-fe299e450abc	20260706	TESTOSTERONE	Encube Ethicals, Inc.	topical	alt
+ticagrelor	rx	3225098b-3138-4aec-a866-de94c3006e8e	20261113	TICAGRELOR	Ascend Laboratories, LLC	tablet	default
+timolol	rx	b686bbad-1ef7-4b94-a316-4d182a40b89a	20241104	TIMOLOL MALEATE	Bausch & Lomb Americas Inc.	eye	default
+tiotropium	rx	496b38ee-45b6-4bb2-a35e-9023c3b73719	20261031	TIOTROPIUM BROMIDE	Lupin Pharmaceuticals, Inc.	inhaler,capsule	default
+tirzepatide	rx	78aad975-4971-49fa-b4b0-6aa39f76d2e7	20260729	TIRZEPATIDE	A-S Medication Solutions	pen	default
+tizanidine	rx	cfd52c0c-a7c2-e23d-e053-2a95a90abbd1	20261124	TIZANIDINE	St. Mary's Medical Park Pharmacy	tablet	default
+tizanidine	rx	24d1e408-3184-4270-a35e-2151cf81c8e4	20261130	TIZANIDINE HYDROCHLORIDE	SOLA Pharmaceuticals, LLC	capsule,tablet	alt
+tobramycin	rx	417623f1-ed48-41f5-a4b4-6f2e4a23891e	20260715	TOBRAMYCIN	Preferred Pharmaceuticals Inc.	eye	default
+tobramycin	rx	b5b51665-c427-42b9-bd6e-6e3c06f650e1	20261106	TOBRAMYCIN INHALATION	Prasco, LLC	nebuliser	alt
+tolterodine	rx	8cd23ff7-71ba-4391-95bd-a3a7f347713d	20260928	TOLTERODINE	American Health Packaging	capsule,tablet er	default
+topiramate	rx	6fb00bd8-c49e-46ef-9d6b-1b602e1d11d8	20261124	TOPIRAMATE	Major Pharmaceuticals	tablet,capsule	default
+torsemide	rx	e065c768-160e-42f5-a805-83ff849c759e	20261116	TORSEMIDE	REMEDYREPACK INC.	tablet,capsule	default
+tramadol	rx	f6f6069b-cc75-4b87-afa5-b83001b543e0	20261125	TRAMADOL HYDROCHLORIDE	American Health Packaging	tablet	default
+trazodone	rx	525bca86-54a1-4ae3-bce5-9082e41e513a	20261124	TRAZODONE HYDROCHLORIDE	REMEDYREPACK INC.	tablet	default
+tretinoin	rx	06ebaf8e-3648-493e-9b6a-9adef67bc65f	20261027	TRETINOIN	A-S Medication Solutions	topical	default
+triamcinolone	rx	8c380328-127b-4ca6-bf56-ef461e704471	20261126	TRIAMCINOLONE ACETONIDE	Glenmark Pharmaceuticals Inc., USA	topical	default
+triamcinolone	rx	2267978c-72ad-9229-e063-6394a90a09d0	20260605	TRIAMCINOLONE ACETONIDE	Harrow Eye, LLC	eye	alt
+triamcinolone	otc	dbb50da9-7db2-44a3-8471-a57cf0a15cfa	20261130	TRIAMCINOLONE ACETONIDE	Amazon.com Services LLC	nasal	default
+triamterene	rx	a09c2212-1dd5-4fbe-ad09-2a57aeabcaea	20230703	TRIAMTERENE	Prasco Laboratories	capsule	default
+trimethoprim	rx	5eb9dc80-229b-3581-e063-6394a90aa244	20261117	TRIMETHOPRIM	Bionpharma Inc.	tablet	default
+valacyclovir	rx	1ac7a13e-3f30-e140-e063-6394a90aa09d	20261123	VALACYCLOVIR	NuCare Pharmaceuticals,Inc.	tablet,capsule	default
+valproate	rx	adb813c0-661e-4cf3-abe0-c102dd29cf76	20261201	DIVALPROEX SODIUM	REMEDYREPACK INC.	tablet	default
+valproate	rx	453444b6-1f50-49de-ab3c-1e429c83bffa	20261123	VALPROIC ACID	ATLANTIC BIOLOGICALS CORP.	capsule	alt
+valsartan	rx	7d15c40a-4b01-4b80-ac75-784017545066	20261115	VALSARTAN	Torrent Pharmaceuticals Limited	tablet	default
+valsartan	rx	170427e5-c74c-c7fc-e063-6294a90a6860	20260923	VALSARTAN	Direct_Rx	capsule,tablet	alt
+varenicline	rx	38be1217-cd55-416a-bf4b-6ede6bfd3727	20261116	VARENICLINE TARTRATE	American Health Packaging	tablet,capsule	default
+venlafaxine	rx	d962f5af-7642-4c6e-b7be-3e089fe48873	20261125	VENLAFAXINE HYDROCHLORIDE	Major Pharmaceuticals	capsule er	default
+venlafaxine	rx	38431a76-6185-4c17-994f-8278b6cd7510	20260918	VENLAFAXINE HYDROCHLORIDE, EXTENDED RELEASE	Edenbridge Pharmaceuticals LLC.	tablet er	alt
+verapamil	rx	5467dad4-f3ba-4036-b5f4-4d2d4d5abc34	20261001	VERAPAMIL HYDROCHLORIDE	A-S Medication Solutions	tablet	default
+vortioxetine	rx	bd0107e5-1cb9-4b40-a6af-fa65fcbe6b4e	20260423	VORTIOXETINE	REMEDYREPACK INC.	tablet	default
+warfarin	rx	6b227c9e-02e9-4ec9-8b11-3ab6fe5093e5	20261109	WARFARIN SODIUM	REMEDYREPACK INC.	tablet,capsule	default
+ziprasidone	rx	22329423-73e9-4617-949b-93a949e86183	20260923	ZIPRASIDONE	REMEDYREPACK INC.	capsule	default
+zolpidem	rx	a9ac3d4e-f502-41e3-95c0-0d334584566d	20261105	ZOLPIDEM TARTRATE	Preferred Pharmaceuticals, Inc.	tablet,capsule	default
+zonisamide	rx	64bd9d6f-8cc0-4151-a78d-9f1437b36875	20261027	ZONISAMIDE	Bryant Ranch Prepack	capsule	default

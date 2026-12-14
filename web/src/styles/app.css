@@ -1,0 +1,597 @@
+/* The window: sidebar, main column, boot screen, toasts, print. */
+
+.frame {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  height: 100vh;
+  overflow: hidden;
+}
+
+@media (max-width: 1060px) {
+  .frame {
+    grid-template-columns: 204px minmax(0, 1fr);
+  }
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+  background: var(--forest);
+  color: var(--on-forest);
+  text-decoration: none;
+}
+.skip:focus {
+  top: 36px;
+}
+
+/* ---------------------------------------------------------------- sidebar */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 12px 16px;
+  background: var(--oat);
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* The native window draws its traffic lights here; keep it clear. */
+.sidebar-top {
+  height: 40px;
+  flex: none;
+}
+
+/* In the Mac app the traffic lights sit over the sidebar and the top 28 px is a drag strip. */
+:root[data-shell="macos"]:not([data-fullscreen="true"]) .sidebar-top {
+  height: 48px;
+}
+
+.wordmark {
+  display: inline-block;
+  margin: 4px 10px 22px;
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "WONK" 0, "opsz" 72;
+  font-size: 30px;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--forest);
+  text-decoration: none;
+}
+
+.wordmark-dot {
+  color: var(--clay);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-item,
+.sidebar-add {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 450;
+  transition: background var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+
+.nav-item svg,
+.sidebar-add svg {
+  color: var(--ink-quiet);
+  flex: none;
+}
+
+.nav-item:not(.on):hover {
+  background: color-mix(in srgb, var(--surface) 40%, transparent);
+}
+
+/* The current section must be unmistakable even if transitions are frozen (a hidden window
+   in WebKit), so it does not depend on the hover transition: a solid fill and a forest bar. */
+.nav-item.on,
+.nav-item.on:hover {
+  position: relative;
+  background: light-dark(var(--surface), var(--sage));
+  color: var(--forest);
+  font-weight: 600;
+  box-shadow: var(--shadow-1);
+  transition: none;
+}
+
+.nav-item.on::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--forest);
+}
+
+.nav-item.on svg {
+  color: var(--forest);
+}
+
+.nav-kbd {
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--ink-quiet);
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+.nav-item:hover .nav-kbd,
+.sidebar-add:hover .nav-kbd {
+  opacity: 1;
+}
+
+.sidebar-spacer {
+  flex: 1;
+  min-height: 16px;
+}
+
+.sidebar-add {
+  margin-bottom: 4px;
+  background: var(--forest);
+  color: var(--on-forest);
+  font-weight: 560;
+}
+
+.sidebar-add svg,
+.sidebar-add .nav-kbd {
+  color: var(--on-forest);
+}
+
+.sidebar-add:hover {
+  background: var(--forest-hover);
+}
+
+.sidebar-add.on {
+  box-shadow: 0 0 0 2px var(--oat), 0 0 0 4px var(--forest);
+}
+
+.privacy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 12px 10px 0;
+  font-size: 12px;
+  color: var(--ink-quiet);
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+
+.privacy-badge:hover {
+  color: var(--forest);
+}
+
+.sidebar-download {
+  display: block;
+  margin: 0 4px 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 12.5px;
+}
+
+.sidebar-download-text {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink-quiet);
+}
+
+.sidebar-download-bar {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.sidebar-download-bar span {
+  display: block;
+  height: 100%;
+  background: var(--forest);
+  border-radius: 2px;
+  transition: width 600ms var(--ease-out);
+}
+
+.sidebar-extras {
+  margin: 0 4px 10px;
+  padding: 12px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.sidebar-extras-title {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sidebar-extras-line {
+  margin: 0 0 4px;
+  color: var(--ink-quiet);
+}
+
+.sidebar-extras-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* ---------------------------------------------------------------- main */
+
+.main {
+  position: relative;
+  overflow-y: auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  scroll-padding-top: 40px;
+}
+
+.main-top {
+  height: 28px;
+  flex: none;
+}
+
+.screen {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.disclaimer {
+  padding: 24px 48px 28px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.main:has(.ask) {
+  overflow: hidden;
+}
+.main:has(.ask) .disclaimer {
+  display: none;
+}
+
+.page {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 48px 24px;
+}
+
+@media (max-width: 1060px) {
+  .page {
+    padding: 16px 32px 24px;
+  }
+}
+
+/* Keep quick local loads quiet. Announce slower transitions to screen readers. */
+.screen-loading {
+  margin: auto;
+  padding: 24px;
+  color: var(--ink-soft);
+  animation: loading-hint 0s 300ms backwards;
+}
+
+@keyframes loading-hint {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------------------------------------------------------------- boot */
+
+.boot {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 40px;
+  text-align: center;
+}
+
+.boot-mark {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 100, "WONK" 0, "opsz" 144;
+  font-size: 56px;
+  font-weight: 540;
+  letter-spacing: -0.02em;
+  color: var(--forest);
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.boot-error .boot-mark {
+  animation: none;
+}
+
+.boot p {
+  max-width: 380px;
+  color: var(--ink-soft);
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------- toasts */
+
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* A notification from the previous screen must not cover a dialog action. */
+  z-index: 45;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 280px;
+  max-width: 520px;
+  padding: 10px 10px 10px 18px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--ivory);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+  font-size: 14px;
+  animation: toast-in var(--motion) var(--ease-out);
+}
+
+.toast > span {
+  flex: 1;
+}
+
+.toast button {
+  border: 0;
+  background: transparent;
+  color: var(--ivory);
+  font-weight: 600;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+.toast button:hover {
+  background: color-mix(in srgb, var(--ivory) 14%, transparent);
+}
+
+.toast .toast-close {
+  opacity: 0.7;
+  display: inline-flex;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------------------------------------------------------------- print: only the brief */
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    height: auto;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-brief,
+  .print-brief * {
+    visibility: visible;
+  }
+  .print-brief {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .frame,
+  .main {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+}
+
+/* "+ Add a record" opens a small menu above it */
+.add-menu {
+  position: relative;
+}
+
+button.sidebar-add {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 560;
+  text-align: left;
+  cursor: pointer;
+}
+
+.add-menu-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  animation: pop var(--motion-fast) var(--ease-out);
+}
+
+.add-menu-list [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
+}
+
+.add-menu-list [role="menuitem"] svg {
+  color: var(--forest);
+}
+
+.add-menu-list [role="menuitem"]:hover,
+.add-menu-list [role="menuitem"]:focus-visible {
+  background: color-mix(in srgb, var(--sage) 70%, transparent);
+  outline: none;
+}
+
+.add-menu-sep {
+  margin: 6px 10px 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* A background tab must verify access before revealing a previous frame. */
+:root[data-protect="true"] body, :root[data-protect="true"] body * {
+  visibility: hidden !important;
+}
+:root[data-protect="true"] .profile-retry,
+:root[data-protect="true"] .profile-retry * { visibility: visible !important; }
+.profile-retry {
+  width: min(420px, 90vw);
+  margin: 16vh auto;
+  display: grid;
+  gap: 16px;
+}
+.profile-close {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  text-align: left;
+  padding: 10px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 0;
+  border-radius: 8px;
+  color: var(--forest);
+  background: var(--sage);
+}
+.profile-close:hover { background: var(--surface); }
+
+/* The tour keeps the boundary between the two vaults visible throughout. */
+:where(.sample-notice button, .sample-stops button) { background: transparent; border: 0; padding: 0; }
+.sample-notice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  padding: 9px clamp(16px, 4vw, 48px);
+  font-size: 14px;
+  color: var(--discuss-ink);
+  background: var(--discuss-wash);
+}
+.sample-notice a, .sample-notice button {
+  font-weight: 620;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sample-notice button { margin-left: auto; }
+.sample-notice a:hover, .sample-notice button:hover { text-decoration: underline; }
+.main:has(.sample-notice) { scroll-padding-top: 92px; }
+.sample-notice + .screen:has(.ask) { flex: 1; min-height: 0; }
+.sample-notice + .screen .ask { height: 100%; }
+.sample.page {
+  max-width: 818px;
+  padding-block: clamp(30px, 7vh, 76px);
+}
+.sample h1 { margin-top: 6px; font-size: clamp(34px, 4.2vw, 52px); }
+.sample-intro { margin-top: 14px; font-size: 18px; max-width: 52ch; color: var(--ink-soft); }
+.sample-stops { margin-block: 30px; border-top: 1px solid var(--line); }
+.sample-stops > * {
+  width: 100%;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
+  gap: 20px;
+  text-align: left;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  padding: 21px 10px;
+}
+.sample-stops > *:hover { background: var(--oat); }
+.sample-stops svg { color: var(--forest); justify-self: center; }
+.sample-stops strong { font-size: 18px; font-weight: 620; }
+.sample-stops strong + span { font-size: 15px; display: block; margin-top: 3px; color: var(--ink-soft); }
+.sample-foot p { font-size: 14px; margin-top: 16px; max-width: 64ch; }
+@media screen and (max-width: 630px) {
+  .sample-notice span { order: 3; flex-basis: 100%; font-size: 13px; }
+  .sample-stops > * { gap: 12px; padding: 18px 0; }
+  .sample-intro, .sample-stops strong { font-size: 16px; }
+}
+@media print {
+  .sample-notice button { display: none; }
+}

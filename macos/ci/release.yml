@@ -1,0 +1,74 @@
+# Haven release: builds the web interface and the Mac app, attaches both to a GitHub release.
+# Belongs at .github/workflows/release.yml (kept here by the shell builder; the lead places it).
+# Runs on a version tag (v0.1.0) or by hand. The app is ad-hoc signed, not notarised: people
+# open it the first time with right-click > Open, or use the one-line installer, which builds
+# it locally.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # macOS 26 image: haven-docread uses Vision's RecognizeDocumentsRequest from the macOS 26
+    # SDK. (build.sh still builds the app on an older SDK, without the helper.)
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Web interface
+        run: |
+          cd web
+          pnpm install --frozen-lockfile
+          pnpm build
+          git diff --stat -- ../server/haven/webdist || true
+
+      - name: Server tests
+        run: cd server && uv sync --all-extras && uv run --all-extras pytest -q
+
+      - name: Shell unit tests
+        run: macos/tests/run-tests.sh
+
+      - name: Mac app
+        run: |
+          mkdir -p dist
+          app="$(macos/build.sh --out dist | tail -1)"
+          codesign --verify --strict --deep "$app"
+          test -x "$app/Contents/Helpers/haven-docread" || { echo "haven-docread missing from the app"; exit 1; }
+          "$app/Contents/Helpers/haven-docread" fixtures/generated/images/phone_photo_lab_report.jpg | head -c 120; echo
+          ditto -c -k --keepParent "$app" dist/Haven-macOS.zip
+          fallback="$(macos/make-fallback-app.sh --out dist/fallback | tail -1)"
+          ditto -c -k --keepParent "$fallback" dist/Haven-macOS-browser.zip
+          (cd server/haven && zip -qr ../../dist/haven-webdist.zip webdist)
+          shasum -a 256 dist/*.zip > dist/SHA256SUMS.txt
+          cat dist/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haven-macos
+          path: dist/*.zip
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --title "Haven $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS.txt --clobber

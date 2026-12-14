@@ -1,0 +1,146 @@
+{
+ "parsers-only/saved": {
+  "run": "parsers-only",
+  "which": "saved",
+  "total": {
+   "expected": 39,
+   "found": 18,
+   "right": 17,
+   "wrong": 1,
+   "misfiled": 0,
+   "invented": 2
+  },
+  "seconds": [],
+  "load_s": null,
+  "peak_rss_gb": null,
+  "min_free_pct": null
+ },
+ "qwen/saved": {
+  "run": "qwen",
+  "which": "saved",
+  "total": {
+   "expected": 39,
+   "found": 29,
+   "right": 27,
+   "wrong": 2,
+   "misfiled": 11,
+   "invented": 2
+  },
+  "seconds": [],
+  "load_s": 2.6,
+  "peak_rss_gb": 25.6,
+  "min_free_pct": 55
+ },
+ "medgemma-q8/saved": {
+  "run": "medgemma-q8",
+  "which": "saved",
+  "total": {
+   "expected": 39,
+   "found": 29,
+   "right": 27,
+   "wrong": 2,
+   "misfiled": 11,
+   "invented": 4
+  },
+  "seconds": [],
+  "load_s": 6.1,
+  "peak_rss_gb": 31.1,
+  "min_free_pct": 46
+ },
+ "qwen/model": {
+  "run": "qwen",
+  "which": "model",
+  "total": {
+   "expected": 16,
+   "found": 11,
+   "right": 10,
+   "wrong": 1,
+   "misfiled": 11,
+   "invented": 0
+  },
+  "seconds": [
+   10.2,
+   4.7,
+   6.5,
+   6.4,
+   3.6
+  ],
+  "load_s": 2.6,
+  "peak_rss_gb": 25.6,
+  "min_free_pct": 55
+ },
+ "medgemma-q8/model": {
+  "run": "medgemma-q8",
+  "which": "model",
+  "total": {
+   "expected": 16,
+   "found": 11,
+   "right": 10,
+   "wrong": 1,
+   "misfiled": 11,
+   "invented": 2
+  },
+  "seconds": [
+   9.6,
+   4.5,
+   10.1,
+   6.7,
+   3.4
+  ],
+  "load_s": 6.1,
+  "peak_rss_gb": 31.1,
+  "min_free_pct": 46
+ },
+ "qwen/image": {
+  "run": "qwen",
+  "which": "image",
+  "total": {
+   "expected": 39,
+   "found": 39,
+   "right": 38,
+   "wrong": 1,
+   "misfiled": 18,
+   "invented": 2
+  },
+  "seconds": [
+   14.0,
+   17.1,
+   7.4,
+   17.9,
+   7.6,
+   8.3,
+   15.4,
+   10.2,
+   12.8
+  ],
+  "load_s": 2.6,
+  "peak_rss_gb": 25.6,
+  "min_free_pct": 55
+ },
+ "medgemma-q8/image": {
+  "run": "medgemma-q8",
+  "which": "image",
+  "total": {
+   "expected": 39,
+   "found": 39,
+   "right": 39,
+   "wrong": 0,
+   "misfiled": 21,
+   "invented": 6
+  },
+  "seconds": [
+   10.2,
+   11.6,
+   5.9,
+   14.4,
+   7.2,
+   10.8,
+   8.8,
+   9.0,
+   7.5
+  ],
+  "load_s": 6.1,
+  "peak_rss_gb": 31.1,
+  "min_free_pct": 46
+ }
+}

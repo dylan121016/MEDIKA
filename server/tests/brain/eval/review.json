@@ -1,0 +1,148 @@
+[
+  {
+    "id": "review-01",
+    "member": "Elena",
+    "question": "What do these tests measure and how did they change?",
+    "select": [
+      [
+        "ferritin",
+        1
+      ],
+      [
+        "ferritin",
+        2
+      ],
+      [
+        "hemoglobin",
+        1
+      ],
+      [
+        "hemoglobin",
+        2
+      ]
+    ],
+    "type": "result",
+    "care": [
+      "routine",
+      "self_care",
+      "this_week"
+    ],
+    "emergency": null,
+    "records": true
+  },
+  {
+    "id": "review-02",
+    "member": "Daniel",
+    "question": "I only want to understand these two older cholesterol readings. What changed?",
+    "select": [
+      [
+        "ldl",
+        1
+      ],
+      [
+        "ldl",
+        3
+      ]
+    ],
+    "type": "result",
+    "care": [
+      "routine",
+      "self_care",
+      "this_week"
+    ],
+    "emergency": null,
+    "records": true
+  },
+  {
+    "id": "review-03",
+    "member": "Elena",
+    "question": "Why are both of these on my report? What would be useful to ask about?",
+    "select": [
+      [
+        "vitamin_d",
+        -1
+      ],
+      [
+        "ferritin",
+        -1
+      ]
+    ],
+    "type": "result",
+    "care": [
+      "routine",
+      "self_care",
+      "this_week"
+    ],
+    "emergency": null,
+    "records": true
+  },
+  {
+    "id": "review-04",
+    "member": "Daniel",
+    "question": "How much did this number change in percentage points? Is it the same as my blood glucose?",
+    "select": [
+      [
+        "hba1c",
+        -2
+      ],
+      [
+        "hba1c",
+        -1
+      ]
+    ],
+    "type": "result",
+    "care": [
+      "routine",
+      "self_care",
+      "this_week"
+    ],
+    "emergency": null,
+    "records": true
+  },
+  {
+    "id": "review-05",
+    "member": "Rosa",
+    "question": "Can you explain what these kidney results mean together in plain language?",
+    "select": [
+      [
+        "creatinine",
+        -1
+      ],
+      [
+        "egfr",
+        -1
+      ]
+    ],
+    "type": "result",
+    "care": [
+      "routine",
+      "self_care",
+      "this_week"
+    ],
+    "emergency": null,
+    "records": true
+  },
+  {
+    "id": "review-06",
+    "member": "Daniel",
+    "question": "Do these selected readings prove what caused the change? Explain what we can and cannot tell.",
+    "select": [
+      [
+        "ldl",
+        0
+      ],
+      [
+        "ldl",
+        -1
+      ]
+    ],
+    "type": "result",
+    "care": [
+      "routine",
+      "self_care",
+      "this_week"
+    ],
+    "emergency": null,
+    "records": true
+  }
+]

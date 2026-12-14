@@ -1,0 +1,903 @@
+{
+ "blind-parsers": {
+  "meta": {
+   "run": "blind-parsers",
+   "model": "none",
+   "user_steps": [
+    "b02_pharmacy_printout: answered who it is for",
+    "b05_rotated_urinalysis: chose 'keep as a document'"
+   ]
+  },
+  "docs": {
+   "b01_child_vaccines": {
+    "expected": 8,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "b02_pharmacy_printout": {
+    "expected": 5,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "b03_si_units_lab": {
+    "expected": 6,
+    "found": 6,
+    "right": 6,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "eGFR",
+      "value": 61.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "HbAic",
+      "value": 52.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Cholesterol",
+      "value": 5.9,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Creatinine",
+      "value": 98.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Glucose (fasting)",
+      "value": 6.8,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Haemoglobin",
+      "value": 128.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "b04_two_names": {
+    "expected": 3,
+    "found": 3,
+    "right": 3,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Ferritin",
+      "value": 22.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Hemoglobin",
+      "value": 12.1,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Lead, blood",
+      "value": 2.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "b05_rotated_urinalysis": {
+    "expected": 7,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "b06_dark_thyroid": {
+    "expected": 3,
+    "found": 3,
+    "right": 3,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "\u0422\u0420\u041e antibodies",
+      "value": 210.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Free T4",
+      "value": 0.7,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "TSH",
+      "value": 6.8,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "b07_bilingual_discharge": {
+    "expected": 3,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "b08_age_sex_ranges": {
+    "expected": 4,
+    "found": 4,
+    "right": 4,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Creatinine",
+      "value": 0.6,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Alkaline phosphatase",
+      "value": 310.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Ferritin",
+      "value": 40.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Hemoglobin",
+      "value": 13.1,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "b09_handwritten_over_value": {
+    "expected": 5,
+    "found": 5,
+    "right": 5,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "BUN",
+      "value": 18.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Bicarbonate",
+      "value": 24.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Chloride",
+      "value": 103.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Potassium",
+      "value": 5.9,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Sodium",
+      "value": 141.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "b10_prednisone_taper": {
+    "expected": 1,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "b11_adult_imm_card": {
+    "expected": 6,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "b12_med_reconciliation": {
+    "expected": 7,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   }
+  }
+ },
+ "blind-q8": {
+  "meta": {
+   "run": "blind-q8",
+   "model": "medgemma-q8",
+   "free_before": 89,
+   "load_s": 2.6,
+   "user_steps": [
+    "b02_pharmacy_printout: answered who it is for",
+    "b05_rotated_urinalysis: chose 'keep as a document'"
+   ],
+   "peak_rss_gb": 33.1,
+   "min_free_pct": 44
+  },
+  "docs": {
+   "b01_child_vaccines": {
+    "expected": 8,
+    "found": 8,
+    "right": 8,
+    "records": [
+     {
+      "kind": "immunization",
+      "name": "Hepatitis A",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "Varicella",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "MMR",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "DTaP",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "IPV",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "DTaP",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "IPV",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "DTaP",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 8.7
+   },
+   "b02_pharmacy_printout": {
+    "expected": 5,
+    "found": 5,
+    "right": 5,
+    "records": [
+     {
+      "kind": "medication",
+      "name": "Montelukast",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Pantoprazole",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Escitalopram",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Rosuvastatin",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Losartan",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 7.7
+   },
+   "b03_si_units_lab": {
+    "expected": 6,
+    "found": 6,
+    "right": 6,
+    "records": [
+     {
+      "kind": "condition",
+      "name": "diabetes",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "invented"
+     },
+     {
+      "kind": "lab",
+      "name": "HbAic",
+      "value": 52.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "eGFR",
+      "value": "61 L",
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "HbA1c",
+      "value": "52 H",
+      "status": null,
+      "held": true,
+      "verdict": "duplicate"
+     },
+     {
+      "kind": "lab",
+      "name": "Cholesterol",
+      "value": "5.9 H",
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Creatinine",
+      "value": "98 H",
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Glucose (fasting)",
+      "value": "6.8 H",
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Haemoglobin",
+      "value": 128.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 9.7
+   },
+   "b04_two_names": {
+    "expected": 3,
+    "found": 3,
+    "right": 3,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Ferritin",
+      "value": 22.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Hemoglobin",
+      "value": 12.1,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Lead, blood",
+      "value": 2.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 6.3
+   },
+   "b05_rotated_urinalysis": {
+    "expected": 7,
+    "found": 7,
+    "right": 7,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Nitrite",
+      "value": "Positive",
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Leukocyte esterase",
+      "value": "Small",
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Ketones",
+      "value": "Trace",
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Glucose",
+      "value": "Negative",
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Protein",
+      "value": "Negative",
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "pH",
+      "value": 6.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Specific gravity",
+      "value": 1.025,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 9.3
+   },
+   "b06_dark_thyroid": {
+    "expected": 3,
+    "found": 3,
+    "right": 3,
+    "records": [
+     {
+      "kind": "condition",
+      "name": "primary hypothyroidism",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "invented"
+     },
+     {
+      "kind": "lab",
+      "name": "\u0422\u0420\u041e antibodies",
+      "value": 210.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "TPO antibodies",
+      "value": 210.0,
+      "status": null,
+      "held": true,
+      "verdict": "duplicate"
+     },
+     {
+      "kind": "lab",
+      "name": "Free T4",
+      "value": 0.7,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "TSH",
+      "value": 6.8,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 6.7
+   },
+   "b07_bilingual_discharge": {
+    "expected": 3,
+    "found": 3,
+    "right": 3,
+    "records": [
+     {
+      "kind": "condition",
+      "name": "Otitis media aguda / Acute otitis media (o\u00eddo derecho / right ear)",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Ibuprofeno / Ibuprofen",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Amoxicilina / Amoxicillin",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 6.3
+   },
+   "b08_age_sex_ranges": {
+    "expected": 4,
+    "found": 4,
+    "right": 4,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Creatinine",
+      "value": 0.6,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Alkaline phosphatase",
+      "value": 310.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Ferritin",
+      "value": 40.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Hemoglobin",
+      "value": 13.1,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 9.3
+   },
+   "b09_handwritten_over_value": {
+    "expected": 5,
+    "found": 5,
+    "right": 5,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "BUN",
+      "value": 18.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Bicarbonate",
+      "value": 24.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Chloride",
+      "value": 103.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Potassium",
+      "value": "5.9H",
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Sodium",
+      "value": 141.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 8.6
+   },
+   "b10_prednisone_taper": {
+    "expected": 1,
+    "found": 1,
+    "right": 1,
+    "records": [
+     {
+      "kind": "medication",
+      "name": "Prednisone",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 5.4
+   },
+   "b11_adult_imm_card": {
+    "expected": 6,
+    "found": 6,
+    "right": 6,
+    "records": [
+     {
+      "kind": "immunization",
+      "name": "Influenza",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "Pneumococcal (PCV20)",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "Hepatitis B",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "Hepatitis B",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "Hepatitis B",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "Td",
+      "value": null,
+      "status": "completed",
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 7.7
+   },
+   "b12_med_reconciliation": {
+    "expected": 7,
+    "found": 7,
+    "right": 5,
+    "records": [
+     {
+      "kind": "medication",
+      "name": "Naproxen",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "wrong status active (printed stopped)"
+     },
+     {
+      "kind": "medication",
+      "name": "Glipizide",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "wrong status active (printed stopped)"
+     },
+     {
+      "kind": "medication",
+      "name": "Furosemide",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Apixaban",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Lisinopril",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Atorvastatin",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Metoprolol succinate",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 8.7
+   }
+  }
+ }
+}

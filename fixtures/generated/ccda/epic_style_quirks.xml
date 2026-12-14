@@ -1,0 +1,87 @@
+<ClinicalDocument xmlns="urn:hl7-org:v3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <realmCode code="US" />
+  <typeId extension="POCD_HD000040" root="2.16.840.1.113883.1.3" />
+  <templateId root="1.2.840.114350.1.72.1.51693" />
+  <templateId root="2.16.840.1.113883.10.20.22.1.2" />
+  <id root="1.2.840.114350.1.13.0.0.0" extension="SYNTHETIC-0001" />
+  <code code="34133-9" codeSystem="2.16.840.1.113883.6.1" displayName="Summarization of Episode Note" />
+  <title>Patient Health Summary</title>
+  <effectiveTime value="20261103101500-0500" />
+  <recordTarget><patientRole><id root="1.2.840.114350" extension="SYN123" />
+    <patient><name><given>JANE</given><given>Q</given><family>DOE</family></name>
+    <administrativeGenderCode code="F" codeSystem="2.16.840.1.113883.5.1" />
+    <birthTime value="19840309" /></patient></patientRole></recordTarget>
+  <custodian><assignedCustodian><representedCustodianOrganization>
+    <name>RIVERBEND HEALTH (SYNTHETIC TEST DATA)</name></representedCustodianOrganization></assignedCustodian></custodian>
+  <component><structuredBody>
+    <component><section>
+      <templateId root="1.2.840.114350.1.72.1.10.1" />
+      <code code="11450-4" codeSystem="2.16.840.1.113883.6.1" displayName="PROBLEM LIST" />
+      <title>Problems</title>
+      <text><content ID="nof1">Not on file</content></text>
+      <entry><act classCode="ACT" moodCode="EVN" nullFlavor="ASKU">
+        <templateId root="2.16.840.1.113883.10.20.22.4.3" /><code code="CONC" codeSystem="2.16.840.1.113883.5.6" />
+        <statusCode code="active" /><effectiveTime><low nullFlavor="UNK" /></effectiveTime>
+        <entryRelationship typeCode="SUBJ"><observation classCode="OBS" moodCode="EVN" nullFlavor="ASKU">
+          <code code="55607006" codeSystem="2.16.840.1.113883.6.96" displayName="Problem" />
+          <text><reference value="#nof1" /></text>
+          <value xsi:type="CD" code="64572001" codeSystem="2.16.840.1.113883.6.96" displayName="Disease">
+            <originalText><reference value="#nof1" /></originalText></value>
+        </observation></entryRelationship></act></entry>
+    </section></component>
+    <component><section>
+      <code code="10160-0" codeSystem="2.16.840.1.113883.6.1" displayName="History of Medication Usage" />
+      <title>Medications</title>
+      <text><table><tbody><tr><td ID="med1">ATORVASTATIN 10 MG TABLET</td><td ID="sig1">Take 1 tablet by mouth every night</td></tr></tbody></table></text>
+      <entry><substanceAdministration classCode="SBADM" moodCode="INT">
+        <text><reference value="#sig1" /></text>
+        <statusCode code="active" />
+        <effectiveTime xsi:type="IVL_TS"><low value="20260520" /><high nullFlavor="UNK" /></effectiveTime>
+        <consumable><manufacturedProduct><manufacturedMaterial>
+          <code code="617312" codeSystem="2.16.840.1.113883.6.88"><originalText><reference value="#med1" /></originalText></code>
+        </manufacturedMaterial></manufacturedProduct></consumable>
+      </substanceAdministration></entry>
+    </section></component>
+    <component><section>
+      <code code="48765-2" codeSystem="2.16.840.1.113883.6.1" displayName="Allergies, Adverse Reactions, Alerts" />
+      <title>Allergies</title>
+      <text><content ID="alg1">Peanuts</content><content ID="rx1">Hives</content></text>
+      <entry><act classCode="ACT" moodCode="EVN"><statusCode code="active" />
+        <entryRelationship typeCode="SUBJ"><observation classCode="OBS" moodCode="EVN">
+          <value xsi:type="CD" code="419199007" codeSystem="2.16.840.1.113883.6.96" displayName="Allergy to substance" />
+          <participant typeCode="CSM"><participantRole classCode="MANU"><playingEntity classCode="MMAT">
+            <code nullFlavor="UNK"><originalText><reference value="#alg1" /></originalText></code>
+          </playingEntity></participantRole></participant>
+          <entryRelationship typeCode="MFST" inversionInd="true"><observation classCode="OBS" moodCode="EVN">
+            <value xsi:type="CD" nullFlavor="OTH"><originalText><reference value="#rx1" /></originalText></value>
+          </observation></entryRelationship>
+        </observation></entryRelationship></act></entry>
+    </section></component>
+    <component><section>
+      <code code="30954-2" codeSystem="2.16.840.1.113883.6.1" displayName="STUDIES SUMMARY" />
+      <title>Results</title>
+      <text>Results</text>
+      <entry><organizer classCode="BATTERY" moodCode="EVN">
+        <code code="X12345" codeSystem="1.2.840.114350.1.13.0" displayName="LIPID PANEL" />
+        <effectiveTime value="20261102081500-0500" />
+        <component><observation classCode="OBS" moodCode="EVN">
+          <code code="13457-7" codeSystem="2.16.840.1.113883.6.1" displayName="LDL CHOLESTEROL CALC" />
+          <effectiveTime value="20261102081500-0500" />
+          <value xsi:type="PQ" value="131" unit="mg/dL" />
+          <interpretationCode code="H" codeSystem="2.16.840.1.113883.5.83" />
+          <referenceRange><observationRange><text>0 - 99 mg/dL</text></observationRange></referenceRange>
+        </observation></component>
+        <component><observation classCode="OBS" moodCode="EVN">
+          <code code="X99" codeSystem="1.2.840.114350.1.13.0" displayName="CYTOPATHOLOGY" />
+          <effectiveTime value="20261014" />
+          <value xsi:type="ST">Riverbend Hospital Department of Laboratories. Cytopathology Report. Date Collected: 10/14/2026. Specimen: cervical ThinPrep. Specimen adequacy: satisfactory for evaluation. Primary diagnosis: no intraepithelial lesion or malignancy identified. Screening with a Pap test detects precancerous and cancerous changes of the cervix; regular screening is important. Electronically signed out by a pathologist. SYNTHETIC TEST DATA.</value>
+        </observation></component>
+      </organizer></entry>
+    </section></component>
+    <component><section>
+      <code code="11506-3" codeSystem="2.16.840.1.113883.6.1" displayName="Progress note" />
+      <title>Progress Notes</title>
+      <text>Seen for follow-up of high cholesterol. She has asthma, well controlled with albuterol as needed. No chest pain. Her mother had type 2 diabetes. Continue atorvastatin.</text>
+    </section></component>
+  </structuredBody></component>
+</ClinicalDocument>

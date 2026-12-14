@@ -1,0 +1,122 @@
+[
+  {
+    "path": "apple_health/format_notes.txt",
+    "source_url": "(compiled; see SOURCE INDEX inside the file)",
+    "licence": "Written for this project from public sources; short quotes attributed inline",
+    "licence_url": "",
+    "author_or_origin": "Compiled 2026-12-07 for Haven fixtures",
+    "notes": "Research notes, each claim tagged VERIFIED / CORROBORATED / UNVERIFIED / RECONSTRUCTED. The Apple DTD text it refers to is no longer kept in the repo (no licence); fixtures/build.py writes its own DOCTYPE block."
+  },
+  {
+    "path": "ccda/hl7_CCD_1.XML",
+    "source_url": "https://github.com/HL7/C-CDA-Examples/blob/master/Documents/CCD/CCD%201/CCD.XML",
+    "licence": "CC0-1.0",
+    "licence_url": "https://github.com/HL7/C-CDA-Examples/blob/master/LICENSE",
+    "author_or_origin": "HL7 Structured Documents WG (C-CDA-Examples)",
+    "notes": "CCD, C-CDA R2.0-era templates (extension 2014-06-09). Sections: allergies, encounters, family hx, functional status, immunizations, medical equipment, medications, insurance, plan, problems, procedures, results, social hx, vital signs, advance directives. Upper-case .XML extension kept as in the source (a *.xml glob on case-sensitive filesystems will miss it)."
+  },
+  {
+    "path": "ccda/hl7_CCD_2.xml",
+    "source_url": "https://github.com/HL7/C-CDA-Examples/blob/master/Documents/CCD/CCD%202/CCD.xml",
+    "licence": "CC0-1.0",
+    "licence_url": "https://github.com/HL7/C-CDA-Examples/blob/master/LICENSE",
+    "author_or_origin": "Lantana Consulting Group for HL7 (C-CDA-Examples)",
+    "notes": "CCD (templates 2014-06-09) illustrating 'no known', 'no information' and 'pending' (nullFlavor) in sections; vital signs titled 'Vital Signs (Last Filed)'."
+  },
+  {
+    "path": "ccda/synthea_Dan465_Hansen121_9e595b7f-07ad-3536-e45f-a7acc2eebf1e.xml",
+    "source_url": "https://synthetichealth.github.io/synthea-sample-data/downloads/latest/synthea_sample_data_ccda_latest.zip",
+    "licence": "Public domain (synthetic data; per Synthea wiki DPG page). Generator software Apache-2.0. The synthea-sample-data repo itself has no LICENSE file.",
+    "licence_url": "https://github.com/synthetichealth/synthea/wiki/DPG",
+    "author_or_origin": "Synthea (MITRE), synthetic patient",
+    "notes": "C-CDA R2.1 CCD (templates extension 2015-08-01) for the same patient as fhir_r4/Dan465 and fhir_dstu2/Dan465 (cross-format matching). Sections: allergies, medications, results, problems, surgeries, encounters, vital signs, immunizations, plan of care, social history, functional status. Generator output quirks: schemaLocation points at a NIST C32 XSD."
+  },
+  {
+    "path": "fhir_dstu2/Dan465_Hansen121_9e595b7f-07ad-3536-e45f-a7acc2eebf1e.json",
+    "source_url": "https://synthetichealth.github.io/synthea-sample-data/downloads/latest/synthea_sample_data_fhir_dstu2_latest.zip",
+    "licence": "Public domain (synthetic data; per Synthea wiki DPG page). Generator software Apache-2.0. The synthea-sample-data repo itself has no LICENSE file.",
+    "licence_url": "https://github.com/synthetichealth/synthea/wiki/DPG",
+    "author_or_origin": "Synthea (MITRE), synthetic patient",
+    "notes": "Same synthetic patient as fhir_r4/Dan465..., DSTU2 transaction Bundle: MedicationOrder instead of MedicationRequest; 34 Condition, 2 AllergyIntolerance, 157 Observation, 100 Procedure, 14 Immunization, 28 DiagnosticReport."
+  },
+  {
+    "path": "fhir_dstu2/hl7_examples/allergyintolerance-example.json",
+    "source_url": "https://hl7.org/fhir/DSTU2/allergyintolerance-example.json",
+    "licence": "CC0-1.0",
+    "licence_url": "https://hl7.org/fhir/DSTU2/license.html",
+    "author_or_origin": "HL7 FHIR DSTU2 (1.0.2) specification examples",
+    "notes": "Individual DSTU2 resource (not a Bundle), like Apple Health clinical-records/*.json."
+  },
+  {
+    "path": "fhir_dstu2/hl7_examples/condition-example.json",
+    "source_url": "https://hl7.org/fhir/DSTU2/condition-example.json",
+    "licence": "CC0-1.0",
+    "licence_url": "https://hl7.org/fhir/DSTU2/license.html",
+    "author_or_origin": "HL7 FHIR DSTU2 (1.0.2) specification examples",
+    "notes": "Individual DSTU2 resource (not a Bundle), like Apple Health clinical-records/*.json."
+  },
+  {
+    "path": "fhir_dstu2/hl7_examples/immunization-example.json",
+    "source_url": "https://hl7.org/fhir/DSTU2/immunization-example.json",
+    "licence": "CC0-1.0",
+    "licence_url": "https://hl7.org/fhir/DSTU2/license.html",
+    "author_or_origin": "HL7 FHIR DSTU2 (1.0.2) specification examples",
+    "notes": "Individual DSTU2 resource (not a Bundle), like Apple Health clinical-records/*.json."
+  },
+  {
+    "path": "fhir_dstu2/hl7_examples/medicationorder-example-f001-combivent.json",
+    "source_url": "https://hl7.org/fhir/DSTU2/medicationorder-example-f001-combivent.json",
+    "licence": "CC0-1.0",
+    "licence_url": "https://hl7.org/fhir/DSTU2/license.html",
+    "author_or_origin": "HL7 FHIR DSTU2 (1.0.2) specification examples",
+    "notes": "Individual DSTU2 resource (not a Bundle), like Apple Health clinical-records/*.json."
+  },
+  {
+    "path": "fhir_dstu2/hl7_examples/observation-example-f001-glucose.json",
+    "source_url": "https://hl7.org/fhir/DSTU2/observation-example-f001-glucose.json",
+    "licence": "CC0-1.0",
+    "licence_url": "https://hl7.org/fhir/DSTU2/license.html",
+    "author_or_origin": "HL7 FHIR DSTU2 (1.0.2) specification examples",
+    "notes": "Individual DSTU2 resource (not a Bundle), like Apple Health clinical-records/*.json."
+  },
+  {
+    "path": "fhir_dstu2/hl7_examples/patient-example.json",
+    "source_url": "https://hl7.org/fhir/DSTU2/patient-example.json",
+    "licence": "CC0-1.0",
+    "licence_url": "https://hl7.org/fhir/DSTU2/license.html",
+    "author_or_origin": "HL7 FHIR DSTU2 (1.0.2) specification examples",
+    "notes": "Individual DSTU2 resource (not a Bundle), like Apple Health clinical-records/*.json."
+  },
+  {
+    "path": "fhir_r4/Blaine377_Stoltenberg489_4ead5b72-27dc-7f5a-b3d5-a91cb1e744b4.json",
+    "source_url": "https://synthetichealth.github.io/synthea-sample-data/downloads/latest/synthea_sample_data_fhir_latest.zip",
+    "licence": "Public domain (synthetic data; per Synthea wiki DPG page). Generator software Apache-2.0. The synthea-sample-data repo itself has no LICENSE file.",
+    "licence_url": "https://github.com/synthetichealth/synthea/wiki/DPG",
+    "author_or_origin": "Synthea (MITRE), synthetic patients; generator version id 0857400",
+    "notes": "Synthea FHIR R4 transaction Bundle (all entries request.method POST, urn:uuid fullUrls). deceased patient (Patient.deceasedDateTime 2019-10-04), adult b.1967, no allergies. References to Practitioner/Organization/Location are conditional ('Practitioner?identifier=...') and resolve only against hospitalInformation*/practitionerInformation* bundles in the same zip, which were NOT copied. Contains Claim/ExplanationOfBenefit/DocumentReference/Provenance too."
+  },
+  {
+    "path": "fhir_r4/Dan465_Hansen121_9e595b7f-07ad-3536-e45f-a7acc2eebf1e.json",
+    "source_url": "https://synthetichealth.github.io/synthea-sample-data/downloads/latest/synthea_sample_data_fhir_latest.zip",
+    "licence": "Public domain (synthetic data; per Synthea wiki DPG page). Generator software Apache-2.0. The synthea-sample-data repo itself has no LICENSE file.",
+    "licence_url": "https://github.com/synthetichealth/synthea/wiki/DPG",
+    "author_or_origin": "Synthea (MITRE), synthetic patients; generator version id 0857400",
+    "notes": "Synthea FHIR R4 transaction Bundle (all entries request.method POST, urn:uuid fullUrls). adult b.1966, hypertension, sleep apnea, knee osteoarthritis, 2 AllergyIntolerance, 27 MedicationRequest, labs+vitals. References to Practitioner/Organization/Location are conditional ('Practitioner?identifier=...') and resolve only against hospitalInformation*/practitionerInformation* bundles in the same zip, which were NOT copied. Contains Claim/ExplanationOfBenefit/DocumentReference/Provenance too."
+  },
+  {
+    "path": "fhir_r4/Lauretta754_Grant908_bee78750-70e4-61ba-af57-9a5f0f3586eb.json",
+    "source_url": "https://synthetichealth.github.io/synthea-sample-data/downloads/latest/synthea_sample_data_fhir_latest.zip",
+    "licence": "Public domain (synthetic data; per Synthea wiki DPG page). Generator software Apache-2.0. The synthea-sample-data repo itself has no LICENSE file.",
+    "licence_url": "https://github.com/synthetichealth/synthea/wiki/DPG",
+    "author_or_origin": "Synthea (MITRE), synthetic patients; generator version id 0857400",
+    "notes": "Synthea FHIR R4 transaction Bundle (all entries request.method POST, urn:uuid fullUrls). child b.2022, childhood asthma, 8 AllergyIntolerance, 27 Immunization. References to Practitioner/Organization/Location are conditional ('Practitioner?identifier=...') and resolve only against hospitalInformation*/practitionerInformation* bundles in the same zip, which were NOT copied. Contains Claim/ExplanationOfBenefit/DocumentReference/Provenance too."
+  },
+  {
+    "path": "xray/normal_pa_chest_radiograph.jpg",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg",
+    "licence": "CC0-1.0",
+    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "author_or_origin": "Mikael Häggström (Wikimedia Commons, own work)",
+    "notes": "Downscaled with 'sips -Z 1500' from 1929x2207 (885 KB) to 1311x1500. The Commons description says it is a real, de-identified radiograph of a 21-year-old woman, released CC0 by the author; no identifiers in the image. This is a real, de-identified radiograph of a real person, released CC0 by the author; it is the only non-synthetic image in the fixtures."
+  }
+]

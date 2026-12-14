@@ -1,0 +1,289 @@
+APPLE HEALTH EXPORT ("Export All Health Data") - FORMAT NOTES FOR PARSER AUTHORS
+Compiled 2026-12-07 from public sources only. No data from real people is included.
+Confidence tags: [VERIFIED] = read directly at the cited source (primary or real-export-derived);
+[CORROBORATED] = several independent secondary sources agree; [UNVERIFIED] = single secondary
+source, search summary, or reconstruction. Treat [UNVERIFIED] items as hypotheses for tests.
+
+=====================================================================
+1. DTD / DOCTYPE BLOCK AT THE TOP OF export.xml
+=====================================================================
+Files once kept in this folder were removed from the repo because Apple's text carries no licence
+(fixtures/build.py writes its own DOCTYPE block of the same shape). They were (each the verbatim block
+from "<!DOCTYPE HealthData [" to "]>"):
+  export_dtd.txt                     HealthKit Export Version 14 (iOS 18.1 release through iOS 26.5)
+  export_dtd_v17.txt                 HealthKit Export Version 17 (iOS 27.0 - 27.2)
+  export_dtd_v17_ios27_3_beta.txt    Still labelled Version 17, iOS 27.3 beta 24C5037i (adds strength training)
+
+Provenance [VERIFIED]:
+  - The body (from "<!-- HealthKit Export Version: N -->" to the final ">") is the literal C string
+    embedded in Apple's HealthToolbox.framework, as dumped by blacktop/ipsw-diffs:
+      https://github.com/blacktop/ipsw-diffs/blob/main/iOS/26_5_23F77_vs_27_0_24A5355q/DYLIBS/System/Library/PrivateFrameworks/HealthToolbox.framework/HealthToolbox.md
+        (removed string = v14 as shipped in iOS 26.5 23F77; added string = v17 in iOS 27.0 24A5355q)
+      https://github.com/blacktop/ipsw-diffs/blob/main/iOS/18_1_22B5045h__vs_18_1_22B5054e/DYLIBS/HealthToolbox.md
+      https://github.com/blacktop/ipsw-diffs/blob/main/iOS/27_2_24B115_vs_27_3_24C5037i/DYLIBS/System/Library/PrivateFrameworks/HealthToolbox.framework/HealthToolbox.md
+  - The "<!DOCTYPE HealthData [" opening line and "]>" closing line are written by separate code,
+    so they are not in that string. The assembled files were checked byte-for-byte against copies
+    taken from real exports by sercxanto/apple-health-to-sqlite (MIT): identical for v14 and v17.
+      https://github.com/sercxanto/apple-health-to-sqlite/blob/main/apple_health_to_sqlite/schema/healthkit-export-v17.dtd
+      v14 copy: same path, file healthkit-export-v14.dtd at commit 3e381e3f05e741add4730d2d0b1cf88a575e6d5f
+  - Licence: none stated for the text; it is Apple-authored schema text reproduced for interoperability.
+
+What the top of a real export.xml looks like (layout corroborated by a real v11 export at
+https://github.com/danecollins/fitness/blob/master/export_small.xml and by a v8 export at
+https://github.com/symptomatic/clinical-scenarios/tree/master/data/Apple%20HealthRecords/Candace.Salinas/apple_health_export):
+  <?xml version="1.0" encoding="UTF-8"?>
+  <!DOCTYPE HealthData [
+  <!-- HealthKit Export Version: 14 -->
+  ... ELEMENT / ATTLIST declarations ...
+  ]>
+  <HealthData locale="en_US">
+   <ExportDate value="2024-01-10 08:00:05 -0800"/>
+   <Me HKCharacteristicTypeIdentifierDateOfBirth="1980-01-01" HKCharacteristicTypeIdentifierBiologicalSex="HKBiologicalSexFemale" HKCharacteristicTypeIdentifierBloodType="HKBloodTypeNotSet" HKCharacteristicTypeIdentifierFitzpatrickSkinType="HKFitzpatrickSkinTypeNotSet" HKCharacteristicTypeIdentifierCardioFitnessMedicationsUse="None"/>
+   <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="..." .../>
+  (The values above are made up. The <Me> attribute VALUE for CardioFitnessMedicationsUse is
+  [UNVERIFIED]; the attribute NAMES are [VERIFIED] from the DTD.)
+
+Version differences [VERIFIED by diffing the binary strings]:
+  - v14 changed WITHOUT a version bump: iOS 18.1 beta 22B5045h lacks SensitivityPoint
+    leftEarMasked / leftEarClampingRangeLowerBound / leftEarClampingRangeUpperBound (and the
+    rightEar* equivalents); 18.1 beta 22B5054e onward has them.
+  - v14 -> v17: Workout content model adds WorkoutActivity, WorkoutZoneGroup, Record;
+    WorkoutActivity gains WorkoutEvent / WorkoutStatistics / WorkoutZoneGroup children;
+    new WorkoutZoneGroup(type, source, unit) and WorkoutZone(minimum, maximum, duration, durationUnit).
+    New DTD comment: "Any Records that appear as children of a Workout also appear as top-level records".
+  - v17 in iOS 27.3 beta adds WorkoutStrengthTraining / StrengthExercise / StrengthSet /
+    StrengthMetric / Rest, still labelled Version 17.
+  => The version comment does NOT uniquely identify the schema. Do not hard-fail on unknown
+     elements or attributes. Parse by tag name and tolerate extras.
+  - In v14, WorkoutActivity is declared but no content model references it (only v17 makes it a
+    Workout child). Noted by sercxanto NOTES.md and visible in export_dtd.txt.
+
+Elements and attributes (v14/v17) [VERIFIED, from the DTD]:
+  HealthData(locale) > ExportDate(value), Me(HKCharacteristicTypeIdentifierDateOfBirth,
+    HKCharacteristicTypeIdentifierBiologicalSex, HKCharacteristicTypeIdentifierBloodType,
+    HKCharacteristicTypeIdentifierFitzpatrickSkinType,
+    HKCharacteristicTypeIdentifierCardioFitnessMedicationsUse), then any mix of
+    Record | Correlation | Workout | ActivitySummary | ClinicalRecord | Audiogram | VisionPrescription.
+  Record(type, unit?, value?, sourceName, sourceVersion?, device?, creationDate?, startDate, endDate)
+    children: MetadataEntry(key, value), HeartRateVariabilityMetadataList > InstantaneousBeatsPerMinute(bpm, time)
+  Correlation(type, sourceName, sourceVersion?, device?, creationDate?, startDate, endDate) children: MetadataEntry, Record
+  Workout(workoutActivityType, duration?, durationUnit?, totalDistance?, totalDistanceUnit?,
+    totalEnergyBurned?, totalEnergyBurnedUnit?, sourceName, sourceVersion?, device?, creationDate?, startDate, endDate)
+  WorkoutEvent(type, date, duration?, durationUnit?); WorkoutStatistics(type, startDate, endDate,
+    average?, minimum?, maximum?, sum?, unit?); WorkoutRoute(sourceName, ..., startDate, endDate) > FileReference(path)
+  ActivitySummary(dateComponents, activeEnergyBurned, activeEnergyBurnedGoal, activeEnergyBurnedUnit,
+    appleMoveTime, appleMoveTimeGoal, appleExerciseTime, appleExerciseTimeGoal, appleStandHours, appleStandHoursGoal) - all optional
+  ClinicalRecord(type, identifier, sourceName, sourceURL, fhirVersion, receivedDate, resourceFilePath) - all required
+  Audiogram(type, sourceName, ..., startDate, endDate) > SensitivityPoint(frequencyValue, frequencyUnit,
+    leftEarValue, leftEarUnit, leftEarMasked, leftEarClampingRangeLowerBound/UpperBound, rightEar... same)
+  VisionPrescription(type, dateIssued, expirationDate?, brand?) > RightEye / LeftEye (sphere, cylinder,
+    axis, add, vertex, prismAmount, prismAngle, farPD, nearPD, baseCurve, diameter, each with a *Unit), Attachment(identifier?)
+
+=====================================================================
+2. DATES
+=====================================================================
+[VERIFIED in real exports cited above] Format "yyyy-MM-dd HH:mm:ss Z", e.g.
+  2020-05-31 08:10:12 -0700   (danecollins v11, en_US)
+  2019-12-26 08:20:53 +0300   (AlekSi/applehealth testdata, ru_RU locale)
+  2018-12-18 19:48:39 -0600   (symptomatic v8)
+Applies to ExportDate/@value, Record/@startDate/@endDate/@creationDate, ClinicalRecord/@receivedDate.
+Each value carries its OWN UTC offset (the offset in force when recorded), so one export mixes
+offsets across DST changes and travel. Keep the offset; do not assume the ExportDate offset.
+Me/@HKCharacteristicTypeIdentifierDateOfBirth is a plain date "1983-12-16" (symptomatic export).
+ActivitySummary/@dateComponents is a plain date [VERIFIED, opendroid/hk sampleexport.xml]:
+  <ActivitySummary dateComponents="2020-11-20" activeEnergyBurned="487.231" activeEnergyBurnedGoal="300" activeEnergyBurnedUnit="Cal" appleMoveTime="0" appleMoveTimeGoal="0" appleExerciseTime="74" appleExerciseTimeGoal="30" appleStandHours="16" appleStandHoursGoal="11"/>
+The DTD does not constrain any date format (all attributes are CDATA).
+
+=====================================================================
+3. ExportDate AND Me
+=====================================================================
+[VERIFIED] <ExportDate value="..."/> has the single attribute "value".
+[VERIFIED] <Me> attributes: HKCharacteristicTypeIdentifierDateOfBirth, ...BiologicalSex,
+  ...BloodType, ...FitzpatrickSkinType, ...CardioFitnessMedicationsUse (the last one since v12/iOS 16).
+  Values observed: HKBiologicalSexFemale, HKBloodTypeABPositive, HKFitzpatrickSkinTypeII / VI.
+  Older exports (v8, v11) have only the first four. A real-export ordering can differ from the DTD order.
+  Empty string values occur when the user never set the characteristic [UNVERIFIED].
+
+=====================================================================
+4. CLINICAL RECORDS (Health Records / FHIR)
+=====================================================================
+[VERIFIED, symptomatic v8 export from the Apple Health Records sandbox]:
+  <ClinicalRecord type="MedicationOrder" identifier="24" sourceName="Sample Location A"
+    sourceURL="https://localhost:9090/resource/MedicationOrder/24" fhirVersion="1.0.2"
+    receivedDate="2018-12-18 14:06:24 -0600"
+    resourceFilePath="/clinical-records/MedicationOrder-E2ADBBE1-41CE-43D5-9219-E8576CCDF3A0.json"/>
+  - Files: apple_health_export/clinical-records/<ResourceType>-<UPPERCASE-UUID>.json, one FHIR
+    resource per file (not a Bundle). resourceFilePath starts with "/" and is relative to the
+    apple_health_export folder.
+  - type = the FHIR resourceType (Patient, AllergyIntolerance, Condition, Immunization,
+    MedicationOrder, MedicationStatement, Observation, Procedure, ...).
+  - fhirVersion="1.0.2" = DSTU2 [VERIFIED observed].
+  - R4: HealthKit supports two FHIR releases, HKFHIRRelease.dstu2 and HKFHIRRelease.r4 (Apple docs,
+    https://developer.apple.com/documentation/healthkit/hkfhirrelease ; HKFHIRVersion iOS 14.0+,
+    https://developer.apple.com/documentation/healthkit/hkfhirversion with primaryDSTU2()/primaryR4()).
+    The exact fhirVersion string an R4 record gets in export.xml (expected "4.0.1") is [UNVERIFIED];
+    branch on the major version, not on an exact string. DSTU2 uses MedicationOrder, R4 uses
+    MedicationRequest; one export can contain both versions from different providers.
+  - How export_cda.xml relates to the provider FHIR records was not established [UNVERIFIED];
+    treat clinical-records/*.json as the source of truth for provider data.
+
+=====================================================================
+5. ELECTROCARDIOGRAMS (electrocardiograms/ecg_*.csv)
+=====================================================================
+Status: [RECONSTRUCTED] - no primary Apple sample or spec was found. Field names agree across
+several independent parsers (thetahealth/mirobody issue #334 + test, yashdeeptandon parse_ecg.py,
+mguida22 apple-health-to-mcap ecg.py, openmed issue #4708). HealthToolbox contains a method
+"_electrocardiogramHeaderWithName:dateOfBirth:" (ipsw-diffs, above), consistent with a
+name/DOB header. Example with FAKE values (as given in mirobody issue #334):
+  Name,Test Person
+  Date of Birth,"Jan 1, 1980"
+  Recorded Date,2026-11-15 08:12:30 +0800
+  Classification,Sinus Rhythm
+  Symptoms,
+  Software Version,2
+  Device,"Watch7,1"
+  Sample Rate,512 hertz
+  ,
+  Lead,Lead I
+  Unit,µV
+  ,
+  ,
+  0.000
+  0.427
+  ... (about 15,360 samples = 30 s at 512 Hz, one microvolt value per line)
+Unverified details, so code defensively:
+  - Separator rows may be "," or truly empty lines (mirobody's own test says this is a guess).
+  - Case of the rate unit differs between sources ("512 hertz" vs "512 Hertz").
+  - Values with commas are quoted (DOB "Jan 1, 1980", Device "Watch7,1"); use a CSV reader.
+  - DOB is a human-formatted, probably locale-dependent date; Recorded Date uses the export
+    "yyyy-MM-dd HH:mm:ss Z" form.
+  - Header labels and Classification text are likely localized in non-English exports [UNVERIFIED].
+  - Unit "µV" is UTF-8 MICRO SIGN (U+00B5) or GREEK MU (U+03BC) - accept both.
+  - File names: ecg_YYYY-MM-DD.csv per mirobody #334; same-day recordings get a suffix such as
+    ecg_YYYY-MM-DD_1.csv [UNVERIFIED].
+Recommended parse: read key,value rows until the first line that is a bare number; take Sample
+Rate's leading integer; then read one float per non-empty line. Do not use a fixed skip count.
+Classification values in HealthKit (Apple docs, HKElectrocardiogram.Classification, iOS 14+):
+  sinusRhythm, atrialFibrillation, inconclusiveLowHeartRate, inconclusiveHighHeartRate,
+  inconclusivePoorReading, inconclusiveOther, notSet, unrecognized
+  https://developer.apple.com/documentation/healthkit/hkelectrocardiogram/classification-swift.enum
+  The CSV uses human-readable text ("Sinus Rhythm"), not these enum names.
+
+=====================================================================
+6. SLEEP (Record type="HKCategoryTypeIdentifierSleepAnalysis")
+=====================================================================
+Record/@value is the full constant name string. Cases listed in Apple's docs
+(https://developer.apple.com/documentation/healthkit/hkcategoryvaluesleepanalysis):
+  HKCategoryValueSleepAnalysisInBed
+  HKCategoryValueSleepAnalysisAsleepUnspecified
+  HKCategoryValueSleepAnalysisAsleepCore
+  HKCategoryValueSleepAnalysisAsleepDeep
+  HKCategoryValueSleepAnalysisAsleepREM
+  HKCategoryValueSleepAnalysisAwake
+Also expect the legacy HKCategoryValueSleepAnalysisAsleep in samples written before iOS 16
+(stage values arrived with iOS 16; sercxanto NOTES.md also says so) [CORROBORATED].
+The integer raw values (inBed=0, asleep/asleepUnspecified=1, awake=2, core=3, deep=4, REM=5)
+come from general knowledge, not from a page read here [UNVERIFIED].
+InBed intervals overlap Asleep* intervals, and several sources (iPhone, Watch, third-party apps)
+write overlapping sleep. De-duplicate per source before summing.
+
+=====================================================================
+7. OTHER FILES IN THE EXPORT
+=====================================================================
+  apple_health_export/export.xml        main file (name is localized, see 8)
+  apple_health_export/export_cda.xml    HL7 CDA document of HealthKit data; separate schema
+  apple_health_export/workout-routes/route_2020-12-06_3.02pm.gpx  [VERIFIED path form, opendroid/hk
+      public/sampleexport.xml: <FileReference path="/workout-routes/route_2020-12-06_3.02pm.gpx"/>].
+      The time part is a localized 12/24h clock string; do not parse dates from it, use the
+      WorkoutRoute start/end. GPX 1.1.
+  apple_health_export/electrocardiograms/ecg_*.csv
+  apple_health_export/clinical-records/*.json
+  (Sources: jameno/Simple-Apple-Health-XML-to-CSV README, sercxanto NOTES.md, davidmosiah/apple-health-mcp#12.)
+
+=====================================================================
+8. LOCALIZED EXPORTS
+=====================================================================
+  - The zip and the main XML file name are localized; the folder stays apple_health_export and
+    export_cda.xml / electrocardiograms / workout-routes stay English:
+      pt-BR: exportar.zip -> apple_health_export/exportar.xml  [VERIFIED as a user report,
+             https://github.com/davidmosiah/apple-health-mcp/issues/12 (2026-10-24)]
+      it:    "dati esportati.xml" (with a space) [user report,
+             https://github.com/alxdrcirilo/apple-health-parser/pull/61, merged 2026-10-24;
+             the PR says the XML has the same name as the zip]
+      de:    Export.zip / Export.xml (capital E) [UNVERIFIED, search summary of valtri.app and
+             sercxanto, which calls the file "Export.xml"]
+      es:    exportación.xml [UNVERIFIED, search summary]
+    => Find the main file as the largest .xml in apple_health_export/ that is not export_cda.xml,
+       or sniff for "<!DOCTYPE HealthData" / "<HealthData". Handle non-ASCII and spaces in names.
+  - HealthData/@locale reflects the device locale, e.g. "en_US", "ru_RU" [VERIFIED].
+  - sourceName is localized and user-named: "Здоровье" (Russian "Health") in a ru_RU export
+    [VERIFIED, AlekSi/applehealth testdata]. Device names contain curly apostrophes and
+    non-ASCII. Never key logic on sourceName text.
+  - Numbers in export.xml use "." decimals; only en_US and ru_RU (integer values) samples were seen,
+    so "." in every locale is [UNVERIFIED]. Accept "," defensively.
+
+=====================================================================
+9. KNOWN QUIRKS AND BUGS
+=====================================================================
+a) iOS 16.0 (HealthKit Export Version 12): malformed internal DTD subset. Python expat fails with
+   "syntax error: line 156, column 0"; xmllint "ATTLIST: no name for Attribute". The fix patch,
+   by etresoft on discussions.apple.com/thread/254202523 (that page was not fetchable here), is
+   reproduced in https://github.com/dogsheep/healthkit-to-sqlite/issues/24 and shows the defects:
+     - <!ATTLIST Me> lacks HKCharacteristicTypeIdentifierCardioFitnessMedicationsUse although <Me> carries it
+     - Workout content model lacks WorkoutStatistics; WorkoutEvent declared EMPTY but has MetadataEntry;
+       WorkoutStatistics ATTLIST lacks "unit"
+     - <!ATTLIST VisionPrescription> missing its closing ">"
+     - stray "  device CDATA #IMPLIED" line and a duplicated MetadataEntry declaration with an
+       extra ">" just before "]>"
+   Later iOS 16.x reports say the same patch was needed for 16.1, and problems on 16.4.1 [UNVERIFIED].
+b) iOS 16.0 BODY bug, separate from (a): WorkoutStatistics elements carry startDate TWICE instead of
+   startDate + endDate, e.g. <WorkoutStatistics type="..." startDate="..." startDate="..." sum="..." unit="Cal"/>.
+   That is not well-formed XML even with the DTD stripped (duplicate attribute).
+   https://developer.apple.com/forums/thread/714063 (Sep 2022, build 20A362). The dogsheep
+   workaround rewrites the second startDate to endDate with sed.
+c) A DTD that lags the content: elements and attributes appear that the DTD does not declare
+   (e.g. <Me> attribute in v12, WorkoutActivity unreachable in v14). Never validate against the DTD.
+d) Robust strategy: stream the file (exports reach several GB), skip everything between
+   "<!DOCTYPE" and the first "]>" before feeding the parser (jameno/Simple-Apple-Health-XML-to-CSV
+   does this), strip control characters such as \x0b (vertical tab) that appear in text and make
+   the XML invalid (same repo), and on a duplicate-attribute error fall back to a lenient pass.
+   Do not let the parser resolve entities (XXE / billion-laughs risk with an untrusted DTD).
+e) Duplicates by design: records inside <Correlation> (blood pressure, food) also appear as
+   top-level <Record>s (DTD comment), and in v17 records inside <Workout> too. Count them once.
+   Separately, exact duplicate Records (same type/start/end/value) are commonly reported in
+   community threads [UNVERIFIED, no primary source read]; de-duplicate on (type, sourceName,
+   startDate, endDate, value, unit). Overlapping samples from different sources (iPhone + Watch
+   steps) are not duplicates but must not be summed naively.
+f) Workout totals: totalDistance / totalEnergyBurned attributes on <Workout> are optional and
+   increasingly absent; the same numbers are in <WorkoutStatistics> children. Read both.
+g) Units are strings per record. Observed: "count/min", "count", "kcal", "Cal", "mi", "ms", "min",
+   "in", "cm", "kg" [VERIFIED in the samples above]. Glucose is reported as
+   "mmol<180.1558800000541>/L" (molar mass embedded) [UNVERIFIED, from memory]. Units can differ
+   for the same type between sources; normalise per record.
+h) device attribute is an HKDevice debug string, e.g.
+   "<<HKDevice: 0x28222b5c0>, name:iPhone, manufacturer:Apple, model:iPhone, hardware:iPhone10,4, software:12.0>"
+   (danecollins v11, XML-escaped in the file). Parse key:value pairs loosely.
+i) Older-version exports (v8, v11) lack later elements entirely; Audiogram, VisionPrescription
+   and Me/@...CardioFitnessMedicationsUse appear only in later versions.
+j) Exported GPX: iOS 14 produced invalid GPX route files for some users
+   (discussions.apple.com/thread/251827779, title seen in search only) [UNVERIFIED]. Parse GPX leniently.
+
+=====================================================================
+SOURCE INDEX
+=====================================================================
+https://github.com/blacktop/ipsw-diffs (MIT repo; strings are Apple's)
+https://github.com/sercxanto/apple-health-to-sqlite (MIT) schema/NOTES.md and DTD copies
+https://github.com/danecollins/fitness/blob/master/export_small.xml (real v11 export excerpt)
+https://github.com/AlekSi/applehealth (MIT) testdata/testdata.xml (ru_RU excerpt)
+https://github.com/opendroid/hk (MIT) public/sampleexport.xml
+https://github.com/symptomatic/clinical-scenarios (Apple Health Records sandbox export, v8)
+https://github.com/dogsheep/healthkit-to-sqlite/issues/24
+https://developer.apple.com/forums/thread/714063
+https://github.com/jameno/Simple-Apple-Health-XML-to-CSV
+https://github.com/davidmosiah/apple-health-mcp/issues/12
+https://github.com/alxdrcirilo/apple-health-parser/pull/61
+https://github.com/thetahealth/mirobody/issues/334
+https://github.com/maziyarpanahi/openmed/issues/4708
+https://developer.apple.com/documentation/healthkit/hkcategoryvaluesleepanalysis
+https://developer.apple.com/documentation/healthkit/hkfhirrelease
+https://developer.apple.com/documentation/healthkit/hkelectrocardiogram/classification-swift.enum

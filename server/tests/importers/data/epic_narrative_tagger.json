@@ -1,0 +1,757 @@
+{
+ "173296a6f08c7002": [
+  {
+   "text": "high blood pressure",
+   "label": "condition",
+   "start": 48,
+   "end": 67,
+   "score": 0.725,
+   "normalized": "hypertension",
+   "assertion": "present"
+  },
+  {
+   "text": "type 2 diabetes",
+   "label": "condition",
+   "start": 69,
+   "end": 84,
+   "score": 0.951,
+   "normalized": "type 2 diabetes mellitus",
+   "assertion": "present"
+  },
+  {
+   "text": "high cholesterol",
+   "label": "condition",
+   "start": 89,
+   "end": 105,
+   "score": 0.856,
+   "normalized": "hyperlipidemia",
+   "assertion": "present"
+  },
+  {
+   "text": "chest pain",
+   "label": "condition",
+   "start": 145,
+   "end": 155,
+   "score": 0.94,
+   "normalized": "chest pain",
+   "assertion": "negated"
+  },
+  {
+   "text": "shortness of breath",
+   "label": "condition",
+   "start": 157,
+   "end": 176,
+   "score": 0.862,
+   "normalized": "shortness of breath",
+   "assertion": "negated"
+  },
+  {
+   "text": "palpitations",
+   "label": "condition",
+   "start": 180,
+   "end": 192,
+   "score": 0.843,
+   "normalized": "palpitations",
+   "assertion": "negated"
+  },
+  {
+   "text": "stroke",
+   "label": "condition",
+   "start": 208,
+   "end": 214,
+   "score": 0.946,
+   "normalized": "stroke",
+   "assertion": "negated"
+  },
+  {
+   "text": "breast cancer",
+   "label": "condition",
+   "start": 234,
+   "end": 247,
+   "score": 0.956,
+   "normalized": "breast cancer",
+   "assertion": "family"
+  },
+  {
+   "text": "Hypertension",
+   "label": "condition",
+   "start": 283,
+   "end": 295,
+   "score": 0.949,
+   "normalized": "hypertension",
+   "assertion": "present"
+  },
+  {
+   "text": "lisinopril",
+   "label": "medication",
+   "start": 334,
+   "end": 344,
+   "score": 0.943,
+   "normalized": "lisinopril",
+   "code_system": "RxNorm",
+   "code": "29046",
+   "assertion": "present"
+  },
+  {
+   "text": "Diabetes mellitus type 2",
+   "label": "condition",
+   "start": 349,
+   "end": 373,
+   "score": 0.953,
+   "normalized": "type 2 diabetes mellitus",
+   "assertion": "present"
+  },
+  {
+   "text": "metformin",
+   "label": "medication",
+   "start": 394,
+   "end": 403,
+   "score": 0.944,
+   "normalized": "metformin",
+   "code_system": "RxNorm",
+   "code": "6809",
+   "assertion": "present"
+  },
+  {
+   "text": "Hypercholesterolemia",
+   "label": "condition",
+   "start": 408,
+   "end": 428,
+   "score": 0.874,
+   "normalized": "hyperlipidemia",
+   "assertion": "present"
+  },
+  {
+   "text": "atorvastatin",
+   "label": "medication",
+   "start": 439,
+   "end": 451,
+   "score": 0.946,
+   "normalized": "atorvastatin",
+   "code_system": "RxNorm",
+   "code": "83367",
+   "assertion": "present"
+  },
+  {
+   "text": "Snoring",
+   "label": "condition",
+   "start": 456,
+   "end": 463,
+   "score": 0.912,
+   "normalized": "snoring",
+   "assertion": "present"
+  },
+  {
+   "text": "obstructive sleep apnea",
+   "label": "condition",
+   "start": 474,
+   "end": 497,
+   "score": 0.941,
+   "normalized": "obstructive sleep apnea",
+   "assertion": "possible"
+  },
+  {
+   "text": "Heartburn",
+   "label": "condition",
+   "start": 523,
+   "end": 532,
+   "score": 0.86,
+   "normalized": "heartburn",
+   "assertion": "present"
+  },
+  {
+   "text": "GERD",
+   "label": "condition",
+   "start": 562,
+   "end": 566,
+   "score": 0.769,
+   "normalized": "gastroesophageal reflux disease",
+   "assertion": "present"
+  },
+  {
+   "text": "omeprazole",
+   "label": "medication",
+   "start": 574,
+   "end": 584,
+   "score": 0.939,
+   "normalized": "omeprazole",
+   "code_system": "RxNorm",
+   "code": "7646",
+   "assertion": "present"
+  },
+  {
+   "text": "Obesity",
+   "label": "condition",
+   "start": 589,
+   "end": 596,
+   "score": 0.94,
+   "normalized": "obesity",
+   "assertion": "present"
+  },
+  {
+   "text": "DIABETES",
+   "label": "condition",
+   "start": 635,
+   "end": 643,
+   "score": 0.917,
+   "normalized": "diabetes mellitus",
+   "assertion": "present"
+  },
+  {
+   "text": "diabetic",
+   "label": "test",
+   "start": 687,
+   "end": 695,
+   "score": 0.927,
+   "normalized": "diabetic",
+   "assertion": "present"
+  },
+  {
+   "text": "Depression",
+   "label": "test",
+   "start": 706,
+   "end": 716,
+   "score": 0.908,
+   "normalized": "depression",
+   "assertion": "present"
+  }
+ ],
+ "277c0b6ee9d74cf2": [
+  {
+   "text": "cough",
+   "label": "condition",
+   "start": 14,
+   "end": 19,
+   "score": 0.761,
+   "normalized": "cough",
+   "assertion": "present"
+  },
+  {
+   "text": "acute bronchitis",
+   "label": "condition",
+   "start": 62,
+   "end": 78,
+   "score": 0.683,
+   "normalized": "acute bronchitis",
+   "assertion": "present"
+  }
+ ],
+ "2b05d9d9455934ae": [
+  {
+   "text": "Sore throat",
+   "label": "condition",
+   "start": 0,
+   "end": 11,
+   "score": 0.886,
+   "normalized": "sore throat",
+   "assertion": "present"
+  },
+  {
+   "text": "strep",
+   "label": "medication",
+   "start": 34,
+   "end": 39,
+   "score": 0.486,
+   "assertion": "present"
+  },
+  {
+   "text": "Acute pharyngitis",
+   "label": "condition",
+   "start": 50,
+   "end": 67,
+   "score": 0.827,
+   "normalized": "acute pharyngitis",
+   "assertion": "present"
+  }
+ ],
+ "86ae47f087121e1a": [
+  {
+   "text": "hypertension",
+   "label": "condition",
+   "start": 48,
+   "end": 60,
+   "score": 0.948,
+   "normalized": "hypertension",
+   "assertion": "present"
+  },
+  {
+   "text": "DM2",
+   "label": "condition",
+   "start": 62,
+   "end": 65,
+   "score": 0.931,
+   "normalized": "type 2 diabetes mellitus",
+   "assertion": "present"
+  },
+  {
+   "text": "hyperlipidemia",
+   "label": "condition",
+   "start": 70,
+   "end": 84,
+   "score": 0.952,
+   "normalized": "hyperlipidemia",
+   "assertion": "present"
+  },
+  {
+   "text": "chest pain",
+   "label": "condition",
+   "start": 124,
+   "end": 134,
+   "score": 0.942,
+   "normalized": "chest pain",
+   "assertion": "negated"
+  },
+  {
+   "text": "shortness of breath",
+   "label": "condition",
+   "start": 136,
+   "end": 155,
+   "score": 0.864,
+   "normalized": "shortness of breath",
+   "assertion": "negated"
+  },
+  {
+   "text": "palpitations",
+   "label": "condition",
+   "start": 159,
+   "end": 171,
+   "score": 0.802,
+   "normalized": "palpitations",
+   "assertion": "negated"
+  },
+  {
+   "text": "stroke",
+   "label": "condition",
+   "start": 187,
+   "end": 193,
+   "score": 0.944,
+   "normalized": "stroke",
+   "assertion": "negated"
+  },
+  {
+   "text": "breast cancer",
+   "label": "condition",
+   "start": 213,
+   "end": 226,
+   "score": 0.957,
+   "normalized": "breast cancer",
+   "assertion": "family"
+  },
+  {
+   "text": "HTN",
+   "label": "condition",
+   "start": 262,
+   "end": 265,
+   "score": 0.942,
+   "normalized": "hypertension",
+   "assertion": "present"
+  },
+  {
+   "text": "hypertension",
+   "label": "condition",
+   "start": 267,
+   "end": 279,
+   "score": 0.945,
+   "normalized": "hypertension",
+   "assertion": "present"
+  },
+  {
+   "text": "lisinopril",
+   "label": "medication",
+   "start": 301,
+   "end": 311,
+   "score": 0.947,
+   "normalized": "lisinopril",
+   "code_system": "RxNorm",
+   "code": "29046",
+   "assertion": "present"
+  },
+  {
+   "text": "DM2",
+   "label": "condition",
+   "start": 316,
+   "end": 319,
+   "score": 0.84,
+   "normalized": "type 2 diabetes mellitus",
+   "assertion": "present"
+  },
+  {
+   "text": "diabetes mellitus, type 2",
+   "label": "condition",
+   "start": 321,
+   "end": 346,
+   "score": 0.883,
+   "normalized": "type 2 diabetes mellitus",
+   "assertion": "present"
+  },
+  {
+   "text": "metformin",
+   "label": "medication",
+   "start": 368,
+   "end": 377,
+   "score": 0.932,
+   "normalized": "metformin",
+   "code_system": "RxNorm",
+   "code": "6809",
+   "assertion": "present"
+  },
+  {
+   "text": "Elevated cholesterol",
+   "label": "condition",
+   "start": 382,
+   "end": 402,
+   "score": 0.825,
+   "normalized": "hyperlipidemia",
+   "assertion": "present"
+  },
+  {
+   "text": "atorvastatin",
+   "label": "medication",
+   "start": 413,
+   "end": 425,
+   "score": 0.942,
+   "normalized": "atorvastatin",
+   "code_system": "RxNorm",
+   "code": "83367",
+   "assertion": "present"
+  },
+  {
+   "text": "Snoring",
+   "label": "condition",
+   "start": 430,
+   "end": 437,
+   "score": 0.918,
+   "normalized": "snoring",
+   "assertion": "present"
+  },
+  {
+   "text": "obstructive sleep apnea",
+   "label": "condition",
+   "start": 448,
+   "end": 471,
+   "score": 0.928,
+   "normalized": "obstructive sleep apnea",
+   "assertion": "possible"
+  },
+  {
+   "text": "Heartburn",
+   "label": "condition",
+   "start": 497,
+   "end": 506,
+   "score": 0.864,
+   "normalized": "heartburn",
+   "assertion": "present"
+  },
+  {
+   "text": "GERD",
+   "label": "condition",
+   "start": 536,
+   "end": 540,
+   "score": 0.841,
+   "normalized": "gastroesophageal reflux disease",
+   "assertion": "present"
+  },
+  {
+   "text": "omeprazole",
+   "label": "medication",
+   "start": 548,
+   "end": 558,
+   "score": 0.944,
+   "normalized": "omeprazole",
+   "code_system": "RxNorm",
+   "code": "7646",
+   "assertion": "present"
+  },
+  {
+   "text": "Obesity",
+   "label": "condition",
+   "start": 563,
+   "end": 570,
+   "score": 0.942,
+   "normalized": "obesity",
+   "assertion": "present"
+  },
+  {
+   "text": "DIABETES",
+   "label": "condition",
+   "start": 609,
+   "end": 617,
+   "score": 0.916,
+   "normalized": "diabetes mellitus",
+   "assertion": "present"
+  },
+  {
+   "text": "diabetic",
+   "label": "test",
+   "start": 661,
+   "end": 669,
+   "score": 0.939,
+   "normalized": "diabetic",
+   "assertion": "present"
+  },
+  {
+   "text": "Depression",
+   "label": "test",
+   "start": 680,
+   "end": 690,
+   "score": 0.921,
+   "normalized": "depression",
+   "assertion": "present"
+  }
+ ],
+ "bc7f22d75bfbebb5": [
+  {
+   "text": "HTN",
+   "label": "condition",
+   "start": 48,
+   "end": 51,
+   "score": 0.961,
+   "normalized": "hypertension",
+   "assertion": "present"
+  },
+  {
+   "text": "T2DM",
+   "label": "condition",
+   "start": 53,
+   "end": 57,
+   "score": 0.914,
+   "normalized": "type 2 diabetes mellitus",
+   "assertion": "present"
+  },
+  {
+   "text": "HLD",
+   "label": "condition",
+   "start": 62,
+   "end": 65,
+   "score": 0.958,
+   "normalized": "hyperlipidemia",
+   "assertion": "present"
+  },
+  {
+   "text": "chest pain",
+   "label": "condition",
+   "start": 105,
+   "end": 115,
+   "score": 0.943,
+   "normalized": "chest pain",
+   "assertion": "negated"
+  },
+  {
+   "text": "shortness of breath",
+   "label": "condition",
+   "start": 117,
+   "end": 136,
+   "score": 0.863,
+   "normalized": "shortness of breath",
+   "assertion": "negated"
+  },
+  {
+   "text": "palpitations",
+   "label": "condition",
+   "start": 140,
+   "end": 152,
+   "score": 0.836,
+   "normalized": "palpitations",
+   "assertion": "negated"
+  },
+  {
+   "text": "stroke",
+   "label": "condition",
+   "start": 168,
+   "end": 174,
+   "score": 0.941,
+   "normalized": "stroke",
+   "assertion": "negated"
+  },
+  {
+   "text": "breast cancer",
+   "label": "condition",
+   "start": 194,
+   "end": 207,
+   "score": 0.954,
+   "normalized": "breast cancer",
+   "assertion": "family"
+  },
+  {
+   "text": "hypertension",
+   "label": "condition",
+   "start": 253,
+   "end": 265,
+   "score": 0.943,
+   "normalized": "hypertension",
+   "assertion": "present"
+  },
+  {
+   "text": "lisinopril",
+   "label": "medication",
+   "start": 286,
+   "end": 296,
+   "score": 0.944,
+   "normalized": "lisinopril",
+   "code_system": "RxNorm",
+   "code": "29046",
+   "assertion": "present"
+  },
+  {
+   "text": "Type 2 diabetes mellitus",
+   "label": "condition",
+   "start": 301,
+   "end": 325,
+   "score": 0.941,
+   "normalized": "type 2 diabetes mellitus",
+   "assertion": "present"
+  },
+  {
+   "text": "metformin",
+   "label": "medication",
+   "start": 367,
+   "end": 376,
+   "score": 0.946,
+   "normalized": "metformin",
+   "code_system": "RxNorm",
+   "code": "6809",
+   "assertion": "present"
+  },
+  {
+   "text": "Hyperlipidemia",
+   "label": "condition",
+   "start": 381,
+   "end": 395,
+   "score": 0.855,
+   "normalized": "hyperlipidemia",
+   "assertion": "present"
+  },
+  {
+   "text": "atorvastatin",
+   "label": "medication",
+   "start": 406,
+   "end": 418,
+   "score": 0.947,
+   "normalized": "atorvastatin",
+   "code_system": "RxNorm",
+   "code": "83367",
+   "assertion": "present"
+  },
+  {
+   "text": "Snoring",
+   "label": "condition",
+   "start": 423,
+   "end": 430,
+   "score": 0.908,
+   "normalized": "snoring",
+   "assertion": "present"
+  },
+  {
+   "text": "obstructive sleep apnea",
+   "label": "condition",
+   "start": 441,
+   "end": 464,
+   "score": 0.936,
+   "normalized": "obstructive sleep apnea",
+   "assertion": "possible"
+  },
+  {
+   "text": "Heartburn",
+   "label": "condition",
+   "start": 490,
+   "end": 499,
+   "score": 0.717,
+   "normalized": "heartburn",
+   "assertion": "present"
+  },
+  {
+   "text": "GERD",
+   "label": "condition",
+   "start": 529,
+   "end": 533,
+   "score": 0.754,
+   "normalized": "gastroesophageal reflux disease",
+   "assertion": "present"
+  },
+  {
+   "text": "omeprazole",
+   "label": "medication",
+   "start": 541,
+   "end": 551,
+   "score": 0.944,
+   "normalized": "omeprazole",
+   "code_system": "RxNorm",
+   "code": "7646",
+   "assertion": "present"
+  },
+  {
+   "text": "Obesity",
+   "label": "condition",
+   "start": 556,
+   "end": 563,
+   "score": 0.939,
+   "normalized": "obesity",
+   "assertion": "present"
+  },
+  {
+   "text": "DIABETES",
+   "label": "condition",
+   "start": 602,
+   "end": 610,
+   "score": 0.56,
+   "normalized": "diabetes mellitus",
+   "assertion": "present"
+  },
+  {
+   "text": "diabetic",
+   "label": "test",
+   "start": 654,
+   "end": 662,
+   "score": 0.918,
+   "normalized": "diabetic",
+   "assertion": "present"
+  },
+  {
+   "text": "Depression",
+   "label": "test",
+   "start": 673,
+   "end": 683,
+   "score": 0.922,
+   "normalized": "depression",
+   "assertion": "present"
+  }
+ ],
+ "d2ca492ff3545c19": [
+  {
+   "text": "Low back pain",
+   "label": "condition",
+   "start": 0,
+   "end": 13,
+   "score": 0.833,
+   "normalized": "low back pain",
+   "assertion": "present"
+  },
+  {
+   "text": "numbness",
+   "label": "condition",
+   "start": 38,
+   "end": 46,
+   "score": 0.874,
+   "normalized": "numbness",
+   "assertion": "negated"
+  },
+  {
+   "text": "weakness",
+   "label": "condition",
+   "start": 50,
+   "end": 58,
+   "score": 0.862,
+   "normalized": "weakness",
+   "assertion": "negated"
+  },
+  {
+   "text": "Lumbar strain",
+   "label": "condition",
+   "start": 60,
+   "end": 73,
+   "score": 0.944,
+   "normalized": "lumbar strain",
+   "assertion": "present"
+  }
+ ]
+}

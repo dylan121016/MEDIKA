@@ -1,0 +1,48 @@
+"""Second blind set (12 documents), written 2026-12-08 before reading importers' D161 changes,
+their tests or their run output. All people invented. Covers the lead's list: hedged diagnosis
+(c10), unusual stop (c10), age-banded paediatric ranges (c04), glued flag letters (c01),
+handwritten correction (c07), sideways (c02) and upside-down (c08) photos, family history (c11),
+faded thermal receipt (c12), two-page document (c06), two dates side by side (c01), clean control (c03).
+flags: expected flag per lab name when it matters (age/sex ranges).
+labs (name, value, unit, date or ""), vitals (name, value, date), meds (name, strength, how, status),
+conditions (the person's own only), allergies (substance), vaccines (name, date).
+not_conditions: printed but must NOT become the person's condition (family history, ruled out).
+accept: other values that are acceptable for an item."""
+DOCS = {
+ "c01_cumulative_labs": dict(member=("Harriet Osei", "1958-04-02"),
+   labs=[("Creatinine", "1.1", "mg/dL", "2026-06-10"), ("Creatinine", "1.4", "mg/dL", "2026-09-02"),
+         ("Creatinine", "1.7", "mg/dL", "2026-11-30"), ("Potassium", "4.6", "mmol/L", "2026-06-10"),
+         ("Potassium", "5.0", "mmol/L", "2026-09-02"), ("Potassium", "5.4", "mmol/L", "2026-11-30")]),
+ "c02_insulin_box": dict(member=("Tomasz Wieczorek", "1971-08-21"),
+   meds=[("Insulin glargine", "100 units/mL", "22 units at bedtime", "active")],
+   accept={"Insulin glargine": ["22"]}),
+ "c03_allergy_card": dict(member=("Beatrix Nnamdi", "1987-02-14"),
+   allergies=["Penicillin", "Sulfa", "Shellfish", "Latex"]),
+ "c04_paediatric_bands": dict(member=("Jonah Petrakis", "2021-05-09"),
+   labs=[("Hemoglobin", "11.4", "g/dL", ""), ("Alkaline phosphatase", "240", "U/L", ""),
+         ("Phosphorus", "5.1", "mg/dL", ""), ("Weight", "18.2", "kg", "")],
+   flags={"Hemoglobin": "low", "Alkaline phosphatase": "normal", "Phosphorus": "normal"}),
+ "c05_bp_log": dict(member=("Augustin Morel", "1950-12-30"),
+   vitals=[("Blood pressure", "148/92", "2026-11-20"), ("Blood pressure", "139/85", "2026-11-21"),
+           ("Blood pressure", "152/95", "2026-11-22"), ("Blood pressure", "135/82", "2026-11-23")]),
+ "c06_biopsy_report": dict(member=("Lucinda Farrow", "1966-03-17"),
+   conditions=["Seborrheic keratosis"], not_conditions=["melanoma", "malignancy", "dysplasia", "carcinoma", "atypia"]),
+ "c07_cbc_diff": dict(member=("Pradeep Iyer", "1979-10-05"),
+   labs=[("WBC", "5.2", "x10^9/L", ""), ("Neutrophils", "58", "%", ""), ("Lymphocytes", "30", "%", ""),
+         ("CRP", "<0.5", "mg/L", ""), ("Vitamin D, 25-OH", "32", "ng/mL", ""), ("Platelets", "221", "x10^9/L", "")]),
+ "c08_french_prescription": dict(member=("Camille Durand", "1992-07-28"),
+   meds=[("Paracetamol", "1 g", "3 fois par jour pendant 5 jours", "active"),
+         ("Amoxicillin", "1 g", "2 fois par jour pendant 7 jours", "active")]),
+ "c09_thumb_over_lipids": dict(member=("Ewan McAllister", "1969-01-11"),
+   labs=[("Total cholesterol", "221", "mg/dL", ""), ("Triglycerides", "190", "mg/dL", ""), ("LDL cholesterol", "139", "mg/dL", "")],
+   obscured=[("HDL cholesterol", "44")]),
+ "c10_home_meds_held": dict(member=("Dolores Quintero", "1947-09-09"),
+   meds=[("Amlodipine", "5 mg", "daily", "active"), ("Levothyroxine", "75 mcg", "daily", "active"),
+         ("Metformin", "500 mg", "twice daily", "stopped"), ("Ibuprofen", "400 mg", "as needed", "stopped")],
+   conditions=["Acute kidney injury"], not_conditions=["angina", "coronary"], allergies=[]),
+ "c11_family_history_form": dict(member=("Rowan Ashby", "1995-06-03"),
+   conditions=["Asthma"], meds=[("Albuterol", "", "as needed", "active")],
+   not_conditions=["breast cancer", "diabetes", "heart attack", "myocardial infarction", "stroke", "depression"]),
+ "c12_thermal_receipt": dict(member=("Sunniva Berg", "1984-02-25"),
+   meds=[("Atorvastatin", "20 mg", "", "active"), ("Sertraline", "50 mg", "", "active")]),
+}

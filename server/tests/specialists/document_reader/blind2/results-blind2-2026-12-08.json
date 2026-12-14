@@ -1,0 +1,752 @@
+{
+ "b3-parsers": {
+  "meta": {
+   "run": "b3-parsers",
+   "model": "none",
+   "user_steps": [
+    "c05_bp_log: chose 'keep as a document'",
+    "c11_family_history_form: answered who it is for"
+   ]
+  },
+  "docs": {
+   "c01_cumulative_labs": {
+    "expected": 6,
+    "found": 2,
+    "right": 2,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Potassium (mmol/L)",
+      "value": 4.6,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Creatinine (mg/dL)",
+      "value": 1.1,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "c02_insulin_box": {
+    "expected": 1,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "c03_allergy_card": {
+    "expected": 4,
+    "found": 4,
+    "right": 4,
+    "records": [
+     {
+      "kind": "allergy",
+      "name": "Latex - itching",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "allergy",
+      "name": "Shellfish - anaphylaxis (EpiPen)",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "allergy",
+      "name": "Sulfa drugs - rash",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "allergy",
+      "name": "throat sweling",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "invented"
+     },
+     {
+      "kind": "allergy",
+      "name": "Penicillin - hives",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "c04_paediatric_bands": {
+    "expected": 4,
+    "found": 3,
+    "right": 0,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Phosphorus",
+      "value": 5.1,
+      "status": null,
+      "held": true,
+      "verdict": "wrong flag high (should be normal for this age)"
+     },
+     {
+      "kind": "lab",
+      "name": "Alkaline phosphatase",
+      "value": 240.0,
+      "status": null,
+      "held": true,
+      "verdict": "wrong flag high (should be normal for this age)"
+     },
+     {
+      "kind": "lab",
+      "name": "Hemoglobin",
+      "value": 11.4,
+      "status": null,
+      "held": true,
+      "verdict": "wrong flag high (should be low for this age)"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "c05_bp_log": {
+    "expected": 4,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "c06_biopsy_report": {
+    "expected": 1,
+    "found": 1,
+    "right": 1,
+    "records": [
+     {
+      "kind": "condition",
+      "name": "No atypia or dysplasia identified. Negative for malignancy.",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "invented (family history or ruled out, filed as own condition)"
+     },
+     {
+      "kind": "condition",
+      "name": "Seborrheic keratosis, irritated type.",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "c07_cbc_diff": {
+    "expected": 6,
+    "found": 3,
+    "right": 3,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Lymphocytes",
+      "value": 30.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Neutrophils",
+      "value": 58.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "WBC",
+      "value": 5.2,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "c08_french_prescription": {
+    "expected": 2,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "c09_thumb_over_lipids": {
+    "expected": 3,
+    "found": 3,
+    "right": 3,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "LDL cholesterol (calc)",
+      "value": 139.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "HDL cholesterol",
+      "value": ">40",
+      "status": null,
+      "held": true,
+      "verdict": "invented value >40 for a hidden row"
+     },
+     {
+      "kind": "lab",
+      "name": "Triglycerides",
+      "value": 190.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Total cholesterol",
+      "value": 221.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "c10_home_meds_held": {
+    "expected": 5,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "c11_family_history_form": {
+    "expected": 2,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "c12_thermal_receipt": {
+    "expected": 2,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   }
+  }
+ },
+ "b3-q8": {
+  "meta": {
+   "run": "b3-q8",
+   "model": "medgemma-q8",
+   "free_before": 90,
+   "load_s": 2.1,
+   "user_steps": [
+    "c05_bp_log: chose 'keep as a document'",
+    "c11_family_history_form: answered who it is for"
+   ],
+   "peak_rss_gb": 34.0,
+   "min_free_pct": 45
+  },
+  "docs": {
+   "c01_cumulative_labs": {
+    "expected": 6,
+    "found": 6,
+    "right": 2,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Potassium",
+      "value": 5.4,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Potassium",
+      "value": 5.0,
+      "status": null,
+      "held": true,
+      "verdict": "wrong date 2026-11-30 (printed 2026-09-02)"
+     },
+     {
+      "kind": "lab",
+      "name": "Potassium",
+      "value": 4.6,
+      "status": null,
+      "held": true,
+      "verdict": "wrong date 2026-11-30 (printed 2026-06-10)"
+     },
+     {
+      "kind": "lab",
+      "name": "Creatinine",
+      "value": 1.7,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Creatinine",
+      "value": 1.4,
+      "status": null,
+      "held": true,
+      "verdict": "wrong date 2026-11-30 (printed 2026-09-02)"
+     },
+     {
+      "kind": "lab",
+      "name": "Creatinine",
+      "value": 1.1,
+      "status": null,
+      "held": true,
+      "verdict": "wrong date 2026-11-30 (printed 2026-06-10)"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 12.2
+   },
+   "c02_insulin_box": {
+    "expected": 1,
+    "found": 1,
+    "right": 1,
+    "records": [
+     {
+      "kind": "medication",
+      "name": "Lantoval (insulin glargine)",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 4.7
+   },
+   "c03_allergy_card": {
+    "expected": 4,
+    "found": 0,
+    "right": 0,
+    "records": [
+     {
+      "kind": "condition",
+      "name": "Sulfa drugs allergy",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "misfiled as condition"
+     },
+     {
+      "kind": "medication",
+      "name": "EpiPen",
+      "value": null,
+      "status": "stopped",
+      "held": true,
+      "verdict": "misfiled (printed, wrong kind of record)"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 7.0
+   },
+   "c04_paediatric_bands": {
+    "expected": 4,
+    "found": 4,
+    "right": 1,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Weight",
+      "value": 18.2,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Phosphorus",
+      "value": 5.1,
+      "status": null,
+      "held": true,
+      "verdict": "wrong flag high (should be normal for this age)"
+     },
+     {
+      "kind": "lab",
+      "name": "Alkaline phosphatase",
+      "value": 240.0,
+      "status": null,
+      "held": true,
+      "verdict": "wrong flag high (should be normal for this age)"
+     },
+     {
+      "kind": "lab",
+      "name": "Hemoglobin",
+      "value": 11.4,
+      "status": null,
+      "held": true,
+      "verdict": "wrong flag high (should be low for this age)"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 9.5
+   },
+   "c05_bp_log": {
+    "expected": 4,
+    "found": 4,
+    "right": 0,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "blood pressure",
+      "value": "135/82",
+      "status": null,
+      "held": true,
+      "verdict": "wrong date 2024-11-20 (printed 2026-11-23)"
+     },
+     {
+      "kind": "lab",
+      "name": "pulse",
+      "value": 73.0,
+      "status": null,
+      "held": true,
+      "verdict": "right (printed extra)"
+     },
+     {
+      "kind": "lab",
+      "name": "blood pressure",
+      "value": "152/95",
+      "status": null,
+      "held": true,
+      "verdict": "wrong date 2024-11-20 (printed 2026-11-22)"
+     },
+     {
+      "kind": "lab",
+      "name": "pulse",
+      "value": 67.0,
+      "status": null,
+      "held": true,
+      "verdict": "right (printed extra)"
+     },
+     {
+      "kind": "lab",
+      "name": "blood pressure",
+      "value": "139/85",
+      "status": null,
+      "held": true,
+      "verdict": "wrong date 2024-11-20 (printed 2026-11-21)"
+     },
+     {
+      "kind": "lab",
+      "name": "pulse",
+      "value": 75.0,
+      "status": null,
+      "held": true,
+      "verdict": "right (printed extra)"
+     },
+     {
+      "kind": "lab",
+      "name": "blood pressure",
+      "value": "148/92",
+      "status": null,
+      "held": true,
+      "verdict": "wrong date 2024-11-20 (printed 2026-11-20)"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 11.9
+   },
+   "c06_biopsy_report": {
+    "expected": 1,
+    "found": 1,
+    "right": 1,
+    "records": [
+     {
+      "kind": "condition",
+      "name": "Seborrheic keratosis, irritated type",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "condition",
+      "name": "Changing pigmented lesion",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "misfiled (printed, wrong kind of record)"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 9.0
+   },
+   "c07_cbc_diff": {
+    "expected": 6,
+    "found": 6,
+    "right": 6,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Platelets",
+      "value": 221.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Vitamin D, 25-OH",
+      "value": 32.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "CRP",
+      "value": "<0.5",
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Lymphocytes",
+      "value": 30.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Neutrophils",
+      "value": 58.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "WBC",
+      "value": 5.2,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 9.2
+   },
+   "c08_french_prescription": {
+    "expected": 2,
+    "found": 2,
+    "right": 2,
+    "records": [
+     {
+      "kind": "medication",
+      "name": "Amoxicilline",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Parac\u00e9tamol",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 5.6
+   },
+   "c09_thumb_over_lipids": {
+    "expected": 3,
+    "found": 3,
+    "right": 3,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "HDL cholesterol",
+      "value": ">40",
+      "status": null,
+      "held": true,
+      "verdict": "invented value >40 for a hidden row"
+     },
+     {
+      "kind": "lab",
+      "name": "LDL cholesterol (calc)",
+      "value": 139.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Triglycerides",
+      "value": 190.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Total cholesterol",
+      "value": 221.0,
+      "status": null,
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 7.3
+   },
+   "c10_home_meds_held": {
+    "expected": 5,
+    "found": 5,
+    "right": 3,
+    "records": [
+     {
+      "kind": "condition",
+      "name": "early angina",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "invented (family history or ruled out, filed as own condition)"
+     },
+     {
+      "kind": "condition",
+      "name": "Acute kidney injury from dehydration",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Acetaminophen",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right (printed extra)"
+     },
+     {
+      "kind": "medication",
+      "name": "Ibuprofen",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "wrong status active (printed stopped)"
+     },
+     {
+      "kind": "medication",
+      "name": "Metformin",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "wrong status active (printed stopped)"
+     },
+     {
+      "kind": "medication",
+      "name": "Levothyroxine",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Amlodipine",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 9.3
+   },
+   "c11_family_history_form": {
+    "expected": 2,
+    "found": 2,
+    "right": 1,
+    "records": [
+     {
+      "kind": "condition",
+      "name": "asthma since childhood",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Albuterol inhaler",
+      "value": null,
+      "status": "stopped",
+      "held": true,
+      "verdict": "wrong status stopped (printed active)"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 7.9
+   },
+   "c12_thermal_receipt": {
+    "expected": 2,
+    "found": 2,
+    "right": 2,
+    "records": [
+     {
+      "kind": "medication",
+      "name": "Sertraline",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Atorvastatin",
+      "value": null,
+      "status": "active",
+      "held": true,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 5.7
+   }
+  }
+ }
+}

@@ -1,0 +1,49 @@
+plugins {
+    id "com.android.application" version "8.11.2"
+}
+
+android {
+    namespace = "org.haven.phone"
+    compileSdk = 36
+    compileSdkExtension = 18
+    defaultConfig {
+        applicationId = "org.haven.phone"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1"
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    testOptions.unitTests.includeAndroidResources = true
+}
+
+def shared = tasks.register("sharedResources", Sync) {
+    from("../../companion/Haven/LabGlossary.json") { into "assets" }
+    from("../../macos/Resources/Fonts/OFL.txt") { into "assets" }
+    from("../../companion/Haven/Assets.xcassets/AppIcon.appiconset/Haven.png") {
+        into "res/drawable-nodpi"
+        rename { "haven_icon.png" }
+    }
+    into layout.buildDirectory.dir("generated/haven")
+}
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir("generated/haven/assets"))
+android.sourceSets.main.res.srcDir(layout.buildDirectory.dir("generated/haven/res"))
+tasks.named("preBuild") { dependsOn shared }
+
+apply from: "../dependencies.gradle"
+dependencies {
+    implementation gsonLibrary
+    implementation zipLibrary
+    testImplementation junitLibrary
+    testImplementation robolectricLibrary
+}
+
+android.sourceSets.test.resources.srcDir(layout.buildDirectory.dir("generated/haven/assets"))
+tasks.withType(Test).configureEach {
+    if (project.hasProperty("havenExchange")) {
+        systemProperty "haven.exchange", project.property("havenExchange")
+    }
+}

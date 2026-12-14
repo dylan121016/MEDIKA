@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Haven</title>
+  <path d="M10 30 32 12l22 18v22a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="#30483D"/>
+  <circle cx="32" cy="38" r="7" fill="#D9AB94"/>
+</svg>

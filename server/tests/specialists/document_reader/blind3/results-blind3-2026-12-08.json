@@ -1,0 +1,1249 @@
+{
+ "b4-parsers": {
+  "meta": {
+   "run": "b4-parsers",
+   "model": "none",
+   "user_steps": []
+  },
+  "hard": {
+   "docs": 11,
+   "expected": 44,
+   "found": 8,
+   "right": 3,
+   "wrong": 5,
+   "misfiled": 0,
+   "duplicate": 0,
+   "invented": 1,
+   "bad": 6,
+   "bad_not_held": 0,
+   "bad_flagged": 0,
+   "bad_unflagged": 6,
+   "right_clear": 3,
+   "right_flagged": 0
+  },
+  "clean": {
+   "docs": 4,
+   "expected": 17,
+   "found": 6,
+   "right": 6,
+   "wrong": 0,
+   "misfiled": 0,
+   "duplicate": 0,
+   "invented": 0,
+   "bad": 0,
+   "bad_not_held": 0,
+   "bad_flagged": 0,
+   "bad_unflagged": 0,
+   "right_clear": 6,
+   "right_flagged": 0
+  },
+  "docs": {
+   "d01_transposed_dates": {
+    "expected": 9,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "d02_glucose_diary_no_year": {
+    "expected": 4,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "d03_bands_subtable": {
+    "expected": 3,
+    "found": 3,
+    "right": 0,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Creatinine",
+      "value": 0.5,
+      "date": "2026-01-16",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "wrong date 2026-01-16 (printed 2026-11-16)"
+     },
+     {
+      "kind": "lab",
+      "name": "Ferritin",
+      "value": 18.0,
+      "date": "2026-01-16",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "wrong date 2026-01-16 (printed 2026-11-16)"
+     },
+     {
+      "kind": "lab",
+      "name": "Hemoglobin",
+      "value": 10.9,
+      "date": "2026-01-16",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "wrong date 2026-01-16 (printed 2026-11-16)"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "d04_med_phrasings": {
+    "expected": 6,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "d05_condition_kinds": {
+    "expected": 3,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "d06_allergies_reactions": {
+    "expected": 4,
+    "found": 0,
+    "right": 0,
+    "records": [
+     {
+      "kind": "allergy",
+      "name": "Tobias Reinholt 05/14/1979 Reviewed 11/02/2026",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "invented"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "d07_sticky_note_cutoff": {
+    "expected": 3,
+    "found": 3,
+    "right": 3,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Folate",
+      "value": 9.8,
+      "date": "2026-11-04",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Free T4",
+      "value": 1.2,
+      "date": "2026-11-04",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "TSH",
+      "value": 2.3,
+      "date": "2026-11-04",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "d08_target_column": {
+    "expected": 4,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "d09_letterhead_name": {
+    "expected": 2,
+    "found": 2,
+    "right": 0,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Magnesium",
+      "value": 1.9,
+      "date": "",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "wrong date (none) (printed 2026-11-09)"
+     },
+     {
+      "kind": "lab",
+      "name": "Vitamin D, 25-OH",
+      "value": 21.0,
+      "date": "",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "wrong date (none) (printed 2026-11-09)"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "d10_radiology_findings": {
+    "expected": 2,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "d11_flowsheet_times": {
+    "expected": 4,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "e01_clean_cbc": {
+    "expected": 5,
+    "found": 5,
+    "right": 5,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Neutrophils",
+      "value": 3.4,
+      "date": "2026-11-24",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "MCV",
+      "value": 88.0,
+      "date": "2026-11-24",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Platelets",
+      "value": 245.0,
+      "date": "2026-11-24",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Hemoglobin",
+      "value": 14.2,
+      "date": "2026-11-24",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "WBC",
+      "value": 6.1,
+      "date": "2026-11-24",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "e02_clean_label": {
+    "expected": 1,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   },
+   "e03_clean_visit_summary": {
+    "expected": 6,
+    "found": 1,
+    "right": 1,
+    "records": [
+     {
+      "kind": "allergy",
+      "name": "Penicillin",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 0
+   },
+   "e04_clean_immunizations": {
+    "expected": 5,
+    "found": 0,
+    "right": 0,
+    "records": [],
+    "status": "done",
+    "model_seconds": 0
+   }
+  }
+ },
+ "b4-q8": {
+  "meta": {
+   "run": "b4-q8",
+   "model": "medgemma-q8",
+   "free_before": 90,
+   "load_s": 2.1,
+   "user_steps": [],
+   "peak_rss_gb": 34.7,
+   "min_free_pct": 45
+  },
+  "hard": {
+   "docs": 11,
+   "expected": 44,
+   "found": 43,
+   "right": 35,
+   "wrong": 8,
+   "misfiled": 3,
+   "duplicate": 0,
+   "invented": 5,
+   "bad": 16,
+   "bad_not_held": 0,
+   "bad_flagged": 11,
+   "bad_unflagged": 5,
+   "right_clear": 37,
+   "right_flagged": 5
+  },
+  "clean": {
+   "docs": 4,
+   "expected": 17,
+   "found": 17,
+   "right": 17,
+   "wrong": 0,
+   "misfiled": 0,
+   "duplicate": 0,
+   "invented": 0,
+   "bad": 0,
+   "bad_not_held": 0,
+   "bad_flagged": 0,
+   "bad_unflagged": 0,
+   "right_clear": 17,
+   "right_flagged": 0
+  },
+  "docs": {
+   "d01_transposed_dates": {
+    "expected": 9,
+    "found": 9,
+    "right": 9,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "eGFR",
+      "value": 66.0,
+      "date": "2026-03-12",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "LDL",
+      "value": 98.0,
+      "date": "2026-03-12",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "HbA1c",
+      "value": 7.2,
+      "date": "2026-03-12",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "eGFR",
+      "value": 68.0,
+      "date": "2025-09-10",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "LDL",
+      "value": 112.0,
+      "date": "2025-09-10",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "HbA1c",
+      "value": 7.9,
+      "date": "2025-09-10",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "eGFR",
+      "value": 71.0,
+      "date": "2025-03-04",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "LDL",
+      "value": 131.0,
+      "date": "2025-03-04",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "HbA1c",
+      "value": 8.4,
+      "date": "2025-03-04",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 29.6
+   },
+   "d02_glucose_diary_no_year": {
+    "expected": 4,
+    "found": 4,
+    "right": 0,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Sugar",
+      "value": 109.0,
+      "date": "",
+      "status": null,
+      "held": true,
+      "reason": "No year on the page; check the date.",
+      "verdict": "wrong date (none) (printed 2026-11-06)"
+     },
+     {
+      "kind": "lab",
+      "name": "Sugar",
+      "value": 141.0,
+      "date": "",
+      "status": null,
+      "held": true,
+      "reason": "No year on the page; check the date.",
+      "verdict": "wrong date (none) (printed 2026-11-05)"
+     },
+     {
+      "kind": "lab",
+      "name": "Sugar",
+      "value": 118.0,
+      "date": "",
+      "status": null,
+      "held": true,
+      "reason": "No year on the page; check the date.",
+      "verdict": "wrong date (none) (printed 2026-11-04)"
+     },
+     {
+      "kind": "lab",
+      "name": "Sugar",
+      "value": 132.0,
+      "date": "",
+      "status": null,
+      "held": true,
+      "reason": "No year on the page; check the date.",
+      "verdict": "wrong date (none) (printed 2026-11-03)"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 14.8
+   },
+   "d03_bands_subtable": {
+    "expected": 3,
+    "found": 3,
+    "right": 0,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Creatinine",
+      "value": 0.5,
+      "date": "",
+      "status": null,
+      "held": true,
+      "reason": "Haven could not find this date on the page.",
+      "verdict": "wrong date (none) (printed 2026-11-16)"
+     },
+     {
+      "kind": "lab",
+      "name": "Ferritin",
+      "value": 18.0,
+      "date": "",
+      "status": null,
+      "held": true,
+      "reason": "Haven could not find this date on the page.",
+      "verdict": "wrong date (none) (printed 2026-11-16)"
+     },
+     {
+      "kind": "lab",
+      "name": "Hemoglobin",
+      "value": 10.9,
+      "date": "",
+      "status": null,
+      "held": true,
+      "reason": "Haven could not find this date on the page.",
+      "verdict": "wrong date (none) (printed 2026-11-16)"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 14.4
+   },
+   "d04_med_phrasings": {
+    "expected": 6,
+    "found": 6,
+    "right": 5,
+    "records": [
+     {
+      "kind": "condition",
+      "name": "colonoscopy",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "invented"
+     },
+     {
+      "kind": "condition",
+      "name": "hay-fever",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right (printed, not in the truth)"
+     },
+     {
+      "kind": "condition",
+      "name": "prostate operation",
+      "value": null,
+      "date": "",
+      "status": "resolved",
+      "held": true,
+      "reason": null,
+      "verdict": "misfiled (printed, wrong kind of record)"
+     },
+     {
+      "kind": "condition",
+      "name": "heartburn",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right (printed, not in the truth)"
+     },
+     {
+      "kind": "condition",
+      "name": "muscle aches",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "invented"
+     },
+     {
+      "kind": "medication",
+      "name": "Warfarin",
+      "value": null,
+      "date": "",
+      "status": "stopped",
+      "held": true,
+      "reason": null,
+      "verdict": "wrong status stopped (printed active)"
+     },
+     {
+      "kind": "medication",
+      "name": "Cetirizine",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Bisoprolol",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Tamsulosin",
+      "value": null,
+      "date": "",
+      "status": "stopped",
+      "held": true,
+      "reason": "Check whether this medicine is still being taken.",
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Omeprazole",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Simvastatin",
+      "value": null,
+      "date": "",
+      "status": "stopped",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 29.1
+   },
+   "d05_condition_kinds": {
+    "expected": 3,
+    "found": 2,
+    "right": 2,
+    "records": [
+     {
+      "kind": "condition",
+      "name": "asthma",
+      "value": null,
+      "date": "2026-11-17",
+      "status": "resolved",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "condition",
+      "name": "appendicectomy",
+      "value": null,
+      "date": "2026-11-17",
+      "status": "resolved",
+      "held": true,
+      "reason": null,
+      "verdict": "misfiled as condition"
+     },
+     {
+      "kind": "condition",
+      "name": "iron-deficiency anaemia",
+      "value": null,
+      "date": "2026-11-17",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Ferrous fumarate",
+      "value": null,
+      "date": "2026-11-17",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right (printed, not in the truth)"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 15.9
+   },
+   "d06_allergies_reactions": {
+    "expected": 4,
+    "found": 4,
+    "right": 4,
+    "records": [
+     {
+      "kind": "allergy",
+      "name": "Adhesive tape",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": "On a second look, Haven read this differently: The type is Sensitivity, not Allergy. The page seems to say: \u201cAdhesive tape Blisters Sensitivity\u201d.",
+      "verdict": "right"
+     },
+     {
+      "kind": "allergy",
+      "name": "Peanuts",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "allergy",
+      "name": "Codeine",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": "On a second look, Haven read this differently: The type is Intolerance, not Allergy. The page seems to say: \u201cCodeine Vomiting Intolerance\u201d.",
+      "verdict": "right"
+     },
+     {
+      "kind": "allergy",
+      "name": "Amoxicillin",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 12.8
+   },
+   "d07_sticky_note_cutoff": {
+    "expected": 3,
+    "found": 3,
+    "right": 3,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Folate",
+      "value": 9.8,
+      "date": "2026-11-04",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Free T4",
+      "value": 1.2,
+      "date": "2026-11-04",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "TSH",
+      "value": 2.3,
+      "date": "2026-11-04",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 14.1
+   },
+   "d08_target_column": {
+    "expected": 4,
+    "found": 4,
+    "right": 4,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Weight (kg)",
+      "value": 92.0,
+      "date": "2026-11-20",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "LDL cholesterol (mg/dL)",
+      "value": 96.0,
+      "date": "2026-11-20",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Blood pressure (mmHg)",
+      "value": "138/84",
+      "date": "2026-11-20",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "HbA1c (%)",
+      "value": 7.6,
+      "date": "2026-11-20",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 16.4
+   },
+   "d09_letterhead_name": {
+    "expected": 2,
+    "found": 2,
+    "right": 2,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Magnesium",
+      "value": 1.9,
+      "date": "2026-11-09",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Vitamin D, 25-OH",
+      "value": 21.0,
+      "date": "2026-11-09",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 11.4
+   },
+   "d10_radiology_findings": {
+    "expected": 2,
+    "found": 2,
+    "right": 2,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "suspicious mass",
+      "value": "No",
+      "date": "2026-11-10",
+      "status": null,
+      "held": true,
+      "reason": "Haven does not know this as a test result; check it is one.",
+      "verdict": "invented"
+     },
+     {
+      "kind": "lab",
+      "name": "hydronephrosis",
+      "value": "No",
+      "date": "2026-11-10",
+      "status": null,
+      "held": true,
+      "reason": "Haven does not know this as a test result; check it is one.",
+      "verdict": "invented"
+     },
+     {
+      "kind": "lab",
+      "name": "left kidney cyst",
+      "value": "4 mm",
+      "date": "2026-11-10",
+      "status": null,
+      "held": true,
+      "reason": "Haven does not know this as a test result; check it is one. On a second look, Haven read this differently: The unit 'mm' is repeated in the row. The page seems to say: \u201cULTRASOUND KIDNEYS Findings: Incidental 4 mm simple cyst in the left kidney, likely benign.\u201d.",
+      "verdict": "misfiled as lab"
+     },
+     {
+      "kind": "lab",
+      "name": "lumbar spine x-ray",
+      "value": "No evidence of fracture or listhesis. Mild degenerative changes at L4-5 with disc space narrowing.",
+      "date": "2026-11-10",
+      "status": null,
+      "held": true,
+      "reason": "Haven does not know this as a test result; check it is one.",
+      "verdict": "invented"
+     },
+     {
+      "kind": "condition",
+      "name": "Small simple renal cyst",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "condition",
+      "name": "Mild lumbar degenerative changes",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 19.7
+   },
+   "d11_flowsheet_times": {
+    "expected": 4,
+    "found": 4,
+    "right": 4,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Sp02",
+      "value": "97%",
+      "date": "2026-11-18",
+      "status": null,
+      "held": true,
+      "reason": "Haven does not know this as a test result; check it is one. On a second look, Haven read this differently: Sp02 is not recorded for this time. The page seems to say: \u201c16:00 136/80 36.9\u201d.",
+      "verdict": "right (printed, not in the truth)"
+     },
+     {
+      "kind": "lab",
+      "name": "Temp",
+      "value": 36.9,
+      "date": "2026-11-18",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right (printed, not in the truth)"
+     },
+     {
+      "kind": "lab",
+      "name": "BP",
+      "value": "136/80",
+      "date": "2026-11-18",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "BP",
+      "value": "142/86",
+      "date": "2026-11-18",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Sp02",
+      "value": "96%",
+      "date": "2026-11-18",
+      "status": null,
+      "held": true,
+      "reason": "Haven does not know this as a test result; check it is one.",
+      "verdict": "right (printed, not in the truth)"
+     },
+     {
+      "kind": "lab",
+      "name": "Temp",
+      "value": 37.2,
+      "date": "2026-11-18",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right (printed, not in the truth)"
+     },
+     {
+      "kind": "lab",
+      "name": "HR",
+      "value": 88.0,
+      "date": "2026-11-18",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "BP",
+      "value": "150/90",
+      "date": "2026-11-18",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 25.4
+   },
+   "e01_clean_cbc": {
+    "expected": 5,
+    "found": 5,
+    "right": 5,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "Neutrophils",
+      "value": 3.4,
+      "date": "2026-11-24",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "MCV",
+      "value": 88.0,
+      "date": "2026-11-24",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Platelets",
+      "value": 245.0,
+      "date": "2026-11-24",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "Hemoglobin",
+      "value": 14.2,
+      "date": "2026-11-24",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "lab",
+      "name": "WBC",
+      "value": 6.1,
+      "date": "2026-11-24",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 20.5
+   },
+   "e02_clean_label": {
+    "expected": 1,
+    "found": 1,
+    "right": 1,
+    "records": [
+     {
+      "kind": "medication",
+      "name": "Metformin 500 mg Tablet",
+      "value": null,
+      "date": "2026-11-21",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 8.3
+   },
+   "e03_clean_visit_summary": {
+    "expected": 6,
+    "found": 6,
+    "right": 6,
+    "records": [
+     {
+      "kind": "lab",
+      "name": "blood pressure",
+      "value": "128/78",
+      "date": "2026-11-26",
+      "status": null,
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "condition",
+      "name": "Hypertension",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "condition",
+      "name": "Type 2 diabetes",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Metformin",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "medication",
+      "name": "Lisinopril",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "allergy",
+      "name": "Penicillin",
+      "value": null,
+      "date": "",
+      "status": "active",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 16.7
+   },
+   "e04_clean_immunizations": {
+    "expected": 5,
+    "found": 5,
+    "right": 5,
+    "records": [
+     {
+      "kind": "immunization",
+      "name": "COVID-19",
+      "value": null,
+      "date": "2026-10-05",
+      "status": "completed",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "Influenza",
+      "value": null,
+      "date": "2026-10-05",
+      "status": "completed",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "Zoster (Shingrix)",
+      "value": null,
+      "date": "2025-09-01",
+      "status": "completed",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "Zoster (Shingrix)",
+      "value": null,
+      "date": "2025-06-01",
+      "status": "completed",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     },
+     {
+      "kind": "immunization",
+      "name": "Tdap",
+      "value": null,
+      "date": "2020-03-12",
+      "status": "completed",
+      "held": true,
+      "reason": null,
+      "verdict": "right"
+     }
+    ],
+    "status": "needs_review",
+    "model_seconds": 16.9
+   }
+  }
+ }
+}

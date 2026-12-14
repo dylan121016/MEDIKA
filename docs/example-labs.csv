@@ -1,0 +1,5 @@
+Test,Result,Unit,Date,Reference range,Flag,LOINC,Provider
+Ferritin,24,ng/mL,2026-01-17,15-150,N,2276-4,Example Lab
+Hemoglobin,12.5,g/dL,2026-01-17,11.7-15.5,N,718-7,Example Lab
+Ferritin,38,ng/mL,2026-08-06,15-150,N,2276-4,Example Lab
+Hemoglobin,13,g/dL,2026-08-06,11.7-15.5,N,718-7,Example Lab

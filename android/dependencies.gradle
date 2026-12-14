@@ -1,0 +1,5 @@
+// The app and the SDK-free checks compile the same reader with the same libraries.
+ext.gsonLibrary = "com.google.code.gson:gson:2.15.0"
+ext.zipLibrary = "net.lingala.zip4j:zip4j:2.12.0"
+ext.junitLibrary = "junit:junit:4.13.2"
+ext.robolectricLibrary = "org.robolectric:robolectric:4.18.1"

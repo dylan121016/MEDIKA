@@ -1,0 +1,124 @@
+/* Keep each reading and its flag in the same cell. Dates page independently
+   of the selection, so a long history works even in a narrow window. */
+:where(.matrix-dates button, .matrix-scroll button, .matrix-record, .matrix-remove) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.lab-matrix { min-width: 0; container-type: inline-size; }
+.matrix-tools, .matrix-dates, .matrix-search, .matrix-filter, .matrix-chosen-head,
+.matrix-legend, .matrix-chosen form, .matrix-chosen li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.matrix-tools { flex-wrap: wrap; margin-bottom: 16px; }
+.matrix-search, .matrix-filter, .matrix-dates, .matrix-chosen input {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-size: 15px;
+}
+.matrix-search { gap: 9px; flex: 1 1 145px; padding: 0 12px; max-width: 340px; }
+.matrix-search svg { flex: none; color: var(--ink-quiet); }
+.matrix-search input { background: transparent; width: 100%; min-width: 0; height: 40px; border: 0; }
+.matrix-search input:focus-visible { outline: none; }
+.matrix-search:focus-within { outline: 2px solid var(--forest); outline-offset: 2px; }
+.matrix-filter { height: 42px; gap: 9px; padding: 0 14px; }
+.matrix-filter span { width: 8px; height: 8px; background: var(--discuss); border-radius: 2px; transform: rotate(45deg); }
+.matrix-filter[aria-pressed=true] { border-color: var(--discuss); background: var(--discuss-wash); color: var(--discuss-ink); }
+.matrix-dates { margin-left: auto; gap: 0; }
+.matrix-dates button, .matrix-remove { display: grid; place-items: center; width: 40px; height: 40px; color: var(--forest); border-radius: inherit; }
+.matrix-dates button:disabled { color: var(--ink-soft); opacity: .55; }
+.matrix-dates button:hover:enabled, .matrix-remove:hover { background: var(--oat); }
+.matrix-dates select { min-width: 0; height: 32px; border: 0; padding: 0 5px; font-size: 14px; color: var(--ink); background: var(--surface); }
+.matrix-scroll { max-height: max(320px, 66dvh); overflow: auto; scroll-padding-top: 65px; border-radius: 16px; border: 1px solid var(--line); }
+.matrix-scroll table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.matrix-title { width: 185px; }
+.matrix-scroll th, .matrix-scroll td { text-align: center; vertical-align: middle; padding: 4px; overflow-wrap: anywhere; }
+.matrix-scroll thead th { background: var(--oat); position: sticky; top: 0; z-index: 1; height: 64px; }
+.matrix-scroll th { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.matrix-scroll th span, .matrix-scroll th small { display: block; margin-top: 3px; font-size: 13px; color: var(--ink-soft); font-weight: 440; }
+.matrix-scroll th small { font-size: 12px; }
+.matrix-scroll th:first-child { text-align: left; padding: 11px 12px 11px 18px; }
+.matrix-scroll th a { text-decoration: none; color: var(--ink); }
+.matrix-scroll th a:hover { text-decoration: underline; color: var(--forest); }
+.matrix-scroll th button { width: 100%; padding: 6px 0; color: var(--forest); border-radius: 9px; font-weight: 600; }
+.matrix-scroll th button:disabled { font-weight: 500; color: var(--ink); }
+.matrix-scroll th button:enabled:hover, .matrix-scroll th button[aria-pressed=true] { background: var(--sage); }
+.matrix-scroll tbody :is(th, td) { border-top: 1px solid var(--line); }
+.matrix-scroll tbody { background: var(--surface); }
+.matrix-scroll tbody tr:is(:hover, :focus-within) { background: var(--oat); }
+.matrix-gap { color: var(--ink-soft); }
+.matrix-value {
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 4px;
+  border-radius: 9px;
+  position: relative;
+  background: color-mix(in srgb, var(--oat) 74%, transparent);
+  transition: box-shadow .15s;
+  color: var(--ink);
+}
+.matrix-value strong { font-weight: 560; font-size: 16px; }
+.matrix-value + .matrix-value { margin-top: 4px; }
+.matrix-value.flagged { background: var(--discuss-wash); color: var(--discuss-ink); }
+.matrix-value.critical { background: var(--urgent-wash); color: var(--urgent-ink); }
+.matrix-value span { display: block; font-size: 12px; font-weight: 580; }
+.matrix-value:enabled:hover { box-shadow: inset 0 0 0 1px var(--forest); }
+.matrix-value[aria-pressed=true], .matrix-value[aria-pressed=true]:enabled:hover { box-shadow: inset 0 0 0 2px var(--forest); }
+.matrix-value:not(.flagged,.critical)[aria-pressed=true] { background: var(--sage); color: var(--forest); }
+.matrix-value svg { position: absolute; top: 0; right: 0; color: var(--on-forest); background: var(--forest); border-radius: 0 8px; padding: 1px; }
+.matrix-value:disabled { opacity: 1; cursor: default; }
+.matrix-scroll button:focus-visible { outline-offset: 0; }
+.matrix-legend { font-size: 14px; color: var(--ink-soft); margin: 13px 0; justify-content: space-between; }
+.matrix-legend p { max-width: 70ch; }
+.matrix-legend span { color: var(--forest); font-weight: 580; flex: none; }
+.matrix-empty { color: var(--ink-soft); padding-block: 24px; }
+.matrix-chosen { padding: 20px; background: var(--sage); border-radius: 16px; margin-top: 18px; }
+.matrix-chosen-head { flex-wrap: wrap; }
+.matrix-chosen-head h2 { font-size: 21px; }
+.matrix-chosen-head .trend-link { margin-right: auto; }
+.matrix-chosen form { margin-block: 12px; }
+.matrix-chosen input { flex: 1; padding: 11px; min-width: 0; }
+.matrix-chosen ul { padding: 0 12px; background: var(--surface); border-radius: 12px; margin-top: 12px; }
+.matrix-chosen li + li { border-top: 1px solid var(--line); }
+.matrix-remove { border-radius: var(--radius-control); flex: none; }
+.matrix-record { flex: 1; display: grid; grid-template-columns: auto 1.2fr 1fr auto; text-align: left; align-items: center; gap: 12px; color: var(--ink); font-size: 15px; padding: 13px 0; overflow-wrap: anywhere; }
+.matrix-record svg { color: var(--forest); }
+.matrix-record:hover strong { color: var(--forest); text-decoration: underline; }
+.matrix-record span span { display: block; color: var(--ink-soft); margin-top: 2px; font-size: 13px; }
+@container (max-width: 529px) {
+  .matrix-title { width: 124px; }
+  .matrix-scroll th:first-child { padding: 10px; }
+  .matrix-scroll th, .matrix-value strong { font-size: 14px; }
+  .matrix-legend, .matrix-chosen form { align-items: stretch; flex-direction: column; gap: 8px; }
+  .matrix-dates, .matrix-chosen-head .btn { width: 100%; }
+  .matrix-dates select { flex: 1; text-align: center; }
+  .matrix-chosen { padding: 12px; }
+  .matrix-record, .matrix-chosen li { gap: 6px; }
+  .matrix-record { grid-template-columns: 1fr; }
+  .matrix-record svg { display: none; }
+}
+
+.matrix-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  min-height: 30px;
+  margin: -5px 0 10px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.matrix-top button { font-size: 14px; }
+.matrix-chosen { scroll-margin-top: 12px; }
+.matrix-chosen:focus { outline: 2px solid var(--forest); outline-offset: 3px; }
+.matrix-chosen .matrix-record:focus-visible { outline-offset: -2px; }
+@container (max-width: 529px) {
+  .matrix-top > span:first-child { max-width: 54%; }
+  .matrix-top { font-size: 13px; }
+  .matrix-top button { font-size: 13px; }
+}

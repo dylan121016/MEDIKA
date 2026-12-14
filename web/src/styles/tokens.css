@@ -1,0 +1,101 @@
+/*
+ * Haven design tokens. Source of truth for design §2; change values here, not in components.
+ * Light and dark follow the system through light-dark(); Settings can pin one with
+ * <html data-appearance="light|dark">.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Tide greens signal actions, amber marks a result for discussion.
+     Colour always has a text equivalent. */
+  --ivory: light-dark(#fbfcfa, #121d20);
+  --surface: light-dark(#ffffff, #1b292d);
+  --oat: light-dark(#eff5f3, #172427);
+  --line: light-dark(#d8e3e0, #36494d);
+  --ink: light-dark(#152e31, #eef6f4);
+  --ink-soft: light-dark(#53686a, #aabbba);
+  --ink-quiet: light-dark(#435f61, #b4c6c4);
+  --forest: light-dark(#006b64, #81dbca);
+  --on-forest: light-dark(#ffffff, #10282a);
+  --forest-hover: light-dark(#004f4c, #a1eddf);
+  --sage: light-dark(#dff3eb, #21403d);
+  --clay: light-dark(#dc8956, #ffb986);
+  --in-range: light-dark(#248069, #73c8ae);
+  --in-range-ink: light-dark(#116652, #92d9c2);
+  --discuss: light-dark(#b16c23, #eab075);
+  --discuss-ink: light-dark(#914e10, #f0b879);
+  --discuss-wash: light-dark(#fff1dc, #413126);
+  --urgent: light-dark(#b44032, #ec8b77);
+  --urgent-ink: light-dark(#a0352a, #ffa792);
+  --on-urgent: light-dark(#ffffff, #231c19);
+  --urgent-wash: light-dark(#fce8e4, #432824);
+  --scrim: light-dark(rgb(15 43 44 / 0.28), rgb(0 0 0 / 0.5));
+  --chart-2: light-dark(#a6532d, #f79869);
+
+  /* family avatars: sage, clay, oat and forest tints (names match config.AVATAR_COLORS);
+     initials are drawn in --ink on all of them */
+  --avatar-sage: light-dark(#d3e0ce, #3a4a40);
+  --avatar-clay: light-dark(#ecd2c3, #4d3b32);
+  --avatar-oat: light-dark(#e6ddcb, #403d34);
+  --avatar-forest: light-dark(#bfd1c6, #34473d);
+  --avatar-sage-deep: light-dark(#b2c8aa, #4a5e50);
+  --avatar-clay-deep: light-dark(#d9ab94, #66493c);
+  --avatar-oat-deep: light-dark(#d3c4a6, #554f41);
+  --avatar-forest-deep: light-dark(#9db7a8, #42594c);
+
+  /* type: Fraunces for wordmark, greetings, headings; Inter for body, UI and numbers */
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-body: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --text-sm: 13px;
+  --text-body: 15px;
+  --text-md: 17px;
+  --text-lg: 22px;
+  --text-xl: 30px;
+  --text-2xl: 40px;
+  --leading: 1.5;
+  --leading-tight: 1.2;
+
+  /* shape */
+  --radius-control: 10px;
+  --radius-card: 18px;
+  --radius-sheet: 28px; /* ask box, sheets */
+  --radius-round: 999px; /* avatars */
+
+  /* space: 4 px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px; /* card padding */
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* depth: soft and low */
+  --shadow-1: 0 1px 2px light-dark(rgb(41 45 42 / 0.05), rgb(0 0 0 / 0.3));
+  --shadow-2: 0 1px 2px light-dark(rgb(41 45 42 / 0.04), rgb(0 0 0 / 0.25)),
+    0 8px 24px light-dark(rgb(41 45 42 / 0.06), rgb(0 0 0 / 0.3));
+
+  /* motion: 150–220 ms ease-out */
+  --motion-fast: 150ms;
+  --motion: 220ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-appearance="light"] {
+  color-scheme: light;
+}
+
+:root[data-appearance="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion: 0ms;
+  }
+}

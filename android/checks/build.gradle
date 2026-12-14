@@ -1,0 +1,87 @@
+// Ordinary JVM build. These checks don't require the Android Gradle plugin,
+// Google's SDK tools or an emulator. They do not assemble an installable APK.
+plugins { id "java" }
+
+repositories {
+    mavenCentral()
+    google()
+}
+
+apply from: "../dependencies.gradle"
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+sourceSets {
+    main.java.srcDirs = ["../app/src/main/java"]
+    test.java.srcDirs = ["../app/src/test/java"]
+}
+
+configurations {
+    testLibraries
+}
+
+dependencies {
+    implementation gsonLibrary
+    implementation zipLibrary
+    compileOnly "org.robolectric:android-all:16-robolectric-13921718"
+    testCompileOnly "org.robolectric:android-all:16-robolectric-13921718"
+    testRuntimeOnly "org.robolectric:android-all:16-robolectric-13921718"
+    testLibraries junitLibrary
+    testLibraries robolectricLibrary
+}
+
+// The plain Java plugin has no AAR transform. Only classes.jar is needed
+// from AndroidX test monitoring and the Espresso idling resource.
+def runtime = tasks.register("testJars", Sync) {
+    from(configurations.testLibraries) { include "*.jar" }
+    from({
+        configurations.testLibraries.findAll { it.name.endsWith(".aar") }.collect { file ->
+            zipTree(file).matching { include "classes.jar" }
+        }
+    }) {
+        eachFile { part -> part.name = "aar-${part.file.parentFile.name}.jar" }
+    }
+    into layout.buildDirectory.dir("test-jars")
+}
+def platform = tasks.register("frameworkJars", Sync) {
+    // Resolve separately so that Gradle doesn't substitute the newer version for the older one.
+    ["8.0.0_r4-robolectric-r1-i7", "16-robolectric-13921718-2-i7"].each { sdk ->
+        from(configurations.detachedConfiguration(dependencies.create(
+                "org.robolectric:android-all-instrumented:${sdk}"))) { include "android-all-instrumented-*.jar" }
+    }
+    into layout.buildDirectory.dir("frameworks")
+}
+dependencies {
+    testImplementation files(fileTree(layout.buildDirectory.dir("test-jars")) { include "*.jar" }).builtBy(runtime)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.release = 17
+}
+
+test {
+    dependsOn platform
+    maxHeapSize = "1408m"
+    def source = file("../../companion/Haven/LabGlossary.json")
+    def assets = file("../app/src/main/assets")
+    inputs.files(source, assets, file("../app/src/main/AndroidManifest.xml"))
+    systemProperty "robolectric.offline", "true"
+    systemProperty "robolectric.dependency.dir", layout.buildDirectory.dir("frameworks").get().asFile
+    systemProperty "haven.assets", assets
+    systemProperty "haven.glossary", source
+    systemProperty "haven.android", file("..")
+    if (project.hasProperty("havenExchange")) systemProperty "haven.exchange", file(project.property("havenExchange"))
+    if (project.hasProperty("frames")) {
+        def folder = layout.buildDirectory.dir("screens").get().asFile
+        outputs.dir folder
+        doFirst { folder.mkdirs() }
+        systemProperty "haven.frames", folder
+    }
+    testLogging { events "failed", "skipped" }
+    afterSuite { desc, result ->
+        if (!desc.parent) println "${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped"
+    }
+}

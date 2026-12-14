@@ -1,0 +1,339 @@
+acetaminophen
+acyclovir
+adalimumab
+adapalene
+albendazole
+albuterol
+alendronate
+allopurinol
+alprazolam
+amiodarone
+amitriptyline
+amlodipine
+amoxicillin
+amphetamine
+anastrozole
+apixaban
+aripiprazole
+aspirin
+atenolol
+atomoxetine
+atorvastatin
+azathioprine
+azithromycin
+bacitracin
+baclofen
+beclomethasone
+benazepril
+benzonatate
+benzoyl peroxide
+bisacodyl
+bisoprolol
+brimonidine
+budesonide
+bumetanide
+buprenorphine
+bupropion
+buspirone
+butalbital
+cabergoline
+calcium carbonate
+canagliflozin
+carbamazepine
+carbidopa
+carisoprodol
+carvedilol
+cefdinir
+cefuroxime
+celecoxib
+cephalexin
+cetirizine
+chlorthalidone
+cholecalciferol
+ciprofloxacin
+citalopram
+clarithromycin
+clindamycin
+clobetasol
+clonazepam
+clonidine
+clopidogrel
+clotrimazole
+clozapine
+colchicine
+estrogens, conjugated (usp)
+vitamin b12
+cyclobenzaprine
+cyclosporine
+dabigatran
+dapagliflozin
+desmopressin
+desvenlafaxine
+dexamethasone
+dextroamphetamine
+dextromethorphan
+diazepam
+diclofenac
+dicyclomine
+digoxin
+diltiazem
+diphenhydramine
+valproate
+docusate
+donepezil
+dorzolamide
+doxazosin
+doxepin
+doxycycline
+drospirenone
+dulaglutide
+duloxetine
+empagliflozin
+enalapril
+epinephrine
+eplerenone
+ergocalciferol
+erythromycin
+escitalopram
+estradiol
+eszopiclone
+etanercept
+ethinyl estradiol
+etodolac
+ezetimibe
+famotidine
+febuxostat
+fenofibrate
+fentanyl
+ferrous sulfate
+fexofenadine
+finasteride
+fluconazole
+fluoxetine
+fluticasone
+folic acid
+formoterol
+furosemide
+gabapentin
+gemfibrozil
+glimepiride
+glipizide
+glucagon
+glyburide
+guaifenesin
+guanfacine
+haloperidol
+hydralazine
+hydrochlorothiazide
+hydrocodone
+hydrocortisone
+hydromorphone
+hydroxychloroquine
+hydroxyzine
+hyoscyamine
+ibuprofen
+indomethacin
+insulin aspart, human
+insulin glargine
+insulin lispro
+ipratropium
+irbesartan
+isoniazid
+isosorbide
+isotretinoin
+ivermectin
+ketoconazole
+ketorolac
+labetalol
+lacosamide
+lactulose
+lamotrigine
+latanoprost
+letrozole
+levetiracetam
+levocetirizine
+levofloxacin
+levonorgestrel
+levothyroxine
+lidocaine
+liothyronine
+liraglutide
+lisdexamfetamine
+lisinopril
+lithium
+loperamide
+loratadine
+lorazepam
+losartan
+lovastatin
+lurasidone
+magnesium oxide
+meclizine
+medroxyprogesterone
+melatonin
+meloxicam
+memantine
+metformin
+methadone
+methimazole
+methocarbamol
+methotrexate
+methylphenidate
+methylprednisolone
+metoclopramide
+metoprolol
+metronidazole
+minocycline
+minoxidil
+mirabegron
+mirtazapine
+misoprostol
+modafinil
+mometasone
+montelukast
+morphine
+mupirocin
+mycophenolate mofetil
+nabumetone
+naloxone
+naltrexone
+naproxen
+nebivolol
+neomycin
+niacin
+nicotine
+nifedipine
+nitrofurantoin
+nitroglycerin
+norethindrone
+nortriptyline
+nystatin
+ofloxacin
+olanzapine
+olmesartan
+olopatadine
+omeprazole
+ondansetron
+oseltamivir
+oxaprozin
+oxcarbazepine
+oxybutynin
+oxycodone
+paliperidone
+pantoprazole
+paroxetine
+penicillin v
+permethrin
+phenazopyridine
+phenylephrine
+phenytoin
+pioglitazone
+polyethylene glycol 3350
+potassium chloride
+pramipexole
+prasugrel
+pravastatin
+prazosin
+prednisolone
+prednisone
+pregabalin
+prochlorperazine
+progesterone
+promethazine
+propranolol
+propylthiouracil
+pseudoephedrine
+quetiapine
+quinapril
+raloxifene
+ramipril
+ranitidine
+rifampin
+risedronate
+risperidone
+rivaroxaban
+rizatriptan
+ropinirole
+rosuvastatin
+salmeterol
+scopolamine
+semaglutide
+sennosides, usp
+sertraline
+sildenafil
+simvastatin
+sitagliptin
+solifenacin
+spironolactone
+sucralfate
+sulfamethoxazole
+sumatriptan
+tacrolimus
+tadalafil
+tamoxifen
+tamsulosin
+tapentadol
+telmisartan
+temazepam
+terazosin
+terbinafine
+testosterone
+thyroid (usp)
+ticagrelor
+timolol
+tiotropium
+tirzepatide
+tizanidine
+tobramycin
+tolterodine
+topiramate
+torsemide
+tramadol
+trazodone
+tretinoin
+triamcinolone
+triamterene
+valacyclovir
+valsartan
+varenicline
+venlafaxine
+verapamil
+vortioxetine
+warfarin
+ziprasidone
+zolpidem
+zonisamide
+amoxicillin / clavulanate
+sulfamethoxazole / trimethoprim
+acetaminophen / hydrocodone
+acetaminophen / oxycodone
+carbidopa / levodopa
+fluticasone / salmeterol
+budesonide / formoterol
+trimethoprim
+ethinyl estradiol / norethindrone
+ethinyl estradiol / levonorgestrel
+acetaminophen / codeine
+hydrochlorothiazide / losartan
+hydrochlorothiazide / lisinopril
+sacubitril / valsartan
+metformin / sitagliptin
+ezetimibe / simvastatin
+amlodipine / benazepril
+potassium citrate
+sodium bicarbonate
+magnesium hydroxide
+aluminum hydroxide
+sodium fluoride
+calcium citrate
+doxylamine
+chlorpheniramine
+brompheniramine
+oxymetazoline
+cimetidine
+esomeprazole
+lansoprazole
+rabeprazole
+dexlansoprazole
+salicylic acid
+hydroquinone
