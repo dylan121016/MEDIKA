@@ -8,7 +8,7 @@ WORK="$(mktemp -d "${TMPDIR:-/tmp}/haven-icon.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 if xcrun --find swiftc >/dev/null 2>&1; then SWIFTC=(xcrun swiftc); else SWIFTC=(swiftc); fi
 "${SWIFTC[@]}" -O "$HERE/make-icon.swift" -o "$WORK/make-icon" -framework AppKit -framework CoreText
-"$WORK/make-icon" "$HERE/../Resources/Fonts/Fraunces.woff2" "$WORK/png" >/dev/null
+"$WORK/make-icon" "$HERE/../Resources/Fonts/Inter.woff2" "$WORK/png" >/dev/null
 SET="$WORK/MEDIKA.iconset"
 mkdir -p "$SET"
 for s in 16 32 128 256 512; do

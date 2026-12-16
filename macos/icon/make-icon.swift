@@ -1,5 +1,5 @@
 // Draws MEDIKA's app icon with CoreGraphics: a Notion-style tile — warm white paper
-// with a hairline ink outline and a bold ink "M." in Fraunces (the wordmark's face).
+// with a hairline ink outline and a bold ink "M." in Inter (Notion's sans-serif UI face).
 // Flat, high-contrast, minimal. No cross, no robot.
 //   swiftc make-icon.swift -o make-icon && ./make-icon FONT.woff2 OUT_DIR
 // Writes OUT_DIR/icon_<size>.png for each size iconutil needs, plus icon-1024.png.
@@ -22,7 +22,8 @@ try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories
 func tag(_ s: String) -> Int { s.unicodeScalars.reduce(0) { ($0 << 8) | Int($1.value) } }
 
 func font(_ size: CGFloat) -> CTFont {
-    let attrs = [kCTFontVariationAttribute as String: [tag("wght"): 640, tag("opsz"): 144, tag("SOFT"): 30]] as CFDictionary
+    // Inter is a sans-serif with a single weight axis — Notion's UI face.
+    let attrs = [kCTFontVariationAttribute as String: [tag("wght"): 680]] as CFDictionary
     return CTFontCreateWithFontDescriptor(CTFontDescriptorCreateCopyWithAttributes(base, attrs), size, nil)
 }
 
@@ -61,7 +62,7 @@ func render(_ px: Int, phone: Bool = false) -> Data {
     }
     ctx.restoreGState()
 
-    // "M." in Fraunces: solid ink M and matching full stop — pure Notion black on paper.
+    // "M." in Inter (Notion's sans-serif): solid ink M and matching full stop — pure Notion black on paper.
     let f = font(phone ? 685 : 600)
     let text = NSMutableAttributedString(string: "M.", attributes: [
         NSAttributedString.Key(kCTFontAttributeName as String): f,

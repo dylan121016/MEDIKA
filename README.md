@@ -33,7 +33,8 @@ curl -fsSL https://raw.githubusercontent.com/dylan121016/MEDIKA/main/install.sh 
 
 - 有可用的 Swift 工具链时，安装脚本会编译一个原生 Mac 应用（支持 iPhone 互传和文件夹选择）；否则会在浏览器里打开同一套本地界面。部分文档功能需要较新的 macOS 或开发者工具。
 - 应用在本地签名，未经 Apple 公证。安装脚本使用 `~/Library/Application Support/MEDIKA` 目录，下载过程需要联网，请留出时间和磁盘空间。
-- 更新时先备份你的健康库、退出 MEDIKA，再运行一次上面的命令。[卸载脚本](uninstall.sh)可选择保留或删除你的记录。
+- **首次打开**若被 macOS 拦截（"无法验证开发者"），在"应用程序"里**按住 Control 点击** MEDIKA → 打开 → 弹窗里再点"打开"；以后直接双击即可。
+- 更新时先备份你的健康库、退出 MEDIKA，再运行一次上面的命令。[卸载脚本](uninstall.sh)可选择保留或删除你的记录（删除应用不会删记录，记录单独放在 `Application Support/MEDIKA`）。
 
 ## 提问
 

@@ -62,6 +62,8 @@ def test_build_flags_parse(tmp_path: Path) -> None:
 def test_icon_and_font_are_committed() -> None:
     assert (MACOS / "icon" / "Haven.icns").stat().st_size > 10_000
     assert (MACOS / "Resources" / "Fonts" / "Fraunces.woff2").is_file()
+    # The icon's "M." is drawn in Inter (Notion's sans-serif face).
+    assert (MACOS / "Resources" / "Fonts" / "Inter.woff2").is_file()
     assert "SIL Open Font License" in (MACOS / "Resources" / "Fonts" / "OFL.txt").read_text()
 
 
