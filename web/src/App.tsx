@@ -18,6 +18,7 @@ import "./styles/labs.css";
 import "./styles/history.css";
 import "./styles/insights.css";
 import "./styles/timeline.css";
+import "./styles/watchlist.css";
 import "./styles/evidence.css";
 import "./styles/compact.css";
 
@@ -36,6 +37,7 @@ const Records = lazy(() => import("./screens/Records").then(m => ({ default: m.R
 const SettingsScreen = lazy(() => import("./screens/Settings").then(m => ({ default: m.SettingsScreen })));
 const Timeline = lazy(() => import("./screens/Timeline").then(m => ({ default: m.Timeline })));
 const Visits = lazy(() => import("./screens/Visits").then(m => ({ default: m.Visits })));
+const Watchlist = lazy(() => import("./screens/Watchlist").then(m => ({ default: m.Watchlist })));
 const Welcome = lazy(() => import("./screens/Welcome").then(m => ({ default: m.Welcome })));
 
 // If an installation changes while a window is open, a lazy import may no
@@ -114,6 +116,9 @@ function Screens() {
       break;
     case "visits":
       screen = <Visits route={route} />;
+      break;
+    case "watchlist":
+      screen = <Watchlist />;
       break;
     case "add":
       screen = <AddRecord route={route} />;

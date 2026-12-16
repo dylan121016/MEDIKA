@@ -1,0 +1,101 @@
+/* 复查关注：把全家人需要留意的指标按成员分组呈现。 */
+
+.wl-count {
+  margin: 0 0 16px;
+}
+
+.wl-groups {
+  display: grid;
+  gap: 18px;
+}
+
+.wl-group {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.wl-group-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--oat);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.wl-group-count {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.wl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wl-item + .wl-item {
+  border-top: 1px solid var(--line);
+}
+
+.wl-item-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 16px;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.wl-item-btn:hover {
+  background: var(--oat);
+}
+
+.wl-item-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wl-item-main strong {
+  font-weight: 600;
+}
+
+.wl-item-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--forest);
+}
+
+.wl-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wl-flag {
+  color: var(--discuss-ink, var(--forest));
+}
+
+.wl-item-summary {
+  line-height: var(--leading);
+}
+
+.wl-disclaimer {
+  margin: 22px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  line-height: var(--leading);
+}

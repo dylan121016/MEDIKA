@@ -23,6 +23,7 @@ export const SECTIONS: { path: string; label: string; icon: IconName }[] = [
   { path: "timeline", label: "Timeline", icon: "timeline" },
   { path: "medicines", label: "Medicines", icon: "medicines" },
   { path: "visits", label: "Visits", icon: "visits" },
+  { path: "watchlist", label: "Watchlist", icon: "shield" },
 ];
 
 export const FOCUS_ASK_EVENT = "haven:focus-ask";

@@ -33,6 +33,7 @@ export const DICT: Dict = {
   "Timeline": "家庭时间轴",
   "Medicines": "药品",
   "Visits": "就诊",
+  "Watchlist": "复查关注",
   "Settings": "设置",
   "Tour": "导览",
   "Sections": "板块",
