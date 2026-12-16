@@ -1,31 +1,18 @@
-# Please read this first
+# 请先阅读
 
-**Haven is not a doctor, and nothing it says is medical advice.**
+**MEDIKA 不是医生，它说的一切都不构成医疗建议或诊断。**
 
-Haven is free software that helps a family keep their health records in one place and
-understand them better. It can explain a lab result in plain words, show how a number has
-changed over time, list what a symptom could mean, and help you prepare questions for a
-visit. Records and model answers are processed on your Mac. The optional iPhone companion
-can review readings locally and exchange selected information with your Mac on request.
+MEDIKA 是一个帮助家庭把健康资料放在一起、并更容易看懂的本地工具。它可以把化验结果解释成通俗语言，展示数值随时间的变化，列出某个症状可能相关的原因，并帮你整理就诊时要问的问题。记录与模型回答都只在本机处理；可选的 iPhone 伴侣应用也只在本地读取，并按需与这台 Mac 交换你选定的信息。
 
-What that means in practice:
+请记住：
 
-- **In an emergency, call 911** (or your local emergency number). Do not ask Haven first.
-  If you are thinking about harming yourself, call or text 988 in the United States.
-- **Haven does not diagnose.** It gives possibilities, with what points toward and away
-  from each one. Only a clinician who can examine you can tell you what is actually wrong.
-- **Haven can be wrong.** It can misread a scanned document, miss something in a record,
-  or give an explanation that does not fit your situation. Check anything important
-  against the original record and with your doctor or pharmacist.
-- **Never start, stop or change a medicine because of something Haven said.** Talk to the
-  doctor or pharmacist who knows your prescriptions.
-- **Haven is not a medical device.** It has not been reviewed, cleared or approved by the
-  FDA or any other regulator, and it has not been through a clinical trial.
-- **For children, pregnancy, and older or frail family members, be more careful, not
-  less.** When in doubt, call the doctor's office or a nurse line.
+- **遇到急症，请立即拨打 120 或当地急救电话，不要先问 MEDIKA。** 如果你有伤害自己的想法，请联系当地心理援助热线或前往急诊。
+- **MEDIKA 不做诊断。** 它给出的是可能性，以及支持或不支持每种可能性的线索。只有能够当面检查你的医生才能判断真正的原因。
+- **MEDIKA 可能出错。** 它可能误读扫描件、漏看记录里的信息，或给出不适合你情况的解释。重要内容请对照原始报告，并向医生或药师核实。
+- **不要因为 MEDIKA 的说法自行开始、停止或更改药物。** 请与了解你用药情况的医生或药师讨论。
+- **MEDIKA 不是医疗器械。** 它未经任何监管机构审批或认证，也未经过临床试验。
+- **儿童、孕产妇以及年长或体弱的家庭成员，需要更谨慎，而不是更依赖。** 拿不准时，打电话给医生办公室或护理热线。
 
-Haven is provided as is, without warranty of any kind, under the MIT licence
-(see `LICENSE`). The people who wrote it are not liable for decisions made using it.
+MEDIKA 按“现状”提供，不作任何明示或暗示的保证，并遵循 MIT 许可证（见 `LICENSE`）。作者不对依据它做出的决定负责。项目沿用的公开参考资料与许可证信息仍按各自原始条款保留。
 
-How Haven tries to stay safe, and how well each safeguard measured, is written up in
-[`docs/safety.md`](docs/safety.md). We publish the misses along with the hits.
+安全设计与已知局限见 [`docs/safety.md`](docs/safety.md)；我们同时记录做到和没做到的部分。
