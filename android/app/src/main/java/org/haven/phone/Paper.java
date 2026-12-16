@@ -23,9 +23,10 @@ final class Paper {
     static final int FULL = ViewGroup.LayoutParams.MATCH_PARENT;
     static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
     static final int WHITE = 0xffffffff;
-    static final int HERO = 0xff094642;
-    static final int MINT = 0xff9ce6d3;
-    static final int APRICOT = 0xffffb983;
+    // Notion-style "默认" hero: ink black, with quiet grey and warm discuss accent.
+    static final int HERO = 0xff37352f;
+    static final int MINT = 0xffe8e8e6;
+    static final int APRICOT = 0xffd5a35a;
 
     final Activity activity;
     final boolean night, compact, stacking;
@@ -45,18 +46,18 @@ final class Paper {
         night = (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         compact = config.screenWidthDp < 375 || config.screenHeightDp < 660;
         stacking = config.fontScale > 1.2f || config.screenWidthDp < 333;
-        base = night ? 0xff101e1d : 0xfff7f9f6;
-        surface = night ? 0xff192b29 : WHITE;
-        ink = night ? 0xffecf5f1 : 0xff142f31;
-        quiet = night ? 0xffb3c9c5 : 0xff506765;
-        teal = night ? 0xff80dfca : 0xff006a62;
-        tint = night ? 0xff1e433f : 0xffdff2eb;
-        line = night ? 0xff34504c : 0xffdce6e1;
-        clay = night ? 0xfffdc094 : 0xff924718;
-        peach = night ? 0xff513c2c : 0xfffae9d6;
-        onTeal = night ? 0xff0e302e : WHITE;
-        red = night ? 0xffffc0b0 : 0xff882d20;
-        blush = night ? 0xff502a29 : 0xffffe3dc;
+        base = night ? 0xff191919 : 0xffffffff;
+        surface = night ? 0xff252525 : WHITE;
+        ink = night ? 0xffd4d4d4 : 0xff37352f;
+        quiet = night ? 0xff9a9a9a : 0xff787774;
+        teal = night ? 0xffe8e8e6 : 0xff37352f;
+        tint = night ? 0xff2f2f2f : 0xfff1f1ef;
+        line = night ? 0xff303030 : 0xffe9e9e7;
+        clay = night ? 0xffd5a35a : 0xff9a6b28;
+        peach = night ? 0xff2e281c : 0xfffaf4e8;
+        onTeal = night ? 0xff191919 : WHITE;
+        red = night ? 0xffe8827a : 0xffc1554a;
+        blush = night ? 0xff2e1f1d : 0xfffbecea;
         x = compact ? 17 : 22;
         activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         LinearLayout frame = col();
@@ -92,12 +93,8 @@ final class Paper {
     }
 
     static Typeface editor(Activity activity) {
-        try {
-            return new Typeface.Builder(activity.getAssets(), "Fraunces.ttf")
-                    .setFontVariationSettings("'wght' 530, 'opsz' 40, 'SOFT' 50").build();
-        } catch (RuntimeException ignored) {
-            return Typeface.SERIF;
-        }
+        // Notion display type: plain, confident sans — no serif flourish.
+        return Typeface.create("sans-serif-medium", Typeface.NORMAL);
     }
 
     int dp(float value) {
@@ -110,7 +107,7 @@ final class Paper {
         pad(nav, x, compact ? 4 : 8);
         if (back == null) {
             android.text.SpannableString word = new android.text.SpannableString("MEDIKA.");
-            word.setSpan(new android.text.style.ForegroundColorSpan(0xffdc8652), 6, 7, 0);
+            word.setSpan(new android.text.style.ForegroundColorSpan(0xff37352f), 6, 7, 0);
             TextView mark = heading("MEDIKA.", 30);
             mark.setText(word);
             mark.setTextColor(teal);
@@ -164,7 +161,7 @@ final class Paper {
 
     LinearLayout group(int color, int padding) {
         LinearLayout panel = col();
-        panel.setBackground(shape(color, 21, color == surface ? line : 0));
+        panel.setBackground(shape(color, 10, color == surface ? line : 0));
         pad(panel, padding, padding);
         return panel;
     }
@@ -218,8 +215,8 @@ final class Paper {
 
     TextView heading(String value, int sp) {
         TextView t = text(value, sp, ink, false);
-        t.setTypeface(face == null ? Typeface.SERIF : face);
-        t.setLetterSpacing(-0.032f);
+        t.setTypeface(face == null ? Typeface.DEFAULT_BOLD : face);
+        t.setLetterSpacing(-0.02f);
         t.setLineSpacing(0, 1.01f);
         if (Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
         return t;
@@ -258,7 +255,7 @@ final class Paper {
 
     void action(View v, Runnable callback, int color, int radius, int edge) {
         v.setMinimumHeight(dp(48));
-        v.setBackground(new RippleDrawable(ColorStateList.valueOf(night ? 0x32ffffff : 0x25006a62),
+        v.setBackground(new RippleDrawable(ColorStateList.valueOf(night ? 0x32ffffff : 0x1a37352f),
                 shape(color, radius, edge), shape(WHITE, radius, 0)));
         v.setFilterTouchesWhenObscured(true);
         v.setOnClickListener(ignored -> callback.run());

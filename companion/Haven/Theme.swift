@@ -1,18 +1,19 @@
-import CoreText
 import SwiftUI
 
+// Notion-style "默认" palette — paper white + ink, flat and minimal.
+// Matches the desktop app's `data-zh-theme="notion"` tokens.
 enum Paper {
-    static let base = adaptive(0xF7F9F6, 0x101E1D)
-    static let surface = adaptive(0xFFFFFF, 0x192B29)
-    static let ink = adaptive(0x142F31, 0xECF5F1)
-    static let quiet = adaptive(0x506765, 0xB3C9C5)
-    static let teal = adaptive(0x006A62, 0x80DFCA)
-    static let tint = adaptive(0xDFF2EB, 0x1E433F)
-    static let line = adaptive(0xDCE6E1, 0x34504C)
-    static let clay = adaptive(0x99501E, 0xFDC094)
-    static let peach = adaptive(0xF8E8D6, 0x513C2C)
-    static let arrow = adaptive(0x6B8581, 0xAAC4BF)
-    static let onTeal = adaptive(0xFFFFFF, 0x0E302E)
+    static let base = adaptive(0xFFFFFF, 0x191919)
+    static let surface = adaptive(0xFFFFFF, 0x252525)
+    static let ink = adaptive(0x37352F, 0xD4D4D4)
+    static let quiet = adaptive(0x787774, 0x9A9A9A)
+    static let teal = adaptive(0x37352F, 0xE8E8E6)
+    static let tint = adaptive(0xF1F1EF, 0x2F2F2F)
+    static let line = adaptive(0xE9E9E7, 0x303030)
+    static let clay = adaptive(0x9A6B28, 0xD5A35A)
+    static let peach = adaptive(0xFAF4E8, 0x2E281C)
+    static let arrow = adaptive(0x9B9A97, 0x7D7D7D)
+    static let onTeal = adaptive(0xFFFFFF, 0x191919)
 
     private static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -32,25 +33,13 @@ struct Editorial: View {
         self._size = ScaledMetric(wrappedValue: size, relativeTo: .title)
     }
 
-    private static let face: CTFontDescriptor? = {
-        guard let url = Bundle.main.url(forResource: "Fraunces", withExtension: "woff2"),
-              let data = try? Data(contentsOf: url),
-              let descriptors = CTFontManagerCreateFontDescriptorsFromData(data as CFData) as? [CTFontDescriptor] else { return nil }
-        guard let base = descriptors.first else { return nil }
-        // The face defaults to its hairline weight. Match the Mac wordmark.
-        let axis = { (name: String) in name.unicodeScalars.reduce(0) { ($0 << 8) | Int($1.value) } }
-        let variation: [Int: CGFloat] = [axis("wght"): 510, axis("opsz"): 40, axis("SOFT"): 50]
-        let settings = [kCTFontVariationAttribute as String: variation]
-        return CTFontDescriptorCreateCopyWithAttributes(base, settings as CFDictionary)
-    }()
-
     var body: some View {
+        // Notion display type: plain, confident sans — no serif flourish.
         // Localize literal keys (e.g. "Ferritin") via the bundled zh-Hans strings;
         // dynamic values (series titles, report names) simply fall back to themselves.
         Text(LocalizedStringKey(title))
-            .font(Self.face.map { Font(CTFontCreateWithFontDescriptor($0, size, nil)) }
-                  ?? .system(size: size, weight: .medium, design: .serif))
-            .tracking(-size * 0.027)
+            .font(.system(size: size, weight: .semibold, design: .default))
+            .tracking(-size * 0.02)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
@@ -59,8 +48,7 @@ struct Editorial: View {
 struct Wordmark: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 1) {
-            Editorial("MEDIKA", size: 29).foregroundStyle(Paper.teal)
-            Circle().fill(Color(red: 0.88, green: 0.53, blue: 0.32)).frame(width: 6, height: 6)
+            Editorial("MEDIKA.", size: 29).foregroundStyle(Paper.ink)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("MEDIKA")
@@ -80,7 +68,7 @@ struct Primary: ButtonStyle {
                 .frame(maxWidth: .infinity, minHeight: 25)
                 .padding(.vertical, 15).padding(.horizontal, 16)
                 .foregroundStyle(Paper.onTeal)
-                .background(Paper.teal, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+                .background(Paper.teal, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .contentShape(Rectangle())
                 .opacity(enabled ? configuration.isPressed ? 0.78 : 1 : 0.46)
         }
@@ -92,8 +80,8 @@ struct Surface: ViewModifier {
     func body(content: Content) -> some View {
         content.padding(pad)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Paper.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Paper.line, lineWidth: 1))
+            .background(Paper.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Paper.line, lineWidth: 1))
     }
 }
 

@@ -17,7 +17,7 @@ struct ReadingChart: View {
         return zip(dates, dates.dropFirst()).allSatisfy { abs($0.timeIntervalSince($1)) <= 25 * 3600 }
     }
     private var bars: Bool { [.steps, .walkingDistance, .exerciseMinutes, .sleep].contains(series.kind) }
-    private var lineColor: Color { hero ? Color(red: 0.44, green: 0.91, blue: 0.8) : Paper.teal }
+    private var lineColor: Color { hero ? Color.white.opacity(0.92) : Paper.teal }
 
     private var extent: ClosedRange<Double> {
         let all = values.map(\.value) + series.rows.compactMap(\.diastolic)

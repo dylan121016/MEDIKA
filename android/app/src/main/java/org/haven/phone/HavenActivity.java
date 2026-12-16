@@ -152,7 +152,7 @@ public class HavenActivity extends Activity {
         Results example = Example.family();
         LinearLayout hero = ui.group(Paper.HERO, ui.compact ? 16 : 20);
         LinearLayout label = ui.row();
-        ui.expand(label, ui.label("SAMPLE RESULT", 0xffbee7dc));
+        ui.expand(label, ui.label("SAMPLE RESULT", 0xffb8b3a5));
         ui.inline(label, ui.text("↗", 18, Paper.WHITE, false), 8);
         ui.add(hero, label, 0);
         LinearLayout head = ui.stacking ? ui.col() : ui.row();
@@ -161,9 +161,9 @@ public class HavenActivity extends Activity {
         if (ui.stacking) ui.add(head, name, 0); else ui.expand(head, name);
         ui.inline(head, ui.text("38 ng/mL", 19, Paper.WHITE, true), ui.stacking ? 0 : 6);
         ui.add(hero, head, 6);
-        ui.add(hero, ui.text("A measure of your iron stores.", 15, 0xffd0eee5, false), 4);
+        ui.add(hero, ui.text("A measure of your iron stores.", 15, 0xffe8e8e6, false), 4);
         ui.add(hero, new Trend(ui, example.series.get(0), true, null), 8);
-        ui.add(hero, ui.text("◆  The diamond marks a low result.", 13, 0xffffd1ab, true), 4);
+        ui.add(hero, ui.text("◆  The diamond marks a low result.", 13, 0xffd5a35a, true), 4);
         hero.setContentDescription(Strings.of("Explore a sample. Ferritin, 38 nanograms per milliliter. One earlier value was low."));
         ui.action(hero, () -> new Review(this, ui, library, example).openFirst(), Paper.HERO, 23, 0);
         ui.add(ui.body, hero, ui.compact ? 14 : 20);
@@ -421,7 +421,7 @@ public class HavenActivity extends Activity {
             key.setLetterSpacing(.025f);
             key.setTextIsSelectable(false);
             ui.add(secret, key, 12);
-            ui.add(secret, ui.text("Include all three dashes.", 14, 0xffdaefe8, false), 10);
+            ui.add(secret, ui.text("Include all three dashes.", 14, 0xff9a9a9a, false), 10);
             ui.add(ui.body, secret, 22);
             ui.add(ui.body, ui.heading("On your Mac", 23), 24);
             ui.add(ui.body, ui.text("Add Haven.zip to the correct person’s records. Type the code and check each result before accepting it.", 16, ui.ink, false), 9);

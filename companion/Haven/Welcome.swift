@@ -106,7 +106,7 @@ struct Welcome: View {
         }
         .padding(compact ? 14 : 20)
         .foregroundStyle(.white)
-        .background(Color(red: 0.04, green: 0.27, blue: 0.26), in: RoundedRectangle(cornerRadius: 25))
+        .background(Color(red: 0.216, green: 0.208, blue: 0.184), in: RoundedRectangle(cornerRadius: 10))
     }
 
     private struct ExampleDetail: View {
