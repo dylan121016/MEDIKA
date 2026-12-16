@@ -46,6 +46,81 @@
   color: var(--ink-soft);
 }
 
+/* Home entry to the health scenarios hub — keeps it visible without scrolling the sidebar. */
+.today-scenarios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 22px;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.today-scenarios-lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 320px;
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.today-scenarios-lead:hover .today-scenarios-title strong {
+  text-decoration: underline;
+}
+
+.today-scenarios-mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--oat);
+  color: var(--forest);
+}
+
+.today-scenarios-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.today-scenarios-title strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.today-scenarios-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.today-scenarios-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.today-scenarios-links a:hover {
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
 .today-ask {
   display: flex;
   flex-direction: column;

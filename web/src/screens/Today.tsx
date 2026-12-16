@@ -8,7 +8,7 @@ import { Avatar, AvatarRow } from "../components/Avatar";
 import { RangeBar } from "../components/Charts";
 import { LabEntry } from "../components/LabEntry";
 import { LabLibrary } from "../components/LabLibrary";
-import { Icon } from "../components/Icon";
+import { Icon, type IconName } from "../components/Icon";
 import { Button, EmptyState, ErrorNote } from "../components/ui";
 import { MemberDialog } from "./Family";
 import { labTitle, medName } from "../lib/labels";
@@ -200,6 +200,37 @@ function AskBox({ memberId, labs }: { memberId: string | null; labs: LabSeries[]
       </div>
       </>}
     </form>
+  );
+}
+
+// 首页场景入口：健康场景原本藏在侧栏最底部，这里给一个显眼的快捷入口。
+const TODAY_SCENARIOS: { key: string; label: string; icon: IconName }[] = [
+  { key: "chronic", label: "慢病随访", icon: "heart" },
+  { key: "growth", label: "儿童成长", icon: "leaf" },
+  { key: "elder", label: "老人照护", icon: "shield" },
+  { key: "checkup", label: "体检解读", icon: "flask" },
+];
+
+function ScenarioShortcuts() {
+  return (
+    <section className="today-scenarios" aria-label="健康场景">
+      <a className="today-scenarios-lead" href="#/scenarios">
+        <span className="today-scenarios-mark"><Icon name="leaf" size={19} /></span>
+        <span className="today-scenarios-title">
+          <strong>健康场景</strong>
+          <span className="soft small">按家人和阶段，直接看到相关记录</span>
+        </span>
+        <Icon name="chevronRight" size={17} />
+      </a>
+      <div className="today-scenarios-links">
+        {TODAY_SCENARIOS.map((s) => (
+          <a key={s.key} href={`#/scenarios/${s.key}`}>
+            <Icon name={s.icon} size={15} />
+            {s.label}
+          </a>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -513,6 +544,9 @@ export function Today() {
         )}
 
       </section>
+
+      <ScenarioShortcuts />
+
       <PersonalToday key={focusId ?? "new"} memberId={focusId} />
 
       <MemberDialog
