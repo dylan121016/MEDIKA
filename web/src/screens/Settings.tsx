@@ -617,7 +617,7 @@ function About() {
       </div>
       <Row title="Free and open source">
         <p>Haven is free for good, with no ads, no subscription and no account. Anyone can read how it works.</p>
-        <Button size="sm" variant="quiet" icon="document" onClick={() => void openExternal("https://github.com/OjasMor/haven-health")}>
+        <Button size="sm" variant="quiet" icon="document" onClick={() => void openExternal("https://github.com/dylan121016/MEDIKA")}>
           See the source code
         </Button>
       </Row>

@@ -88,7 +88,7 @@ public func redact(_ text: String, secrets: [String]) -> String {
 
 public enum ExternalLinks {
     /// The project's public home (the one place it is written in the shell).
-    public static let repository = "https://github.com/OjasMor/haven-health"
+    public static let repository = "https://github.com/dylan121016/MEDIKA"
 
     /// Exact https URLs the app itself shows (README, licences). Everything else is refused.
     public static var allowed: Set<String> {

@@ -39,7 +39,7 @@ Runs are sensitive to generation choices and runtime versions. A change of one o
 
 ## Everyday questions on a new fictional family
 
-[The 24 cases and scorer were committed before the first run](https://github.com/OjasMor/haven-health/commit/c7e960e). The [fixture](../server/tests/brain/eval/everyday.json) includes five fictional profiles, 12 lab questions, five medicine questions, three common symptom questions and four emergency descriptions. The two configurations ran separately on the same Mac. The prompts, grading terms and sources stayed fixed. These checks measure app behavior and wording, with no independent clinical review.
+[The 24 cases and scorer live in this repository](../server/tests/brain/eval/). The [fixture](../server/tests/brain/eval/everyday.json) includes five fictional profiles, 12 lab questions, five medicine questions, three common symptom questions and four emergency descriptions. The two configurations ran separately on the same Mac. The prompts, grading terms and sources stayed fixed. These checks measure app behavior and wording, with no independent clinical review.
 
 | MedGemma 2 | First run | Rerun after fixes | Median time on rerun |
 | --- | ---: | ---: | ---: |

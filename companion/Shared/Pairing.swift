@@ -8,7 +8,7 @@ struct Invitation: Sendable {
     static let lifetime: TimeInterval = 180
     // A separate HPKE context and frame limit per purpose. No mode negotiation.
     enum Purpose: String, Sendable {
-        case health = "haven-health-v1"
+        case health = "medika-v1"
         case request = "haven-request-v1"
         case visit = "haven-visit-v1"
         case scan = "haven-scan-v1"
