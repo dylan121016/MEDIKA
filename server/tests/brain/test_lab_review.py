@@ -108,6 +108,7 @@ async def test_locked_cross_profile_and_held_selections_fail_closed_after_emerge
 
 def test_guide_range_has_origin_and_does_not_borrow_prior_report(family):
     v, a, _ = family
+    v.update_settings(SettingsPatch(units="us"))
     add(v, a, "2020-04-01", 101, "LDL", "mg/dL", ref_high=120)
     add(v, a, "2021-04-01", 101, "LDL", "mg/dL")
     s = v.lab_series(a.id)[0]
@@ -130,6 +131,7 @@ def test_results_keep_precision_without_a_pdf_decimal_hint(family):
 
 def test_percent_differences_use_percentage_points(family):
     v, a, _ = family
+    v.update_settings(SettingsPatch(units="us"))
     add(v, a, "2024-01-01", 6, "Hemoglobin A1c", "%")
     add(v, a, "2025-01-01", 5, "Hemoglobin A1c", "%")
     ctx = build_context(v, a.id, "A1c")
@@ -295,6 +297,7 @@ def test_held_reading_cannot_be_presented_as_confirmed_in_explain(app, client):
 def test_direct_result_question_scopes_the_explanation_to_relevant_facts(family):
     from haven.brain.records_section import for_explanation
     v, a, _ = family
+    v.update_settings(SettingsPatch(units="us"))
     add(v, a, "2024-04-01", 42)
     add(v, a, "2024-04-01", 5.5, "Hemoglobin A1c", "%")
     ctx = build_context(v, a.id, "What about my ferritin?")
@@ -327,6 +330,7 @@ def test_offline_lab_library_is_complete_and_independent_of_the_vault(client, fa
 ])
 async def test_family_guard_checks_person_and_range_before_stream(family, bad):
     v, a, b = family
+    v.update_settings(SettingsPatch(units="us"))
     add(v, a, "2025-01-01", 5.3, "Hemoglobin A1c", "%", ref_high=5.6)
     add(v, b, "2026-01-01", 5.7, "Hemoglobin A1c", "%", ref_high=5.6)
     good = "Ada's latest HbA1c was 5.3%. Ben's A1c (5.7%) is above the report range."
@@ -476,6 +480,7 @@ async def history(vault, person, question, ids=None, client=None):
 
 async def test_dated_history_cites_every_point_without_loading_a_model(family):
     v, a, b = family
+    v.update_settings(SettingsPatch(units="us"))
     for i, (f, h) in enumerate([(34, 13.1), (18, 12.4), (11, 11.6), (24, 12.5), (38, 13)]):
         when = f"202{i}-07-02"
         add(v, a, when, f, ref_low=15+i, ref_high=155, provider="A private hospital")
@@ -596,6 +601,7 @@ async def test_result_explanations_do_not_offer_a_diagnosis_or_imply_recovery(fa
     from haven.contracts import AnswerCard, Possibility
 
     v, a, _ = family
+    v.update_settings(SettingsPatch(units="us", country="US", emergency_number="911"))
     add(v, a, "2025-02-03", 32, ref_low=15, ref_high=150)
     question = "What else affects this test?"
     claim = "Your iron levels appear to be improving based on your recent lab results."
@@ -669,6 +675,7 @@ def test_printed_kidney_unit_and_changing_lab_range(family):
     from haven.brain.selection import ground_selection
 
     v, a, _ = family
+    v.update_settings(SettingsPatch(units="us"))
     record = add(v, a, "2026-03-01", 85, "eGFR", "mL/min/1.73 m²")
     first = add(v, a, "2026-04-01", 105, "LDL", "mg/dL", ref_high=100)
     second = add(v, a, "2026-05-01", 105, "LDL", "mg/dL", ref_high=110)

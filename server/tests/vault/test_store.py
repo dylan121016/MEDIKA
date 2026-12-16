@@ -253,6 +253,7 @@ def test_list_filters_and_pagination(vault, ada) -> None:
 
 
 def test_lab_series_merges_labs_and_units(vault, ada) -> None:
+    vault.update_settings(SettingsPatch(units="us"))
     vault.upsert_record(lab(ada.id, "LDL Chol Calc", 162, "mg/dL", "2023-01-05", ref_high=99))
     vault.upsert_record(lab(ada.id, "LDL Cholesterol", 3.65, "mmol/L", "2024-01-05", source="pdf"))
     vault.upsert_record(lab(ada.id, "Cholesterol, LDL", 131, "mg/dL", "2025-01-05", code="13457-7"))
@@ -412,11 +413,11 @@ def test_visits(vault, ada) -> None:
 
 def test_settings(vault) -> None:
     s = vault.get_settings()
-    assert s.emergency_number == "911" and s.units == "us" and s.second_look is True
+    assert s.emergency_number == "120" and s.units == "metric" and s.second_look is True
     s = vault.update_settings(SettingsPatch(emergency_number="112", country="de", second_look=False, units="metric"))
     assert (s.emergency_number, s.country, s.second_look, s.units) == ("112", "DE", False, "metric")
     s = vault.update_settings(SettingsPatch(emergency_number=None))
-    assert s.emergency_number == "911"
+    assert s.emergency_number == "120"
     with pytest.raises(BadRequest):
         vault.update_settings(SettingsPatch(emergency_number="call me"))
     vault.set_meta("consent_accepted_at", "2026-01-01T00:00:00Z")
@@ -640,6 +641,7 @@ def test_message_import_ids(vault, ada) -> None:
 
 
 def test_display_names_and_units_on_records_and_series(vault, ada) -> None:
+    vault.update_settings(SettingsPatch(units="us"))
     vault.upsert_record(lab(ada.id, "BUN", 18, "mg/dL", "2025-01-01"))
     vault.upsert_record(lab(ada.id, "Platelets", 250, "x10E3/uL", "2025-01-01"))
     vault.upsert_record(lab(ada.id, "Some odd test", 4, "zz", "2025-01-01"))
@@ -727,6 +729,7 @@ def test_records_for_file_include_held_rows(vault, ada) -> None:
 
 
 def test_one_report_from_abroad_does_not_flip_a_trend(vault, ada) -> None:
+    vault.update_settings(SettingsPatch(units="us"))
     for i, (v, d) in enumerate([(5.6, "2023-01-01"), (5.8, "2023-07-01"), (5.7, "2024-01-01")]):
         vault.upsert_record(lab(ada.id, "Hemoglobin A1c", v, "%", d, key=f"a{i}", ref_low=4.8, ref_high=5.6))
     vault.upsert_record(lab(ada.id, "HbA1c (IFCC)", 52, "mmol/mol", "2024-06-01", key="si",
@@ -762,6 +765,7 @@ def test_majority_unit_for_tests_the_table_does_not_know(vault, ada) -> None:
 
 
 def test_a_misread_unit_never_starts_a_new_series(vault, ada) -> None:
+    vault.update_settings(SettingsPatch(units="us"))
     vault.upsert_record(lab(ada.id, "Triglycerides", 150, "mg/dL", "2024-01-01", key="t1"))
     vault.upsert_record(lab(ada.id, "Triglycerides", 175, "mg/dI", "2024-06-01", key="t2"))  # OCR
     vault.upsert_record(lab(ada.id, "Triglycerides", 160, "mg/zz", "2024-09-01", key="t3"))  # unknown

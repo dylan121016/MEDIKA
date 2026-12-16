@@ -249,7 +249,7 @@ def test_rules_run_before_attachment_wait_without_storing_content_or_touching_a_
             response = client.post("/api/ask/screen", json=data)
             assert response.status_code == 200
             assert response.json()["emergency"]["level"] == "emergency"
-            assert response.json()["emergency"]["call"] == "911"
+            assert response.json()["emergency"]["call"] == "120"  # CN default emergency number
             assert "1988-" not in response.text and "Private note" not in response.text
         assert client.post("/api/ask/screen", json={"content": "What is ferritin?"}).json() == {
             "emergency": None, "confirm_profile": False,

@@ -40,7 +40,7 @@ def test_status_reports_vault(client: TestClient) -> None:
 
 def test_settings_round_trip(client: TestClient) -> None:
     s = client.get("/api/settings").json()
-    assert s["emergency_number"] == "911" and s["units"] == "us"
+    assert s["emergency_number"] == "120" and s["units"] == "metric"
     s = client.put("/api/settings", json={"emergency_number": "999", "country": "gb", "units": "metric"}).json()
     assert (s["emergency_number"], s["country"], s["units"]) == ("999", "GB", "metric")
     assert client.get("/api/settings").json()["country"] == "GB"
@@ -83,7 +83,7 @@ def test_records_api(client: TestClient, ada: dict) -> None:
     page = client.get("/api/records", params=[("kind", "lab"), ("kind", "vital"), ("limit", 1)]).json()
     assert len(page["items"]) == 1 and page["next_cursor"]
     labs = client.get(f"/api/members/{ada['id']}/labs").json()
-    assert labs[0]["key"] == "ldl" and labs[0]["count"] == 2 and labs[0]["unit"] == "mg/dL"  # US setting
+    assert labs[0]["key"] == "ldl" and labs[0]["count"] == 2 and labs[0]["unit"] == "mmol/L"  # CN setting (metric)
     assert client.get(f"/api/members/{ada['id']}/labs?kind=vital").json() == []
     tl = client.get(f"/api/members/{ada['id']}/timeline", params={"kinds": "lab,vital"}).json()
     assert [m["month"] for m in tl] == ["2025-01", "2024-01"]
@@ -244,7 +244,10 @@ def test_demo_seed_is_idempotent_and_consistent(svc) -> None:
     assert v.overview(daniel.id).age == 41 and v.overview(people["Lucy Rivera"].id).age == 9
     rosa = people["Rosa Delgado"]
     assert v.overview(rosa.id).age == 72
-    creat = {p.date: p.value for p in v.lab_series(rosa.id, key="creatinine")[0].points}
+    # Use the stored ORIGINAL mg/dL value: metric display converts creatinine to umol/L,
+    # but the CKD-EPI calculator expects mg/dL. The record keeps value_num in mg/dL.
+    creat = {p.date: v.get_record(p.record_id).value_num
+             for p in v.lab_series(rosa.id, key="creatinine")[0].points}
     for p in v.lab_series(rosa.id, key="egfr")[0].points:
         rec = v.get_record(p.record_id)
         age = whole_years(date.fromisoformat(rosa.birth_date), date.fromisoformat(p.date))
@@ -294,6 +297,7 @@ def test_message_import_ids_through_the_api(client: TestClient, svc, ada: dict) 
 
 
 def test_display_fields_over_http(client: TestClient, ada: dict) -> None:
+    client.put("/api/settings", json={"units": "us"})
     client.post("/api/records", json={"member_id": ada["id"], "kind": "lab", "title": "BUN",
                                       "value_num": 18, "unit": "mg/dL", "occurred_at": "2025-01-01"})
     item = client.get("/api/records", params={"member_id": ada["id"]}).json()["items"][0]

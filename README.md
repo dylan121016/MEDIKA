@@ -1,201 +1,144 @@
-<h1 align="center">Haven</h1>
+<h1 align="center">MEDIKA</h1>
 
-<p align="center"><strong>See what changed since your last lab test.</strong><br>
-Compare years of results, check the original report and take better questions to your visit.<br>
-Your records and the medical model live on your Mac.</p>
+<p align="center"><strong>一个属于自己家的 AI 健康助手。</strong><br>
+把散落的检查单整理成一家人的健康档案，看懂每次化验的变化，带着更清楚的问题去就诊。<br>
+你的记录和医疗模型，都留在自己的 Mac 上，不交给任何公司。</p>
 
 <p align="center">
-<a href="#install">Install</a> ·
-<a href="#ask-a-question">Ask a question</a> ·
-<a href="#try-it-with-a-fictional-family">Try the sample</a> ·
-<a href="#bring-your-records">Connect your records</a> ·
-<a href="#on-iphone">iPhone</a> ·
-<a href="#on-android">Android</a> ·
-<a href="docs/security.md">Privacy</a> ·
-<a href="docs/safety.md">Safety</a>
+<a href="#安装">安装</a> ·
+<a href="#提问">提问</a> ·
+<a href="#用示例家庭体验">体验示例</a> ·
+<a href="#导入你的资料">导入资料</a> ·
+<a href="#在-iphone-上">iPhone</a> ·
+<a href="#在-android-上">Android</a> ·
+<a href="docs/security.md">隐私</a> ·
+<a href="docs/safety.md">安全</a>
 </p>
 
-![Haven compares five dates of ferritin and hemoglobin readings from the Rivera family's fictional records, with a shared date control and questions to save](docs/readme/family-comparison.png)
+![MEDIKA 对比示例家庭五次铁蛋白与血红蛋白结果，共用日期轴，并可保存问题](docs/readme/family-comparison.png)
 
-**“How have my ferritin and hemoglobin changed together?”** In Elena’s records, both reached
-their lowest recorded values on July 19, 2025. Pick that date to check the numbers, units and
-ranges on the two reports. Haven calculates the comparison directly from the records.
-The chart works offline, even without a model. The results alone can’t tell you why they changed.
+**“我的铁蛋白和血红蛋白这段时间一起怎么变化的？”** 在示例记录里，两项都在 2025 年 7 月 19 日降到历史最低。选中那天，就能核对两份报告上的数值、单位和参考范围。MEDIKA 直接从记录里算出对比，不依赖模型也能离线看图。但数字本身说明不了变化的原因。
 
-> Haven provides health information and can make mistakes. Check the original report and
-> discuss decisions with a clinician. In an emergency, call 911 or your local emergency
-> number immediately. Read the [disclaimer](DISCLAIMER.md) and [known issues](docs/known-issues.md).
+> MEDIKA 提供健康信息，也可能出错。请核对原始报告，诊疗决定请与医生讨论。遇到急症请立即拨打 **120** 或当地急救电话。详见[免责声明](DISCLAIMER.md)和[已知问题](docs/known-issues.md)。
 
-## Install
+## 安装
 
-On an **Apple silicon Mac with macOS 14 or newer**, review the [installer](install.sh) and run it in Terminal.
+在 **Apple 芯片、macOS 14 或更新版本** 的 Mac 上，先查看[安装脚本](install.sh)，再在终端里运行：
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/dylan121016/MEDIKA/main/install.sh | bash -s -- --no-models
 ```
 
-Open **Haven** in Applications. This installs the app, runtime and public reference texts.
-Start with records, charts and the offline test library. You can add local medical answers
-during setup or later in Settings. No account, API key or subscription is required.
+在"应用程序"里打开 **MEDIKA**。安装会装上应用、运行环境和公开的参考资料。先不用模型，直接体验资料整理、趋势图和一个离线测试题库。你可以在安装时或之后到"设置"里添加本地医疗模型。全程不需要账号、API Key 或订阅。
 
-- With a compatible Swift toolchain, the installer builds a native Mac app with iPhone transfers and a folder picker. Otherwise it opens the same local interface in your browser. Some document features require newer macOS versions or developer tools.
-- The app is signed locally and has no Apple notarization. The installer uses `~/Library/Application Support/Haven` and requires internet access for downloads. Allow time and space for them.
-- To update, back up your vault, quit Haven and run the command again. The [uninstaller](uninstall.sh) can keep or remove your records.
+- 有可用的 Swift 工具链时，安装脚本会编译一个原生 Mac 应用（支持 iPhone 互传和文件夹选择）；否则会在浏览器里打开同一套本地界面。部分文档功能需要较新的 macOS 或开发者工具。
+- 应用在本地签名，未经 Apple 公证。安装脚本使用 `~/Library/Application Support/Haven` 目录，下载过程需要联网，请留出时间和磁盘空间。
+- 更新时先备份你的健康库、退出 MEDIKA，再运行一次上面的命令。[卸载脚本](uninstall.sh)可选择保留或删除你的记录。
 
-## Ask a question
+## 提问
 
-Open **Today**. You can start without importing a single record.
+打开 **今天**（Today），不导入任何资料也能开始。
 
-- **Quick lookup** finds health topics and lab guides on your Mac. Try **Sleep better**, open **How can I get better sleep?**, or type “What is ferritin?” You can read the full source offline. This mode uses no model, reads no family records and saves no conversation. Use **Clear** to remove your lookup from the screen.
-- **Ask Haven** starts a conversation using the medical model you download. Describe a symptom in your own words, check what to ask a pharmacist or choose a lab result to explain. Check the name beside the question before sending. Conversations stay in the local vault.
-- **Bring the evidence.** Ask “How have my ferritin and hemoglobin changed together?” or choose exact readings in Health. Select a date, open the original lab report and save questions for your next appointment.
+- **快速查询**在本机查找健康主题和化验指南。试试"改善睡眠"，打开"怎样才能睡得更好？"，或直接输入"什么是铁蛋白？"。完整来源可离线阅读。这个模式不用模型、不读家庭记录、不保存对话，点"清除"即可从界面移除查询记录。
+- **向 MEDIKA 提问**会用你下载的医疗模型展开对话。用你自己的话描述症状、想问药师的问题，或选一项化验结果让它解释。发送前看清问题旁边对应的家庭成员。对话只保存在本地加密库里。
+- **带上证据**。问"我的铁蛋白和血红蛋白一起怎么变化的？"，或在"健康"里选中具体读数。选定日期、打开原始化验单，把问题存起来留给下次就诊。
 
-Quick lookup matches topic names. It can miss a topic or a warning sign. It cannot assess your symptoms. Use the [safety notes](docs/safety.md) to understand the limits of both modes.
+快速查询是按主题名匹配的，可能漏掉某个主题或警示信号，也无法评估你的症状。请阅读[安全说明](docs/safety.md)，了解两种模式的边界。
 
-## Try it with a fictional family
+## 用示例家庭体验
 
-Choose **Explore a sample family** on the native Mac welcome screen. Or run `make demo`
-from a [source checkout](#build-and-test) and open the private local link in Terminal.
-The Riveras live in a temporary encrypted vault. It closes separately from your own
-records. Keep real names, questions and files out of the tour.
+在原生 Mac 欢迎界面选择 **体验示例家庭**；或在[源码检出](#构建与测试)后运行 `make demo`，在终端里打开那条私有本地链接。示例家庭住在一个临时加密库里，和你自己的记录完全分开。请勿把真实姓名、问题或文件带进这个演示。
 
-1. **Follow Elena’s iron results.** Compare the two tests in Ask Haven. Change the date and follow a reading to its source. Save a question for a visit.
-2. **Check Daniel’s A1c.** Choose **Read report**. Click the glucose line on page two. See its range and the earlier reading, then follow the link back to A1c.
-3. **Get ready for Rosa’s visit.** Open Health → History and select the results you want to discuss. Preview a short report. Choose whether to include the person’s name, lab names, earlier readings or visit questions.
+1. **跟随 Elena 的补铁结果**。在提问里对比两次化验，改动日期，追着一项读数找到它的来源，并为就诊存一个问题。
+2. **查看 Daniel 的糖化血红蛋白**。选"阅读报告"，点第二页的葡萄糖那一行，看它的参考范围和更早的读数，再顺着链接回到 A1c。
+3. **为 Rosa 的就诊做准备**。打开"健康 → 历史"，选中想讨论的结果，预览一份简短报告，并选择是否包含姓名、化验名称、既往读数或就诊问题。
 
-![The reader highlights A1c on page two of Daniel’s fictional report, with its own range, the change since March, a reading guide and a link to glucose](docs/readme/family-reader.png)
+![阅读器在 Daniel 的示例报告第二页高亮 A1c，显示其参考范围、相对 3 月的变化、读数指南和到葡萄糖的链接](docs/readme/family-reader.png)
 
-**Read the report line by line.** Choose a marked result on the page or search the list of
-saved results. Check its [history](docs/readme/family-open.png) and [original text](docs/readme/family-page.png).
-Open a reading guide or edit a question for your clinician. These steps work without a model.
-[What the reader can show](docs/importing.md#read-a-report) depends on the file and the results you keep.
+**逐行读懂报告。** 在页面上选一个已标注的结果，或搜索已保存的结果列表，查看它的[历史](docs/readme/family-open.png)和[原文](docs/readme/family-page.png)。打开读数指南，或为医生修改一个问题。这些步骤不需要模型。[阅读器能显示什么](docs/importing.md#read-a-report)取决于文件和你保留的结果。
 
-## Your results, over time
+## 你的结果，随时间变化
 
-![Results across eight dates, with gaps for tests that were not recorded on that date](docs/readme/family-history.png)
+![八个日期的结果，未做检查的日期留有空档](docs/readme/family-history.png)
 
-**Follow one result or compare a group.** Search names and abbreviations. Filter by a flag,
-choose an earlier date or select up to eight readings. Each reading keeps its own unit and
-range when available. Limits like `<5` stay visible. Haven can decline a comparison when
-the dates, units, sources or revisions make it unreliable. A flag alone cannot tell you
-whether you need treatment.
+**追踪一项或对比一组。** 搜索名称和缩写，按标记筛选，选更早的日期，或最多选八项读数。每项读数在有据可查时都保留自己的单位和参考范围，`<5` 这样的上下限会照原样显示。当日期、单位、来源或修订版本让对比不可靠时，MEDIKA 会拒绝对比。单看一个标记，不能说明你是否需要治疗。
 
-**Ask the next question.** Select results and ask what they measure, why two labs might
-use different ranges, or what to ask at the next visit. With a downloaded model, Haven
-can explain those readings using local medical references. Expand **How Haven answered**
-and check the sources. A link helps you verify an answer. It cannot guarantee the answer
-is correct.
+**问下一个问题。** 选中结果，问它测的是什么、为什么两家实验室范围不同、下次就诊该问什么。装了模型后，MEDIKA 会用本地医疗资料解释这些读数。展开"MEDIKA 如何回答"核对来源。链接帮你验证答案，但不能保证答案一定正确。
 
-**Bring only what you choose.** Print or save a PDF with your questions. Export selected
-results as CSV or a FHIR R4 collection. The [export formats](docs/importing.md#export-selected-results) have
-different fields. Exported files are unencrypted. A clinic may need a different format.
+**只带走你选择的部分。** 打印或存成 PDF，带上你的问题；把选中的结果导出为 CSV 或 FHIR R4 集合。[导出格式](docs/importing.md#export-selected-results)字段不同，导出的文件不加密。医院可能需要别的格式。
 
-## Bring your records
+## 导入你的资料
 
-| What you have | How to bring it in |
+| 你手上的资料 | 怎么导进来 |
 | --- | --- |
-| A few numbers | Enter results by hand, paste a table or import a [sample CSV](docs/example-labs.csv). Check each row before saving. |
-| Lab reports | Open a PDF, photo or scan. Compare extracted values and dates with the page. The Mac app can check a chosen local folder while the import window is open. |
-| Apple Health | Use an export ZIP or send selected readings from the [iPhone app](companion/README.md). |
-| Android | Download a portal report or bring over selected labs from the [Android source preview](android/README.md). |
-| A patient portal | Download a supported FHIR or C-CDA record, portal ZIP or report. [Instructions by portal](docs/importing.md) cover MyChart, VA, Kaiser, Quest, Labcorp and more. |
-| Other clinical files | Import a supported single-patient [HL7 v2 lab report](docs/importing.md#hl7-v2-lab-reports) or view DICOM imaging files. |
+| 几个数字 | 手工录入、粘贴表格，或导入[示例 CSV](docs/example-labs.csv)。保存前逐行核对。 |
+| 化验单 | 打开 PDF、照片或扫描件，把提取出的数值和日期与原件对照。Mac 应用可在导入窗口打开时检查你选定的本地文件夹。 |
+| Apple 健康 | 用导出的 ZIP，或从 [iPhone 应用](companion/README.md)发送选中的读数。 |
+| Android | 下载医院门户报告，或从 [Android 源码预览](android/README.md)带来选中的化验。 |
+| 医院公众号/患者门户 | 下载支持的 FHIR 或 C-CDA 记录、门户 ZIP 或报告。[各门户说明](docs/importing.md)涵盖 MyChart、VA、Kaiser、Quest、Labcorp 等。 |
+| 其他临床文件 | 导入受支持的单患者 [HL7 v2 化验报告](docs/importing.md#hl7-v2-lab-reports)，或查看 DICOM 影像文件。 |
 
-Import one person at a time and verify who the records belong to. Some structured records
-can be saved immediately. Photos, ambiguous rows and proposed corrections may need your
-review. Haven can miss a second person, a date, a result or a correction. It has no
-continuous portal connection and never needs your hospital password.
+一次只导入一个人，并核对记录属于谁。部分结构化记录可立即保存；照片、含糊的行和待确认的修改可能需要你复核。MEDIKA 可能看漏第二个人、某个日期、某项结果或某处更正。它不与医院门户持续连接，也从不需要你的医院账号密码。
 
-## On iPhone
+## 在 iPhone 上
 
-| Look up a test | Review a result | Take questions along |
+| 查一项化验 | 看一条结果 | 带上就诊问题 |
 | --- | --- | --- |
-| ![Offline iPhone library](docs/readme/iphone-library.png) | ![A1c history with the range for a selected date](docs/readme/iphone-result.png) | ![A sample visit and questions on iPhone](docs/readme/iphone-visit.png) |
+| ![离线 iPhone 资料库](docs/readme/iphone-library.png) | ![选中日期的 A1c 历史及参考范围](docs/readme/iphone-result.png) | ![iPhone 上的就诊记录与问题](docs/readme/iphone-visit.png) |
 
-The **[iPhone companion](companion/README.md)** is an iOS 17+ source project. You can look up
-a test offline, review supported Apple Health readings or scan a paper report. Share a
-selection with the native Mac app on your local network. Check the matching codes and
-approve each transfer. Take a visit copy back to your phone and optionally keep it for up
-to seven days.
+**[iPhone 配套应用](companion/README.md)** 是 iOS 17+ 源码项目。可离线查化验、查看支持的 Apple 健康读数、扫描纸质报告，并通过局域网把选中的内容传给 Mac 原生应用。传输需手动确认：核对编码、逐次批准。就诊副本可带回手机，可选择保留最多七天。
 
-Transfers are manual. The phone has no background sync. Medical model answers run on the
-Mac. Running on a physical phone needs Xcode, an Apple development team and the required
-entitlements. Device testing is still needed. There is no App Store or TestFlight build.
+传输是手动的，手机没有后台同步，医疗模型的回答都在 Mac 上运行。真机运行需要 Xcode、Apple 开发者团队和相应权限，仍需设备测试，没有 App Store 或 TestFlight 版本。
 
-## On Android
+## 在 Android 上
 
-| Look up a test | Select a date | Check what leaves your phone |
+| 查一项化验 | 选一个日期 | 看清楚什么会离开手机 |
 | --- | --- | --- |
-| ![Haven’s guide to hemoglobin on Android](docs/readme/android-guide.png) | ![The same sample ferritin result on Android](docs/readme/android-low.png) | ![Android selection review before saving an encrypted file](docs/readme/android-check.png) |
+| ![Android 上的血红蛋白指南](docs/readme/android-guide.png) | ![Android 上同一条示例铁蛋白结果](docs/readme/android-low.png) | ![保存加密文件前的 Android 选择复核](docs/readme/android-check.png) |
 
-The **[Android source preview](android/README.md)** reads supported FHIR lab files and can
-request read-only access to lab results in Health Connect on compatible devices. Look up
-tests offline, check past readings and take a selection to your Mac in an encrypted ZIP.
-The app requests no internet permission. You choose where to save the file.
+**[Android 源码预览](android/README.md)** 读取受支持的 FHIR 化验文件，并可在兼容设备上请求对健康连接（Health Connect）中化验结果的只读访问。离线查化验、看既往读数，把选中的内容加密打包传给 Mac。应用不申请联网权限，文件存哪里由你决定。
 
-These images come from Android framework tests with fictional records. The reader targets
-Android 8 and newer. Health Connect requires newer system support. The APK build and
-physical device flow are unverified. There is no published APK or Play Store build.
+这些图片来自用虚构记录跑的 Android 框架测试。阅读器面向 Android 8 及以上，健康连接需要更新的系统支持。APK 构建和真机流程尚未验证，没有发布 APK 或 Play 商店版本。
 
-## One place for the family
+## 一家人的地方
 
-![Today shows a family member’s latest labs, changes and measurements](docs/readme/family-today.png)
+![今天显示家庭成员最近的化验、变化和日常测量](docs/readme/family-today.png)
 
-Each profile has a timeline, documents, medicines, allergies, daily measurements and visits.
-Keep a running list of questions, print a visit brief, and record what you heard afterward.
-Look up medicine labels locally and ask a pharmacist about possible interactions.
-Never start, stop or change a medicine based on a Haven answer.
+每个成员都有自己的时间线、文档、药品、过敏史、日常测量和就诊记录。持续维护一份问题清单，打印就诊简报，并把医生说的话记下来。药品说明在本地查，可能的相互作用请咨询药师。**绝不要仅凭 MEDIKA 的回答开始、停用或更改任何药物。**
 
-## Privacy and safety
+## 隐私与安全
 
-- **Local processing.** No hosted model or analytics service. Network use includes installation, downloads, links you open and transfers you start. The Mac record service listens on loopback. Phone transfers temporarily open a separate encrypted local connection.
-- **Encrypted storage.** The standard install uses SQLCipher, encrypted files and a Keychain key. Protect your Mac account, use FileVault and make an encrypted Haven backup. Original downloads, exports, printouts and some temporary files need separate protection.
-- **Shared Mac.** Optional profile passcodes and idle locking hide records in the app. Profiles share one vault and key. A passcode cannot keep out someone with control of your macOS account. See the [security model](docs/security.md).
-- **Limits.** Haven checks for emergency language, verifies some claims about your readings and can withhold unsafe text. It can still miss an emergency or give a convincing wrong answer. Read the [safety notes](docs/safety.md), [test results and failures](docs/brain-eval.md) and [reference sources](docs/sources.md). The tests use fictional cases and do not establish clinical accuracy.
+- **本机处理**。没有托管模型，没有分析服务。联网只发生在安装、下载、你点开的链接和你发起的传输。本机记录服务只监听回环地址；手机传输时会临时开一条独立的加密本地连接。
+- **加密存储**。标准安装使用 SQLCipher、加密文件和钥匙串密钥。请保护好你的 Mac 账户、开启 FileVault，并对健康库做加密备份。原始下载、导出、打印件和部分临时文件需要另行保护。
+- **共用一台 Mac**。可选的成员密码和空闲锁定会在应用内隐藏记录。所有成员共用一个库和一把密钥；密码挡不住能控制你 macOS 账户的人。详见[安全模型](docs/security.md)。
+- **能力边界**。MEDIKA 会检查急症措辞、核对关于你读数的部分说法，并可能拦下不安全的内容。它仍可能漏掉急症，或给出看似合理的错误答案。请读[安全说明](docs/safety.md)、[测试结果与失败项](docs/brain-eval.md)和[参考来源](docs/sources.md)。测试用的是虚构案例，不代表临床准确性。
 
-## What runs on your Mac
+## 你的 Mac 上跑什么
 
-**Automatic** chooses a Google MedGemma 2 model for your memory. **Compact** uses E4B.
-These are approximate downloads for the main model, its vision component and the small
-helpers. The app, public references and any optional models use additional space.
+**自动**会按内存选一个 Google MedGemma 2 模型，**精简**用 E4B。下面是主模型、视觉组件和小型辅助模型的大致下载量；应用本身、公开资料和其他可选模型另外占空间。
 
-| Unified memory | Automatic choice | Approximate download |
+| 统一内存 | 自动选择 | 大致下载量 |
 | --- | --- | ---: |
-| Under 24 GB | E4B Q4_K_M | 7 GB |
+| 低于 24 GB | E4B Q4_K_M | 7 GB |
 | 24–47 GB | 26B Q4_K_M | 18 GB |
 | 48–95 GB | 26B Q8_0 | 28 GB |
-| 96 GB or more | 26B BF16 | 52 GB |
+| 96 GB 及以上 | 26B BF16 | 52 GB |
 
-To install with a model included, omit `-s -- --no-models` from the command above or
-replace `--no-models` with `--small` for Compact. The [measurements](docs/brain-eval.md)
-come from one 64 GB Mac. Available memory, other apps and model choice affect speed.
+想连模型一起装，去掉上面命令里的 `-s -- --no-models`；想要精简版，把 `--no-models` 换成 `--small`。[测量数据](docs/brain-eval.md)来自一台 64 GB 的 Mac，可用内存、其他应用和模型选择都会影响速度。
 
-Haven runs the published medical models with [llama.cpp](https://github.com/ggml-org/llama.cpp).
-It retrieves records, calculates comparisons and checks some answers in code. It does
-not retrain the models on your family. See the [model catalogue](server/haven/config.py),
-[Google’s model card](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card),
-[OpenMed and optional helpers](docs/specialists.md) and [dependency licences](docs/dependencies.md).
-Downloaded models have separate publisher terms, including Google's Health AI Developer
-Foundations terms for MedGemma.
+MEDIKA 用 [llama.cpp](https://github.com/ggml-org/llama.cpp) 运行公开的医疗模型，在代码里取记录、算对比、核对部分答案，**不会用你家人的数据重新训练模型**。详见[模型目录](server/haven/config.py)、[Google 模型卡](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card)、[OpenMed 与可选辅助模型](docs/specialists.md)和[依赖许可](docs/dependencies.md)。下载的模型另有发布方条款，包括 MedGemma 的 Google Health AI Developer Foundations 条款。
 
-Public references include FDA labels via openFDA and health topics from MedlinePlus.
-This product uses publicly available data from the U.S. National Library of Medicine.
-NLM is not responsible for the product and does not endorse it.
+公开参考资料包括通过 openFDA 获取的 FDA 说明书和 MedlinePlus 的健康主题。本产品使用美国国家医学图书馆（NLM）的公开数据；NLM 对本产品不负责，也不背书。
 
-## Why I built this
+## 我为什么做这个
 
-I wanted one calm place for my family's health records that explained them in plain words
-and helped me walk into an appointment with the right questions, without handing our
-medical history to a company. I could not find one, so I built it.
+我有临床医学背景，家里人偶尔会拿着检查单来跟我讨论病情。可我的专业覆盖不了所有问题；把病历上传到在线大模型，又担心隐私泄露，而且它也帮不上整理的忙。于是就有了做这么一个东西的念头——一个放在自己家里的 AI 健康助手，帮一家人把健康管理这件事做得更清楚一点。
 
-I am sharing it free and open source because every family has this problem, and because
-software that holds your health records should be something you can inspect.
+我把它免费开源出来，因为几乎每个家庭都有同样的难题，也因为装着一家人健康记录的软件，本来就应该是你能亲自检查的。
 
-## Build and test
+## 构建与测试
 
-With [uv](https://docs.astral.sh/uv/), Node and pnpm installed on your Mac, run the commands
-below from a fresh checkout. The sample command prints a private local link. Keep it out of
-screenshots and press Control-C in Terminal to end the session.
+Mac 上装有 [uv](https://docs.astral.sh/uv/)、Node 和 pnpm 后，在一份新检出的源码里运行下面的命令。示例命令会打印一条私有本地链接，别把它截进图里；在终端按 Control-C 结束会话。
 
 ```sh
 git clone https://github.com/dylan121016/MEDIKA.git
@@ -204,19 +147,12 @@ make setup
 make demo
 ```
 
-Use `make demo-installed` to try the sample with already downloaded models. Use `make test`,
-`make test-review` and `make test-companion` for server, browser and transfer checks.
-With JDK 21, `make test-android` adds the Android reader and encrypted file exchange.
-See the [architecture and build guide](docs/architecture.md) for prerequisites and more commands.
+用 `make demo-installed` 配合已下载的模型体验示例；用 `make test`、`make test-review` 和 `make test-companion` 跑服务端、浏览器和传输检查。有 JDK 21 时，`make test-android` 还会跑阅读器和加密文件交换。前置条件和更多命令见[架构与构建指南](docs/architecture.md)。
 
-The screenshots use fictional family records. Some sample scans are public-domain images
-of other people, with [sources and credits](server/haven/db/demo_assets/README.md).
+截图使用的是虚构家庭记录，部分示例扫描件是他人的公有领域图片，[来源与署名见此](server/haven/db/demo_assets/README.md)。
 
-## Feedback and contributing
+## 反馈与贡献
 
-[Open an issue](https://github.com/dylan121016/MEDIKA/issues) with a fictional example if
-a screen is confusing or a file is read incorrectly. **Never post personal health records,
-tokens, screenshots of real records or unredacted logs.** Report security issues privately
-using [SECURITY.md](SECURITY.md). Pull requests are welcome.
+如果某个界面看不懂、某个文件读错了，请[提一个 issue](https://github.com/dylan121016/MEDIKA/issues)，并附上虚构的示例。**切勿发布个人健康记录、令牌、真实记录截图或未脱敏的日志。** 安全问题请通过 [SECURITY.md](SECURITY.md) 私下报告。欢迎提交 Pull Request。
 
-Haven's code is available under the [MIT licence](LICENSE).
+MEDIKA 采用 [MIT 许可](LICENSE)开源，Copyright © 2026 dylan121016。

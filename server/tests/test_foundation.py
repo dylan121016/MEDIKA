@@ -621,7 +621,7 @@ def test_import_and_settings_shapes() -> None:
     assert ImportUpdate(needs=None).model_dump(exclude_unset=True) == {"needs": None}
     assert ReviewRequest(treat_as="imaging").treat_as == "imaging"
     assert LabPoint(date="2026-01-01", value=120, value2=80).value2 == 80
-    assert Settings().units == "us"
+    assert Settings().units == "metric"
 
 
 def test_real_vault_satisfies_protocol(haven_home: Path) -> None:
