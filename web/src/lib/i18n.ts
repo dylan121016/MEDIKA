@@ -3007,23 +3007,21 @@ const DICT_NORM: Dict = (() => {
 
 /** Translate a single string. Returns the original when there is no match. */
 /**
- * Rebrand user-visible copy from Haven to MEDIKA. The on-disk data directory
- * stays named "Haven" for backwards compatibility, so paths and file
- * extensions containing "Haven" must be preserved verbatim.
+ * Rebrand user-visible copy from the old name to MEDIKA. The data directory is now
+ * named MEDIKA too; only the .havenbackup file extension is kept verbatim so older
+ * backups remain findable.
  */
 function brand(text: string): string {
   if (!text) return text;
   const KEEP = "\u0000";
   const held: string[] = [];
   const hold = (s: string) => { held.push(s); return `${KEEP}${held.length - 1}${KEEP}`; };
-  // Protect the on-disk data path and the backup file extension only.
-  let out = text
-    .replace(/Application Support\/Haven/g, (m) => hold(m))
-    .replace(/\.havenbackup/g, (m) => hold(m));
-  // Brand mentions in user-visible copy.
-  out = out.replace(/\bHaven\b/gi, "MEDIKA");
+  // Keep the backup file extension so existing backups still open.
+  const out = text.replace(/\.havenbackup/g, (m) => hold(m));
+  // Brand mentions and any legacy data path in user-visible copy.
+  const branded = out.replace(/\bHaven\b/gi, "MEDIKA");
   // Restore protected fragments.
-  return out.replace(new RegExp(`${KEEP}(\\d+)${KEEP}`, "g"), (_, i: string) => held[Number(i)] ?? "");
+  return branded.replace(new RegExp(`${KEEP}(\\d+)${KEEP}`, "g"), (_, i: string) => held[Number(i)] ?? "");
 }
 
 /*

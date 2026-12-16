@@ -6,7 +6,7 @@ Before adding real records, use a private macOS account, enable FileVault and ch
 
 ## Where your records live
 
-The normal home is `~/Library/Application Support/Haven/`. The vault directory is private to the macOS user. It sits outside iCloud Drive and is marked to discourage Spotlight indexing. Other backup tools, administrators and programs with access to this account may still read files here.
+The normal home is `~/Library/Application Support/MEDIKA/`. The vault directory is private to the macOS user. It sits outside iCloud Drive and is marked to discourage Spotlight indexing. Other backup tools, administrators and programs with access to this account may still read files here.
 
 | Location | Contents | Protection by Haven |
 | --- | --- | --- |

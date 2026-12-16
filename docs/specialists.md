@@ -490,7 +490,7 @@ model; the main helper has vision already.
 5. *Glare.* OCR read the hidden AST value as 130 (true 38) and the layout reader saved it
    (the import was marked for review, but the value is wrong, not uncertain).
 6. *The installed snapshot cannot read photos with a model at all.* In the app installed at
-   `~/Library/Application Support/Haven/app` (built 2026-12-07 21:25), `importers/common.py`
+   `~/Library/Application Support/MEDIKA/app` (built 2026-12-07 21:25), `importers/common.py`
    turns a missing detail value into the string "None"; the model step then believes every
    photo already has rows, extracts nothing, and crashes on the next line
    (`TypeError: can only concatenate str (not "int") to str` in `clerk.py`), leaving the

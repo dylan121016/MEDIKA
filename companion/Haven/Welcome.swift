@@ -61,14 +61,15 @@ struct Welcome: View {
     }
 
     private func action(_ destination: Destination, _ symbol: String, _ title: String, _ id: String) -> some View {
-        NavigationLink(value: destination) {
+        let localized = NSLocalizedString(title, comment: "")
+        return NavigationLink(value: destination) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Image(systemName: symbol).font(.title3).frame(height: 24)
                     Spacer()
                     Image(systemName: "arrow.up.right").font(.footnote.bold())
                 }
-                Text(typeSize.isAccessibilitySize ? title : title.replacingOccurrences(of: " a ", with: "\na "))
+                Text(typeSize.isAccessibilitySize ? localized : localized.replacingOccurrences(of: " a ", with: "\na "))
                     .font(.subheadline.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
             }
@@ -118,14 +119,14 @@ struct PrivacyNotes: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Editorial("Your data, your choice.")
-                InlineNote(symbol: "heart", title: "Choose each category", bodyText: "Haven asks for read access only. Change access in Health at any time. Your device’s existing Apple Health sync settings still apply.")
-                InlineNote(symbol: "text.viewfinder", title: "Look up a printed test", bodyText: "Use your camera or type a test name. Haven matches names on your device. Haven doesn’t keep lookups or images from this search.")
-                InlineNote(symbol: "doc.viewfinder", title: "Scan a paper report", bodyText: "Scans stay in memory until you leave or finish. Haven doesn’t add them to Photos. Sending a scan shares everything visible on the pages, including names and identifiers. Review each page before you send.")
+                InlineNote(symbol: "heart", title: "Choose each category", bodyText: "MEDIKA asks for read access only. Change access in Health at any time. Your device’s existing Apple Health sync settings still apply.")
+                InlineNote(symbol: "text.viewfinder", title: "Look up a printed test", bodyText: "Use your camera or type a test name. MEDIKA matches names on your device. MEDIKA doesn’t keep lookups or images from this search.")
+                InlineNote(symbol: "doc.viewfinder", title: "Scan a paper report", bodyText: "Scans stay in memory until you leave or finish. MEDIKA doesn’t add them to Photos. Sending a scan shares everything visible on the pages, including names and identifiers. Review each page before you send.")
                 InlineNote(symbol: "iphone", title: "A temporary review", bodyText: "Apple Health readings and selections stay in memory. Leaving the app clears the review.")
                 InlineNote(symbol: "lock", title: "One encrypted transfer", bodyText: "Select readings or scan a report. Pair with a private code, compare the digits and confirm on both devices. Data travels over your local network. Keep the code private.")
                 InlineNote(symbol: "macbook", title: "You choose the Mac profile", bodyText: "You approve the readings or pages on the Mac before they are saved. Apple Health transfers include the selected values, dates and lab details, without your Apple account or the raw Health Records file.")
-                InlineNote(symbol: "list.clipboard", title: "A copy for your visit", bodyText: "Receive selected results, optional names and questions from the Mac. Keeping a copy is optional. It requires device authentication, is excluded from backup and expires after seven days. Haven removes it on the next launch after expiry.")
-                InlineNote(symbol: "book.closed", title: "For understanding your records", bodyText: "Haven’s definitions are bundled in the app. Always check the original report. For medical decisions, ask a clinician. For an emergency, contact local emergency services now.")
+                InlineNote(symbol: "list.clipboard", title: "A copy for your visit", bodyText: "Receive selected results, optional names and questions from the Mac. Keeping a copy is optional. It requires device authentication, is excluded from backup and expires after seven days. MEDIKA removes it on the next launch after expiry.")
+                InlineNote(symbol: "book.closed", title: "For understanding your records", bodyText: "MEDIKA’s definitions are bundled in the app. Always check the original report. For medical decisions, ask a clinician. For an emergency, contact local emergency services now.")
             }
             .padding(22).frame(maxWidth: 620, alignment: .leading)
         }

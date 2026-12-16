@@ -22,7 +22,7 @@ final class SendSession: ObservableObject {
             guard let self, !Task.isCancelled else { return }
             if allowed, document { self.showCamera = true }
             else if allowed { self.stage = .camera }
-            else { self.stage = .failure("Allow camera access for Haven in Settings to scan a report or pairing code.") }
+            else { self.stage = .failure("Allow camera access for MEDIKA in Settings to scan a report or pairing code.") }
         }
     }
 
@@ -118,7 +118,7 @@ struct TransferView: View {
                     QRScanner { [weak transfer] in transfer?.received($0) }
                         .aspectRatio(1, contentMode: .fit)
                         .clipShape(RoundedRectangle(cornerRadius: 22))
-                        .accessibilityLabel("Camera looking for a Haven code")
+                        .accessibilityLabel("Camera looking for a MEDIKA code")
                     Text("You’ll confirm the code before anything is sent.").hint()
                 case .compare(let invitation):
                     Editorial("Do the digits match?")
@@ -132,7 +132,7 @@ struct TransferView: View {
                 case .busy(let status):
                     ProgressView().controlSize(.large).padding(.top, 36)
                     Editorial(status)
-                    Text("Keep Haven open on both devices. Only your Mac can confirm the save.").hint()
+                    Text("Keep MEDIKA open on both devices. Only your Mac can confirm the save.").hint()
                 case .done:
                     Image(systemName: "checkmark.circle").font(.largeTitle).foregroundStyle(Paper.teal)
                     if paper {
@@ -140,7 +140,7 @@ struct TransferView: View {
                         Text("Your Mac confirmed it received the PDF. Open Add a record on your Mac to check the import. Compare each result with the paper before accepting it.").hint()
                     } else {
                         Editorial("Saved on your Mac.")
-                        Text("Your Mac confirmed the transfer. You can see new readings in Health or ask Haven about them there. Apple Health on this iPhone hasn’t been changed.").hint()
+                        Text("Your Mac confirmed the transfer. You can see new readings in Health or ask MEDIKA about them there. Apple Health on this iPhone hasn’t been changed.").hint()
                     }
                 case .failure(let issue):
                     Image(systemName: "exclamationmark.circle").font(.largeTitle).foregroundStyle(Paper.clay)

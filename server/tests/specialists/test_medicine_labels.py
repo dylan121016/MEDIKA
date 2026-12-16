@@ -109,7 +109,7 @@ def test_shipped_list_maps_to_rxnorm_ingredients():
     assert {k for _, k, _ in rows} == {"rx", "otc"}
 
 
-REAL = Path(os.environ.get("HAVEN_REAL_MODELS_DIR", "~/Library/Application Support/Haven/models")).expanduser()
+REAL = Path(os.environ.get("HAVEN_REAL_MODELS_DIR", "~/Library/Application Support/MEDIKA/models")).expanduser()
 real = pytest.mark.skipif(not (REAL / "specialists" / ML.DB_NAME).exists(), reason="no medicine reference built")
 
 

@@ -55,7 +55,7 @@ extension HealthReading {
     var reference: String? {
         guard let display = displayedRange else { return nil }
         let suffix = displayUnit.isEmpty || range != nil ? "" : (displayUnit == "%" ? "" : " ") + displayUnit
-        return "Report range \(display)\(suffix)"
+        return String(format: NSLocalizedString("Report range %@", comment: ""), display + suffix)
     }
 
     var order: Double {
@@ -132,27 +132,32 @@ struct ReviewSeries: Identifiable, Sendable {
         guard let a = Decimal(string: String(newer), locale: Locale(identifier: "en_US_POSIX")),
               let b = Decimal(string: String(older), locale: Locale(identifier: "en_US_POSIX")) else { return nil }
         let delta = (a - b).magnitude
-        if delta == 0 { return "Same value as \(when)." }
+        if delta == 0 {
+            return String(format: NSLocalizedString("Same value as %@.", comment: ""), when)
+        }
         let change = HealthReading.number(NSDecimalNumber(decimal: delta).doubleValue)
-        let unit = id.unit == "%" ? (delta == 1 ? "percentage point" : "percentage points") : id.unit
-        return "\(change) \(unit) \(newer > older ? "higher" : "lower") than \(when)."
+        let unit = id.unit == "%"
+            ? NSLocalizedString(delta == 1 ? "percentage point" : "percentage points", comment: "")
+            : id.unit
+        let direction = NSLocalizedString(newer > older ? "higher" : "lower", comment: "")
+        return String(format: NSLocalizedString("%@ %@ %@ than %@.", comment: ""), change, unit, direction, when)
     }
 
     func visitQuestion(at index: Int) -> String {
         let item = rows[index]
         if item.revision != nil {
-            return "Which version of my \(item.name) report should we use for comparison?"
+            return String(format: NSLocalizedString("Which version of my %@ report should we use for comparison?", comment: ""), item.name)
         }
         if item.kind == .lab, item.isMarked {
-            return "My report flagged \(item.name). What does that mean for me, and when should we follow up?"
+            return String(format: NSLocalizedString("My report flagged %@. What does that mean for me, and when should we follow up?", comment: ""), item.name)
         }
         if item.kind == .lab, canCompare {
-            return "Are these \(item.name) results comparable, and does the change matter for me?"
+            return String(format: NSLocalizedString("Are these %@ results comparable, and does the change matter for me?", comment: ""), item.name)
         }
         if item.kind == .lab {
-            return "What does this \(item.name) result tell us, and do I need another test?"
+            return String(format: NSLocalizedString("What does this %@ result tell us, and do I need another test?", comment: ""), item.name)
         }
-        return "How should I track \(item.name.lowercased()), and what changes should I tell you about?"
+        return String(format: NSLocalizedString("How should I track %@, and what changes should I tell you about?", comment: ""), item.name.lowercased())
     }
 }
 

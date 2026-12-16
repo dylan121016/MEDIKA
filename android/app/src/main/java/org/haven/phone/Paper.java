@@ -109,16 +109,16 @@ final class Paper {
         nav = row();
         pad(nav, x, compact ? 4 : 8);
         if (back == null) {
-            android.text.SpannableString word = new android.text.SpannableString("haven.");
-            word.setSpan(new android.text.style.ForegroundColorSpan(0xffdc8652), 5, 6, 0);
-            TextView mark = heading("haven.", 30);
+            android.text.SpannableString word = new android.text.SpannableString("MEDIKA.");
+            word.setSpan(new android.text.style.ForegroundColorSpan(0xffdc8652), 6, 7, 0);
+            TextView mark = heading("MEDIKA.", 30);
             mark.setText(word);
             mark.setTextColor(teal);
             expand(nav, mark);
         } else {
             TextView previous = link("‹  " + title, back);
             previous.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-            previous.setContentDescription("Back to " + title);
+            previous.setContentDescription(Strings.of("Back to " + title));
             previous.setPadding(0, 0, dp(6), 0);
             expand(nav, previous);
         }
@@ -208,7 +208,7 @@ final class Paper {
         t.setSaveEnabled(false);
         t.setTextSize(sp);
         t.setTextColor(color);
-        t.setText(value);
+        t.setText(Strings.of(value));
         t.setTypeface(Typeface.create(medium ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
         t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         t.setIncludeFontPadding(false);

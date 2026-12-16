@@ -40,7 +40,7 @@ final class PocketSession: ObservableObject {
             guard let self, !Task.isCancelled else { return }
             self.busy = false
             if allowed { self.stage = .camera }
-            else { self.issue = "Allow camera access for Haven in Settings to scan your Mac’s code." }
+            else { self.issue = "Allow camera access for MEDIKA in Settings to scan your Mac’s code." }
         }
     }
 
@@ -134,9 +134,9 @@ final class PocketSession: ObservableObject {
                   reference: "15–150", flag: .normal, provider: nil, loinc: "2276-4"),
             .init(title: "Ferritin", date: "2026-01-17", value: "24", unit: "ng/mL",
                   reference: "15–150", flag: .normal, provider: nil, loinc: "2276-4")
-        ]), questions: ["What can we learn from the change in ferritin?",
-                         "Which other results should we look at together?",
-                         "When should I check again?"]))
+        ]), questions: [NSLocalizedString("What can we learn from the change in ferritin?", comment: ""),
+                         NSLocalizedString("Which other results should we look at together?", comment: ""),
+                         NSLocalizedString("When should I check again?", comment: "")]))
     }
 }
 
@@ -191,7 +191,7 @@ struct VisitPocket: View {
                 Text("Your Mac’s records may have changed since you saved this copy. Remove it here to receive a new one.").hint()
                 deletionNote
             case .unavailable:
-                Text("Haven couldn’t read the saved copy. Unlock your device or remove the copy to start over.").hint()
+                Text("MEDIKA couldn’t read the saved copy. Unlock your device or remove the copy to start over.").hint()
             case .empty:
                 Text("Bring results and questions from your Mac. Read them here offline.").foregroundStyle(Paper.quiet)
                 VStack(alignment: .leading, spacing: 17) {
@@ -208,11 +208,11 @@ struct VisitPocket: View {
             Text("Use the code shown in Take to iPhone on your Mac. Keep it private.").hint()
             QRScanner { [weak session] in session?.receive($0) }
                 .aspectRatio(1, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 22))
-                .accessibilityLabel("Camera looking for a Haven visit code")
+                .accessibilityLabel("Camera looking for a MEDIKA visit code")
         case .connecting:
             ProgressView().controlSize(.large)
             Editorial("Looking for your Mac…")
-            Text("Keep both devices on the same Wi-Fi and leave Haven open.").hint()
+            Text("Keep both devices on the same Wi-Fi and leave MEDIKA open.").hint()
         case .compare(let code):
             Editorial("Compare the digits")
             Text("Check that this matches your Mac, then choose Send report on the Mac. Cancel if any digits differ.")
@@ -238,7 +238,7 @@ struct VisitPocket: View {
     }
 
     private var deletionNote: some View {
-        Text("Haven removes an expired copy the next time it opens. This copy stays separate from Apple Health and your Mac’s vault.").hint()
+        Text("MEDIKA removes an expired copy the next time it opens. This copy stays separate from Apple Health and your Mac’s vault.").hint()
     }
 
     @ViewBuilder private var actions: some View {
@@ -331,20 +331,20 @@ private struct VisitPage: View {
             ForEach(Array(copy.report.readings.enumerated()), id: \.offset) { i, entry in
                 if i > 0 { Divider() }
                 VStack(alignment: .leading, spacing: 7) {
-                    Text(entry.title).font(.headline)
+                    Text(LocalizedStringKey(entry.title)).font(.headline)
                     Text(entry.date.flatMap(HealthReading.calendarDate)?.formatted(date: .long, time: .omitted) ?? "Date unknown").hint()
                     ViewThatFits(in: .horizontal) {
                         HStack { value(entry); Spacer(); flag(entry) }
                         VStack(alignment: .leading, spacing: 7) { value(entry); flag(entry) }
                     }
                     if let revision = entry.revision { Text(revision.label).hint() }
-                    if let range = entry.reference { Text("Report range  \(range)").hint() }
+                    if let range = entry.reference { Text(range).hint() }
                     if let provider = entry.provider { Text(provider).hint() }
                     if let loinc = entry.loinc { Text("LOINC \(loinc)").hint() }
                 }.accessibilityElement(children: .combine)
             }
         }.paper()
-        Text("A personal copy in the original units. Haven may calculate flags. Check the original report and ask your clinician before making care decisions.").hint()
+        Text("A personal copy in the original units. MEDIKA may calculate flags. Check the original report and ask your clinician before making care decisions.").hint()
     }
 
     private func value(_ entry: VisitCopy.Entry) -> some View {

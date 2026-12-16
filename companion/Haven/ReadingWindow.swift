@@ -68,9 +68,9 @@ struct ReadingBatch: Sendable {
         var seen: Set<HealthReading> = []
         let valid = values.filter { $0.valid && seen.insert($0).inserted }
         if valid.isEmpty {
-            notes.append("\(kind.title) · No readable results for this period. Check Health access or try a longer period.")
+            notes.append(String(format: NSLocalizedString("%@ · No readable results for this period. Check Health access or try a longer period.", comment: ""), kind.title))
         } else if valid.count > HealthSnapshot.maxReadings {
-            notes.append("\(kind.title) · Too many readings. Try a shorter period.")
+            notes.append(String(format: NSLocalizedString("%@ · Too many readings. Try a shorter period.", comment: ""), kind.title))
         } else {
             rows.append(contentsOf: valid)
         }

@@ -170,8 +170,8 @@ final class Review {
         date.setGravity(Gravity.CENTER);
         int[] index = {0};
         TextView previous = ui.text("‹", 30, ui.teal, true), next = ui.text("›", 30, ui.teal, true);
-        previous.setContentDescription("Earlier result");
-        next.setContentDescription("Later result");
+        previous.setContentDescription(Strings.of("Earlier result"));
+        next.setContentDescription(Strings.of("Later result"));
         previous.setGravity(Gravity.CENTER);
         next.setGravity(Gravity.CENTER);
         Trend[] chart = new Trend[1];
@@ -179,8 +179,8 @@ final class Review {
             if (position < 0 || position >= series.plot.size()) return;
             index[0] = position;
             Reading selected = series.plot.get(position);
-            date.setText(selected.when());
-            changeLabel.setText(series.change(position));
+            date.setText(Strings.of(selected.when()));
+            changeLabel.setText(Strings.of(series.change(position)));
             valueBox.removeAllViews();
             ui.add(valueBox, ui.text(selected.result(), 24, ui.ink, true), 0);
             String reading = selected.flagLabel().isEmpty() ? "No flag available" : selected.flagLabel();
@@ -254,11 +254,11 @@ final class Review {
             pick.setMinimumWidth(ui.dp(48));
             pick.setFilterTouchesWhenObscured(true);
             pick.setChecked(selected.contains(row));
-            pick.setContentDescription("Include " + row.title + ", " + row.result() + ", " + row.when());
+            pick.setContentDescription(Strings.of("Include " + row.title + ", " + row.result() + ", " + row.when()));
             pick.setOnCheckedChangeListener((box, checked) -> {
                 if (checked && selected.size() >= Transfer.MAX) {
                     box.setChecked(false);
-                    review.setText("100 selected · Review");
+                    review.setText(Strings.of("100 selected · Review"));
                     return;
                 }
                 if (checked) selected.add(row);
@@ -278,7 +278,7 @@ final class Review {
     }
 
     private void refresh() {
-        review.setText(selected.isEmpty() ? "Choose a result to continue" : "Review " + quantity(selected.size(), "result"));
+        review.setText(Strings.of(selected.isEmpty() ? "Choose a result to continue" : "Review " + quantity(selected.size(), "result")));
         enabled(review, !selected.isEmpty());
     }
 

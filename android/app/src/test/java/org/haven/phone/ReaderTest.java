@@ -236,7 +236,7 @@ public class ReaderTest {
             tap("Privacy");
             capture("privacy");
             require("No password recovery");
-            tap("Back to Haven");
+            tap(Strings.of("Back to Haven"));
             tap("Choose Health Connect data");
             capture("consent");
             app.onRequestPermissionsResult(HavenActivity.ACCESS, new String[]{HavenActivity.HEALTH_PERMISSION},

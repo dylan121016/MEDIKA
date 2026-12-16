@@ -48,7 +48,7 @@ function Check({ ok, children }: { ok: boolean | null; children: React.ReactNode
   );
 }
 
-/** "~/Library/Application Support/Haven", shortened in the middle when long. */
+/** "~/Library/Application Support/MEDIKA", shortened in the middle when long. */
 export function friendlyPath(path: string, max = 52): string {
   let p = path.replace(/^\/Users\/[^/]+/, "~").replace(/^\/private\/var\/[^/]+\//, "/");
   if (p.length <= max) return p;
@@ -63,7 +63,7 @@ function Privacy() {
   const usage = useResource<VaultUsage>(() => api.usage(), []);
   const v = status.vault;
   const u = usage.data;
-  const path = v.path ?? "~/Library/Application Support/Haven";
+  const path = v.path ?? "~/Library/Application Support/MEDIKA";
   const recordsBytes = u ? u.db_bytes + u.files_bytes : 0;
   return (
     <>

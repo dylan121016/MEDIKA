@@ -10,7 +10,7 @@ from pathlib import Path
 
 # Blind re-test: the CURRENT repository code (run with `uv run --all-extras` in server/).
 APP = Path(__file__).parent / "app"  # frozen copy of server/haven taken right before the run (see app/FROZEN_AT)
-MODELS = Path.home() / "Library/Application Support/Haven/models"
+MODELS = Path.home() / "Library/Application Support/MEDIKA/models"
 HERE = Path(__file__).parent
 sys.path.insert(0, str(APP))
 run_name, model_key = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "none")

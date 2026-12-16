@@ -1,29 +1,31 @@
 #!/bin/bash
-# Remove Haven from this Mac.
+# Remove MEDIKA from this Mac.
 #
 #   bash uninstall.sh              asks before removing your family's records and the downloads
 #   bash uninstall.sh --keep-data  removes the app only; keeps records and downloads
 #   bash uninstall.sh --yes        removes everything, records included, without asking
 #
-# Always removed: Haven.app, and Haven's own code, Python, llama.cpp copy and caches under
-# HAVEN_HOME (the install this script belongs to, else ~/Library/Application Support/Haven;
-# Haven.app in $HAVEN_APP_DIR if set, else /Applications and ~/Applications). Asked about separately: the
+# Always removed: MEDIKA.app, and MEDIKA's own code, Python, llama.cpp copy and caches under
+# HAVEN_HOME (the install this script belongs to, else ~/Library/Application Support/MEDIKA;
+# MEDIKA.app in $HAVEN_APP_DIR if set, else /Applications and ~/Applications). Asked about separately: the
 # family's health records (the vault, with its Keychain key) and the downloaded models.
 # Linked copies of models from elsewhere (HAVEN_QWEN_DIR) are unlinked, never deleted.
 
 set -euo pipefail
 
-APP_NAME="Haven"
+APP_NAME="MEDIKA"
 DEFAULT_HOME="$HOME/Library/Application Support/$APP_NAME"
+# Fixed keychain service (kept from the old name so existing vault keys stay reachable).
+KEYCHAIN_SERVICE="Haven vault key"
 
-# Which Haven: $HAVEN_HOME if set; else the install this script belongs to (installed as
+# Which MEDIKA: $HAVEN_HOME if set; else the install this script belongs to (installed as
 # <HAVEN_HOME>/app/uninstall.sh); else the default place.
 here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd -P || true)"
 if [ -z "${HAVEN_HOME:-}" ] && [ "$(basename "${here:-x}")" = "app" ] && [ -x "$(dirname "$here")/bin/haven" ]; then
   HAVEN_HOME="$(dirname "$here")"
 fi
 HAVEN_HOME="${HAVEN_HOME:-$DEFAULT_HOME}"
-KEYCHAIN_SERVICE="$APP_NAME vault key"  # server/haven/db/keys.py KeychainKeyStore
+# KEYCHAIN_SERVICE is set above (fixed to the legacy string; see server/haven/config.py).
 
 MODE=ask
 case "${1:-}" in
@@ -50,11 +52,11 @@ ask() {
 size_of() { du -sh "$@" 2>/dev/null | tail -1 | awk '{print $1}'; }
 
 say ""
-say "Removing Haven from this Mac."
+say "Removing MEDIKA from this Mac."
 
-say "  Haven's folder: $HAVEN_HOME"
+say "  MEDIKA's folder: $HAVEN_HOME"
 
-# 1. Stop Haven if it is running (only processes started from this Haven's own folder).
+# 1. Stop MEDIKA if it is running (only processes started from this MEDIKA's own folder).
 if pgrep -f "$HAVEN_HOME/venv/bin/haven" >/dev/null 2>&1; then
   if [ "$HAVEN_HOME" = "$DEFAULT_HOME" ]; then
     osascript -e "tell application \"$APP_NAME\" to quit" >/dev/null 2>&1 || true
@@ -62,7 +64,7 @@ if pgrep -f "$HAVEN_HOME/venv/bin/haven" >/dev/null 2>&1; then
   fi
   pkill -TERM -f "$HAVEN_HOME/venv/bin/haven" 2>/dev/null || true
   sleep 1
-  say "  Stopped Haven."
+  say "  Stopped MEDIKA."
 fi
 
 # 2. The app: only in $HAVEN_APP_DIR when it is set, else the two usual places.
@@ -75,7 +77,7 @@ for dir in "${APP_DIRS[@]}"; do
   fi
 done
 
-# 3. Haven's own software (never the records or models).
+# 3. MEDIKA's own software (never the records or models).
 if [ -d "$HAVEN_HOME" ]; then
   # knowledge/ is public reference text (MedlinePlus), never family data.
   for part in app app.new app.old venv runtime tools cache bin run logs install.json knowledge; do
@@ -83,7 +85,7 @@ if [ -d "$HAVEN_HOME" ]; then
       rm -rf "${HAVEN_HOME:?}/$part"
     fi
   done
-  say "  Removed Haven's program files from $HAVEN_HOME"
+  say "  Removed MEDIKA's program files from $HAVEN_HOME"
 fi
 
 # 4. The family's records.
@@ -112,7 +114,7 @@ fi
 if [ -d "$HAVEN_HOME/models" ]; then
   remove=0
   if [ "$MODE" = all ]; then remove=1
-  elif [ "$MODE" = ask ] && ask "Also delete the downloads Haven uses to answer ($(size_of "$HAVEN_HOME/models"))?"; then remove=1
+  elif [ "$MODE" = ask ] && ask "Also delete the downloads MEDIKA uses to answer ($(size_of "$HAVEN_HOME/models"))?"; then remove=1
   fi
   if [ "$remove" = 1 ]; then
     rm -rf "${HAVEN_HOME:?}/models"

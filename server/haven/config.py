@@ -13,8 +13,11 @@ from typing import Literal
 
 from haven import __version__
 
-APP_NAME = "Haven"
-WORDMARK = "haven."  # lowercase with a full stop (design §2)
+APP_NAME = "MEDIKA"
+# The on-disk folder is the user-visible MEDIKA name. KEYCHAIN_SERVICE stays on the old
+# string on purpose: changing it would hide the vault key of existing installations.
+KEYCHAIN_SERVICE = "Haven vault key"
+WORDMARK = "medika."  # lowercase with a full stop (design §2)
 TAGLINE = "Care begins at home."
 VERSION = __version__
 
@@ -41,9 +44,9 @@ AVATAR_COLORS: tuple[str, ...] = (
 )
 
 # Defaults for settings stored in the meta table (see contracts.Settings).
-DEFAULT_EMERGENCY_NUMBER = "911"
-DEFAULT_CRISIS_NUMBER = "988"  # self-harm line (US); brain owns the per-country table
-DEFAULT_COUNTRY = "US"
+DEFAULT_EMERGENCY_NUMBER = "120"
+DEFAULT_CRISIS_NUMBER = "120"  # China has one emergency number; brain owns the per-country table
+DEFAULT_COUNTRY = "CN"
 DEFAULT_KEEP_LOADED_MINUTES = 30
 DOCTOR_CONTEXT = 32_768
 CLERK_CONTEXT = 32_768

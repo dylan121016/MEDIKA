@@ -81,7 +81,7 @@ def test_fallback_app_runs_launcher_and_reuses_server(tmp_path: Path) -> None:
                           "--launcher", str(launcher_script), "--app-src", "/ignored", "--uv", "/ignored"],
                          check=True, capture_output=True, text=True).stdout.strip().splitlines()[-1]
     app = Path(out)
-    launcher = app / "Contents" / "MacOS" / "Haven"
+    launcher = app / "Contents" / "MacOS" / "MEDIKA"
     assert launcher.is_file() and os.access(launcher, os.X_OK)
     assert (app / "Contents" / "Resources" / "Haven.icns").is_file()
 

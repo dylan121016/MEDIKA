@@ -32,8 +32,8 @@ final class Lookup {
         ui.start("Haven", activity::back);
         ui.intro("Look up a test", "Search by name, abbreviation or LOINC code.");
         EditText field = new EditText(activity);
-        field.setHint("Try ferritin, A1c or 718-7");
-        field.setContentDescription("Search the test library");
+        field.setHint(Strings.of("Try ferritin, A1c or 718-7"));
+        field.setContentDescription(Strings.of("Search the test library"));
         field.setSingleLine(true);
         field.setTextColor(ui.ink);
         field.setHintTextColor(ui.quiet);

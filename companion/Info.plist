@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Haven</string>
+	<string>MEDIKA</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -33,9 +33,9 @@
 	<key>NSHealthClinicalHealthRecordsShareUsageDescription</key>
 	<string>Read lab results from your connected Health Records for a private review. Only the readings you select can be sent to your Mac.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Review the Apple Health measurements you select, with an option to send them to Haven on your Mac.</string>
+	<string>Review the Apple Health measurements you select, with an option to send them to MEDIKA on your Mac.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Make a private connection to send selected readings or scanned pages, or receive a visit report from Haven on your Mac.</string>
+	<string>Make a private connection to send selected readings or scanned pages, or receive a visit report from MEDIKA on your Mac.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

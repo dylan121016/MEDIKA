@@ -12,7 +12,7 @@ from pathlib import Path
 # missing value into the string "None", which makes the model step skip every photo. We run a
 # frozen copy of the repository's code taken at the start of this measurement instead.
 APP = Path(__file__).parent / "app"
-MODELS = Path.home() / "Library/Application Support/Haven/models"
+MODELS = Path.home() / "Library/Application Support/MEDIKA/models"
 HERE = Path(__file__).parent
 sys.path.insert(0, str(APP))
 run_name, model_key = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "none")

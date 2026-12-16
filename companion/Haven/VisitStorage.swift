@@ -19,10 +19,10 @@ enum VisitStorageError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .existing: "Remove the saved copy before keeping another."
-        case .unavailable: "Haven couldn’t protect this copy. Set a device passcode and try again."
-        case .unlock: "Haven couldn’t unlock this copy. Try again, or remove it and get a new copy from your Mac."
+        case .unavailable: "MEDIKA couldn’t protect this copy. Set a device passcode and try again."
+        case .unlock: "MEDIKA couldn’t unlock this copy. Try again, or remove it and get a new copy from your Mac."
         case .expired: "This visit copy expired. Get a fresh report from the Mac."
-        case .damaged: "Haven couldn’t verify the saved copy. Remove it and get a new one from your Mac."
+        case .damaged: "MEDIKA couldn’t verify the saved copy. Remove it and get a new one from your Mac."
         case .removal: "Couldn’t finish removing this copy. Try again with the phone unlocked."
         }
     }
@@ -48,7 +48,7 @@ private struct DeviceVisitKeys: VisitKeys {
 
     func unlock() throws -> Data {
         let context = LAContext()
-        context.localizedReason = "Open the visit copy you saved in Haven."
+        context.localizedReason = "Open the visit copy you saved in MEDIKA."
         var request = query
         request[kSecUseAuthenticationContext as String] = context
         request[kSecReturnData as String] = true

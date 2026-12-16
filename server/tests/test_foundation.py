@@ -115,7 +115,7 @@ def test_security_headers(client: TestClient) -> None:
 
 def test_status(client: TestClient, fake_models: FakeModelManager) -> None:
     body = client.get("/api/status").json()
-    assert body["app"] == config.APP_NAME == "Haven"
+    assert body["app"] == config.APP_NAME == "MEDIKA"
     assert body["version"] == config.VERSION
     assert body["consent_accepted"] is True  # the shared `app` fixture accepts it (consent gate)
     assert body["onboarding_done"] is False
@@ -459,7 +459,7 @@ def test_memory_tiers() -> None:
 
 def test_cli_version(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["version"]) == 0
-    assert capsys.readouterr().out.strip() == f"Haven {config.VERSION}"
+    assert capsys.readouterr().out.strip() == f"MEDIKA {config.VERSION}"
 
 
 # ---------------------------------------------------------------- lead decisions L5 and shell

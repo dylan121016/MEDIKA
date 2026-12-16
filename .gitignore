@@ -37,3 +37,5 @@ xcuserdata/
 
 # Local audit scratch (not part of the app)
 web/scripts/
+.demo-server*.log
+companion/_build_install.sh

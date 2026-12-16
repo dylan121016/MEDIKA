@@ -9,7 +9,7 @@
 
 ``default_key_store(home)`` picks: ``$HAVEN_KEYSTORE`` (``keychain`` | ``file``) when set;
 otherwise the file store under pytest or for any vault other than the default
-``~/Library/Application Support/Haven``; the Keychain for the real vault. Tests can never
+``~/Library/Application Support/MEDIKA``; the Keychain for the real vault. Tests can never
 reach the login Keychain unless they ask for it by name.
 """
 
@@ -76,7 +76,8 @@ class KeychainKeyStore:
     key."""
 
     kind = "keychain"
-    SERVICE = f"{config.APP_NAME} vault key"
+    # Fixed (not derived from APP_NAME) so vaults installed under the old name keep their key.
+    SERVICE = config.KEYCHAIN_SERVICE
 
     def __init__(self, home: Path, *, keychain: Path | None = None) -> None:
         digest = hashlib.sha256(str(Path(home).expanduser().resolve()).encode()).hexdigest()[:16]

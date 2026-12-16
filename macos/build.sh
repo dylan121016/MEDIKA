@@ -6,7 +6,7 @@
 #   --out DIR         where Haven.app goes (default: macos/build)
 #   --launcher PATH   the installer's server launcher (also spelled --server); written into
 #                     Haven.app/Contents/Resources/haven.conf. Without it the app uses
-#                     ~/Library/Application Support/Haven/bin/haven.
+#                     ~/Library/Application Support/MEDIKA/bin/haven.
 #   --debug           debug build: Reload menu, unoptimised, bundle id org.haven.mac.debug
 #
 # Needs only the Command Line Tools (swiftc, codesign, iconutil). No Xcode project.

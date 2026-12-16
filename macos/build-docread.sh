@@ -3,7 +3,7 @@
 # needs macOS 26 at run time and exits 3 on older systems).
 #   macos/build-docread.sh OUTFILE [--debug]
 # build.sh uses this for Haven.app/Contents/Helpers/haven-docread. install.sh can use it for
-# ~/Library/Application Support/Haven/bin/haven-docread when there is no app; skip it when
+# ~/Library/Application Support/MEDIKA/bin/haven-docread when there is no app; skip it when
 # swiftc is missing (the server then uses plain Vision).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"

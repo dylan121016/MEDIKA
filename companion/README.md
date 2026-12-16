@@ -1,78 +1,74 @@
-# Haven for iPhone
+# MEDIKA iPhone 配套应用
 
-Look up the test in front of you, review lab results and measurements from Apple Health, scan a paper report, or take a short list of questions and results to an appointment. You can use the test library and fictional examples without a Mac or Health access. Medical model answers run on the Mac.
+查询眼前的检测项目，查看 Apple 健康中的化验结果和日常测量，扫描纸质报告，或把少量结果与就诊问题带到诊室。检测库和虚构示例不需要 Mac 或健康数据权限即可使用。医疗模型的回答仍在 Mac 上运行。
 
-| Start here | Review a result | Take it to a visit |
+| 查询一项检测 | 查看一条结果 | 带上就诊问题 |
 | --- | --- | --- |
-| ![Home screen showing an interactive sample ferritin result](../docs/readme/iphone-home.png) | ![Sample A1c history with dated values, range and an explanation](../docs/readme/iphone-result.png) | ![Sample visit with questions and selected readings](../docs/readme/iphone-visit.png) |
+| ![离线 iPhone 资料库](../docs/readme/iphone-library.png) | ![示例 A1c 历史、参考范围和说明](../docs/readme/iphone-result.png) | ![示例就诊问题与已选结果](../docs/readme/iphone-visit.png) |
 
-The images show fictional records in the iOS simulator. This is an iPhone source project for iOS 17 and later. There is no public App Store or TestFlight build here. See [what still needs a device](#verification) before using real records.
+图片来自 iOS 模拟器的虚构记录。这是适用于 iOS 17 及更高版本的源码工程，这里没有公开的 App Store 或 TestFlight 版本。用真实记录前，请先阅读[真机验证事项](#真机验证)。
 
-## Try it without health data
+## 无需健康数据即可体验
 
-1. Open [Haven.xcodeproj](Haven.xcodeproj) with Xcode and choose the **Haven** scheme and an iPhone simulator. The shared Swift sources and licensed fonts live in this repository. Open the project in a complete checkout.
-2. Run the app and tap **Explore a sample**. Open Hemoglobin A1c, pick different dates and expand the reading guide. Notice how it keeps each date’s own interval and expresses a change in percentage points.
-3. Go back, choose **Look up a test** and try “iron”, “A1c” or “4548-4”. On supported phones the camera can recognize a printed test name. Only a match from the local dictionary opens a definition. This feature does not add a reading.
-4. Open **Take to a visit** and choose **Explore a sample visit**. Check a question, close and reopen the example. Checkmarks last for that session.
+1. 用 Xcode 打开 [Haven.xcodeproj](Haven.xcodeproj)，选择 **Haven** scheme 和 iPhone 模拟器。共享 Swift 源码和授权字体都在本仓库中，请在完整检出目录中打开工程。
+2. 运行应用，点 **体验示例**。打开糖化血红蛋白，切换日期并展开读数指南。注意它会保留每个日期自己的参考范围，并用百分点表示变化。
+3. 返回后选择 **查询检测**，试试“铁”、“A1c”或“4548-4”。受支持的手机可用相机识别报告上的检测名称；只有本地词典明确匹配时才会打开说明，不会因此新增读数。
+4. 打开 **带去就诊**，选择 **体验就诊示例**。勾选一个问题，关闭后重新打开；勾选状态只在当前会话保留。
 
-## Run on your own phone
+## 在自己的手机上运行
 
-Use an Xcode release with Swift 6 support and an SDK compatible with your iPhone. The Xcode project is checked in. XcodeGen is needed only to regenerate it after editing [project.yml](project.yml).
+需要支持 Swift 6 的 Xcode 版本，以及与手机兼容的 SDK。Xcode 工程已随仓库提供；只有修改 [project.yml](project.yml) 后才需要 XcodeGen 重新生成。
 
-- In **Signing & Capabilities**, select your development team and a bundle identifier you control. Keep the **HealthKit** capability with **Clinical Health Records** enabled. Use a provisioning profile that includes the entitlements in [Haven.entitlements](Haven.entitlements). A personal team may not support them.
-- Choose your connected iPhone as the run destination and follow Xcode’s device setup prompts. [Apple’s guide to Health Records](https://developer.apple.com/documentation/healthkit/accessing-health-records) explains the additional access requirements.
-- On the Mac, install the [native build of Haven](../README.md#install) from the same checkout. The browser edition works with Apple’s export ZIP. The local transfer buttons require the native Mac app.
-- Use a trusted local network. Allow Local Network access on both devices and camera access on the phone when requested. A guest network, client isolation or a VPN can prevent discovery. There is no relay. [Apple explains local network privacy](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy).
+- 在 **Signing & Capabilities** 中选择你的开发团队和你控制的 Bundle Identifier。保留 **HealthKit** 能力及 **Clinical Health Records**。使用包含相应权限的描述文件；个人团队可能不支持。权限配置见 [Haven.entitlements](Haven.entitlements)。
+- 选择已连接的 iPhone 作为运行目标，并按 Xcode 的设备设置提示操作。[Apple 的健康记录指南](https://developer.apple.com/documentation/healthkit/accessing-health-records)说明了额外访问要求。
+- Mac 上请从同一份源码安装 [MEDIKA 原生版](../README.md#安装)。浏览器版可用 Apple 导出的 ZIP；本地传输按钮需要原生 Mac 应用。
+- 使用可信的局域网。两台设备都允许本地网络访问，手机被询问时允许相机访问。访客网络、客户端隔离或 VPN 可能导致无法发现设备。这里没有中继服务，可阅读 [Apple 的本地网络隐私说明](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)。
 
-## Choose what moves
+## 选择传输内容
 
-### Apple Health to Mac
+### 苹果健康传到 Mac
 
-Tap **Choose Health data**. Select a period from today to one year and the categories to read, then **Review on iPhone**. Apple Health asks for read permission. The app requests no write access. Results depend on your connected providers, their supported records and what you allow. An empty list does not prove a test was never done.
+点 **使用我的健康数据**，选择从今天到一年的时间范围和要读取的类别，再点 **在 iPhone 上核对**。苹果健康会请求读取权限；应用不请求写入权限。结果取决于已连接的机构、它们支持的记录以及你允许的内容。空列表不代表从未做过某项检测。
 
-| Choose categories | Review before sharing | Search the offline library |
-| --- | --- | --- |
-| ![Apple Health category selection](../docs/readme/iphone-health.png) | ![Fictional lab overview with flags from the report](../docs/readme/iphone-review.png) | ![A1c lookup and question to ask](../docs/readme/iphone-library.png) |
+MEDIKA 支持化验结果、成对血压、静息心率、体重、步数、睡眠、运动、步行与跑步距离、血氧饱和度、呼吸频率、心率变异性和血糖。[读取器](Haven/HealthReader.swift)和[日期规则](Haven/ReadingWindow.swift)说明了单项读数与每日汇总的处理方式。数值可能与苹果的汇总不同。化验结果使用受支持的 FHIR Observation 值和组件；已修订或已更正的结果可能与旧版本同时存在。
 
-Haven supports lab results, paired blood pressure, resting heart rate, weight, steps, sleep, exercise, walking and running distance, oxygen saturation, respiratory rate, heart rate variability and blood glucose. The [reader](Haven/HealthReader.swift) and [date rules](Haven/ReadingWindow.swift) describe the individual readings and daily aggregates. Values can differ from Apple’s summaries. Lab results use supported FHIR Observation values and components. An amended or corrected result may coexist with an older copy.
+1. 选择要发送的分组或单项读数，核对日期、数值、单位、编码、标注和参考范围。单次传输上限为 5,000 条读数和 2 MiB；必要时缩短时间范围。
+2. 在 Mac 上打开 **添加记录**，选择成员，再选 **从 iPhone 接收** → **苹果健康** → **显示配对编码**。
+3. 在手机上点 **扫描 Mac 编码**。请保管好二维码。核对两台设备上的六位数字，一致时才发送。
+4. 在 Mac 上核对并选择成员后保存。由于手机不发送患者标识和原始临床文件，MEDIKA 无法替你确认选对了人。如果确认过程被打断，请到 Mac 上检查是否已有保存副本。
 
-1. Select the groups or individual readings you want to share. Review the dates, values, units, codes, flags and reference ranges. The limit is 5,000 readings and 2 MiB per transfer. Choose a shorter period if needed.
-2. On the Mac open **Add a record**, choose the person and select **Receive from iPhone** → **Apple Health** → **Show pairing code**.
-3. Use **Scan Mac code** in Haven on the phone. Keep the QR code private. Compare the six digits on both devices and send only if they match.
-4. Review on the Mac and confirm the person before saving. Since the phone omits patient identifiers and original clinical files, Haven cannot verify that you picked the right person. Check the Mac for a saved copy if confirmation is interrupted.
+需要更新时重复上述步骤即可。匹配记录会去重；较新的快照可以更新未被手工编辑过的每日汇总。它不会镜像删除，也不会在后台运行。
 
-Repeat when you want to refresh. Matching records are deduplicated. A newer snapshot can update an unedited daily total from this companion. It does not mirror deletions or run in the background.
+### 纸质报告传到 Mac
 
-### Paper to Mac
+打开 **扫描报告**。同一位成员一次可拍一到四页，放大检查印刷文字，移除无关页面。页面上所有可见内容都会一起发送，包括姓名、签名、条形码和编号。页面会重绘为每边最长 2,400 像素的 JPEG，总计不超过 12 MiB。请保留纸质原件。
 
-Open **Scan a report**. Capture one to four pages for one person, zoom in to check the print, and remove any unrelated pages. Everything visible on the page travels with it, including names, signatures, barcodes and identifiers. Pages are redrawn as JPEGs up to 2,400 pixels per side and 12 MiB total. Keep the paper original.
+在 Mac 的 **从 iPhone 接收** 中选择 **纸质报告**，配对并核对数字。Mac 会先显示页面，再由你选择 **导入核对**。这一步会保存一份 PDF 供本机阅读。接受前请逐项核对提取出的结果和日期。传输成功只表示报告已进入导入队列。
 
-Choose **Paper report** under **Receive from iPhone** on the Mac, pair and compare the digits. The Mac shows the pages before you choose **Import for review**. That saves a PDF for local reading. Check every extracted result and date before accepting it. Confirmation of the transfer only means the report reached the import queue.
+### 从 Mac 带回就诊副本
 
-### A visit copy from Mac
+在 Mac 的 **健康** 中选择最多八条读数，点 **准备报告**。核对预览；是否包含姓名、化验名称和最多八个就诊问题是可选的。即使没有姓名，数值和问题仍可能识别出某个人。
 
-In **Health** on the Mac select up to eight readings and choose **Prepare a report**. Check the preview. Including a name, lab names and up to eight visit questions is optional. Values and questions can identify someone even without a name.
+在 Mac 上选择 **带到 iPhone**。在手机上打开 **带去就诊** → **扫描 Mac 编码**。手机连接后核对显示的数字，并在 Mac 上批准 **发送报告**。这份副本与苹果健康分开；Mac 上的记录变化不会同步到这里。
 
-Choose **Take to iPhone** on the Mac. On the phone open **Take to a visit** → **Scan Mac code**. Check the digits displayed after the phone connects and approve **Send report** on the Mac. The copy is separate from Apple Health. It will not change if your Mac records change.
+关闭报告即可丢弃，或在设有设备密码的手机上选择 **保留 7 天**。最多保存一份加密副本，重新打开需要设备验证。能解锁这台设备的人也可能看到它。可用 **移除副本** 提前删除。MEDIKA 在打开前检查有效期，并在下次检查时清除过期数据。设备时钟很重要。
 
-Close the report to discard it or choose **Keep for 7 days** on a passcode-protected phone. One encrypted copy can be saved. Reopening requires device authentication. Anyone who can unlock this device may be able to see it. Remove it early with **Remove copy**. Haven checks the expiry before opening the report and removes expired data when the app next checks it. The device clock matters.
+## 隐私与实现
 
-## Privacy and implementation
+- [HealthSnapshot.swift](Shared/HealthSnapshot.swift) 定义了允许跨设备传输的字段。Mac 写入前会再次验证。检测名称、自由文本结果和扫描内容仍可能敏感。
+- [Pairing.swift](Shared/Pairing.swift) 为每次三分钟的邀请生成新的密钥对和随机秘密。[LocalTransfer.swift](Shared/LocalTransfer.swift) 使用 Bonjour 和 Mac 上的临时 TCP 监听。二维码就是秘密，请不要截图外发。协议与威胁模型见[安全说明](../docs/security.md#iphone-transfers)。
+- 阅读会话在切到后台时清除。保存的就诊副本使用 [VisitStorage.swift](Haven/VisitStorage.swift)、认证加密、绑定设备密码的钥匙串密钥和文件保护，且不进入备份。MEDIKA 不控制苹果健康自己的同步设置，也不控制你在应用外部制作的副本。
+- 不需要分析 SDK、账号、持久配对或后台 HealthKit 订阅。本源码树包含离线检测库。可在仓库根目录运行 `cd server && uv run --all-extras python ../companion/glossary.py`，从 Mac 端词库重新生成它。
 
-- [HealthSnapshot.swift](Shared/HealthSnapshot.swift) defines the fields allowed across the link. The Mac validates them again before writing. Test titles, free-text results and the contents of a scan can still be sensitive.
-- [Pairing.swift](Shared/Pairing.swift) creates a fresh key pair and random secret for each three-minute invitation. [LocalTransfer.swift](Shared/LocalTransfer.swift) uses Bonjour and a temporary TCP listener on the Mac. The QR is a secret. Never send a screenshot of it. Read [the protocol and threat model](../docs/security.md#iphone-transfers).
-- Reading sessions are cleared on backgrounding. A saved visit uses [VisitStorage.swift](Haven/VisitStorage.swift), authenticated encryption, a passcode-bound device-only Keychain key and file protection. The file is excluded from backups. Haven does not control Apple Health’s own sync settings or copies you make outside the app.
-- No analytics SDK, account, persistent pairing or background HealthKit subscription is required. This source tree contains the offline test library. Run `cd server && uv run --all-extras python ../companion/glossary.py` to regenerate it from the Mac library.
+## 真机验证
 
-## Verification
+在仓库根目录运行 `make test-companion`，可检查生成的词库、化验投影、日期与图表逻辑、加密、无效数据包、拒绝逻辑、测试密钥下的就诊副本存储、纸质采集样本、回环传输、真实本地 API，以及对虚构页面的 OCR。请在 iPhone 模拟器上运行 **Haven** scheme 的 UI 测试。相机样本只用于调试模拟器构建，不能发送。
 
-From the repository root, `make test-companion` checks the generated library, lab projection, calendar and chart logic, encryption, invalid packets, refusals, visit-copy storage with test keys, paper capture fixtures, loopback transfers, a real local API and OCR against made-up pages. Run the **Haven** scheme’s UI tests on an iPhone simulator. Camera fixtures are limited to debug simulator builds and cannot be sent.
+模拟器和回环测试无法证明真实机构、权限、描述文件或某个 Wi‑Fi 网络一定正常。分发前请用合成或指定测试数据在真机上确认：
 
-Simulator and loopback tests cannot establish how real providers, permissions, provisioning or a particular Wi-Fi network will behave. Before distribution, verify on physical devices with synthetic or designated test data.
+- 分别授予和拒绝每个类别的健康访问权限。测试受支持的临床记录、已更正结果和重复导入。
+- 确认编码不匹配、切到后台、过期、预览被拒绝以及 Mac 档案锁定都不能授权新的保存。
+- 扫描多页报告并逐页逐行对照。在确认前断开 Wi‑Fi，重试前检查是否已有导入。
+- 保留一份就诊副本，锁屏并重启手机，取消验证，重新打开，然后移除。检查有效期和设备密码被移除后的表现。
 
-- Grant and deny Health access independently by category. Test a supported clinical record, a corrected result and a repeated import.
-- Confirm that a mismatched code, backgrounding, expiry, a declined preview and a locked Mac profile cannot authorize a new save.
-- Scan a multipage test report and compare every page and row. Interrupt Wi-Fi before confirmation and check for an existing import before retrying.
-- Keep a test visit, lock and restart the phone, cancel authentication, reopen it, and remove it. Check expiry and device passcode removal.
-
-Haven can miss or misread information. Compare with the original report and use a clinician for medical decisions. See the [safety notes](../docs/safety.md).
+MEDIKA 可能漏读或误读信息。请与原报告核对，诊疗决定请咨询医生。参见[安全说明](../docs/safety.md)。

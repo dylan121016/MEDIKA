@@ -12,6 +12,8 @@
 		2DC3154174F7FF49C69F8A3B /* LocalTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BBE03598B9E192F7361F784 /* LocalTransfer.swift */; };
 		36B6EBAB45F5CDC3D33BE8E8 /* ReadingWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F91918C3AAEFB9C575FF1DEB /* ReadingWindow.swift */; };
 		377EDEB8FC139FE2A35C0E44 /* QRScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A0CD0E2C6024300332545A /* QRScanner.swift */; };
+		MEDIKA00000000000000000001 /* zh-Hans.lproj in Resources */ = {isa = PBXBuildFile; fileRef = MEDIKA00000000000000000002 /* zh-Hans.lproj */; };
+		MEDIKA00000000000000000010 /* CNScreenshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = MEDIKA00000000000000000011 /* CNScreenshots.swift */; };
 		3B03DC614240EBCC52B8F6AF /* HavenUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3FD631716C3F7EEACA7FD31 /* HavenUITests.swift */; };
 		41DFC3DFD978218885D4B016 /* HealthSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3DD206BAAC0AC9A9FB1EA00 /* HealthSnapshot.swift */; };
 		48F02347E056AD2C02E2EFB0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E5AB75E21903A9833695E4FA /* Assets.xcassets */; };
@@ -49,6 +51,7 @@
 		03AE02C11E60625935723806 /* TransferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferView.swift; sourceTree = "<group>"; };
 		04B2584C5F99D9A8D8E8432A /* HavenUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HavenUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0BAC735F24516C0597E74594 /* VisitPocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitPocket.swift; sourceTree = "<group>"; };
+		MEDIKA00000000000000000002 /* zh-Hans.lproj */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "zh-Hans.lproj"; sourceTree = "<group>"; };
 		0FEFC85C385E08E3D44AC1A1 /* VisitCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitCopy.swift; sourceTree = "<group>"; };
 		126DFD7219E7D9ADFE06D761 /* LabLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabLibrary.swift; sourceTree = "<group>"; };
 		1362DB19E7171718519DD7D5 /* HealthReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthReader.swift; sourceTree = "<group>"; };
@@ -70,6 +73,7 @@
 		B8358A0894E7E008BCC99FD0 /* LabObservation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabObservation.swift; sourceTree = "<group>"; };
 		BF28DF4020CF8A2C9299025C /* Pairing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pairing.swift; sourceTree = "<group>"; };
 		C2A0CD0E2C6024300332545A /* QRScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScanner.swift; sourceTree = "<group>"; };
+		MEDIKA00000000000000000011 /* CNScreenshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CNScreenshots.swift; sourceTree = "<group>"; };
 		C3FD631716C3F7EEACA7FD31 /* HavenUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HavenUITests.swift; sourceTree = "<group>"; };
 		D026DC4C160530D390FA6E62 /* ReadingChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingChart.swift; sourceTree = "<group>"; };
 		E5AB75E21903A9833695E4FA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -91,6 +95,7 @@
 			isa = PBXGroup;
 			children = (
 				C3FD631716C3F7EEACA7FD31 /* HavenUITests.swift */,
+				MEDIKA00000000000000000011 /* CNScreenshots.swift */,
 			);
 			path = UITests;
 			sourceTree = "<group>";
@@ -103,6 +108,7 @@
 				1362DB19E7171718519DD7D5 /* HealthReader.swift */,
 				757AE4F869BF7AA2F9AC94F1 /* LabGlossary.json */,
 				126DFD7219E7D9ADFE06D761 /* LabLibrary.swift */,
+				MEDIKA00000000000000000002 /* zh-Hans.lproj */,
 				B8358A0894E7E008BCC99FD0 /* LabObservation.swift */,
 				19F5A8256A39468546936BA8 /* Overview.swift */,
 				A66E97D27D71B7B67D1EAD0F /* PrivacyInfo.xcprivacy */,
@@ -215,6 +221,7 @@
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hans",
 			);
 			mainGroup = 8C19231A3E13951DDC89E9A9;
 			minimizedProjectReferenceProxies = 1;
@@ -239,6 +246,7 @@
 				5CEE2480FD6F7456257E596A /* LabGlossary.json in Resources */,
 				552E6C2A6A09BF77CE543F52 /* OFL.txt in Resources */,
 				0A38F0886E475BDFB97A4A0F /* PrivacyInfo.xcprivacy in Resources */,
+				MEDIKA00000000000000000001 /* zh-Hans.lproj in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -277,6 +285,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3B03DC614240EBCC52B8F6AF /* HavenUITests.swift in Sources */,
+				MEDIKA00000000000000000010 /* CNScreenshots.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -23,7 +23,7 @@ that file afterwards the signature breaks, so rebuild instead.
    `--all-extras`, for example
    `cd ~/Desktop/haven/server && exec uv run --all-extras haven serve`.
 2. Otherwise the installer's launcher: `launcher=` in `haven.conf`, else
-   `~/Library/Application Support/Haven/bin/haven`. The app runs
+   `~/Library/Application Support/MEDIKA/bin/haven`. The app runs
    `<launcher> serve --parent-pid <app pid>`; the launcher sets `HAVEN_HOME` and uses the
    installed environment. There is no uv and no network at launch.
 

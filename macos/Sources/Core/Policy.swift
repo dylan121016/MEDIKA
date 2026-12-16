@@ -6,9 +6,10 @@ import Foundation
 
 public enum Brand {
     /// The one place the app's name lives in the shell (design §2: "APP_NAME per layer").
-    public static let appName = "Haven"
-    public static let wordmark = "haven."
+    public static let appName = "MEDIKA"
+    public static let wordmark = "medika."
     public static let tagline = "Care begins at home."
+    /// Internal handshake token, kept stable so a new shell still talks to an older server.
     public static let readyPrefix = "HAVEN_READY "
 }
 

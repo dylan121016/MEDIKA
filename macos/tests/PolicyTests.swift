@@ -140,19 +140,19 @@ check(cleanReason(nil, fallback: "fallback") == "fallback", "reason: fallback")
 check(cleanReason(String(repeating: "a", count: 500), fallback: "").count == 161, "reason: capped")
 
 // Config and launch
-let conf = parseConf("# c\nlauncher = /Apps/Haven/bin/haven\nbad line\n=nokey\n")
-check(conf == ["launcher": "/Apps/Haven/bin/haven"], "conf parsed")
-let exes: Set<String> = ["/Apps/Haven/bin/haven", "/home/Library/Application Support/Haven/bin/haven"]
+let conf = parseConf("# c\nlauncher = /Apps/MEDIKA/bin/haven\nbad line\n=nokey\n")
+check(conf == ["launcher": "/Apps/MEDIKA/bin/haven"], "conf parsed")
+let exes: Set<String> = ["/Apps/MEDIKA/bin/haven", "/home/Library/Application Support/MEDIKA/bin/haven"]
 func launch(_ env: [String: String], _ conf: [String: String], _ exe: Set<String> = exes) -> Result<LaunchSpec, LaunchProblem> {
     resolveLaunch(env: env, conf: conf, home: "/home", isExecutable: { exe.contains($0) }, parentPid: 4242)
 }
-check(launch([:], conf).map(\.argv) == .success(["/Apps/Haven/bin/haven", "serve", "--parent-pid", "4242"]),
+check(launch([:], conf).map(\.argv) == .success(["/Apps/MEDIKA/bin/haven", "serve", "--parent-pid", "4242"]),
       "launch: launcher from haven.conf")
-check(launch([:], ["server": "/Apps/Haven/bin/haven"]).map(\.argv).map { $0[0] } == .success("/Apps/Haven/bin/haven"),
+check(launch([:], ["server": "/Apps/MEDIKA/bin/haven"]).map(\.argv).map { $0[0] } == .success("/Apps/MEDIKA/bin/haven"),
       "launch: server= accepted as launcher")
-check(launch([:], [:]).map(\.argv).map { $0[0] } == .success("/home/Library/Application Support/Haven/bin/haven"),
+check(launch([:], [:]).map(\.argv).map { $0[0] } == .success("/home/Library/Application Support/MEDIKA/bin/haven"),
       "launch: default launcher")
-check(launch([:], [:], []) == .failure(.launcherMissing("/home/Library/Application Support/Haven/bin/haven")),
+check(launch([:], [:], []) == .failure(.launcherMissing("/home/Library/Application Support/MEDIKA/bin/haven")),
       "launch: missing launcher")
 check(launch([:], ["launcher": "relative/haven"], ["relative/haven"]) == .failure(.launcherMissing("relative/haven")),
       "launch: relative launcher refused")
@@ -160,7 +160,7 @@ check(launch(["HAVEN_DEV_SERVER_CMD": "make serve"], conf).map(\.argv) == .succe
       "launch: dev command first")
 check(resolveLaunch(env: ["HAVEN_DEV_SERVER_CMD": "make serve"], conf: conf, home: "/home",
                     isExecutable: { exes.contains($0) }, parentPid: 4242, sample: true).map(\.argv) ==
-      .success(["/Apps/Haven/bin/haven", "demo", "--parent-pid", "4242"]),
+      .success(["/Apps/MEDIKA/bin/haven", "demo", "--parent-pid", "4242"]),
       "launch: sample always uses the isolated launcher without installed models")
 check((try? launch([:], conf).get().argv.contains { $0.hasSuffix("/uv") || $0 == "uv" }) == false, "launch: no uv anywhere")
 

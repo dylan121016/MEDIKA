@@ -24,7 +24,7 @@ struct LabLibrary: View {
                         InlineNote(symbol: "magnifyingglass", title: "No matches",
                                    bodyText: "Check the spelling or try a shorter name from your report.")
                     } else {
-                        Text("\(results.count) \(results.count == 1 ? "test" : "tests")")
+                        Text(results.count == 1 ? "1 test" : "\(results.count) tests")
                             .font(.subheadline.weight(.medium)).foregroundStyle(Paper.quiet)
                         ForEach(results) { entry in row(entry) }
                     }
@@ -115,7 +115,7 @@ struct LabLibrary: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(entry.title).font(.headline)
-                    Text(entry.what).font(.subheadline).foregroundStyle(Paper.quiet).lineLimit(2)
+                    Text(LocalizedStringKey(entry.what)).font(.subheadline).foregroundStyle(Paper.quiet).lineLimit(2)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.subheadline.bold()).foregroundStyle(Paper.arrow)
@@ -134,7 +134,7 @@ private struct LibraryDetail: View {
             VStack(alignment: .leading, spacing: 20) {
                 Tag(text: "Test definition", symbol: "book.closed")
                 Editorial(entry.title)
-                Text(entry.what).fixedSize(horizontal: false, vertical: true)
+                Text(LocalizedStringKey(entry.what)).fixedSize(horizontal: false, vertical: true)
                 if let guide = entry.guide {
                     OfflineGuide(guide: guide)
                     InlineNote(symbol: "bubble.left", title: "A question to ask", bodyText: guide.question)
@@ -160,7 +160,7 @@ private struct ScanSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 12) {
-                Text("Tap a highlighted test name. Haven looks it up on your iPhone without saving the image or importing results.")
+                Text("Tap a highlighted test name. MEDIKA looks it up on your iPhone without saving the image or importing results.")
                     .hint().padding(.horizontal, 20)
                 NameScanner(done: done)
                     .accessibilityLabel("Camera looking for a printed test name")

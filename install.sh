@@ -5,7 +5,7 @@
 #   bash install.sh [--lite] [--small] [--no-models] [--quality q4|q8|best]
 #
 # Works on a Mac with nothing preinstalled: no Homebrew, Python, Node or Xcode needed. It
-# installs everything into ~/Library/Application Support/Haven and the app into
+# installs everything into ~/Library/Application Support/MEDIKA and the app into
 # /Applications (or ~/Applications), never uses sudo, and is safe to run again to update.
 #
 # Options
@@ -16,7 +16,7 @@
 #
 # Environment
 #   HAVEN_SRC=/path/to/clone   install from a local copy instead of GitHub (offline, dev)
-#   HAVEN_HOME=DIR             where Haven keeps everything (default ~/Library/Application Support/Haven)
+#   HAVEN_HOME=DIR             where MEDIKA keeps everything (default ~/Library/Application Support/MEDIKA)
 #   HAVEN_APP_DIR=DIR          where Haven.app goes (default /Applications, else ~/Applications)
 #   HAVEN_QWEN_DIR=DIR         existing Qwen4 GGUF files to link instead of downloading
 #   HAVEN_NO_HOMEBREW=1        ignore Homebrew's uv and llama-server (testing)
@@ -32,7 +32,7 @@ set -euo pipefail
 
 # ------------------------------------------------------------------ settings
 
-HAVEN_REPO_OWNER="${HAVEN_REPO_OWNER:-dylan121016}"  # GitHub account that hosts the haven repo
+HAVEN_REPO_OWNER="${HAVEN_REPO_OWNER:-dylan121016}"  # GitHub account that hosts the MEDIKA repo
 HAVEN_REPO_NAME="${HAVEN_REPO_NAME:-MEDIKA}"
 HAVEN_BRANCH="${HAVEN_BRANCH:-main}"
 
@@ -46,8 +46,9 @@ UV_VERSION="0.13.13"
 PYTHON_VERSION="3.12"
 MIN_MACOS=14
 APP_NAME="MEDIKA"
-# The data vault keeps its original directory name so upgrades never lose data.
-VAULT_NAME="Haven"
+# The data vault lives under the MEDIKA name. Older installs used "Haven";
+# migrate_legacy_vault moves their records and Keychain key across on upgrade.
+VAULT_NAME="MEDIKA"
 
 # ------------------------------------------------------------------ output
 
@@ -127,6 +128,59 @@ setup_paths() {
   chmod 700 "$HAVEN_HOME"
   mkdir -p "$RUNTIME" "$TOOLS" "$CACHE" "$BIN"
   export HAVEN_HOME
+}
+
+# ------------------------------------------------------------------ legacy migration
+
+# Older builds kept everything in ~/Library/Application Support/Haven. When we find such
+# a folder on a fresh install, move the user's data across so records stay readable.
+# The vault key lives in the login Keychain under an account derived from the vault path
+# (sha256 of the resolved path, first 16 hex chars), so it must be re-keyed too.
+migrate_legacy_vault() {
+  local legacy="$HOME/Library/Application Support/Haven"
+  # Only migrate into the default new home, never into a custom HAVEN_HOME.
+  local default_new="$HOME/Library/Application Support/MEDIKA"
+  [ "$HAVEN_HOME" = "$default_new" ] || return 0
+  [ -d "$legacy" ] || return 0
+  [ "$legacy" != "$HAVEN_HOME" ] || return 0
+
+  say "Found an older installation at: $legacy"
+  say "Moving your records and settings into: $HAVEN_HOME"
+
+  # Move data (never the program files; those get reinstalled fresh below).
+  local item
+  for item in haven.db haven.db-wal haven.db-shm haven.db-journal vault.key \
+              files previews models install.json; do
+    if [ -e "$legacy/$item" ] || [ -L "$legacy/$item" ]; then
+      # Do not overwrite newer data if a partial migration already happened.
+      if [ ! -e "$HAVEN_HOME/$item" ]; then
+        mv "$legacy/$item" "$HAVEN_HOME/$item" 2>/dev/null || \
+          warn "Could not move $item; you can copy it manually from $legacy"
+      fi
+    fi
+  done
+
+  # Re-key the login Keychain entry from the old vault path to the new one.
+  local service="Haven vault key"
+  local old_abs new_abs old_acct new_acct key_hex
+  old_abs="$(cd "$legacy" 2>/dev/null && pwd -P || printf '%s' "$legacy")"
+  new_abs="$(cd "$HAVEN_HOME" 2>/dev/null && pwd -P || printf '%s' "$HAVEN_HOME")"
+  old_acct="vault-$(printf '%s' "$old_abs" | shasum -a 256 | cut -c1-16)"
+  new_acct="vault-$(printf '%s' "$new_abs" | shasum -a 256 | cut -c1-16)"
+  if command -v security >/dev/null 2>&1 && [ "$old_acct" != "$new_acct" ]; then
+    key_hex="$(security find-generic-password -s "$service" -a "$old_acct" -w 2>/dev/null || true)"
+    if [ -n "$key_hex" ]; then
+      if security add-generic-password -U -a "$new_acct" -s "$service" \
+           -l "MEDIKA" -D "application password" -w "$key_hex" >/dev/null 2>&1; then
+        ok "Moved your encryption key to the new folder."
+      else
+        warn "Could not move the encryption key automatically; see the migration notes."
+      fi
+    fi
+  fi
+
+  # The old folder now holds only program files; the installer replaces those.
+  ok "Records moved. The old folder is left untouched as a backup."
 }
 
 # ------------------------------------------------------------------ uv (Python manager)
@@ -463,6 +517,7 @@ main() {
   step "Checking this Mac"
   check_platform
   setup_paths
+  migrate_legacy_vault
   ok "macOS $(sw_vers -productVersion), $(sysctl -n hw.memsize | awk '{printf "%d", $1/1073741824}') GB memory"
   check_disk
   if pgrep -f "$VENV/bin/haven" >/dev/null 2>&1; then

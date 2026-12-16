@@ -26,8 +26,7 @@ done
 
 APP_NAME="MEDIKA"
 BUNDLE_ID="com.medika.app"
-# The data vault keeps its original directory name for backwards compatibility.
-VAULT_NAME="Haven"
+VAULT_NAME="MEDIKA"
 VERSION="$(grep -E '^__version__' "$REPO/server/haven/__init__.py" 2>/dev/null | head -1 | cut -d'"' -f2)"
 VERSION="${VERSION:-0.1.0}"
 
@@ -62,7 +61,7 @@ conf_get() {
 }
 alert() { /usr/bin/osascript -e "display alert \"$1\" message \"$2\" as critical" >/dev/null 2>&1; }
 
-VAULT="${HAVEN_HOME:-$HOME/Library/Application Support/Haven}"
+VAULT="${HAVEN_HOME:-$HOME/Library/Application Support/MEDIKA}"
 RUN="$VAULT/run"
 LOGS="$VAULT/logs"
 umask 077
@@ -87,7 +86,7 @@ if [ -n "${HAVEN_DEV_SERVER_CMD:-}" ]; then
 else
   LAUNCHER="$(conf_get launcher)"
   [ -n "$LAUNCHER" ] || LAUNCHER="$(conf_get server)"
-  [ -n "$LAUNCHER" ] || LAUNCHER="$HOME/Library/Application Support/Haven/bin/haven"
+  [ -n "$LAUNCHER" ] || LAUNCHER="$HOME/Library/Application Support/MEDIKA/bin/haven"
   if [ ! -x "$LAUNCHER" ]; then
     alert "MEDIKA can’t find its files" "Installing MEDIKA again will put them back. Your records are safe."
     exit 1

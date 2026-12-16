@@ -1,7 +1,7 @@
 """The real add-ons on the synthetic sets. Skipped unless the models and libraries are here.
 
 Point HAVEN_REAL_MODELS_DIR at a models folder holding specialists/openmed-*/ (default: the
-app's own ~/Library/Application Support/Haven/models). The network is blocked for the run.
+app's own ~/Library/Application Support/MEDIKA/models). The network is blocked for the run.
 """
 
 import os
@@ -17,7 +17,7 @@ from synthetic_pii import resolve as resolve_pii
 from haven.contracts import SpecialistInput
 from haven.specialists import catalogue, load_specialists
 
-REAL = Path(os.environ.get("HAVEN_REAL_MODELS_DIR", "~/Library/Application Support/Haven/models")).expanduser()
+REAL = Path(os.environ.get("HAVEN_REAL_MODELS_DIR", "~/Library/Application Support/MEDIKA/models")).expanduser()
 
 
 def _ready() -> bool:

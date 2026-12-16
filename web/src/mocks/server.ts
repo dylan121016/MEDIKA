@@ -471,7 +471,7 @@ const status = () => ({
   version: "0.1.0",
   consent_accepted: db.consent,
   onboarding_done: db.onboarding,
-  vault: { encrypted: true, key_store: "keychain", filevault: true, path: "~/Library/Application Support/Haven" },
+  vault: { encrypted: true, key_store: "keychain", filevault: true, path: "~/Library/Application Support/MEDIKA" },
   ready: db.models.some((m) => m.role === "doctor" && (m.state === "ready" || m.state === "loaded")),
   memory_gb: 64,
 });

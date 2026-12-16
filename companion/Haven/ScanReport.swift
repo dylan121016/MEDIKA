@@ -124,14 +124,14 @@ struct ScanReview: View {
             InlineNote(symbol: "qrcode.viewfinder", title: "Ready on the Mac?",
                        bodyText: "Open Add a record, choose the person and click Receive from iPhone. Select Paper report and show the pairing code.")
         } else {
-            Editorial("Bring a paper report into Haven.")
+            Editorial("Bring a paper report into MEDIKA.")
             Text("Scan the page here, then review the results on your Mac. No photo library access needed.").hint()
             VStack(alignment: .leading, spacing: 18) {
                 InlineNote(symbol: "doc.viewfinder", title: "One report, up to four pages",
                            bodyText: "Use bright, even light. Include the name, date, units and ranges. Keep other papers out of the frame.")
                 Divider()
                 InlineNote(symbol: "lock", title: "Review before sending",
-                           bodyText: "Haven keeps pages in memory while you’re here. Leaving the app clears them. Nothing is added to Photos.")
+                           bodyText: "MEDIKA keeps pages in memory while you’re here. Leaving the app clears them. Nothing is added to Photos.")
                 Divider()
                 InlineNote(symbol: "macbook", title: "Pair on the same Wi-Fi",
                            bodyText: "Choose Paper report in Receive from iPhone on your Mac. Compare the digits and confirm on both devices.")

@@ -9,18 +9,18 @@ enum HealthMeasure: String, Codable, CaseIterable, Sendable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .lab: "Lab results"
-        case .bloodPressure: "Blood pressure"
-        case .restingHeartRate: "Resting heart rate"
-        case .weight: "Weight"
-        case .steps: "Steps"
-        case .sleep: "Time asleep"
-        case .exerciseMinutes: "Exercise"
-        case .walkingDistance: "Walking and running"
-        case .oxygenSaturation: "Oxygen saturation"
-        case .respiratoryRate: "Breathing rate"
-        case .heartRateVariability: "Heart rate variability"
-        case .bloodGlucose: "Blood glucose"
+        case .lab: NSLocalizedString("Lab results", comment: "")
+        case .bloodPressure: NSLocalizedString("Blood pressure", comment: "")
+        case .restingHeartRate: NSLocalizedString("Resting heart rate", comment: "")
+        case .weight: NSLocalizedString("Weight", comment: "")
+        case .steps: NSLocalizedString("Steps", comment: "")
+        case .sleep: NSLocalizedString("Time asleep", comment: "")
+        case .exerciseMinutes: NSLocalizedString("Exercise", comment: "")
+        case .walkingDistance: NSLocalizedString("Walking and running", comment: "")
+        case .oxygenSaturation: NSLocalizedString("Oxygen saturation", comment: "")
+        case .respiratoryRate: NSLocalizedString("Breathing rate", comment: "")
+        case .heartRateVariability: NSLocalizedString("Heart rate variability", comment: "")
+        case .bloodGlucose: NSLocalizedString("Blood glucose", comment: "")
         }
     }
 
@@ -59,12 +59,12 @@ enum HealthMeasure: String, Codable, CaseIterable, Sendable, Identifiable {
 
     var detail: String {
         switch self {
-        case .lab: "Results from connected health records"
-        case .bloodPressure: "Paired readings"
-        case .weight, .bloodGlucose: "Individual readings"
-        case .steps, .exerciseMinutes, .walkingDistance: "Daily totals"
-        case .sleep: "Hours asleep, grouped by night"
-        default: "Daily averages"
+        case .lab: NSLocalizedString("Results from connected health records", comment: "")
+        case .bloodPressure: NSLocalizedString("Paired readings", comment: "")
+        case .weight, .bloodGlucose: NSLocalizedString("Individual readings", comment: "")
+        case .steps, .exerciseMinutes, .walkingDistance: NSLocalizedString("Daily totals", comment: "")
+        case .sleep: NSLocalizedString("Hours asleep, grouped by night", comment: "")
+        default: NSLocalizedString("Daily averages", comment: "")
         }
     }
 
@@ -78,12 +78,12 @@ enum ReadingFlag: String, Codable, Sendable {
 
     var label: String {
         switch self {
-        case .normal: "Marked normal"
-        case .high: "High"
-        case .low: "Low"
-        case .abnormal: "Flagged"
-        case .criticalHigh: "Critically high"
-        case .criticalLow: "Critically low"
+        case .normal: NSLocalizedString("Marked normal", comment: "")
+        case .high: NSLocalizedString("High", comment: "")
+        case .low: NSLocalizedString("Low", comment: "")
+        case .abnormal: NSLocalizedString("Flagged", comment: "")
+        case .criticalHigh: NSLocalizedString("Critically high", comment: "")
+        case .criticalLow: NSLocalizedString("Critically low", comment: "")
         }
     }
 }
@@ -94,9 +94,9 @@ enum ResultRevision: String, Codable, Sendable {
     case corrected, amended, unknown
     var label: String {
         switch self {
-        case .corrected: "Corrected result"
-        case .amended: "Amended result"
-        case .unknown: "Final status unknown"
+        case .corrected: NSLocalizedString("Corrected result", comment: "")
+        case .amended: NSLocalizedString("Amended result", comment: "")
+        case .unknown: NSLocalizedString("Final status unknown", comment: "")
         }
     }
 }
@@ -227,19 +227,19 @@ enum LinkProblem: Error, LocalizedError, Sendable {
     case scanSize, scanPage
     var errorDescription: String? {
         switch self {
-        case .scanSize: "Scan up to four pages from a single report, up to 12 MB in total. Try fewer pages at a time."
-        case .scanPage: "Haven couldn’t read this page. Scan the report again in good light."
-        case .invalid: "The readings couldn’t be verified. Check both apps for updates and try again."
-        case .size: "Select fewer categories or a shorter period. A transfer can hold up to 5,000 readings and 2 MB."
-        case .expired: "This code expired. Open a new receive window on the Mac."
-        case .pairing: "The code didn’t match this connection. Start again with a new code."
-        case .network: "Check that both devices are on the same local network and that Haven has Local Network access."
-        case .timeout: "The connection timed out. Check the Mac before retrying."
-        case .denied: "The transfer was declined on the Mac."
-        case .notSaved: "Haven couldn’t confirm the import. Check the Mac before sending again."
-        case .profile: "This profile is no longer available. Unlock it and start a new transfer."
-        case .busy: "A transfer is already in progress."
-        case .unconfirmed: "Couldn’t confirm delivery. Check the other device before trying again."
+        case .scanSize: NSLocalizedString("Scan up to four pages from a single report, up to 12 MB in total. Try fewer pages at a time.", comment: "")
+        case .scanPage: NSLocalizedString("MEDIKA couldn’t read this page. Scan the report again in good light.", comment: "")
+        case .invalid: NSLocalizedString("The readings couldn’t be verified. Check both apps for updates and try again.", comment: "")
+        case .size: NSLocalizedString("Select fewer categories or a shorter period. A transfer can hold up to 5,000 readings and 2 MB.", comment: "")
+        case .expired: NSLocalizedString("This code expired. Open a new receive window on the Mac.", comment: "")
+        case .pairing: NSLocalizedString("The code didn’t match this connection. Start again with a new code.", comment: "")
+        case .network: NSLocalizedString("Check that both devices are on the same local network and that MEDIKA has Local Network access.", comment: "")
+        case .timeout: NSLocalizedString("The connection timed out. Check the Mac before retrying.", comment: "")
+        case .denied: NSLocalizedString("The transfer was declined on the Mac.", comment: "")
+        case .notSaved: NSLocalizedString("MEDIKA couldn’t confirm the import. Check the Mac before sending again.", comment: "")
+        case .profile: NSLocalizedString("This profile is no longer available. Unlock it and start a new transfer.", comment: "")
+        case .busy: NSLocalizedString("A transfer is already in progress.", comment: "")
+        case .unconfirmed: NSLocalizedString("Couldn’t confirm delivery. Check the other device before trying again.", comment: "")
         }
     }
 }

@@ -164,7 +164,7 @@ public class HavenActivity extends Activity {
         ui.add(hero, ui.text("A measure of your iron stores.", 15, 0xffd0eee5, false), 4);
         ui.add(hero, new Trend(ui, example.series.get(0), true, null), 8);
         ui.add(hero, ui.text("◆  The diamond marks a low result.", 13, 0xffffd1ab, true), 4);
-        hero.setContentDescription("Explore a sample. Ferritin, 38 nanograms per milliliter. One earlier value was low.");
+        hero.setContentDescription(Strings.of("Explore a sample. Ferritin, 38 nanograms per milliliter. One earlier value was low."));
         ui.action(hero, () -> new Review(this, ui, library, example).openFirst(), Paper.HERO, 23, 0);
         ui.add(ui.body, hero, ui.compact ? 14 : 20);
         actionRow("Look up a test", library.tests.size() + " definitions available offline",

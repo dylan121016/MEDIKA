@@ -157,7 +157,7 @@ struct Details: View {
                     VStack(alignment: .leading, spacing: 7) {
                         Editorial(series.title)
                         if let meaning = definition?.what {
-                            Text(meaning).foregroundStyle(Paper.quiet).fixedSize(horizontal: false, vertical: true)
+                            Text(LocalizedStringKey(meaning)).foregroundStyle(Paper.quiet).fixedSize(horizontal: false, vertical: true)
                         } else if item.kind != .lab { Text(item.kind.detail).hint() }
                         if let code = item.code { Text("LOINC \(code)").font(.caption).foregroundStyle(Paper.quiet) }
                     }
@@ -246,13 +246,17 @@ struct OfflineGuide: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
-            Label(guide.title, systemImage: "book.closed")
+            Label {
+                Text(LocalizedStringKey(guide.title))
+            } icon: {
+                Image(systemName: "book.closed")
+            }
                 .font(.headline).accessibilityAddTraits(.isHeader)
-            Text(guide.insight).fixedSize(horizontal: false, vertical: true)
+            Text(LocalizedStringKey(guide.insight)).fixedSize(horizontal: false, vertical: true)
             DisclosureGroup {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(guide.detail).fixedSize(horizontal: false, vertical: true)
-                    Text("Haven’s summary of a MedlinePlus guide from the National Library of Medicine, checked \(guide.checked).").hint()
+                    Text(LocalizedStringKey(guide.detail)).fixedSize(horizontal: false, vertical: true)
+                    Text("MEDIKA’s summary of a MedlinePlus guide from the National Library of Medicine, checked \(guide.checked).").hint()
                     // A plain source address. Even a tap keeps this review offline.
                     Text(verbatim: guide.url).font(.caption).foregroundStyle(Paper.quiet)
                         .fixedSize(horizontal: false, vertical: true)

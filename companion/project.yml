@@ -19,6 +19,8 @@ targets:
     sources:
       - Shared
       - Haven
+      - path: Haven/zh-Hans.lproj
+        buildPhase: resources
       - path: ../macos/Resources/Fonts/Fraunces.woff2
         buildPhase: resources
       - path: ../macos/Resources/Fonts/OFL.txt
@@ -31,7 +33,7 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: Haven
+        CFBundleDisplayName: MEDIKA
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSApplicationCategoryType: public.app-category.healthcare-fitness
@@ -43,10 +45,10 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
-        NSHealthShareUsageDescription: Review the Apple Health measurements you select, with an option to send them to Haven on your Mac.
+        NSHealthShareUsageDescription: Review the Apple Health measurements you select, with an option to send them to MEDIKA on your Mac.
         NSHealthClinicalHealthRecordsShareUsageDescription: Read lab results from your connected Health Records for a private review. Only the readings you select can be sent to your Mac.
         NSCameraUsageDescription: Look up a test name, scan a paper report or pair with your Mac. Only report pages you approve can be sent.
-        NSLocalNetworkUsageDescription: Make a private connection to send selected readings or scanned pages, or receive a visit report from Haven on your Mac.
+        NSLocalNetworkUsageDescription: Make a private connection to send selected readings or scanned pages, or receive a visit report from MEDIKA on your Mac.
         NSFaceIDUsageDescription: Unlock a visit report you chose to keep on this iPhone.
         NSBonjourServices:
           - _haven-link._tcp

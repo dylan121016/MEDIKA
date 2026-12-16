@@ -45,7 +45,9 @@ struct Editorial: View {
     }()
 
     var body: some View {
-        Text(title)
+        // Localize literal keys (e.g. "Ferritin") via the bundled zh-Hans strings;
+        // dynamic values (series titles, report names) simply fall back to themselves.
+        Text(LocalizedStringKey(title))
             .font(Self.face.map { Font(CTFontCreateWithFontDescriptor($0, size, nil)) }
                   ?? .system(size: size, weight: .medium, design: .serif))
             .tracking(-size * 0.027)
@@ -57,11 +59,11 @@ struct Editorial: View {
 struct Wordmark: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 1) {
-            Editorial("haven", size: 29).foregroundStyle(Paper.teal)
+            Editorial("MEDIKA", size: 29).foregroundStyle(Paper.teal)
             Circle().fill(Color(red: 0.88, green: 0.53, blue: 0.32)).frame(width: 6, height: 6)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Haven")
+        .accessibilityLabel("MEDIKA")
     }
 }
 
@@ -116,7 +118,7 @@ struct Tag: View {
     var body: some View {
         HStack(spacing: 5) {
             if let symbol { Image(systemName: symbol) }
-            Text(text)
+            Text(LocalizedStringKey(text))
         }
         .font(.caption.weight(.semibold))
         .padding(.horizontal, 10).padding(.vertical, 6)
@@ -133,8 +135,8 @@ struct InlineNote: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol).foregroundStyle(Paper.teal).frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
-                Text(bodyText).hint()
+                Text(LocalizedStringKey(title)).font(.headline)
+                Text(LocalizedStringKey(bodyText)).hint()
             }
         }
     }

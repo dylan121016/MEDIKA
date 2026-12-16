@@ -14,12 +14,12 @@ struct VisitCopy: Codable, Equatable, Sendable {
 
         var label: String {
             switch self {
-            case .low: "Low"
-            case .high: "High"
-            case .normal: "In range"
-            case .abnormal: "Flagged"
-            case .criticalHigh: "Critical high"
-            case .criticalLow: "Critical low"
+            case .low: NSLocalizedString("Low", comment: "")
+            case .high: NSLocalizedString("High", comment: "")
+            case .normal: NSLocalizedString("In range", comment: "")
+            case .abnormal: NSLocalizedString("Flagged", comment: "")
+            case .criticalHigh: NSLocalizedString("Critical high", comment: "")
+            case .criticalLow: NSLocalizedString("Critical low", comment: "")
             }
         }
     }
