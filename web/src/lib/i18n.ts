@@ -2583,6 +2583,8 @@ export const DICT: Dict = {
   "Check the column names. Use one column per field and at most 80 columns.": "请检查列名。每个字段用单独一列，最多 80 列。",
   "Check the quotation marks and column lengths in this table.": "请检查此表格中的引号和列长度。",
   "Export the HL7 report as UTF-8 or ASCII.": "请将 HL7 报告导出为 UTF-8 或 ASCII 编码。",
+  "Haven needs to finish installing. Please run the installer again.": "MEDIKA 还需要完成安装，请重新运行安装程序。",
+  "Haven had trouble getting ready. Please try again in a moment.": "MEDIKA 启动时遇到问题，请稍后再试。",
   "Haven could not find a health record in this file.": "MEDIKA 在此文件中找不到健康记录。",
   "Haven could not find any images it can show in this file.": "MEDIKA 在此文件中找不到可显示的图像。",
   "Haven could not find the Health data in this file. Make sure it is the export.zip from the Health app.": "MEDIKA 在此文件中找不到健康数据。请确认它是 Health 应用导出的 export.zip。",
@@ -2725,6 +2727,9 @@ export const PATTERNS: Pattern[] = [
   [/^No trends yet for (.+)$/, "$1还没有趋势记录"],
   [/^No records for (.+) yet$/, "暂无$1的记录"],
   [/^No records for (.+)$/, "暂无$1的记录"],
+  // Records section: "Nothing in your records is about this yet." / "Nothing in 迪伦 records ..."
+  [/^Nothing in your records is about this yet\.$/, "你的记录里目前还没有与此相关的内容。"],
+  [/^Nothing in (.+) records is about this yet\.$/, "$1的记录里目前还没有与此相关的内容。"],
   [/^(.+) is not taking anything that (.+) knows of\.$/, "$1未服用$2已知的任何药物。"],
   [/^You are not taking anything that (.+) knows of\.$/, "你未服用$1已知的任何药物。"],
   // Medicines empty state is split into nodes: "You are not" / " taking anything

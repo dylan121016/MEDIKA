@@ -33,4 +33,14 @@ describe("设置页动态英文翻译", () => {
       expect(translate(src)).toBe(zh);
     }
   });
+
+  it("AI 回答与运行时报错翻成中文", () => {
+    const pairs: [string, string][] = [
+      ["Nothing in your records is about this yet.", "你的记录里目前还没有与此相关的内容。"],
+      ["Nothing in 迪伦 records is about this yet.", "迪伦的记录里目前还没有与此相关的内容。"],
+      ["Haven needs to finish installing. Please run the installer again.", "MEDIKA 还需要完成安装，请重新运行安装程序。"],
+      ["Haven had trouble getting ready. Please try again in a moment.", "MEDIKA 启动时遇到问题，请稍后再试。"],
+    ];
+    for (const [src, zh] of pairs) expect(translate(src)).toBe(zh);
+  });
 });
