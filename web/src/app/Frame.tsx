@@ -1,5 +1,6 @@
 // The window: sidebar, the current screen, the side panel and toasts. Keyboard shortcuts
-// live here: ⌘K ask, ⌘1–8 sections, ⌘N add a record, ⌘, settings.
+// live here: ⌘K ask, ⌘N add a record, ⌘, settings. Number shortcuts for sections were
+// removed: they only worked for the first eight and the ⌘9/⌘10/⌘11 badges misled people.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "../components/Icon";
@@ -30,11 +31,6 @@ export const SECTIONS: { path: string; label: string; icon: IconName }[] = [
 export const FOCUS_ASK_EVENT = "haven:focus-ask";
 /** ⌘N, from the keyboard or the Mac app's menu: open the sidebar add menu, wherever you are. */
 export const OPEN_ADD_MENU = "haven:open-add-menu";
-
-function isTyping(el: EventTarget | null): boolean {
-  const t = el as HTMLElement | null;
-  return !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
-}
 
 export function useShortcuts(section: string) {
   // The Mac app's menus send ⌘K, ⌘N and ⌘, as a cancelable `haven:command` event (D57).
@@ -69,12 +65,6 @@ export function useShortcuts(section: string) {
       } else if (k === ",") {
         e.preventDefault();
         navigate("/settings");
-      } else if (/^[1-8]$/.test(k) && !isTyping(e.target)) {
-        e.preventDefault();
-        navigate("/" + SECTIONS[Number(k) - 1]!.path);
-      } else if (/^[1-8]$/.test(k)) {
-        e.preventDefault();
-        navigate("/" + SECTIONS[Number(k) - 1]!.path);
       }
     };
     window.addEventListener("keydown", on);
@@ -285,7 +275,7 @@ export function Frame({ section, children }: { section: string; children: ReactN
             aria-current={section === "sample" ? "page" : undefined}>
             <Icon name="leaf" size={18} /><span>Tour</span>
           </a>}
-          {SECTIONS.map((s, i) => (
+          {SECTIONS.map((s) => (
             <a
               key={s.path}
               href={`#/${s.path}`}
@@ -294,7 +284,6 @@ export function Frame({ section, children }: { section: string; children: ReactN
             >
               <Icon name={s.icon} size={18} />
               <span>{s.label}</span>
-              <kbd className="nav-kbd" aria-hidden="true">⌘{i + 1}</kbd>
             </a>
           ))}
         </nav>
