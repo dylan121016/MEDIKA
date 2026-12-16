@@ -117,6 +117,15 @@ export function shortDate(value: string | null | undefined): string {
   return d.getFullYear() === today().getFullYear() ? base : `${base}, ${d.getFullYear()}`;
 }
 
+/** 中文短日期："12月7日"；跨年时带上年份："2025年12月7日"。
+ *  直接产出中文，避免依赖 DOM 翻译的时序。 */
+export function zhShortDate(value: string | null | undefined): string {
+  const d = parseDate(value);
+  if (!d) return "";
+  const base = `${d.getMonth() + 1}月${d.getDate()}日`;
+  return d.getFullYear() === today().getFullYear() ? base : `${d.getFullYear()}年${base}`;
+}
+
 /** "Mar 2026" */
 export function monthYearShort(value: string | null | undefined): string {
   const d = parseDate(value);

@@ -160,6 +160,8 @@ const SHOTS = [
   ["80-visits", "full", "#/visits"],
   ["81-visit-brief", "full", "#/visits/v_maya"],
   ["82-visit-prepare", "full", "#/visits/v_nani", async (p) => { await p.getByRole("button", { name: "Prepare the brief" }).click(); await p.waitForTimeout(2500); }],
+  ["83-family-timeline", "full", "#/timeline"],
+  ["84-watchlist", "full", "#/watchlist"],
   ["90-settings-privacy", "full", "#/settings/privacy"],
   ["91-settings-advanced", "full", "#/settings/advanced"],
   ["92-settings-backup", "full", "#/settings/backup"],

@@ -9,7 +9,7 @@ import { Avatar } from "../components/Avatar";
 import { Icon, type IconName } from "../components/Icon";
 import { Button, EmptyState, ErrorNote, Loading, PageHeader, Segmented } from "../components/ui";
 import {
-  KIND_WORDS, firstName, isDiscuss, recordValue, shortDate,
+  KIND_WORDS, firstName, isDiscuss, recordValue, zhShortDate,
 } from "../lib/format";
 import { errorWords, useResource } from "../lib/hooks";
 import { navigate, type Route } from "../lib/router";
@@ -79,7 +79,7 @@ function TimelineEntry({ record, member }: { record: HealthRecord; member?: Memb
         <span className="tlx-entry-meta soft small">
           {member ? <>{firstName(member.name)} · </> : null}
           {KIND_WORDS[record.kind].one}
-          {record.occurred_at ? ` · ${shortDate(record.occurred_at)}` : ""}
+          {record.occurred_at ? ` · ${zhShortDate(record.occurred_at)}` : ""}
         </span>
         {value ? <span className="tlx-entry-value">{value}</span> : null}
         {record.summary ? <span className="tlx-entry-summary soft small">{record.summary}</span> : null}

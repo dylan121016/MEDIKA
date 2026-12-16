@@ -8,7 +8,7 @@ import { useApp } from "../app/state";
 import { Avatar } from "../components/Avatar";
 import { Icon } from "../components/Icon";
 import { Button, EmptyState, ErrorNote, Loading, PageHeader } from "../components/ui";
-import { KIND_WORDS, firstName, isDiscuss, recordValue, shortDate } from "../lib/format";
+import { KIND_WORDS, firstName, isDiscuss, recordValue, zhShortDate } from "../lib/format";
 import { errorWords, useResource } from "../lib/hooks";
 import { navigate } from "../lib/router";
 
@@ -41,7 +41,7 @@ function WarningRow({ record }: { record: HealthRecord }) {
           <span className="wl-flag">{flagText(record.flag)}</span>
           <span>·</span>
           <span>{KIND_WORDS[record.kind].one}</span>
-          {record.occurred_at ? <><span>·</span><span>{shortDate(record.occurred_at)}</span></> : null}
+          {record.occurred_at ? <><span>·</span><span>{zhShortDate(record.occurred_at)}</span></> : null}
         </span>
         {record.summary ? <span className="wl-item-summary soft small">{record.summary}</span> : null}
       </button>
