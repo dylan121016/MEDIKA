@@ -288,11 +288,9 @@ def _mount_web(app: FastAPI) -> None:
         if full_path:
             candidate = (root / full_path).resolve()
             if candidate.is_relative_to(root) and candidate.is_file():
-                cache = (
-                    "public, max-age=31536000, immutable"
-                    if full_path.startswith("assets/") else "no-cache"
-                )
-                return FileResponse(candidate, headers={"Cache-Control": cache})
+                # Assets must never be pinned: earlier builds reused a filename after
+                # its contents changed, and "immutable" cached the stale copy for a year.
+                return FileResponse(candidate, headers={"Cache-Control": "no-cache"})
             if "." in full_path.rsplit("/", 1)[-1]:  # looks like a file: don't fall back
                 return Response(status_code=404)
         if index.is_file():
