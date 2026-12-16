@@ -70,9 +70,9 @@ describe("the record panel", () => {
 describe("blood pressure checks", () => {
   it("explains what is wrong", () => {
     expect(checkBloodPressure("120", "80")).toEqual({ sys: 120, dia: 80 });
-    expect(checkBloodPressure("80", "120")).toMatch(/top number should be higher/);
-    expect(checkBloodPressure("900", "80")).toMatch(/top number is usually between 50 and 300/);
-    expect(checkBloodPressure("120", "")).toMatch(/Enter both numbers/);
+    expect(checkBloodPressure("80", "120")).toMatch(/高压应高于低压/);
+    expect(checkBloodPressure("900", "80")).toMatch(/高压通常在 50 到 300 之间/);
+    expect(checkBloodPressure("120", "")).toMatch(/请输入两个数字/);
   });
 });
 

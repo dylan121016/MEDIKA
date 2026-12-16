@@ -13,7 +13,7 @@ afterEach(() => {
 
 describe("how to get your records", () => {
   it("gives every source a file, steps and the usual pitfall, in plain words", () => {
-    expect(GUIDES.map((g) => g.id)).toEqual(["china-hospital", "apple-health", "android", "lab-csv", "lab-hl7", "mychart", "athena", "oracle", "ecw", "fmh", "nextgen", "meditech", "va", "quest", "labcorp", "kaiser", "imaging", "paper"]);
+    expect(GUIDES.map((g) => g.id)).toEqual(["china-hospital", "imaging", "paper", "lab-csv", "lab-hl7", "apple-health", "android", "mychart", "athena", "oracle", "ecw", "fmh", "nextgen", "meditech", "va", "quest", "labcorp", "kaiser"]);
     for (const g of GUIDES) {
       expect(g.gets.length, g.id).toBeGreaterThan(10);
       expect(g.steps.length, g.id).toBeGreaterThanOrEqual(3);

@@ -69,10 +69,10 @@ export function unusualValue(v: number, unit: string | null | undefined): boolea
 export function checkBloodPressure(top: string, bottom: string): { sys: number; dia: number } | string {
   const sys = num(top);
   const dia = num(bottom);
-  if (sys === null || dia === null) return "Enter both numbers, for example 120 over 80.";
-  if (!inRange(sys, "sys")) return `The top number is usually between ${LIMITS.sys![0]} and ${LIMITS.sys![1]}. Check it and try again.`;
-  if (!inRange(dia, "dia")) return `The bottom number is usually between ${LIMITS.dia![0]} and ${LIMITS.dia![1]}. Check it and try again.`;
-  if (sys <= dia) return "The top number should be higher than the bottom number, for example 120 over 80.";
+  if (sys === null || dia === null) return "请输入两个数字，例如 120/80。";
+  if (!inRange(sys, "sys")) return `高压通常在 ${LIMITS.sys![0]} 到 ${LIMITS.sys![1]} 之间，请核对后重试。`;
+  if (!inRange(dia, "dia")) return `低压通常在 ${LIMITS.dia![0]} 到 ${LIMITS.dia![1]} 之间，请核对后重试。`;
+  if (sys <= dia) return "高压应高于低压，例如 120/80。";
   return { sys, dia };
 }
 
@@ -288,19 +288,19 @@ export function QuickAddSheet() {
                 setB("");
               }}
               options={[
-                { value: "bp", label: "Blood pressure" },
-                { value: "weight", label: "Weight" },
-                { value: "temperature", label: "Temperature" },
-                { value: "glucose", label: "Blood sugar" },
+                { value: "bp", label: "血压" },
+                { value: "weight", label: "体重" },
+                { value: "temperature", label: "体温" },
+                { value: "glucose", label: "血糖" },
               ]}
             />
             {measure === "bp" ? (
               <div className="form-row">
-                <Field label="Top number" hint="Systolic, mmHg">{(id, d) => <TextInput id={id} aria-describedby={d} inputMode="numeric" value={a} onChange={(e) => setA(e.target.value)} placeholder="120" data-autofocus />}</Field>
-                <Field label="Bottom number" hint="Diastolic, mmHg">{(id, d) => <TextInput id={id} aria-describedby={d} inputMode="numeric" value={b} onChange={(e) => setB(e.target.value)} placeholder="80" />}</Field>
+                <Field label="高压" hint="收缩压，mmHg">{(id, d) => <TextInput id={id} aria-describedby={d} inputMode="numeric" value={a} onChange={(e) => setA(e.target.value)} placeholder="120" data-autofocus />}</Field>
+                <Field label="低压" hint="舒张压，mmHg">{(id, d) => <TextInput id={id} aria-describedby={d} inputMode="numeric" value={b} onChange={(e) => setB(e.target.value)} placeholder="80" />}</Field>
               </div>
             ) : (
-              <Field label={measure === "weight" ? `Weight in ${weightUnit}` : measure === "temperature" ? `Temperature in ${tempUnit}` : "Blood sugar in mg/dL"}>
+              <Field label={measure === "weight" ? `体重（${weightUnit}）` : measure === "temperature" ? `体温（${tempUnit}）` : "血糖（mg/dL）"}>
                 {(id) => (
                   <TextInput
                     id={id}
