@@ -149,15 +149,15 @@ function ExtrasCard() {
   };
   return (
     <section className="sidebar-extras" aria-label="Optional extras">
-      <p className="sidebar-extras-title">Optional models</p>
+      <p className="sidebar-extras-title">可选模型</p>
       {list.map((m) => (
         <p key={m.id} className="sidebar-extras-line">
-          {extraName(m)}, {sizeWords(m.size_gb)}. Optional.
+          {extraName(m)}，{sizeWords(m.size_gb)}，可选下载。
         </p>
       ))}
       <div className="sidebar-extras-actions">
         <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => void download_()}>
-          {resume ? "Resume" : "Download"}
+          {resume ? "继续" : "下载"}
         </button>
         <button type="button" className="btn btn-sm btn-quiet" disabled={busy} onClick={() => void later()}>
           Not now

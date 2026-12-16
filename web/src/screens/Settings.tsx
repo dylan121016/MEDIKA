@@ -10,6 +10,7 @@ import { Avatar } from "../components/Avatar";
 import { Icon, type IconName } from "../components/Icon";
 import { Button, Dialog, ErrorNote, Field, Notice, PageHeader, Progress, Segmented, Select, Switch, TextInput } from "../components/ui";
 import { bytesLabel, isoDate } from "../lib/format";
+import { translate } from "../lib/i18n";
 import { errorWords, toApiError, useResource } from "../lib/hooks";
 import { navigate, type Route } from "../lib/router";
 import { clearPrivateViews } from "../lib/privacy";
@@ -96,7 +97,7 @@ function Privacy() {
           <details className="tech">
             <summary>Technical details</summary>
             <p className="soft small">
-              The vault API listens on {u.listening.join(", ")}. Only this Mac can reach these addresses. The iPhone receiver is separate and opens only when you start pairing.
+              保险库接口监听 {u.listening.join("、")}。只有这台 Mac 能访问这些地址。iPhone 接收端是独立的，仅在你开始配对时才会打开。
             </p>
           </details>
         ) : null}
@@ -391,7 +392,7 @@ function Emergency() {
   return (
     <>
       <Row title="Where you are">
-        <p>Haven shows the right number to call when something sounds like an emergency. It lists only numbers it has checked; anywhere else, type yours below.</p>
+        <p>当情况听起来像急症时，MEDIKA 会显示应拨打的号码。这里只列出已核对过的号码；其他地区请在下方自行填写。</p>
         {list.error ? (
           <ErrorNote message={errorWords(list.error)} onRetry={list.reload} />
         ) : (
@@ -459,11 +460,11 @@ function Emergency() {
         {numberError ? <p className="field-hint field-hint-error" role="alert">{numberError}</p> : null}
         {!other && known?.crisis ? (
           <p className="soft small">
-            For thoughts of self-harm, Haven shows {known.crisis}
-            {known.crisis_name ? `, ${known.crisis_name}` : ""}.
+            若有自伤念头，MEDIKA 也会显示 {known.crisis}
+            {known.crisis_name ? `（${translate(known.crisis_name)}）` : ""}。
           </p>
         ) : (
-          <p className="soft small">For thoughts of self-harm, Haven shows this number too.</p>
+          <p className="soft small">若有自伤念头，MEDIKA 也会显示这个号码。</p>
         )}
       </Row>
     </>
@@ -594,10 +595,6 @@ const LICENCES: [string, string][] = [
   ["Medicine labels", "openFDA drug labels (public domain)"],
   ["Medicine names", "RxNorm, National Library of Medicine (public domain)"],
   ["Children's growth charts", "CDC growth charts (public domain)"],
-  // China localisation: real, verifiable Chinese public health standards used as
-  // references for the Chinese-language edition. Labelled as references, not as
-  // the app's primary data source (which remains the sources listed above).
-  ["China localisation", "Simplified Chinese interface, metric units and the 120 emergency number; Chinese names and examples adapted for users in China."],
   ["Chinese growth standard (reference)", "WS/T 423-2022 Growth Standard for Children Under 7, National Health Commission of China (public standard, effective 2023-03-01)."],
   ["Chinese medicine names (reference)", "Chinese Pharmacopoeia, Chinese Pharmacopoeia Commission (published by the National Medical Products Administration)."],
 ];
@@ -654,6 +651,19 @@ const STATE_WORDS: { [k: string]: string } = {
   error: "Needs attention",
 };
 
+// 状态词的中文写法。这里是模板拼接的独立文本节点，i18n 的整句匹配覆盖不到，
+// 因此在源码里直接给中文，保证模型卡片全中文。
+function stateZh(state: string): string {
+  return ({
+    missing: "未下载",
+    downloading: "下载中",
+    ready: "已下载",
+    loading: "启动中",
+    loaded: "使用中",
+    error: "需要留意",
+  } as Record<string, string>)[state] ?? STATE_WORDS[state] ?? state;
+}
+
 function ModelRow({ m, onChange }: { m: ModelStatus; onChange: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -675,9 +685,9 @@ function ModelRow({ m, onChange }: { m: ModelStatus; onChange: () => void }) {
         <strong>{levelName(m as Extra)}</strong>
         {(m as Extra).note ? <span className="soft small">{(m as Extra).note}</span> : null}
         <span className="soft small">
-          {(m as Extra).label ? `${m.name}, ` : ""}
+          {(m as Extra).label ? `${m.name}，` : ""}
           {m.size_gb.toFixed(1)} GB
-          {m.optional_followup ? ", optional" : ""}
+          {m.optional_followup ? "，可选" : ""}
         </span>
         {m.state === "downloading" ? <Progress value={m.progress} label={`Downloading ${m.name}`} /> : null}
         {m.message || error ? <span className="soft small">{error ?? m.message}</span> : null}
@@ -817,8 +827,8 @@ function DocumentReaderRow() {
       }
     >
       <p>
-        Haven's main helper reads scanned documents when you add them. You can have a separate reader do it instead
-        {here ? "." : " once it is downloaded below."}
+        MEDIKA 的主程序会在你添加扫描文档时读取它们。你也可以让独立的读取器来处理
+        {here ? "。" : "，需在下方下载完成后才能使用。"}
       </p>
       {reader.note ? <p className="soft small">{reader.note}</p> : null}
     </Row>
@@ -878,7 +888,7 @@ function Advanced() {
       <GetReady />
       <Followups />
       <Row title="Medical model">
-        <p>This Mac has {status.memory_gb.toFixed(0)} GB of memory. Larger versions need more space and may take longer. More precision doesn’t guarantee a more accurate answer.</p>
+        <p>这台 Mac 有 {status.memory_gb.toFixed(0)} GB 内存。更大的版本需要更多磁盘空间，下载也可能更久。精度更高并不保证回答一定更准确。</p>
         {switched ? (
           <Notice tone="discuss" icon="info">
             {switched.message}
@@ -901,10 +911,10 @@ function Advanced() {
                 {q.note ? <span className="soft small">{q.note}</span> : null}
                 {m ? (
                   <span className="soft small">
-                    {m.size_gb.toFixed(1)} GB, {inUse?.id === q.id ? "in use" : STATE_WORDS[m.state]?.toLowerCase()}
+                    {m.size_gb.toFixed(1)} GB，{inUse?.id === q.id ? "使用中" : stateZh(m.state)}
                   </span>
                 ) : q.id === "auto" && inUse ? (
-                  <span className="soft small">Using {levelName(inUse)} now</span>
+                  <span className="soft small">当前使用{levelName(inUse)}，正在运行</span>
                 ) : null}
               </button>
             );

@@ -77,7 +77,8 @@ describe("opening the app", () => {
     // The frame did load the model list, so it knew the extras were missing...
     expect(calls.some((c) => c.method === "GET" && c.url.endsWith("/api/models"))).toBe(true);
     // ...and offered them, but downloaded nothing.
-    expect(el.textContent).toContain("A stronger document reader, 33 GB. Optional.");
+    expect(el.textContent).toContain("可选下载");
+    expect(el.textContent).toContain("33 GB");
     expect(downloadsIn(calls)).toEqual([]);
     act(() => root.unmount());
   });
@@ -88,7 +89,7 @@ describe("opening the app", () => {
     const later = [...el.querySelectorAll("button")].find((b) => b.textContent === "Not now")!;
     await act(async () => later.click());
     await settle();
-    expect(el.textContent).not.toContain("Optional.");
+    expect(el.textContent).not.toContain("可选下载");
     expect(downloadsIn(calls)).toEqual([]);
     expect(calls.filter((c) => c.method === "DELETE").map((c) => c.url.split("/").pop())).toEqual(["lighter", "reader"]);
     act(() => root.unmount());
@@ -98,7 +99,7 @@ describe("opening the app", () => {
     localStorage.clear();
     const { calls, el, root } = await mount();
     expect(downloadsIn(calls)).toEqual([]);
-    const go = [...el.querySelectorAll("button")].find((b) => b.textContent === "Resume")!;
+    const go = [...el.querySelectorAll("button")].find((b) => b.textContent === "继续")!;
     await act(async () => go.click());
     await settle();
     const started = downloadsIn(calls);
@@ -131,9 +132,10 @@ describe("opening the app", () => {
     });
     await settle();
     const card = el.querySelector(".sidebar-extras");
-    expect(card?.textContent).toContain("A lighter version for when memory is tight, 28 GB. Optional.");
+    expect(card?.textContent).toContain("可选下载");
+    expect(card?.textContent).toContain("28 GB");
     expect(card?.textContent).not.toMatch(/reader/i);
-    expect(card?.querySelector("button")?.textContent).toBe("Download");
+    expect(card?.querySelector("button")?.textContent).toBe("下载");
     act(() => root.unmount());
 
     // After "Not now" (server: skipped), a fresh launch shows no card.

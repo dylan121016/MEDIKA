@@ -7,10 +7,8 @@ describe("about page: theme label + China content + LOINC notice", () => {
     expect(ZH_THEMES[0]).toEqual({ value: "notion", label: "默认" });
     expect(ZH_THEMES.some((t) => /Notion/i.test(t.label))).toBe(false);
   });
-  it("China localisation entries translate to Chinese", () => {
+  it("Chinese reference standards translate to Chinese", () => {
     const pairs: [string, string][] = [
-      ["China localisation", "中国本地化"],
-      ["Simplified Chinese interface, metric units and the 120 emergency number; Chinese names and examples adapted for users in China.", "简体中文界面、公制单位与 120 急救电话；姓名与示例均针对中国用户适配。"],
       ["Chinese growth standard (reference)", "中国儿童生长标准（参考）"],
       ["WS/T 423-2022 Growth Standard for Children Under 7, National Health Commission of China (public standard, effective 2023-03-01).", "WS/T 423—2022《7 岁以下儿童生长标准》，国家卫生健康委员会发布（公开标准，2023 年 3 月 1 日起施行）。"],
       ["Chinese medicine names (reference)", "中国药品名称（参考）"],

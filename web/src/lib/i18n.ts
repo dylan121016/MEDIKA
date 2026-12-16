@@ -643,6 +643,10 @@ export const DICT: Dict = {
   // Models & download
   "Automatic": "自动",
   "Compact": "紧凑",
+  "Recommended": "推荐",
+  "Standard": "标准",
+  "Lighter": "精简",
+  "Small": "小型",
   "Full precision": "完整精度",
   "Largest version": "最大版本",
   "Lighter version for when memory is tight": "内存紧张时使用的精简版",
@@ -2365,10 +2369,8 @@ export const DICT: Dict = {
   "The changes you have made are working. For most adults without heart disease or diabetes, an LDL between 100 and 129 is called \"near optimal\", so you are close [[ref:medlineplus:ldl]].": "你所做的改变正在见效。对于大多数没有心脏病或糖尿病的成年人来说，LDL 在 100 至 129 之间被称为 \"near optimal\"（接近理想水平），所以你已经很接近了 [[ref:medlineplus:ldl]]。",
   "Whether to aim lower, and whether you need medicine at all, depends on your overall risk: blood pressure, family history and smoking. That is a good conversation to have with Dr. Ruiz at your next physical.": "是否要把目标定得更低，以及是否根本需要用药，取决于你的整体风险：血压、家族病史和吸烟情况。下次体检时，不妨和 Dr. Ruiz 好好聊聊这个问题。",
   "Please follow the steps above first. Help is the priority right now.\\n\\n## What your records show\\n\\n- Nothing in the records changes what to do right now.\\n\\n## What it could mean\\n\\nSymptoms like these can have several causes, and some need treatment within minutes. Only an in-person check can tell them apart, so do not wait to see if it passes.": "请先按上面的步骤处理。现在首要的是寻求帮助。\\n\\n## 你的记录显示\\n\\n- 记录中没有任何内容会改变当下的处理方式。\\n\\n## 这可能意味着什么\\n\\n这类症状可能有多种原因，有些需要在几分钟内治疗。只有当面检查才能区分，所以不要等着看它会不会自行好转。",
-  // China localisation entries on the licences/about page. Described as
-  // references for the Chinese edition, not as the app's primary data sources.
-  "China localisation": "中国本地化",
-  "Simplified Chinese interface, metric units and the 120 emergency number; Chinese names and examples adapted for users in China.": "简体中文界面、公制单位与 120 急救电话；姓名与示例均针对中国用户适配。",
+  // Chinese public health standards on the licences/about page, shown as
+  // references (not as the app's primary data sources).
   "Chinese growth standard (reference)": "中国儿童生长标准（参考）",
   "WS/T 423-2022 Growth Standard for Children Under 7, National Health Commission of China (public standard, effective 2023-03-01).": "WS/T 423—2022《7 岁以下儿童生长标准》，国家卫生健康委员会发布（公开标准，2023 年 3 月 1 日起施行）。",
   "Chinese medicine names (reference)": "中国药品名称（参考）",
@@ -2673,6 +2675,19 @@ export const DICT: Dict = {
 // ---------------------------------------------------------------------------
 type Pattern = [RegExp, string];
 export const PATTERNS: Pattern[] = [
+  // ---- Settings → Advanced: model suitability notes (server-generated, dynamic GB values).
+  // These must come before the broad ^For (.+)$ rule, which otherwise mislabels them "对象：".
+  [/^For Macs with less than ([\d.]+) GB\. Takes about ([\d.]+) GB of disk space\.$/, "适用于内存低于 $1 GB 的 Mac，约占 $2 GB 磁盘空间。"],
+  [/^For Macs with ([\d.]+) to ([\d.]+) GB\. Takes about ([\d.]+) GB of disk space\.$/, "适用于内存 $1 至 $2 GB 的 Mac，约占 $3 GB 磁盘空间。"],
+  [/^For Macs with ([\d.]+) GB or more\. Takes about ([\d.]+) GB of disk space\.$/, "适用于内存 $1 GB 或以上的 Mac，约占 $2 GB 磁盘空间。"],
+  [/^Too large for this Mac.s memory\.?$/, "这台 Mac 的内存不足以运行。"],
+  // Model size + state labels: "17.2 GB, not downloaded", "6.2 GB, in use".
+  [/^([\d.]+) GB, not downloaded$/, "$1 GB，未下载"],
+  [/^([\d.]+) GB, downloading$/, "$1 GB，下载中"],
+  [/^([\d.]+) GB, downloaded$/, "$1 GB，已下载"],
+  [/^([\d.]+) GB, in use$/, "$1 GB，使用中"],
+  [/^([\d.]+) GB, starting$/, "$1 GB，启动中"],
+  [/^([\d.]+) GB, needs attention$/, "$1 GB，需要留意"],
   // ---- Dynamic record summaries with interpolated values ----
   [/^Average blood sugar over about three months: (.+)$/, "过去约三个月的平均血糖：$1"],
   // ---- Short reference-range labels from the lab library (Band.text) ----
