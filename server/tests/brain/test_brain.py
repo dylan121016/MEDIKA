@@ -767,7 +767,7 @@ def test_named_member_locked_says_so(family) -> None:
     assert events[0].data.member.id == lucy.id
     # The locked notice must not reveal sex, age or other profile details.
     assert events[0].data.member.sex is None and events[0].data.member.birth_date is None
-    assert events[1].data.message == "Lucy's profile is locked. Unlock it to continue."
+    assert events[1].data.message == "Lucy 的档案已锁定，请解锁后再继续。"
     assert events[1].data.code == "locked"
 
 

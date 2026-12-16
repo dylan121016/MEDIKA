@@ -174,7 +174,7 @@ class HavenBrain:
                 # event; without one it showed the selected member (QA pass 5: "Elena's
                 # profile is locked" for a question about Lucy).
                 yield SSEEvent.context(switched, [])
-                yield SSEEvent.error(f"{first}'s profile is locked. Unlock it to continue.",
+                yield SSEEvent.error(f"{first} 的档案已锁定，请解锁后再继续。",
                                      code="locked")
                 return
             if isinstance(switched, Member):
@@ -189,7 +189,7 @@ class HavenBrain:
                 started = True
                 yield SSEEvent.emergency(emergency)
             if switched == "choose":
-                yield SSEEvent.error("I can't tell whose records to use. Choose one person for this question.",
+                yield SSEEvent.error("无法判断该用谁的记录，请为这个问题选择一位家人。",
                                      code="choose_profile")
                 return
             history = conv.messages
@@ -197,7 +197,7 @@ class HavenBrain:
                 for fid in attachments:
                     self.vault.check_file_access(fid)
             except MemberLocked:
-                yield SSEEvent.error("An attachment belongs to a locked profile.", code="locked")
+                yield SSEEvent.error("附件属于一个已锁定的档案。", code="locked")
                 return
             selected = []
             if lab_ids:
@@ -288,10 +288,10 @@ class HavenBrain:
                                              [member.id] if member else []):
                 yield ev
             return
-        who = f"{member.name.split()[0]}'s" if member else "your family's"
-        yield SSEEvent.status(f"Reading {who} records…")
+        who = f"{member.name.split()[0]} 的" if member else "全家人的"
+        yield SSEEvent.status(f"正在读取{who}记录…")
         if switched_label:
-            yield SSEEvent.status(f"Answering about {switched_label}")
+            yield SSEEvent.status(f"正在回答关于{switched_label}的问题")
         if member and not (emergency or attachments or import_ids):
             result = await asyncio.to_thread(comparison.compare, self.vault, member.id, content, selected)
             if result is not None:
@@ -308,8 +308,7 @@ class HavenBrain:
         # model writes anything (QA pass 5: a neighbour's TSH explained as "your TSH").
         imports = await self._wait_imports(import_ids) if import_ids else []
         if len(imports) != len(import_ids) or any(i.status == "failed" for i in imports):
-            yield SSEEvent.error("Haven couldn’t read all the attached reports. Check them in Add a record "
-                                 "or try attaching a clearer copy.")
+            yield SSEEvent.error("MEDIKA 没能读完所有附件报告。请在“添加记录”里检查它们，或换一份更清晰的副本再试。")
             return
         owner = None
         if imports and all(i.status in ("done", "needs_review") for i in imports):
@@ -353,8 +352,7 @@ class HavenBrain:
         pictures, previews = await self._read_pictures(conversation_id, attachments)
         pages = [(fid, r) for fid, r in pictures if r.has_text]
         if pages and imports:
-            yield SSEEvent.error("Please ask about the photo and the other report separately "
-                                 "so Haven can check who each page belongs to.")
+            yield SSEEvent.error("请把照片和另一份报告分开提问，这样 MEDIKA 才能确认每一页属于谁。")
             return
         if pages:
             everyone = await asyncio.to_thread(self.vault.list_members)
@@ -364,7 +362,7 @@ class HavenBrain:
                     # Text but no name the text reader could find: ask the model what
                     # the page prints, before anything else (QA on 0ad5c65).
                     if read.model_status is None:
-                        yield SSEEvent.status("Reading the page you attached…")
+                        yield SSEEvent.status("正在读取你附上的页面…")
                         read.model_status, read.model_hint = await self._model_reads_name(fid, previews.get(fid))
                     hint, unsure = _merge_page_hints(read)
                     doubt = doubt or unsure
@@ -503,25 +501,24 @@ class HavenBrain:
         if not self._doctor_loaded():
             # Waking the model takes 10 to 40 seconds: say so, with progress, and never leave
             # someone waiting silently on what might be an emergency.
-            ready_line = f"If this is an emergency, call {emergency_number} now."
-            yield SSEEvent.status(f"Getting ready… {ready_line}")
+            ready_line = f"如果是紧急情况，请立即拨打 {emergency_number}。"
+            yield SSEEvent.status(f"正在准备… {ready_line}")
             shown = None
             while not load.done():
                 await asyncio.wait({load}, timeout=1.0)
                 pct = self._load_progress()
                 if pct is not None and pct != shown and not load.done():
                     shown = pct
-                    yield SSEEvent.status(f"Getting ready… {pct}% · {ready_line}")
+                    yield SSEEvent.status(f"正在准备… {pct}% · {ready_line}")
         client = await load
         if pictures and not getattr(client, "vision", False):
-            yield SSEEvent.error("The current model can’t see photos. Finish downloading its image "
-                                 "support or type the result with its units and range.")
+            yield SSEEvent.error("当前模型无法查看照片。请下载完成它的图像支持，或把结果连同单位和参考范围打成文字。")
             return
         if images and not getattr(client, "vision", False):
             images = []
-            context.text += "\n(A photo or page was attached, but Haven cannot look at pictures on this Mac yet. Say so kindly.)"
+            context.text += "\n（用户附上了一张照片或页面，但 MEDIKA 目前在这台 Mac 上还无法查看图片。请温和地说明这一点。）"
         if images:
-            yield SSEEvent.status("Looking at the page you attached…" if attached else "Looking at the photo…")
+            yield SSEEvent.status("正在查看你附上的页面…" if attached else "正在查看照片…")
         run.sent_sources = sent
         run.member = member
         # The model backstop for phrasings the rules miss (triage.py). It runs before any
@@ -643,7 +640,7 @@ class HavenBrain:
         if not run.filter.emitted.strip():
             # Seen with the small model after a tool result: an empty turn, even after the
             # client's retry. Say so plainly rather than save an empty answer.
-            yield SSEEvent.error("Haven could not finish that answer. Please try asking again.")
+            yield SSEEvent.error("MEDIKA 没能完成这次回答，请再问一次试试。")
             return
         default_kind = {"result": "result", "symptom": "symptom", "image": "symptom"}.get(kind, "general")
         if run.filter.drafting:
@@ -686,7 +683,7 @@ class HavenBrain:
     async def explain(self, record_id: str) -> AsyncIterator[SSEEvent]:
         record = self.vault.get_record(record_id)
         if record.held:
-            yield SSEEvent.error("Confirm this result in Add a record before asking about it.")
+            yield SSEEvent.error("请先在“添加记录”里确认这项结果，再就此提问。")
             return
         if self.vault.is_locked(record.member_id):
             from haven.errors import MemberLocked
@@ -741,14 +738,14 @@ class HavenBrain:
                 raise ModelUnavailable(NOT_READY)
             load = asyncio.ensure_future(self.models.ensure_loaded("doctor"))
             if not self._doctor_loaded():
-                yield SSEEvent.status("Getting ready…")
+                yield SSEEvent.status("正在准备…")
                 shown = None
                 while not load.done():
                     await asyncio.wait({load}, timeout=1.0)
                     pct = self._load_progress()
                     if pct is not None and pct != shown and not load.done():
                         shown = pct
-                        yield SSEEvent.status(f"Getting ready… {pct}%")
+                        yield SSEEvent.status(f"正在准备… {pct}%")
             client = await load
             task = prompts.EXPLAIN_TASK.format(alias=alias, line=line, show=prompts.SHOW,
                                                mean=prompts.MEAN)
@@ -828,7 +825,7 @@ class HavenBrain:
                 if chunk.kind == "reasoning":
                     if not thinking_said:
                         thinking_said = True
-                        yield SSEEvent.status("Thinking it through…")
+                        yield SSEEvent.status("正在仔细思考…")
                 elif chunk.kind == "text":
                     if repetitions.looping(chunk.text):
                         raise ModelUnavailable("Haven stopped because the answer was repeating itself. "
@@ -1044,17 +1041,15 @@ class HavenBrain:
             self.vault.include_message_members(message_id, [
                 m.id for m in members if any(h and page_owner.same_person(h, m) is True for h in hints)
             ])
-        return SSEEvent.error("These pages appear to belong to different people. "
-                              "Please ask about each person’s results separately.")
+        return SSEEvent.error("这些页面似乎属于不同的人，请分别就每个人的结果提问。")
 
     def _switch_to(self, other: Member) -> list[SSEEvent]:
         """A page for another family member: answer about them, or show their lock."""
         first = other.name.split()[0]
         if self.vault.is_locked(other.id):
             return [SSEEvent.context(other, []),
-                    SSEEvent.error(f"The page you attached is for {first}, whose profile is "
-                                   "locked. Unlock it to continue.", code="locked")]
-        return [SSEEvent.context(other, []), SSEEvent.status(f"Answering about {first}")]
+                    SSEEvent.error(f"你附上的页面属于 {first}，其档案已锁定，请解锁后再继续。", code="locked")]
+        return [SSEEvent.context(other, []), SSEEvent.status(f"正在回答关于 {first} 的问题")]
 
     async def _model_reads_name(self, file_id: str, png: bytes | None) -> tuple[str, Any]:
         """The model's read of the patient name a page prints (picture_page.model_read_name):
@@ -1142,7 +1137,7 @@ class HavenBrain:
         if self.models is not None and (emergency is None or emergency.level == "urgent"):
             load = asyncio.ensure_future(self.models.ensure_loaded("doctor"))
             if not self._doctor_loaded():
-                yield SSEEvent.status(f"Getting ready… If this is an emergency, call {emergency_number} now.")
+                yield SSEEvent.status(f"正在准备… 如果是紧急情况，请立即拨打 {emergency_number}。")
             try:
                 client = await load
                 age = calc.age(member.birth_date) if member else None
