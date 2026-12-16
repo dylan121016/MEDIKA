@@ -5,7 +5,7 @@
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:icon="@drawable/haven_icon"
-        android:label="Haven"
+        android:label="MEDIKA"
         android:theme="@style/HavenTheme"
         android:usesCleartextTraffic="false">
         <activity

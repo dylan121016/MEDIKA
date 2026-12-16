@@ -1,0 +1,1 @@
+import{Bt as e,C as t,Jn as n,at as r,ln as i}from"./index-B5P2j6Fd.js";var a=n();function o({error:n,memberId:o,onRetry:s}){let{memberById:c,refreshMembers:l}=i(),u=c(o);return n?.code===`locked`&&u?(0,a.jsx)(t,{member:u,onUnlocked:async()=>{await l(),s()}}):(0,a.jsx)(r,{message:e(n),onRetry:s})}export{o as t};

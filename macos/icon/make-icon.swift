@@ -40,7 +40,11 @@ func render(_ px: Int, phone: Bool = false) -> Data {
     let path = CGPath(roundedRect: body, cornerWidth: phone ? 0 : 186, cornerHeight: phone ? 0 : 186, transform: nil)
 
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -8), blur: 20, color: hex(0x000000, 0.14))
+    // iOS supplies its own icon mask and shadow; a drop shadow on the full-bleed
+    // phone tile leaves a dark seam along the bottom edge. Skip it for phone.
+    if !phone {
+        ctx.setShadow(offset: CGSize(width: 0, height: -8), blur: 20, color: hex(0x000000, 0.14))
+    }
     ctx.addPath(path); ctx.setFillColor(hex(0xFFFFFF)); ctx.fillPath()
     ctx.restoreGState()
 
