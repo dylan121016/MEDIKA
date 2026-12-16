@@ -75,6 +75,7 @@ const P: { [name: string]: string } = {
   airdrop: "M12 13.5a1.5 1.5 0 1 0 0-.01M8.5 16.5a5 5 0 1 1 7 0M6 19a8.5 8.5 0 1 1 12 0",
   person: "M12 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM6 19.5c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5",
   calendarPlus: "M5.5 6.5h13a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM4.5 10.5h15M8.5 4.5v4M15.5 4.5v4M12 12.8v4.4M9.8 15h4.4",
+  timeline: "M6 4.5v15M6 7.5h11M6 12h8M6 16.5h10M4 7.5h.01M4 12h.01M4 16.5h.01",
 };
 
 export type IconName = keyof typeof P;

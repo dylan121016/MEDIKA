@@ -1,0 +1,164 @@
+/* 家庭时间轴：全家用一条时间线串起来，沿用共享 token，明暗主题自动跟随。 */
+
+.timeline-page .tlx-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.tlx-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tlx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+
+.tlx-chip:hover { border-color: var(--ink-quiet); }
+.tlx-chip.on {
+  color: var(--forest);
+  border-color: var(--forest);
+  background: var(--forest-wash, var(--surface));
+}
+
+.tlx-count {
+  margin: 0 0 12px;
+}
+
+.tlx-stream {
+  position: relative;
+  display: grid;
+  gap: 26px;
+}
+
+.tlx-month {
+  display: grid;
+  gap: 10px;
+}
+
+.tlx-month-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--ink-quiet);
+  text-transform: none;
+}
+
+.tlx-list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 26px;
+}
+
+/* The vertical spine and dots draw the timeline itself. */
+.tlx-list::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--line);
+}
+
+.tlx-entry {
+  position: relative;
+  padding: 0 0 14px;
+}
+
+.tlx-dot {
+  position: absolute;
+  left: -26px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--sage);
+  color: var(--ink);
+}
+
+.tlx-entry.is-flagged .tlx-dot {
+  background: var(--discuss-wash);
+  color: var(--discuss-ink);
+  border-color: var(--discuss);
+}
+
+.tlx-entry-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.tlx-entry-main:hover {
+  border-color: var(--forest);
+  box-shadow: var(--shadow-1);
+}
+
+.tlx-entry-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tlx-entry-head strong {
+  font-weight: 600;
+  line-height: var(--leading-tight);
+}
+
+.tlx-flag {
+  font-size: 12px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--discuss-wash);
+  color: var(--discuss-ink);
+}
+
+.tlx-entry-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--forest);
+}
+
+.tlx-entry-summary {
+  line-height: var(--leading);
+}
+
+.tlx-disclaimer {
+  margin: 22px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  line-height: var(--leading);
+}
+
+@media (max-width: 640px) {
+  .timeline-page .tlx-filters { gap: 10px; }
+}

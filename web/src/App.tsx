@@ -17,6 +17,7 @@ import "./styles/screens.css";
 import "./styles/labs.css";
 import "./styles/history.css";
 import "./styles/insights.css";
+import "./styles/timeline.css";
 import "./styles/evidence.css";
 import "./styles/compact.css";
 
@@ -33,6 +34,7 @@ const Insights = lazy(() => import("./screens/Insights").then(m => ({ default: m
 const Medicines = lazy(() => import("./screens/Medicines").then(m => ({ default: m.Medicines })));
 const Records = lazy(() => import("./screens/Records").then(m => ({ default: m.Records })));
 const SettingsScreen = lazy(() => import("./screens/Settings").then(m => ({ default: m.SettingsScreen })));
+const Timeline = lazy(() => import("./screens/Timeline").then(m => ({ default: m.Timeline })));
 const Visits = lazy(() => import("./screens/Visits").then(m => ({ default: m.Visits })));
 const Welcome = lazy(() => import("./screens/Welcome").then(m => ({ default: m.Welcome })));
 
@@ -103,6 +105,9 @@ function Screens() {
       break;
     case "insights":
       screen = <Insights route={route} />;
+      break;
+    case "timeline":
+      screen = <Timeline route={route} />;
       break;
     case "medicines":
       screen = <Medicines route={route} />;

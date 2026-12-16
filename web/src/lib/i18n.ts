@@ -30,6 +30,7 @@ export const DICT: Dict = {
   "Records": "记录",
   "Health": "健康",
   "Insights": "可视化",
+  "Timeline": "家庭时间轴",
   "Medicines": "药品",
   "Visits": "就诊",
   "Settings": "设置",
