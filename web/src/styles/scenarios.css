@@ -1,0 +1,179 @@
+/* 健康场景：场景中心与四个场景页。沿用共享 token，明暗主题自动跟随。 */
+
+/* ---- 场景中心 ---- */
+.scn-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.scn-hub-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, transform .15s;
+}
+.scn-hub-card:hover { border-color: var(--ink-quiet); transform: translateY(-1px); }
+.scn-hub-card > svg:last-child { color: var(--ink-quiet); flex: none; }
+
+.scn-hub-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex: none;
+  color: var(--ink);
+}
+.tint-clay { background: var(--avatar-clay); }
+.tint-sage { background: var(--avatar-sage); }
+.tint-forest { background: var(--avatar-forest); }
+.tint-oat-deep { background: var(--avatar-oat-deep); }
+
+.scn-hub-text { display: grid; gap: 3px; flex: 1; }
+.scn-hub-text strong { font-size: var(--text-md); font-weight: 600; }
+.scn-hub-foot { margin-top: 22px; line-height: 1.6; }
+
+/* ---- 场景通用 ---- */
+.scn-who { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.scn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.scn-chip:hover { border-color: var(--ink-quiet); }
+.scn-chip.on { color: var(--forest); border-color: var(--forest); background: var(--oat); }
+
+.scn-section { margin: 0 0 26px; }
+.scn-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.scn-section-head h2 { margin: 0; font-size: var(--text-md); font-weight: 600; }
+
+.scn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.scn-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+}
+.scn-row:nth-child(odd) { background: color-mix(in srgb, var(--oat) 55%, transparent); }
+.scn-row > svg { color: var(--ink-quiet); flex: none; }
+.scn-row-main { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.scn-row-main strong { font-weight: 500; font-size: var(--text-body); }
+.scn-row-sub { line-height: 1.4; }
+.scn-row-val { font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.scn-row.is-flag > svg { color: var(--discuss-ink); }
+.scn-row.is-alert > svg { color: var(--urgent-ink); }
+.scn-row.is-alert strong { color: var(--urgent-ink); }
+
+.scn-disclaimer { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); line-height: 1.6; }
+.scn-notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  border-radius: var(--radius-control);
+  background: var(--discuss-wash);
+  color: var(--discuss-ink);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.scn-notice svg { flex: none; margin-top: 1px; }
+.scn-note { color: var(--ink-soft); font-size: var(--text-sm); line-height: 1.6; margin: 0 0 20px; }
+
+/* ---- 慢病随访：指标卡 ---- */
+.scn-metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.scn-metric {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.scn-metric-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.scn-metric-name { font-weight: 500; font-size: var(--text-sm); }
+.scn-metric-value { margin: 8px 0 4px; font-size: var(--text-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.scn-metric-foot { line-height: 1.4; }
+.scn-metric.is-bad .scn-metric-value { color: var(--discuss-ink); }
+.scn-metric.is-good .scn-metric-value { color: var(--in-range-ink); }
+
+/* ---- 儿童成长：概览 ---- */
+.scn-year-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.scn-year-chip {
+  display: grid;
+  gap: 2px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--oat);
+}
+.scn-year-chip strong { font-size: var(--text-md); }
+
+/* ---- 体检解读：逐年对比 ---- */
+.scn-compare { display: grid; gap: 4px; }
+.scn-compare-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.4fr) 120px minmax(90px, 1fr) 90px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+}
+.scn-compare-row:nth-child(odd) { background: color-mix(in srgb, var(--oat) 55%, transparent); }
+.scn-compare-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.scn-compare-name strong { font-weight: 500; font-size: var(--text-sm); }
+.scn-compare-val { font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
+.scn-compare-trend { text-align: right; }
+
+.scn-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--ink-quiet);
+  background: var(--oat);
+}
+.scn-tag.bad { color: var(--discuss-ink); background: var(--discuss-wash); }
+.scn-tag.good { color: var(--in-range-ink); background: var(--sage); }
+
+.scn-year { margin-bottom: 8px; }
+.scn-year > summary {
+  cursor: pointer;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--oat);
+  list-style: none;
+}
+.scn-year > summary::-webkit-details-marker { display: none; }
+.scn-year > summary::before { content: "▸ "; color: var(--ink-quiet); }
+.scn-year[open] > summary::before { content: "▾ "; }
+.scn-year .scn-list { margin-top: 6px; }
+
+@media (max-width: 620px) {
+  .scn-compare-row { grid-template-columns: 1fr auto; row-gap: 6px; }
+  .scn-compare-row .scn-compare-trend { grid-column: 1 / -1; text-align: left; }
+}

@@ -34,6 +34,7 @@ export const DICT: Dict = {
   "Medicines": "药品",
   "Visits": "就诊",
   "Watchlist": "复查关注",
+  "Scenarios": "健康场景",
   "Settings": "设置",
   "Tour": "导览",
   "Sections": "板块",
@@ -2672,6 +2673,8 @@ export const DICT: Dict = {
 // ---------------------------------------------------------------------------
 type Pattern = [RegExp, string];
 export const PATTERNS: Pattern[] = [
+  // ---- Dynamic record summaries with interpolated values ----
+  [/^Average blood sugar over about three months: (.+)$/, "过去约三个月的平均血糖：$1"],
   // ---- Short reference-range labels from the lab library (Band.text) ----
   [/^Under (.+)$/, "低于 $1"],
   // ---- Dynamic "suggested questions" generated from real records (suggest.py) ----
