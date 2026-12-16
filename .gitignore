@@ -34,3 +34,6 @@ companion/build/
 companion/DerivedData/
 xcuserdata/
 *.xcuserstate
+
+# Local audit scratch (not part of the app)
+web/scripts/

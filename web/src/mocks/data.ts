@@ -621,7 +621,7 @@ export function makeImports(): Import[] {
 }
 
 export function makeSettings(): Settings {
-  return { emergency_number: "911", country: "US", appearance: "system", second_look: true, keep_loaded_minutes: 30, profile_lock_minutes: 5, doctor_model: null, units: "us", use_document_reader: false };
+  return { emergency_number: "120", country: "CN", appearance: "system", second_look: true, keep_loaded_minutes: 30, profile_lock_minutes: 5, doctor_model: null, units: "metric", use_document_reader: false };
 }
 
 // The 64 GB tier after L10: Q8 by default, the Q4 build as the optional lighter fallback,

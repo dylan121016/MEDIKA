@@ -116,14 +116,14 @@ CARD_JSON_SCHEMA = {
 
 TITLE_SYSTEM = """Write a short title (2 to 5 words) for a family health conversation, in sentence case, using the person's name and the asker's own words for what it is about. Examples: "Mom's chest pain", "Lucy's fever and sore throat", "Daniel's cholesterol results", "My headaches". Never name a diagnosis the asker did not use, never use the words emergency or urgent, no quotes, no full stop. Reply with the title only."""
 
-BRIEF_SYSTEM = """You help a family prepare for a doctor's visit. From the facts and the reason for the visit, write what a busy doctor would want to know. Plain words. Never give a diagnosis or medicine advice. Never invent or recalculate numbers: copy them exactly from the facts, or leave them out."""
+BRIEF_SYSTEM = """You help a family prepare for a doctor's visit. From the facts and the reason for the visit, write what a busy doctor would want to know. Plain words. Never give a diagnosis or medicine advice. Never invent or recalculate numbers: copy them exactly from the facts, or leave them out. Write the summary and questions in Simplified Chinese, in plain words a family can read aloud; keep every number and unit exactly as the facts give them."""
 
 BRIEF_SCHEMA = {
     "type": "object",
     "properties": {
-        "summary": {"type": "string", "description": "two or three sentences: who, why now, what matters most"},
-        "changes": {"type": "array", "items": {"type": "string"}, "description": "what changed since the last visit, 2 to 5 bullets"},
-        "questions": {"type": "array", "items": {"type": "string"}, "description": "3 to 6 questions to ask the doctor"},
+        "summary": {"type": "string", "description": "用简体中文写两三句：是谁、为什么现在就诊、最重要的是什么"},
+        "changes": {"type": "array", "items": {"type": "string"}, "description": "自上次就诊以来的变化，2 到 5 条"},
+        "questions": {"type": "array", "items": {"type": "string"}, "description": "3 到 6 个想问医生的问题，用简体中文"},
     },
     "required": ["summary", "changes", "questions"],
 }

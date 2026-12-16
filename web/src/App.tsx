@@ -16,10 +16,11 @@ import "./styles/components.css";
 import "./styles/screens.css";
 import "./styles/labs.css";
 import "./styles/history.css";
+import "./styles/insights.css";
 import "./styles/evidence.css";
 import "./styles/compact.css";
 
-export const APP_NAME = "Haven";
+export const APP_NAME = "MEDIKA";
 export const WORDMARK = "haven.";
 export const TAGLINE = "Care begins at home.";
 
@@ -28,6 +29,7 @@ export const TAGLINE = "Care begins at home.";
 const AddRecord = lazy(() => import("./screens/AddRecord").then(m => ({ default: m.AddRecord })));
 const Ask = lazy(() => import("./screens/Ask").then(m => ({ default: m.Ask })));
 const Health = lazy(() => import("./screens/Health").then(m => ({ default: m.Health })));
+const Insights = lazy(() => import("./screens/Insights").then(m => ({ default: m.Insights })));
 const Medicines = lazy(() => import("./screens/Medicines").then(m => ({ default: m.Medicines })));
 const Records = lazy(() => import("./screens/Records").then(m => ({ default: m.Records })));
 const SettingsScreen = lazy(() => import("./screens/Settings").then(m => ({ default: m.SettingsScreen })));
@@ -99,6 +101,9 @@ function Screens() {
     case "health":
       screen = <Health route={route} />;
       break;
+    case "insights":
+      screen = <Insights route={route} />;
+      break;
     case "medicines":
       screen = <Medicines route={route} />;
       break;
@@ -116,7 +121,7 @@ function Screens() {
   }
   return (
     <Frame section={section === "welcome" ? "today" : section}>
-      <div className="screen" key={`${section}-${settings?.units ?? "us"}-${section === "ask" ? 0 : dataVersion}`}>
+      <div className="screen" key={`${section}-${settings?.units ?? "metric"}-${section === "ask" ? 0 : dataVersion}`}>
         <Suspense fallback={<div role="status" className="screen-loading">Opening…</div>}>{screen}</Suspense>
       </div>
     </Frame>
@@ -145,13 +150,13 @@ function Gate() {
   }, [tries]);
 
   const splash = <div className="boot" role="status">
-    <span className="boot-mark">haven<span className="wordmark-dot">.</span></span>
+    <span className="boot-mark">MEDIKA<span className="wordmark-dot">.</span></span>
   </div>;
   if (boot.kind === "loading") return splash;
   if (boot.kind === "error") {
     return (
       <div className="boot boot-error">
-        <span className="boot-mark">haven<span className="wordmark-dot">.</span></span>
+        <span className="boot-mark">MEDIKA<span className="wordmark-dot">.</span></span>
         <p>{boot.message} If you just opened Haven, give it a moment.</p>
         <Button variant="primary" onClick={() => { setBoot({ kind: "loading" }); setTries(0); }}>
           Try again

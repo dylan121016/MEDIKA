@@ -1,0 +1,274 @@
+/* The cross-record visual overview. Uses the shared tokens so light/dark follow Settings. */
+
+.insight-dashboard {
+  display: grid;
+  gap: 20px;
+}
+
+.insight-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.insight-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.insight-stat-label {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.insight-stat-value {
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--forest);
+}
+
+.insight-stat-hint {
+  font-size: 12px;
+  color: var(--ink-quiet);
+}
+
+.insight-block {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.insight-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.insight-heading h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 560;
+}
+
+.insight-heading p {
+  margin: 0;
+  max-width: 68ch;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.insight-heading > svg {
+  flex: none;
+  color: var(--forest);
+}
+
+.insight-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(224px, 1fr));
+  gap: 12px;
+}
+
+.insight-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--ivory);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+}
+
+.insight-card:hover {
+  border-color: var(--forest);
+  transform: translateY(-1px);
+}
+
+.insight-card.is-discuss {
+  border-color: color-mix(in srgb, var(--discuss) 45%, var(--line));
+  background: var(--discuss-wash);
+}
+
+.insight-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink-soft);
+}
+
+.insight-card-top svg {
+  color: var(--ink-quiet);
+}
+
+.insight-kind {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.insight-card-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insight-card-value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.insight-card-value small {
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--ink-soft);
+}
+
+.insight-card > svg.sparkline {
+  display: block;
+  width: 100%;
+  height: 38px;
+}
+
+.insight-card .rangebar {
+  width: 100%;
+}
+
+.insight-card-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.insight-more {
+  margin: 14px 0 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.heatmap-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.heatmap-days {
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  gap: 4px;
+  flex: none;
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--ink-quiet);
+}
+
+.heatmap {
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  grid-auto-flow: column;
+  grid-auto-columns: 12px;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.heat-cell {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--oat);
+}
+
+.heat-1 { background: color-mix(in srgb, var(--forest) 18%, var(--surface)); }
+.heat-2 { background: color-mix(in srgb, var(--forest) 38%, var(--surface)); }
+.heat-3 { background: color-mix(in srgb, var(--forest) 62%, var(--surface)); }
+.heat-4 { background: var(--forest); }
+
+.heatmap-foot {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0 0 24px;
+  font-size: 11px;
+  color: var(--ink-quiet);
+}
+
+.status-bar {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-round);
+  background: var(--oat);
+}
+
+.status-seg {
+  height: 100%;
+}
+
+.status-seg.status-discuss,
+.status-key.status-discuss { background: var(--discuss); }
+.status-seg.status-usual,
+.status-key.status-usual { background: var(--in-range); }
+.status-seg.status-other,
+.status-key.status-other { background: var(--clay); }
+
+.status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.status-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-legend strong {
+  color: var(--ink);
+}
+
+.status-key {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.insight-disclaimer {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-quiet);
+}
+
+@media (max-width: 760px) {
+  .insight-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .insight-block {
+    padding: 16px;
+  }
+}

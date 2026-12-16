@@ -95,8 +95,8 @@ def brief_html(visit_id: str, request: Request) -> HTMLResponse:
     visit = v.get_visit(visit_id)
     _check(request, visit.member_id)
     member = v.get_member(visit.member_id)
-    md = visit.brief_md or (f"# Visit brief: {member.name}\n\nNo brief yet. Use "
-                            "\"Prepare a brief\" in Haven first.\n")
+    md = visit.brief_md or (f"# 就诊简报：{member.name}\n\n"
+                            "还没有简报。请先在 MEDIKA 中点击“准备简报”。\n")
     css = request.scope.get("root_path", "") + BRIEF_CSS_PATH
-    page = render_html(md, title=f"Visit brief: {member.name}", css_href=css)
+    page = render_html(md, title=f"就诊简报：{member.name}", css_href=css)
     return HTMLResponse(page, headers={"Cache-Control": "no-store"})

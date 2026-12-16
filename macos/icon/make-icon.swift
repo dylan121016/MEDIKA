@@ -1,5 +1,6 @@
-// Draws Haven's app icon with CoreGraphics: a forest tile with an ivory lowercase "h" and a
-// clay full stop, in Fraunces (the wordmark's face: "haven."). No cross, no robot.
+// Draws MEDIKA's app icon with CoreGraphics: a Notion-style tile — warm white paper
+// with a hairline ink outline and a bold ink "M." in Fraunces (the wordmark's face).
+// Flat, high-contrast, minimal. No cross, no robot.
 //   swiftc make-icon.swift -o make-icon && ./make-icon FONT.woff2 OUT_DIR
 // Writes OUT_DIR/icon_<size>.png for each size iconutil needs, plus icon-1024.png.
 
@@ -21,7 +22,7 @@ try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories
 func tag(_ s: String) -> Int { s.unicodeScalars.reduce(0) { ($0 << 8) | Int($1.value) } }
 
 func font(_ size: CGFloat) -> CTFont {
-    let attrs = [kCTFontVariationAttribute as String: [tag("wght"): 560, tag("opsz"): 144, tag("SOFT"): 50]] as CFDictionary
+    let attrs = [kCTFontVariationAttribute as String: [tag("wght"): 640, tag("opsz"): 144, tag("SOFT"): 30]] as CFDictionary
     return CTFontCreateWithFontDescriptor(CTFontDescriptorCreateCopyWithAttributes(base, attrs), size, nil)
 }
 
@@ -39,33 +40,30 @@ func render(_ px: Int, phone: Bool = false) -> Data {
     let path = CGPath(roundedRect: body, cornerWidth: phone ? 0 : 186, cornerHeight: phone ? 0 : 186, transform: nil)
 
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -12), blur: 28, color: hex(0x000000, 0.28))
-    ctx.addPath(path); ctx.setFillColor(hex(0x30483D)); ctx.fillPath()
+    ctx.setShadow(offset: CGSize(width: 0, height: -8), blur: 20, color: hex(0x000000, 0.14))
+    ctx.addPath(path); ctx.setFillColor(hex(0xFFFFFF)); ctx.fillPath()
     ctx.restoreGState()
 
     ctx.saveGState()
     ctx.addPath(path); ctx.clip()
-    let gradient = CGGradient(colorsSpace: cs, colors: [hex(0x3E5C4E), hex(0x30483D), hex(0x263A31)] as CFArray,
-                              locations: [0, 0.55, 1])!
+    // Near-flat warm white — a hint of depth, no coloured glow.
+    let gradient = CGGradient(colorsSpace: cs, colors: [hex(0xFFFFFF), hex(0xFFFFFF), hex(0xFBFBF8)] as CFArray,
+                              locations: [0, 0.6, 1])!
     ctx.drawLinearGradient(gradient, start: CGPoint(x: 512, y: 924), end: CGPoint(x: 512, y: 100), options: [])
-    // A soft warm glow low on the tile, like lamplight.
-    let glow = CGGradient(colorsSpace: cs, colors: [hex(0xD9AB94, 0.12), hex(0xD9AB94, 0)] as CFArray, locations: [0, 1])!
-    ctx.drawRadialGradient(glow, startCenter: CGPoint(x: 512, y: 260), startRadius: 0,
-                           endCenter: CGPoint(x: 512, y: 260), endRadius: 520, options: [])
-    // The phone supplies its own icon mask and highlight.
+    // Notion's signature hairline ink outline (desktop only; phone has its own mask).
     if !phone {
-        ctx.addPath(CGPath(roundedRect: body.insetBy(dx: 1.5, dy: 1.5), cornerWidth: 185, cornerHeight: 185, transform: nil))
-        ctx.setStrokeColor(hex(0xFFFFFF, 0.10)); ctx.setLineWidth(3); ctx.strokePath()
+        ctx.addPath(CGPath(roundedRect: body.insetBy(dx: 6, dy: 6), cornerWidth: 180, cornerHeight: 180, transform: nil))
+        ctx.setStrokeColor(hex(0x191919)); ctx.setLineWidth(8); ctx.strokePath()
     }
     ctx.restoreGState()
 
-    // "h." in Fraunces: ivory h, clay full stop.
+    // "M." in Fraunces: solid ink M and matching full stop — pure Notion black on paper.
     let f = font(phone ? 685 : 600)
-    let text = NSMutableAttributedString(string: "h.", attributes: [
+    let text = NSMutableAttributedString(string: "M.", attributes: [
         NSAttributedString.Key(kCTFontAttributeName as String): f,
-        NSAttributedString.Key(kCTForegroundColorAttributeName as String): hex(0xF8F6F0),
+        NSAttributedString.Key(kCTForegroundColorAttributeName as String): hex(0x191919),
     ])
-    text.addAttribute(NSAttributedString.Key(kCTForegroundColorAttributeName as String), value: hex(0xD9AB94),
+    text.addAttribute(NSAttributedString.Key(kCTForegroundColorAttributeName as String), value: hex(0x191919),
                       range: NSRange(location: 1, length: 1))
     text.addAttribute(NSAttributedString.Key(kCTKernAttributeName as String), value: 6, range: NSRange(location: 0, length: 1))
     let line = CTLineCreateWithAttributedString(text)

@@ -652,7 +652,7 @@ def _enrich(b: _Builder, today: date, files: dict[str, str], elena: _Person, dan
     plan = ("Green zone (well): 2 puffs of albuterol 15 minutes before sport. "
             "Yellow zone (cough, wheeze, tight chest): 2 to 4 puffs every 4 hours; call the clinic if it lasts "
             "more than a day. Red zone (very short of breath, cannot talk in sentences, lips blue, inhaler not "
-            "helping): call 911 now. Triggers: colds, cold air, running. Keep the inhaler in her sports bag.")
+            "helping): call 120 now. Triggers: colds, cold air, running. Keep the inhaler in her sports bag.")
     add(lucy, "note:asthma-plan", kind="note", title="Asthma action plan", status="active", source="manual",
         occurred_at=_years_ago(today, 0.8).isoformat(), provider=PEDS, summary=plan, search_text=plan)
 

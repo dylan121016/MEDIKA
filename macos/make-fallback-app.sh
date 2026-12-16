@@ -24,8 +24,10 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-APP_NAME="Haven"
-BUNDLE_ID="org.haven.mac"
+APP_NAME="MEDIKA"
+BUNDLE_ID="com.medika.app"
+# The data vault keeps its original directory name for backwards compatibility.
+VAULT_NAME="Haven"
 VERSION="$(grep -E '^__version__' "$REPO/server/haven/__init__.py" 2>/dev/null | head -1 | cut -d'"' -f2)"
 VERSION="${VERSION:-0.1.0}"
 
@@ -50,7 +52,7 @@ printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 cat > "$APP/Contents/MacOS/$APP_NAME" <<'LAUNCHER'
 #!/bin/bash
-# Haven, browser edition: start the local server and open it in the default browser.
+# MEDIKA, browser edition: start the local server and open it in the default browser.
 set -u
 CONTENTS="$(cd "$(dirname "$0")/.." && pwd)"
 CONF="$CONTENTS/Resources/haven.conf"
@@ -87,7 +89,7 @@ else
   [ -n "$LAUNCHER" ] || LAUNCHER="$(conf_get server)"
   [ -n "$LAUNCHER" ] || LAUNCHER="$HOME/Library/Application Support/Haven/bin/haven"
   if [ ! -x "$LAUNCHER" ]; then
-    alert "Haven can’t find its files" "Installing Haven again will put them back. Your records are safe."
+    alert "MEDIKA can’t find its files" "Installing MEDIKA again will put them back. Your records are safe."
     exit 1
   fi
   CMD=("$LAUNCHER" serve)
@@ -112,7 +114,7 @@ done
 if [ -z "$URL" ]; then
   kill "$PID" 2>/dev/null
   rm -f "$PIDFILE"
-  alert "Haven couldn’t start" "Something stopped Haven from opening. Your records are safe. Details are in $LOG"
+  alert "MEDIKA couldn’t start" "Something stopped MEDIKA from opening. Your records are safe. Details are in $LOG"
   exit 1
 fi
 printf '%s\n' "$URL" > "$URLFILE"

@@ -1,0 +1,294 @@
+/*
+ * Chinese localisation theme additions.
+ *
+ *  - A proper CJK font stack so Chinese glyphs render with a native face
+ *    instead of falling back to the Latin display font.
+ *  - Three optional colour themes layered on top of Haven's design tokens.
+ *    Activation is via <html data-font="cjk"> and <html data-zh-theme="...">.
+ *    The preference is stored locally by the Appearance settings screen.
+ */
+
+/* Chinese-friendly font stack. Fraunces/Inter stay first for Latin and numerals;
+   PingFang SC / Microsoft YaHei / Noto cover Chinese on the relevant platforms. */
+:root[data-font="cjk"] {
+  --font-body: "Inter Variable", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC",
+    ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Serif CJK SC", ui-serif, Georgia, serif;
+}
+
+/* Even without an explicit choice, make sure Chinese text in the default
+   stack has a good CJK fallback after Inter. */
+:root {
+  --font-cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+}
+
+/* ---- Optional colour themes ------------------------------------------- */
+
+/* Notion — paper white + ink, flat and minimal. The default look.
+   Every value is a token override, so component rules keep working. */
+:root[data-zh-theme="notion"] {
+  color-scheme: light dark;
+
+  /* neutral paper palette */
+  --ivory: light-dark(#ffffff, #191919);
+  --surface: light-dark(#ffffff, #252525);
+  --oat: light-dark(#f7f7f5, #202020);
+  --line: light-dark(#e9e9e7, #303030);
+  --ink: light-dark(#37352f, #d4d4d4);
+  --ink-soft: light-dark(#787774, #9a9a9a);
+  --ink-quiet: light-dark(#9b9a97, #7d7d7d);
+
+  /* primary action = ink, never green */
+  --forest: light-dark(#37352f, #e8e8e6);
+  --forest-hover: light-dark(#000000, #ffffff);
+  --on-forest: light-dark(#ffffff, #191919);
+  --sage: light-dark(#f1f1ef, #2f2f2f);
+  --clay: light-dark(#37352f, #e8e8e6);
+  --link: light-dark(#37352f, #d4d4d4);
+  --scrim: light-dark(rgb(15 15 15 / 0.35), rgb(0 0 0 / 0.6));
+
+  /* result semantics: quieter, still distinguishable */
+  --in-range: light-dark(#3f7d63, #7dbb9c);
+  --in-range-ink: light-dark(#2f6b51, #95c9ad);
+  --discuss: light-dark(#9a6b28, #d5a35a);
+  --discuss-ink: light-dark(#83591f, #e0b070);
+  --discuss-wash: light-dark(#faf4e8, #2e281c);
+  --urgent: light-dark(#c1554a, #e8827a);
+  --urgent-ink: light-dark(#a83c34, #f09a92);
+  --on-urgent: light-dark(#ffffff, #191919);
+  --urgent-wash: light-dark(#fbecea, #2e1f1d);
+  --chart-2: light-dark(#8a8578, #b8b3a5);
+
+  /* tighter, flatter shape */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-sheet: 14px;
+  --shadow-1: none;
+  --shadow-2: 0 2px 8px light-dark(rgb(15 15 15 / 0.08), rgb(0 0 0 / 0.4));
+
+  /* sans-serif display: drop the Fraunces flourish */
+  --font-display: var(--font-body);
+}
+
+/* Notion typography — headings are plain, confident sans. */
+:root[data-zh-theme="notion"] :where(h1, h2, h3, h4) {
+  font-weight: 620;
+  font-variation-settings: normal;
+  letter-spacing: -0.02em;
+}
+:root[data-zh-theme="notion"] .wordmark {
+  font-variation-settings: normal;
+  font-weight: 700;
+}
+
+/* Notion sidebar: active item is a soft grey fill, no coloured bar. */
+:root[data-zh-theme="notion"] .nav-item.on,
+:root[data-zh-theme="notion"] .nav-item.on:hover {
+  background: var(--sage);
+  box-shadow: none;
+}
+:root[data-zh-theme="notion"] .nav-item.on::before {
+  display: none;
+}
+
+/* Flatter surfaces — no decorative card shadows. */
+:root[data-zh-theme="notion"] :where(.card, .panel) {
+  box-shadow: none;
+}
+
+/* Ink green (original Haven look, still selectable). No override needed. */
+
+/* Warm clay / amber */
+:root[data-zh-theme="clay"] {
+  --forest: light-dark(#a2562a, #e8a878);
+  --forest-hover: light-dark(#85431f, #f2bf96);
+  --on-forest: light-dark(#ffffff, #2e1a10);
+  --sage: light-dark(#f6e8da, #423029);
+  --oat: light-dark(#f7efe6, #2a211c);
+  --ivory: light-dark(#fdf9f5, #1b1613);
+  --surface: light-dark(#ffffff, #241d18);
+  --ink: light-dark(#3a2a1e, #f6eee7);
+  --link: light-dark(#a2562a, #e8a878);
+}
+
+/* Indigo / slate */
+:root[data-zh-theme="indigo"] {
+  --forest: light-dark(#3f5aa8, #9db4f0);
+  --forest-hover: light-dark(#2f477f, #b8c8f6);
+  --on-forest: light-dark(#ffffff, #131b30);
+  --sage: light-dark(#e2e9f8, #22304d);
+  --oat: light-dark(#eef2fa, #1a2337);
+  --ivory: light-dark(#fafbfe, #141a28);
+  --surface: light-dark(#ffffff, #1d2638);
+  --ink: light-dark(#1f2b45, #eaf0fb);
+}
+
+/* Plum */
+:root[data-zh-theme="plum"] {
+  --forest: light-dark(#8a3f6b, #e2a3c9);
+  --forest-hover: light-dark(#6e3155, #f0badb);
+  --on-forest: light-dark(#ffffff, #2a1220);
+  --sage: light-dark(#f5e5ef, #3d2835);
+  --oat: light-dark(#f8eef3, #2a1e26);
+  --ivory: light-dark(#fdf8fb, #1c1519);
+  --surface: light-dark(#ffffff, #261d22);
+  --ink: light-dark(#3d2431, #f7eef3);
+}
+
+/* Slightly looser line-height and letter-spacing reads better for Han glyphs. */
+:root[data-font="cjk"] body {
+  line-height: 1.7;
+}
+:root[data-font="cjk"] h1,
+:root[data-font="cjk"] h2,
+:root[data-font="cjk"] h3 {
+  letter-spacing: 0.01em;
+}
+
+/* Appearance settings: Chinese theme/font block */
+.zh-prefs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.zh-prefs .set-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.zh-prefs select {
+  min-width: 190px;
+}
+
+/* ---- Quick jump bar ---------------------------------------------------- */
+.main-top {
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 8px 24px 0;
+}
+.quickbar-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 240px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  box-shadow: var(--shadow-1);
+}
+.quickbar-trigger:hover { color: var(--ink); border-color: var(--forest); }
+.quickbar-trigger kbd,
+.quickbar-input kbd {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--oat);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-family: var(--font-body);
+}
+.quickbar-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 14vh;
+  background: var(--scrim);
+}
+.quickbar {
+  width: min(560px, 92vw);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+}
+.quickbar-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+.quickbar-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+.quickbar-input kbd { margin-left: 0; }
+.quickbar-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.quickbar-list li button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+.quickbar-list li button.on,
+.quickbar-list li button:hover { background: var(--oat); }
+.quickbar-label { font-weight: 500; }
+.quickbar-hint { margin-left: auto; color: var(--ink-quiet); font-size: 12px; }
+.quickbar-empty { padding: 18px; text-align: center; color: var(--ink-soft); }
+
+@media (max-width: 720px) {
+  .main-top { padding: 8px 12px 0; }
+  .quickbar-trigger { min-width: 0; width: 100%; }
+  .quickbar-trigger kbd { display: none; }
+}
+
+/* ---- Chinese typography refinements ------------------------------------ */
+/* CJK text benefits from slightly looser line-height and careful handling
+   of mixed CJK/Latin runs. These are applied only when lang=zh-CN, so the
+   original English typography is untouched. */
+html[lang="zh-CN"] body {
+  line-height: 1.7;
+  text-rendering: optimizeLegibility;
+}
+html[lang="zh-CN"] :where(h1, h2, h3, h4) {
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+/* Keep Latin words / numbers from hugging CJK glyphs. Browsers that support
+   text-autospace get it natively; others fall back to the rules below. */
+html[lang="zh-CN"] :where(p, h1, h2, h3, h4, span, strong, li, button, label, td, th) {
+  text-autospace: normal;
+}
+/* Avoid a leading or trailing Chinese punctuation mark wrapping alone. */
+html[lang="zh-CN"] :where(p, li) {
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+/* Slightly tighter letter-spacing on the all-caps MEDIKA wordmark. */
+.wordmark { letter-spacing: 0.02em; }

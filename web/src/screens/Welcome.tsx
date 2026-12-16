@@ -44,7 +44,7 @@ function Introduction({ next }: { next: () => void }) {
     <div className="welcome-intro">
       <div>
         <span className="welcome-mark" aria-hidden="true">
-          haven<span className="wordmark-dot">.</span>
+          MEDIKA<span className="wordmark-dot">.</span>
         </span>
         <h1>Care begins<br />at home.</h1>
         <p className="welcome-lede">

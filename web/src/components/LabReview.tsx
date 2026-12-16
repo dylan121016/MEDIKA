@@ -17,6 +17,12 @@ function toTrend(r: Reading, memberId: string) {
   return href(`/health/${encodeURIComponent(r.series.key)}`, { member: memberId });
 }
 
+// Kept as one string so the localisation layer can translate the whole clause
+// instead of the stray words ("than", "on") that break Chinese word order.
+function tCompare(same: boolean, reading: string, whenText: string): string {
+  return `${same ? "from" : "than"} the reading of ${reading} on ${whenText}.`;
+}
+
 export function QuestionForVisit({ reading, memberId }: { reading: Reading; memberId: string }) {
   const [open, setOpen] = useState(false);
   return open ? (
@@ -72,7 +78,7 @@ export function ReadingDetails({ reading: r, memberId, compact = false, list }: 
         {p.range_source === "guide" ? "General reference" : "Report range"} {interval}
       </p>}
       {r.caution ? <p className="reading-caution">{r.caution}. Check the source records before comparing.</p> :
-        step && prior ? <p><strong>{step.words}</strong> {step.same ? "from" : "than"} the reading of {measured(prior, s.unit)} on {when(prior)}.</p> :
+        step && prior ? <p><strong>{step.words}</strong> {tCompare(step.same, measured(prior, s.unit), when(prior))}</p> :
           prior && <p>These results include words or limits. Check the wording on each report.</p>}
       {compact && multiple && !r.caution && <p className="soft small">{multiple} Open the full history to see each report.</p>}
       {varied && prior && <p className="soft small">Reference ranges vary across this history. Each result keeps its own range.</p>}

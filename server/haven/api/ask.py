@@ -318,7 +318,8 @@ class EmergencyNumbers(BaseModel):
 
 
 _COUNTRY_NAMES = {"US": "United States", "CA": "Canada", "GB": "United Kingdom",
-                  "IE": "Ireland", "AU": "Australia", "NZ": "New Zealand", "IN": "India"}
+                  "IE": "Ireland", "AU": "Australia", "NZ": "New Zealand", "IN": "India",
+                  "CN": "China"}
 
 
 @router.get("/emergency-numbers", response_model=list[EmergencyNumbers])

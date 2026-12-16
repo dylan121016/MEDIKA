@@ -8,7 +8,7 @@ import { unitLabel, withUnit } from "./labels";
 // Values are stored as the source gave them (Apple Health and most portals: metric).
 // Settings.units decides how body measurements are shown; lab units are never touched.
 
-let displayUnits: Units = "us";
+let displayUnits: Units = "metric";
 export function setDisplayUnits(u: Units): void {
   displayUnits = u;
 }
@@ -393,7 +393,20 @@ export function slugKey(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 }
 
+// Demo household members are shown by their Chinese surname once localised.
+const CN_SURNAME: Record<string, string> = {
+  "Elena Rivera": "林",
+  "Daniel Rivera": "张",
+  "Lucy Rivera": "张",
+  "Rosa Delgado": "王",
+  "Maya Shah": "林",
+  "Dev Shah": "张",
+  "Anika Shah": "张",
+};
+
 export function initials(name: string): string {
+  const cn = CN_SURNAME[name.trim()];
+  if (cn) return cn;
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
   if (parts.length === 1) return parts[0]!.slice(0, 1).toUpperCase();

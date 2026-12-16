@@ -1,7 +1,7 @@
 #!/bin/bash
 # haven. installer for Apple-silicon Macs.
 #
-#   curl -fsSL https://raw.githubusercontent.com/OjasMor/haven-health/main/install.sh | bash -s -- --no-models
+#   curl -fsSL https://raw.githubusercontent.com/dylan121016/MEDIKA/main/install.sh | bash -s -- --no-models
 #   bash install.sh [--lite] [--small] [--no-models] [--quality q4|q8|best]
 #
 # Works on a Mac with nothing preinstalled: no Homebrew, Python, Node or Xcode needed. It
@@ -32,8 +32,8 @@ set -euo pipefail
 
 # ------------------------------------------------------------------ settings
 
-HAVEN_REPO_OWNER="${HAVEN_REPO_OWNER:-OjasMor}"  # GitHub account that hosts the haven repo
-HAVEN_REPO_NAME="${HAVEN_REPO_NAME:-haven-health}"
+HAVEN_REPO_OWNER="${HAVEN_REPO_OWNER:-dylan121016}"  # GitHub account that hosts the haven repo
+HAVEN_REPO_NAME="${HAVEN_REPO_NAME:-MEDIKA}"
 HAVEN_BRANCH="${HAVEN_BRANCH:-main}"
 
 # llama.cpp release used when Homebrew's llama-server is absent or older. Pinned: every
@@ -45,7 +45,9 @@ LLAMA_MIN_BUILD=12977
 UV_VERSION="0.13.13"
 PYTHON_VERSION="3.12"
 MIN_MACOS=14
-APP_NAME="Haven"
+APP_NAME="MEDIKA"
+# The data vault keeps its original directory name so upgrades never lose data.
+VAULT_NAME="Haven"
 
 # ------------------------------------------------------------------ output
 
@@ -114,7 +116,7 @@ check_disk() {
 # ------------------------------------------------------------------ paths
 
 setup_paths() {
-  HAVEN_HOME="${HAVEN_HOME:-$HOME/Library/Application Support/$APP_NAME}"
+  HAVEN_HOME="${HAVEN_HOME:-$HOME/Library/Application Support/$VAULT_NAME}"
   APP_CODE="$HAVEN_HOME/app"
   VENV="$HAVEN_HOME/venv"
   RUNTIME="$HAVEN_HOME/runtime"

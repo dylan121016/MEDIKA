@@ -13,7 +13,7 @@ afterEach(() => {
 
 describe("how to get your records", () => {
   it("gives every source a file, steps and the usual pitfall, in plain words", () => {
-    expect(GUIDES.map((g) => g.id)).toEqual(["apple-health", "android", "lab-csv", "lab-hl7", "mychart", "athena", "oracle", "ecw", "fmh", "nextgen", "meditech", "va", "quest", "labcorp", "kaiser", "imaging", "paper"]);
+    expect(GUIDES.map((g) => g.id)).toEqual(["china-hospital", "apple-health", "android", "lab-csv", "lab-hl7", "mychart", "athena", "oracle", "ecw", "fmh", "nextgen", "meditech", "va", "quest", "labcorp", "kaiser", "imaging", "paper"]);
     for (const g of GUIDES) {
       expect(g.gets.length, g.id).toBeGreaterThan(10);
       expect(g.steps.length, g.id).toBeGreaterThanOrEqual(3);
@@ -21,8 +21,9 @@ describe("how to get your records", () => {
       const text = [g.title, g.short, g.gets, g.pitfall, ...g.steps, ...g.notes].join(" ");
       expect(text, g.id).not.toMatch(/[—–]/); // no long dashes in the interface
     }
-    // Apple Health keeps one step per drawing (AppleHealthStep draws six).
-    expect(GUIDES[0]!.steps).toHaveLength(6);
+    // The China guide leads the list; Apple Health keeps one step per drawing.
+    expect(GUIDES[0]!.id).toBe("china-hospital");
+    expect(GUIDES.find((g) => g.id === "apple-health")!.steps).toHaveLength(6);
   });
 
   it("distinguishes the Android preview from Google’s backup", async () => {

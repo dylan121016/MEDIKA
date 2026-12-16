@@ -44,6 +44,9 @@ COUNTRY_NUMBERS: dict[str, tuple[str, str, str]] = {
     "AU": ("000", "13 11 14", "Lifeline"),
     "NZ": ("111", "1737", "1737, Need to talk?"),
     "IN": ("112", "14416", "Tele-MANAS"),
+    # China: no nationally verified crisis line here, so crisis falls back to the
+    # person's own emergency number (see numbers_for / the self-harm fallback).
+    "CN": ("120", "120", "the emergency number"),
 }
 DEFAULT_NUMBERS = ("112", "112", "the emergency number")
 

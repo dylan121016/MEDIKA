@@ -148,16 +148,16 @@ class OnboardingRequest(_Model):
 
 
 class Settings(_Model):
-    emergency_number: str = "911"
+    emergency_number: str = "120"
     # ISO 3166-1 alpha-2, or None for "somewhere else": no country-specific numbers (no 988)
     # anywhere; the person's own emergency_number is used for every card.
-    country: str | None = "US"
+    country: str | None = "CN"
     appearance: Appearance = "system"
     second_look: bool = True
     keep_loaded_minutes: int = Field(default=30, ge=0, le=24 * 60)
     profile_lock_minutes: int = Field(default=5, ge=1, le=30, strict=True)
     doctor_model: str | None = None  # catalogue id; None = automatic by memory tier
-    units: Units = "us"  # how values are shown; stored values keep their original unit
+    units: Units = "metric"  # how values are shown; stored values keep their original unit
     # L11: use the separate document reader (clerk) for imports when it is installed;
     # default off; the main helper reads documents otherwise. Meta key use_document_reader.
     use_document_reader: bool = False

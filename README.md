@@ -31,7 +31,7 @@ The chart works offline, even without a model. The results alone can’t tell yo
 On an **Apple silicon Mac with macOS 14 or newer**, review the [installer](install.sh) and run it in Terminal.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/OjasMor/haven-health/main/install.sh | bash -s -- --no-models
+curl -fsSL https://raw.githubusercontent.com/dylan121016/MEDIKA/main/install.sh | bash -s -- --no-models
 ```
 
 Open **Haven** in Applications. This installs the app, runtime and public reference texts.
@@ -198,8 +198,8 @@ below from a fresh checkout. The sample command prints a private local link. Kee
 screenshots and press Control-C in Terminal to end the session.
 
 ```sh
-git clone https://github.com/OjasMor/haven-health.git
-cd haven-health
+git clone https://github.com/dylan121016/MEDIKA.git
+cd MEDIKA
 make setup
 make demo
 ```
@@ -214,7 +214,7 @@ of other people, with [sources and credits](server/haven/db/demo_assets/README.m
 
 ## Feedback and contributing
 
-[Open an issue](https://github.com/OjasMor/haven-health/issues) with a fictional example if
+[Open an issue](https://github.com/dylan121016/MEDIKA/issues) with a fictional example if
 a screen is confusing or a file is read incorrectly. **Never post personal health records,
 tokens, screenshots of real records or unredacted logs.** Report security issues privately
 using [SECURITY.md](SECURITY.md). Pull requests are welcome.

@@ -94,7 +94,7 @@ def test_emergency_comes_first_even_without_a_model(family) -> None:
     v, people = family
     conv, events = _answer(v, FakeModelManager(available=False), people["Rosa"],
                            "Mum's face is drooping on one side and her speech is slurred")
-    assert events[0].event == "emergency" and events[0].data.call == "911"
+    assert events[0].event == "emergency" and events[0].data.call == "120"
     assert events[-1].event == "done" and not any(e.event == "status" for e in events)
     user = v.get_conversation(conv.id).messages[0]
     assert user.emergency is not None and user.emergency.rule == "stroke"
@@ -104,7 +104,7 @@ def test_emergency_floors_the_card(family) -> None:
     v, people = family
     conv, events = _answer(v, FakeModelManager(), people["Lucy"], "she can't breathe and her lips are blue")
     card = next(e.data for e in events if e.event == "summary")
-    assert card.care == "now" and card.call == "911"
+    assert card.care == "now" and card.call == "120"
 
 
 def test_model_backstop_catches_what_the_rules_miss(family) -> None:
@@ -115,7 +115,7 @@ def test_model_backstop_catches_what_the_rules_miss(family) -> None:
                            "my brother says he took a heap of his sleeping stuff an hour ago")
     _assert_order(events)
     em = next(e.data for e in events if e.event == "emergency")
-    assert em.rule == "model:overdose" and em.call == "911" and "Poison Control" in em.steps[0]
+    assert em.rule == "model:overdose" and em.call == "120" and "120" in em.steps[0]
     card = next(e.data for e in events if e.event == "summary")
     assert card.care == "now"
     msgs = v.get_conversation(conv.id).messages
@@ -272,14 +272,15 @@ def test_visit_brief_and_html(family) -> None:
     events = _collect(build_brain(v, models).visit_brief(visit.id))
     assert events[-1].event == "done"
     md = v.get_visit(visit.id).brief_md
-    assert "## Current medicines" in md and "## Key results" in md and "Kidney" in md
+    assert "## 需确认的当前用药" in md and "## 关键结果" in md and "肾脏" in md
     assert "999" not in md  # model lines with numbers the records do not have are dropped
-    assert "Is my kidney function stable?" in md
+    assert "我的肾功能稳定吗？" in md
     from haven.brain.brief import render_html
 
-    page = render_html(md, title="Visit brief", css_href="/api/visits/brief.css")
+    page = render_html(md, title="就诊简报", css_href="/api/visits/brief.css")
     assert "<script" not in page and "style=" not in page and "<style" not in page
     assert "<table>" in page
+    assert '<html lang="zh-CN">' in page and "就诊简报" in page
 
 
 def test_suggestions(family) -> None:
@@ -347,7 +348,7 @@ def test_http_visits_brief_and_references(api) -> None:
     r = c.post(f"/api/visits/{visit['id']}/brief")
     assert _sse(r.text)[-1][0] == "done"
     page = c.get(f"/api/visits/{visit['id']}/brief.html")
-    assert page.status_code == 200 and "Visit brief: Lucy" in page.text
+    assert page.status_code == 200 and "就诊简报：张悦" in page.text
     assert 'href="/api/visits/brief.css"' in page.text
     css = c.get("/api/visits/brief.css")
     assert css.status_code == 200 and css.headers["content-type"].startswith("text/css")
@@ -450,7 +451,7 @@ def test_cold_model_status_names_the_emergency_number(family) -> None:
     v, people = family
     _, events = _answer(v, FakeModelManager(), people["Elena"], "I have a sore throat")
     statuses = [e.data.text for e in events if e.event == "status"]
-    assert any("If this is an emergency, call 911 now." in s for s in statuses)
+    assert any("If this is an emergency, call 120 now." in s for s in statuses)
 
 
 def test_http_emergency_numbers(api) -> None:
@@ -576,11 +577,11 @@ def test_brief_status_stale_edited_and_kept_edits(api) -> None:
     st = c.get(f"/api/visits/{visit['id']}/brief-status").json()
     assert st == {**st, "has_brief": True, "stale": False, "edited": False}
     md = c.get(f"/api/visits/{visit['id']}").json()["brief_md"]
-    assert "| Blood pressure |" in md.split("## Key results")[1].split("\n")[4]  # the visit's subject first
-    assert "Prepared at home" not in md  # the screen has its own footer
-    assert md.count("Prepared at home") == 0
+    assert "| 血压 |" in md.split("## 关键结果")[1].split("\n")[4]  # the visit's subject first
+    assert "本页由 MEDIKA" not in md  # the screen has its own footer
+    assert md.count("本页由 MEDIKA") == 0
     page = c.get(f"/api/visits/{visit['id']}/brief.html").text
-    assert page.count("Prepared at home") == 1
+    assert page.count("本页由 MEDIKA") == 1
     c.patch(f"/api/visits/{visit['id']}", json={"questions": ["Is my dose right?"]})
     assert c.get(f"/api/visits/{visit['id']}/brief-status").json()["stale"] is True
     c.patch(f"/api/visits/{visit['id']}", json={"brief_md": md + "\nMy own note.\n"})
@@ -588,7 +589,7 @@ def test_brief_status_stale_edited_and_kept_edits(api) -> None:
     c.post(f"/api/visits/{visit['id']}/brief")  # prepare again
     st = c.get(f"/api/visits/{visit['id']}/brief-status").json()
     assert st["edited"] is False and st["stale"] is False and "My own note." in st["previous_md"]
-    assert "Is my dose right?" in c.get(f"/api/visits/{visit['id']}").json()["brief_md"]
+    assert "我的用药剂量合适吗？" in c.get(f"/api/visits/{visit['id']}").json()["brief_md"]
 
 
 def test_backstop_ends_generation_and_keeps_the_card_even_with_broken_stream(family) -> None:
@@ -775,7 +776,7 @@ def test_records_section_comes_first_from_code(family) -> None:
     conv, events = _answer(v, FakeModelManager(), people["Daniel"], "Is my LDL getting better?")
     tokens = [e.data.text for e in events if e.event == "token"]
     assert tokens[0].startswith("## What your records show")
-    assert "Daniel's latest LDL cholesterol was 96 mg/dL" in tokens[0]
+    assert "Daniel's latest LDL cholesterol was 2.48 mmol/L" in tokens[0]
     assert "[[record:" in tokens[0]
     rest = "".join(tokens[1:])
     assert rest.count("## What your records show") == 0  # the model's own copy is dropped

@@ -1,5 +1,5 @@
 // The window: sidebar, the current screen, the side panel and toasts. Keyboard shortcuts
-// live here: ⌘K ask, ⌘1–7 sections, ⌘N add a record, ⌘, settings.
+// live here: ⌘K ask, ⌘1–8 sections, ⌘N add a record, ⌘, settings.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "../components/Icon";
@@ -11,6 +11,7 @@ import { clearNotNow, extraName, extrasToOffer, readNotNow, saveNotNow, sizeWord
 import { navigate, parseHash } from "../lib/router";
 import { footerLine, useApp } from "./state";
 import { keepProfilesOpen, lockProtectedProfiles, useProfileSession } from "../lib/profileSession";
+import { QuickBar, openQuickBar } from "../components/QuickBar";
 
 export const SECTIONS: { path: string; label: string; icon: IconName }[] = [
   { path: "today", label: "Today", icon: "today" },
@@ -18,6 +19,7 @@ export const SECTIONS: { path: string; label: string; icon: IconName }[] = [
   { path: "family", label: "Family", icon: "family" },
   { path: "records", label: "Records", icon: "records" },
   { path: "health", label: "Health", icon: "health" },
+  { path: "insights", label: "Insights", icon: "trend" },
   { path: "medicines", label: "Medicines", icon: "medicines" },
   { path: "visits", label: "Visits", icon: "visits" },
 ];
@@ -38,8 +40,7 @@ export function useShortcuts(section: string) {
       const cmd = (e as CustomEvent<{ command?: string }>).detail?.command;
       if (cmd === "ask") {
         e.preventDefault();
-        if (section !== "today" && section !== "ask") navigate("/ask");
-        setTimeout(() => window.dispatchEvent(new Event(FOCUS_ASK_EVENT)), 30);
+        openQuickBar();
       } else if (cmd === "add-record") {
         e.preventDefault();
         window.dispatchEvent(new Event(OPEN_ADD_MENU));
@@ -58,18 +59,17 @@ export function useShortcuts(section: string) {
       const k = e.key.toLowerCase();
       if (k === "k") {
         e.preventDefault();
-        if (section !== "today" && section !== "ask") navigate("/ask");
-        setTimeout(() => window.dispatchEvent(new Event(FOCUS_ASK_EVENT)), 30);
+        openQuickBar();
       } else if (k === "n" && !e.shiftKey) {
         e.preventDefault();
         window.dispatchEvent(new Event(OPEN_ADD_MENU));
       } else if (k === ",") {
         e.preventDefault();
         navigate("/settings");
-      } else if (/^[1-7]$/.test(k) && !isTyping(e.target)) {
+      } else if (/^[1-8]$/.test(k) && !isTyping(e.target)) {
         e.preventDefault();
         navigate("/" + SECTIONS[Number(k) - 1]!.path);
-      } else if (/^[1-7]$/.test(k)) {
+      } else if (/^[1-8]$/.test(k)) {
         e.preventDefault();
         navigate("/" + SECTIONS[Number(k) - 1]!.path);
       }
@@ -272,10 +272,10 @@ export function Frame({ section, children }: { section: string; children: ReactN
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>
         Skip to content
       </a>
-      <aside className="sidebar" aria-label="Haven">
+      <aside className="sidebar" aria-label="MEDIKA">
         <div className="sidebar-top" />
-        <a className="wordmark" href="#/today" aria-label="Haven, Today">
-          haven<span className="wordmark-dot">.</span>
+        <a className="wordmark" href="#/today" aria-label="MEDIKA, Today">
+          MEDIKA<span className="wordmark-dot">.</span>
         </a>
         <nav ref={links} className="nav" aria-label="Sections">
           {status.sample && <a className={`nav-item${section === "sample" ? " on" : ""}`} href="#/sample"
@@ -316,7 +316,9 @@ export function Frame({ section, children }: { section: string; children: ReactN
         </a>)}
       </aside>
       <main className="main" id="main" tabIndex={-1}>
-        <div className="main-top" aria-hidden="true" />
+        <div className="main-top">
+          <QuickBar />
+        </div>
         {status.sample && <SampleNotice />}
         {children}
         <footer className="disclaimer">{footerLine(settings?.emergency_number)}</footer>

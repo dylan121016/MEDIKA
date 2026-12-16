@@ -206,7 +206,7 @@ export function AppProvider({ initialStatus, children }: { initialStatus: Status
   }, [refreshStatus, consented]);
 
   // Units for body measurements (lab units are left as they are).
-  setDisplayUnits(settings?.units ?? "us");
+  setDisplayUnits(settings?.units ?? "metric");
 
   // Appearance: system, or pinned by Settings.
   useEffect(() => {

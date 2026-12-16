@@ -30,8 +30,8 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-APP_NAME="Haven"
-BUNDLE_ID="org.haven.mac"
+APP_NAME="MEDIKA"
+BUNDLE_ID="com.medika.app"
 MIN_MACOS="14.0"
 VERSION="$(grep -E '^__version__' "$REPO/server/haven/__init__.py" 2>/dev/null | head -1 | cut -d'"' -f2)"
 VERSION="${VERSION:-0.1.0}"
@@ -44,6 +44,30 @@ else
   echo "build.sh: swiftc not found. Install the Command Line Tools (xcode-select --install)," >&2
   echo "          or use macos/make-fallback-app.sh for a browser-based app." >&2
   exit 3
+fi
+
+# Preflight: the three SwiftUI sheets in Sources/App use @State/@ObservedObject,
+# which Apple ships as external macros (SwiftUIMacros). The macro plugin binary is
+# present only in a full Xcode install, not in Command Line Tools. On a CLT-only
+# Mac the compile below fails with "plugin for module 'SwiftUIMacros' not found".
+# Detect that up front so the installer can fall back to the browser app cleanly
+# with an actionable message instead of a wall of macro errors.
+if [ -z "${HAVEN_FORCE_NATIVE:-}" ]; then
+  DEV_DIR="$(xcode-select -p 2>/dev/null || true)"
+  case "$DEV_DIR" in
+    */Xcode.app/*|*/Xcode.app)
+      : ;; # full Xcode: macro plugin is bundled
+    *)
+      if ! find "${DEV_DIR:-/nonexistent}" /Applications -maxdepth 8 \
+           \( -name 'SwiftUIMacros*' -o -name '*SwiftUIMacros*.bundle' \) -print -quit 2>/dev/null | grep -q .; then
+        echo "build.sh: SwiftUI macro plugin (SwiftUIMacros) is not available." >&2
+        echo "          The native Mac app needs a full Xcode install; Command Line" >&2
+        echo "          Tools alone cannot compile the SwiftUI sheets. Install Xcode," >&2
+        echo "          or set HAVEN_FORCE_NATIVE=1 to try anyway. Falling back." >&2
+        exit 4
+      fi
+      ;;
+  esac
 fi
 
 mkdir -p "$OUT"

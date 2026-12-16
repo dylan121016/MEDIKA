@@ -15,6 +15,7 @@ import { navigate, type Route } from "../lib/router";
 import { clearPrivateViews } from "../lib/privacy";
 import { lockProtectedProfiles, profileSessionChanged } from "../lib/profileSession";
 import { hasShell, openExternal, revealInFinder } from "../lib/shell";
+import { readCjkFont, readZhTheme, setCjkFont, setZhTheme, ZH_THEMES } from "../lib/zhPreferences";
 
 const SECTIONS: { id: string; label: string; icon: IconName }[] = [
   { id: "privacy", label: "Privacy", icon: "lock" },
@@ -118,7 +119,7 @@ function Privacy() {
             <div>
               <dt>Your records</dt>
               <dd className="num">
-                {u.records.toLocaleString("en-US")} records and {u.files.toLocaleString("en-US")} {u.files === 1 ? "file" : "files"}, {bytesLabel(recordsBytes)}
+                {`${u.records.toLocaleString("en-US")} records and ${u.files.toLocaleString("en-US")} ${u.files === 1 ? "file" : "files"}, ${bytesLabel(recordsBytes)}`}
               </dd>
             </div>
             <div>
@@ -362,6 +363,10 @@ function Emergency() {
   }, [saved]);
   if (!settings) return <ErrorNote message="Settings could not be opened just now." />;
   const countries = list.data ?? [];
+  // Older servers may not list China yet; keep the China option available.
+  if (countries.length && !countries.some((c) => c.country === "CN")) {
+    countries.unshift({ country: "CN", name: "China", emergency: "120", crisis: "120", crisis_name: "the emergency number" });
+  }
   const known = countries.find((c) => c.country === settings.country && c.emergency);
   // "Somewhere else": chosen just now, saved as country null, or a number that is not the country's.
   const other = choice === "other" || settings.country === null || !known || known.emergency !== settings.emergency_number;
@@ -467,30 +472,61 @@ function Emergency() {
 
 function Appearance() {
   const { settings, saveSettings } = useApp();
+  const [zhTheme, setTheme] = useState(readZhTheme);
+  const [cjkFont, setFont] = useState(readCjkFont);
   return (
     <>
-    <Row title="Units">
-      <p>How body measurements like weight, height and temperature are shown. Lab results keep the units the lab used.</p>
+    <Row title="中文主题与字体">
+      <p>为界面选择适合中文阅读的字体与配色。这些偏好仅保存在此浏览器中。</p>
+      <div className="zh-prefs">
+        <div className="set-inline">
+          <label htmlFor="zh-theme-select">配色主题</label>
+          <Select
+            id="zh-theme-select"
+            aria-label="配色主题"
+            value={zhTheme}
+            onChange={(e) => {
+              const v = e.target.value as typeof zhTheme;
+              setZhTheme(v);
+              setTheme(v);
+            }}
+          >
+            {ZH_THEMES.map((t) => (
+              <option key={t.value} value={t.value}>{t.label}</option>
+            ))}
+          </Select>
+        </div>
+        <label className="check">
+          <input type="checkbox" checked={cjkFont} onChange={(e) => {
+            setCjkFont(e.target.checked);
+            setFont(e.target.checked);
+          }} />
+          <span>使用适合中文的字体（苹方 / 微软雅黑 / Noto）</span>
+        </label>
+      </div>
+    </Row>
+    <Row title="单位">
+      <p>体重、身高和体温等身体测量值的显示方式。化验结果保留化验室使用的单位。</p>
       <Segmented
-        label="Units"
-        value={settings?.units ?? "us"}
+        label="单位"
+        value={settings?.units ?? "metric"}
         onChange={(v) => void saveSettings({ units: v })}
         options={[
-          { value: "us", label: "US (lb, ft, °F)" },
-          { value: "metric", label: "Metric (kg, cm, °C)" },
+          { value: "us", label: "美制（磅、英尺、°F）" },
+          { value: "metric", label: "公制（千克、厘米、°C）" },
         ]}
       />
     </Row>
-    <Row title="Light or dark">
-      <p>Haven follows your Mac unless you choose.</p>
+    <Row title="浅色或深色">
+      <p>除非你另行选择，Haven 会跟随你的 Mac。</p>
       <Segmented
-        label="Appearance"
+        label="外观"
         value={settings?.appearance ?? "system"}
         onChange={(v) => void saveSettings({ appearance: v })}
         options={[
-          { value: "system", label: "Match my Mac" },
-          { value: "light", label: "Light" },
-          { value: "dark", label: "Dark" },
+          { value: "system", label: "跟随 Mac" },
+          { value: "light", label: "浅色" },
+          { value: "dark", label: "深色" },
         ]}
       />
     </Row>
@@ -558,6 +594,12 @@ const LICENCES: [string, string][] = [
   ["Medicine labels", "openFDA drug labels (public domain)"],
   ["Medicine names", "RxNorm, National Library of Medicine (public domain)"],
   ["Children's growth charts", "CDC growth charts (public domain)"],
+  // China localisation: real, verifiable Chinese public health standards used as
+  // references for the Chinese-language edition. Labelled as references, not as
+  // the app's primary data source (which remains the sources listed above).
+  ["China localisation", "Simplified Chinese interface, metric units and the 120 emergency number; Chinese names and examples adapted for users in China."],
+  ["Chinese growth standard (reference)", "WS/T 423-2022 Growth Standard for Children Under 7, National Health Commission of China (public standard, effective 2023-03-01)."],
+  ["Chinese medicine names (reference)", "Chinese Pharmacopoeia, Chinese Pharmacopoeia Commission (published by the National Medical Products Administration)."],
 ];
 
 const LOINC_NOTICE =
@@ -569,7 +611,7 @@ function About() {
     <>
       <div className="about-head">
         <span className="about-mark">
-          haven<span className="wordmark-dot">.</span>
+          MEDIKA<span className="wordmark-dot">.</span>
         </span>
         <p className="soft">Version {status.version}. Care begins at home.</p>
       </div>

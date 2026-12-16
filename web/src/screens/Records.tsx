@@ -13,6 +13,7 @@ import { KIND_WORDS, firstName, isDiscuss, monthTitle, recordValue, shortDate } 
 import { toApiError, useDebounced } from "../lib/hooks";
 import { navigate, type Route } from "../lib/router";
 import { labTitle } from "../lib/labels";
+import { fetchAllRecords, saveTextFile, toChineseCsv, toChineseSummary } from "../lib/exportCn";
 
 // "Everything" leaves out daily measurements (Apple Health adds one per day per kind); they
 // have their own chip and live in Health trends.
@@ -146,7 +147,22 @@ function RecordTimeline({ route }: { route: Route }) {
   const memberId = route.query.get("member");
   const filterIdx = Number(route.query.get("f") ?? 0) || 0;
   const [q, setQ] = useState(route.query.get("q") ?? "");
+  const [exporting, setExporting] = useState(false);
   const dq = useDebounced(q, 250);
+  const exportRecords = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const member = members.find((m) => m.id === memberId);
+      const all = await fetchAllRecords(memberId);
+      const stamp = new Date().toISOString().slice(0, 10);
+      const who = member?.name?.replace(/[^\p{L}\p{N}]+/gu, "_") || "family";
+      saveTextFile(toChineseCsv(all), `Haven-${who}-记录-${stamp}.csv`, "text/csv;charset=utf-8");
+      saveTextFile(toChineseSummary(all, member), `Haven-${who}-摘要-${stamp}.txt`);
+    } finally {
+      setExporting(false);
+    }
+  };
   const setParam = (patch: { [k: string]: string | null }) => {
     const cur = Object.fromEntries(route.query.entries());
     navigate("/records", { ...cur, q: null, ...patch }, true);
@@ -181,6 +197,9 @@ function RecordTimeline({ route }: { route: Route }) {
             </button>
           ))}
         </div>
+        <Button size="sm" variant="quiet" icon="download" disabled={exporting} onClick={() => void exportRecords()}>
+          {exporting ? "导出中…" : "导出中文 CSV / 摘要"}
+        </Button>
       </div>
 
       <RecordList

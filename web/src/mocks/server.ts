@@ -754,6 +754,7 @@ on("GET", "/api/members/{id}/medicine-check", (m) => {
 });
 on("GET", "/api/emergency-numbers", () =>
   json([
+    { country: "CN", name: "China", emergency: "120", crisis: "120", crisis_name: "the emergency number" },
     { country: "US", name: "United States", emergency: "911", crisis: "988", crisis_name: "the 988 Suicide & Crisis Lifeline (call or text)" },
     { country: "CA", name: "Canada", emergency: "911", crisis: "988", crisis_name: "9-8-8 Suicide Crisis Helpline (call or text)" },
     { country: "GB", name: "United Kingdom", emergency: "999", crisis: "116 123", crisis_name: "Samaritans" },
