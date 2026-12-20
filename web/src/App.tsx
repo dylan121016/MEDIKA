@@ -25,7 +25,7 @@ import "./styles/compact.css";
 
 export const APP_NAME = "MEDIKA";
 export const WORDMARK = "haven.";
-export const TAGLINE = "Care begins at home.";
+export const TAGLINE = "关爱，从家开始。";
 
 // Load local screens when needed. Keep Today and the shared family controls
 // ready on launch, including when a protected profile closes and remounts.
@@ -74,8 +74,8 @@ class ScreenBoundary extends Component<{ children: ReactNode }, { failed: boolea
   render() {
     if (this.state.failed) {
       return <div className="boot boot-error" role="alert">
-        <p>Haven couldn’t open this screen. Reload to try again. Unsaved changes will be lost.</p>
-        <Button onClick={this.retry} disabled={this.state.retrying}>{this.state.retrying ? "Reloading…" : "Reload Haven"}</Button>
+        <p>MEDIKA 无法打开此页面。请重新加载重试，未保存的修改将丢失。</p>
+        <Button onClick={this.retry} disabled={this.state.retrying}>{this.state.retrying ? "正在重新加载…" : "重新加载 MEDIKA"}</Button>
       </div>;
     }
     return this.props.children;
@@ -137,7 +137,7 @@ function Screens() {
   return (
     <Frame section={section === "welcome" ? "today" : section}>
       <div className="screen" key={`${section}-${settings?.units ?? "metric"}-${section === "ask" ? 0 : dataVersion}`}>
-        <Suspense fallback={<div role="status" className="screen-loading">Opening…</div>}>{screen}</Suspense>
+        <Suspense fallback={<div role="status" className="screen-loading">正在打开…</div>}>{screen}</Suspense>
       </div>
     </Frame>
   );
@@ -159,7 +159,7 @@ function Gate() {
           setTimeout(() => setTries((t) => t + 1), 800);
           return;
         }
-        setBoot({ kind: "error", message: err instanceof ApiError ? err.message : "Haven is not answering." });
+        setBoot({ kind: "error", message: err instanceof ApiError ? err.message : "MEDIKA 无响应。" });
       });
     return () => ctrl.abort();
   }, [tries]);
@@ -174,7 +174,7 @@ function Gate() {
         <span className="boot-mark">MEDIKA<span className="wordmark-dot">.</span></span>
         <p>{boot.message} If you just opened Haven, give it a moment.</p>
         <Button variant="primary" onClick={() => { setBoot({ kind: "loading" }); setTries(0); }}>
-          Try again
+          重试
         </Button>
       </div>
     );

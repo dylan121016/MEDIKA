@@ -14,19 +14,19 @@ afterEach(() => {
 describe("Welcome with a family already there", () => {
   it("after the agreement, shows the people and an enabled Continue, no open form", async () => {
     let consented = false;
-    fakeServer([member("m1", "Elena Rivera", "Me"), member("m2", "Rosa Delgado", "Mother")], (c) => {
+    fakeServer([member("m1", "林静", "Me"), member("m2", "王秀兰", "母亲")], (c) => {
       if (c.path === "/api/consent") return (consented = true), Response.json({ accepted: true });
       if (c.path === "/api/status") return Response.json({ ...STATUS, consent_accepted: consented, onboarding_done: false });
       return undefined;
     });
     const { el } = await mount(<Welcome onDone={() => {}} />, { ...STATUS, consent_accepted: false, onboarding_done: false });
-    await click(button(el, "Get started"));
+    await click(button(el, "开始使用"));
     await click(el.querySelector<HTMLInputElement>("input[type=checkbox]")!);
-    await click(button(el, "Agree and continue"));
+    await click(button(el, "同意并继续"));
     await settle(300);
-    expect(el.textContent).toContain("Rosa Delgado");
+    expect(el.textContent).toContain("王秀兰");
     expect(el.querySelector(".welcome-form")).toBeNull();
-    const cont = [...el.querySelectorAll("button")].find((b) => /^Continue/.test(b.textContent ?? ""))!;
+    const cont = [...el.querySelectorAll("button")].find((b) => /^继续/.test(b.textContent ?? ""))!;
     expect(cont.disabled).toBe(false);
   });
 });
@@ -35,7 +35,7 @@ describe("Model setup", () => {
   const compact = "medgemma-2-e4b-q4_k_m";
   const setup = async (defaultId = "large", fail = false) => {
     let preferred = defaultId;
-    const calls = fakeServer([member("m1", "Elena Rivera", "Me")], (c) => {
+    const calls = fakeServer([member("m1", "林静", "Me")], (c) => {
       if (c.path === "/api/settings" && c.method === "PUT") {
         if (fail) return Response.json({ error: { code: "bad_request", message: "Try again." } }, { status: 400 });
         preferred = (c.body as { doctor_model: string }).doctor_model;
@@ -61,7 +61,7 @@ describe("Model setup", () => {
     await click(choices[1]!);
     expect(el.querySelector(".ready-foot")?.textContent).toContain("6.8 GB");
     expect(writes()).toHaveLength(0);
-    await click(button(el, "Start download"));
+    await click(button(el, "开始下载"));
     expect(writes().map(c => c.path)).toEqual(["/api/settings", "/api/models/" + compact + "/download", "/api/models/helper/download"]);
     expect(writes()[0]?.body).toMatchObject({ doctor_model: compact });
   });
@@ -70,14 +70,14 @@ describe("Model setup", () => {
     const { el, writes } = await setup(compact);
     expect(el.querySelector(".ready-models")).toBeNull();
     expect(el.querySelector(".ready-foot")?.textContent).toContain("6.8 GB");
-    await click(button(el, "Continue"));
+    await click(button(el, "继续"));
     expect(writes()).toHaveLength(0);
   });
 
   it("does not start a different download if saving the preference failed", async () => {
     const { el, writes } = await setup("large", true);
     await click(el.querySelectorAll<HTMLInputElement>(".ready-models input")[1]!);
-    await click(button(el, "Start download"));
+    await click(button(el, "开始下载"));
     expect(writes().map(c => c.path)).toEqual(["/api/settings"]);
   });
 });

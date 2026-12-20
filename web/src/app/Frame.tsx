@@ -15,17 +15,17 @@ import { keepProfilesOpen, lockProtectedProfiles, useProfileSession } from "../l
 import { QuickBar, openQuickBar } from "../components/QuickBar";
 
 export const SECTIONS: { path: string; label: string; icon: IconName }[] = [
-  { path: "today", label: "Today", icon: "today" },
-  { path: "ask", label: "Ask Haven", icon: "ask" },
-  { path: "family", label: "Family", icon: "family" },
-  { path: "records", label: "Records", icon: "records" },
-  { path: "health", label: "Health", icon: "health" },
-  { path: "insights", label: "Insights", icon: "trend" },
-  { path: "timeline", label: "Timeline", icon: "timeline" },
-  { path: "medicines", label: "Medicines", icon: "medicines" },
-  { path: "visits", label: "Visits", icon: "visits" },
-  { path: "watchlist", label: "Watchlist", icon: "shield" },
-  { path: "scenarios", label: "Scenarios", icon: "leaf" },
+  { path: "today", label: "今日", icon: "today" },
+  { path: "ask", label: "问 MEDIKA", icon: "ask" },
+  { path: "family", label: "家人", icon: "family" },
+  { path: "records", label: "记录", icon: "records" },
+  { path: "health", label: "健康", icon: "health" },
+  { path: "insights", label: "可视化", icon: "trend" },
+  { path: "timeline", label: "家庭时间轴", icon: "timeline" },
+  { path: "medicines", label: "药品", icon: "medicines" },
+  { path: "visits", label: "就诊", icon: "visits" },
+  { path: "watchlist", label: "复查关注", icon: "shield" },
+  { path: "scenarios", label: "健康场景", icon: "leaf" },
 ];
 
 export const FOCUS_ASK_EVENT = "haven:focus-ask";
@@ -80,14 +80,14 @@ function DownloadMini() {
   const pct = Math.round(download.progress * 100);
   const words =
     download.state === "downloading"
-      ? `Downloading models, ${pct}%`
+      ? `正在下载模型， ${pct}%`
       : download.state === "paused"
-        ? `Paused at ${pct}%`
+        ? `已暂停于 ${pct}%`
         : download.state === "error"
-          ? "Download needs attention"
-          : "Set up Ask Haven";
+          ? "下载需要处理"
+          : "设置问答功能";
   return (
-    <a className="sidebar-download" href="#/settings/advanced" title="See the download in Settings">
+    <a className="sidebar-download" href="#/settings/advanced" title="在设置中查看下载">
       <span className="sidebar-download-text">{words}</span>
       <span className="sidebar-download-bar" aria-hidden="true">
         <span style={{ width: `${pct}%` }} />
@@ -108,8 +108,8 @@ function ExtrasCard() {
   if (running) {
     const pct = Math.round(running.progress * 100);
     return (
-      <a className="sidebar-download" href="#/settings/advanced" title="See the download in Settings">
-        <span className="sidebar-download-text">{running.role === "clerk" ? "Document reader" : "Lighter version"}, {pct}%</span>
+      <a className="sidebar-download" href="#/settings/advanced" title="在设置中查看下载">
+        <span className="sidebar-download-text">{running.role === "clerk" ? "文档阅读器" : "精简版"}, {pct}%</span>
         <span className="sidebar-download-bar" aria-hidden="true">
           <span style={{ width: `${pct}%` }} />
         </span>
@@ -123,7 +123,7 @@ function ExtrasCard() {
       for (const m of list) clearNotNow(m.id);
       await api.startFollowups(list.map((m) => m.id));
     } catch {
-      toast("Haven could not start the download. Try again in Settings.");
+      toast("MEDIKA 无法开始下载，请在设置中重试。");
     } finally {
       setBusy(false);
       void refreshModels();
@@ -138,7 +138,7 @@ function ExtrasCard() {
     void refreshModels();
   };
   return (
-    <section className="sidebar-extras" aria-label="Optional extras">
+    <section className="sidebar-extras" aria-label="可选组件">
       <p className="sidebar-extras-title">可选模型</p>
       {list.map((m) => (
         <p key={m.id} className="sidebar-extras-line">
@@ -150,7 +150,7 @@ function ExtrasCard() {
           {resume ? "继续" : "下载"}
         </button>
         <button type="button" className="btn btn-sm btn-quiet" disabled={busy} onClick={() => void later()}>
-          Not now
+          暂不
         </button>
       </div>
     </section>
@@ -207,16 +207,16 @@ function AddMenu({ on }: { on: boolean }) {
         onClick={() => setOpen((o) => !o)}
       >
         <Icon name="plus" size={18} />
-        <span>Add a record</span>
+        <span>添加记录</span>
         <kbd className="nav-kbd" aria-hidden="true">⌘N</kbd>
       </button>
       {open ? (
-        <div className="add-menu-list" role="menu" aria-label="Add a record" onKeyDown={onMenuKey}>
+        <div className="add-menu-list" role="menu" aria-label="添加记录" onKeyDown={onMenuKey}>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); navigate("/add"); }}>
             <Icon name="upload" size={16} />
-            Add files…
+            添加文件…
           </button>
-          <div className="add-menu-sep" role="separator">By hand</div>
+          <div className="add-menu-sep" role="separator">手动录入</div>
           {QUICK_KINDS.map((k) => (
             <button key={k.kind} type="button" role="menuitem" onClick={() => { setOpen(false); openQuickAdd({ kind: k.kind, memberId: memberInView() }); }}>
               <Icon name={k.icon} size={16} />
@@ -237,7 +237,7 @@ export function Frame({ section, children }: { section: string; children: ReactN
       if ((e as CustomEvent).detail?.command !== "lock-profiles") return;
       e.preventDefault();
       if (session !== "closed") lockProtectedProfiles();
-      else toast("No protected profiles are open");
+      else toast("没有打开的受保护档案");
     };
     window.addEventListener("haven:command", command);
     return () => window.removeEventListener("haven:command", command);
@@ -250,30 +250,30 @@ export function Frame({ section, children }: { section: string; children: ReactN
   }, [section]);
   if (session === "retry") {
     return <main className="profile-retry" role="alert">
-      <h1>Couldn’t confirm the lock</h1>
-      <p>Haven has hidden your records. Try again or quit Haven to close the vault.</p>
-      <button type="button" className="sidebar-add" onClick={lockProtectedProfiles}>Try locking again</button>
+      <h1>无法确认锁定</h1>
+      <p>MEDIKA 已隐藏你的记录。请重试或退出 MEDIKA 以关闭保险库。</p>
+      <button type="button" className="sidebar-add" onClick={lockProtectedProfiles}>再次尝试锁定</button>
     </main>;
   }
 
   return (
     <div className="frame" onDropCapture={status.sample ? e => {
-      if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); e.stopPropagation(); }
+      if (e.dataTransfer.types.includes("文件")) { e.preventDefault(); e.stopPropagation(); }
     } : undefined} onDragOverCapture={status.sample ? e => {
-      if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = "none"; }
+      if (e.dataTransfer.types.includes("文件")) { e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = "none"; }
     } : undefined}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>
-        Skip to content
+        跳到正文
       </a>
       <aside className="sidebar" aria-label="MEDIKA">
         <div className="sidebar-top" />
-        <a className="wordmark" href="#/today" aria-label="MEDIKA, Today">
+        <a className="wordmark" href="#/today" aria-label="MEDIKA，今天">
           MEDIKA<span className="wordmark-dot">.</span>
         </a>
-        <nav ref={links} className="nav" aria-label="Sections">
+        <nav ref={links} className="nav" aria-label="板块">
           {status.sample && <a className={`nav-item${section === "sample" ? " on" : ""}`} href="#/sample"
             aria-current={section === "sample" ? "page" : undefined}>
-            <Icon name="leaf" size={18} /><span>Tour</span>
+            <Icon name="leaf" size={18} /><span>导览</span>
           </a>}
           {SECTIONS.map((s) => (
             <a
@@ -292,19 +292,19 @@ export function Frame({ section, children }: { section: string; children: ReactN
         <DownloadMini />
         <ExtrasCard />
         <AddMenu on={section === "add"} />
-        <a href="#/settings" aria-label="Settings" className={`nav-item${section === "settings" ? " on" : ""}`} aria-current={section === "settings" ? "page" : undefined}>
+        <a href="#/settings" aria-label="设置" className={`nav-item${section === "settings" ? " on" : ""}`} aria-current={section === "settings" ? "page" : undefined}>
           <Icon name="settings" size={18} />
-          <span>Settings</span>
+          <span>设置</span>
         </a>
         </>}
         {session !== "closed" ? (
-          <button type="button" className="profile-close" aria-label="Lock protected profiles" title="Lock protected profiles" onClick={lockProtectedProfiles}>
-            <Icon name="lock" size={17} /><span>Lock protected profiles</span>
+          <button type="button" className="profile-close" aria-label="锁定受保护档案" title="锁定受保护档案" onClick={lockProtectedProfiles}>
+            <Icon name="lock" size={17} /><span>锁定受保护档案</span>
           </button>
         ) : status.sample ? null : (
-        <a href="#/settings/privacy" className="privacy-badge" title="Records and answers are processed here. See privacy settings.">
+        <a href="#/settings/privacy" className="privacy-badge" title="记录和回答均在此处理。查看隐私设置。">
           <Icon name={status.vault.encrypted ? "lock" : "info"} size={13} strokeWidth={1.8} />
-          {!status.vault.encrypted ? "Unencrypted vault" : status.vault.key_store === "file" ? "Local key file" : "Private · On device"}
+          {!status.vault.encrypted ? "未加密保险库" : status.vault.key_store === "file" ? "本地密钥文件" : "私密 · 仅在本机"}
         </a>)}
       </aside>
       <main className="main" id="main" tabIndex={-1}>
@@ -319,8 +319,8 @@ export function Frame({ section, children }: { section: string; children: ReactN
       <QuickAddSheet />
       <div className="toasts" aria-live="polite">
         {session === "expiring" && <div className="toast">
-          <span>Protected profiles will lock soon. Save any edits.</span>
-          <button type="button" onClick={keepProfilesOpen}>Keep open</button>
+          <span>受保护档案即将锁定，请保存修改。</span>
+          <button type="button" onClick={keepProfilesOpen}>保持打开</button>
         </div>}
         {toasts.map((t) => (
           <div key={t.id} className="toast">
@@ -330,7 +330,7 @@ export function Frame({ section, children }: { section: string; children: ReactN
                 {t.action.label}
               </button>
             ) : null}
-            <button type="button" className="toast-close" aria-label="Dismiss" onClick={() => dismissToast(t.id)}>
+            <button type="button" className="toast-close" aria-label="关闭" onClick={() => dismissToast(t.id)}>
               <Icon name="close" size={14} />
             </button>
           </div>

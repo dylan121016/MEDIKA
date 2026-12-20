@@ -61,8 +61,8 @@ function changeNote(s: LabSeries): string {
   const last = pts[pts.length - 1]!;
   const delta = last.value! - first.value!;
   const since = monthYearShort(first.date);
-  if (Math.abs(delta) < Math.max(Math.abs(first.value!) * 0.01, 1e-9)) return `Steady since ${since}`;
-  return `${delta > 0 ? "Up" : "Down"} ${formatValue(Math.abs(delta), s.unit)}${s.unit ? unitGap(s.unit) + s.unit : ""} since ${since}`;
+  if (Math.abs(delta) < Math.max(Math.abs(first.value!) * 0.01, 1e-9)) return `自 ${since} 起保持稳定`;
+  return `自 ${since} 起${delta > 0 ? "上升" : "下降"} ${formatValue(Math.abs(delta), s.unit)}${s.unit ? unitGap(s.unit) + s.unit : ""}`;
 }
 
 function SeriesRow({ s, memberId, kind }: { s: LabSeries; memberId: string; kind: Kind }) {
@@ -74,7 +74,7 @@ function SeriesRow({ s, memberId, kind }: { s: LabSeries; memberId: string; kind
           <strong>{s.title}</strong>
           <span className="soft small">
             {shortDate(s.latest.date)}
-            {s.count > 1 ? `, ${plural(s.count, "reading")}` : ""}
+            {s.count > 1 ? `，${plural(s.count, "reading")}` : ""}
           </span>
           {s.note ? <span className="series-note">{s.note}</span> : null}
         </span>
@@ -92,7 +92,7 @@ function SeriesRow({ s, memberId, kind }: { s: LabSeries; memberId: string; kind
         <span className="series-spark">
           <Sparkline points={s.points.filter((p) => p.value != null).slice(-12)} low={s.ref_low} high={s.ref_high} />
         </span>
-        <span className="series-flag">{discuss ? <span className="tag tag-discuss">To discuss</span> : null}</span>
+        <span className="series-flag">{discuss ? <span className="tag tag-discuss">待讨论</span> : null}</span>
         <Icon name="chevronRight" size={16} className="series-chevron" />
       </a>
     </li>
@@ -127,7 +127,7 @@ function HealthList({ route }: { route: Route }) {
   return (
     <div className="page">
       <PageHeader
-        title={history ? "Lab history" : kind === "lab" ? "Lab review" : "Health trends"}
+        title={history ? "化验历史" : kind === "lab" ? "化验复查" : "健康趋势"}
         actions={
           <>
             {kind === "lab" ? <>
@@ -135,28 +135,28 @@ function HealthList({ route }: { route: Route }) {
               {member && !isLockedNow(member) && <LabEntry memberId={memberId} />}
             </> :
               <Button icon="plus" onClick={() => openQuickAdd({ kind: "measurement", memberId })}>
-                Add a measurement
+                添加测量值
               </Button>}
-            <WhoSwitcher members={members} value={memberId} onChange={setMember} prefix="For" />
+            <WhoSwitcher members={members} value={memberId} onChange={setMember} prefix="对象：" />
           </>
         }
       >
-        {history ? "Choose readings across dates to see their sources or prepare a report." : kind === "lab" ? "Compare reports and bring your questions to the next visit." : "Measurements over time, from Apple Health and visits."}
+        {history ? "选择不同日期的读数，以查看其来源或生成报告。" : kind === "lab" ? "比较报告，带着你的问题去下次就诊。" : "来自 Apple Health 和就诊记录的历时测量数据。"}
       </PageHeader>
       <div className="toolbar">
         <Segmented
-          label="Show"
+          label="显示"
           value={history ? "history" : kind}
           onChange={setKind}
           options={[
-            { value: "lab", label: "Results" },
-            { value: "history", label: "History" },
-            { value: "vital", label: "Measurements" },
+            { value: "lab", label: "结果" },
+            { value: "history", label: "历史" },
+            { value: "vital", label: "测量" },
           ]}
         />
       </div>
       {!memberId ? (
-        <EmptyState icon="family" title="Add someone first" action={<Button onClick={() => navigate("/family")}>Go to Family</Button>} />
+        <EmptyState icon="family" title="请先添加成员" action={<Button onClick={() => navigate("/family")}>前往家人</Button>} />
       ) : isLockedNow(member) ? (
         <UnlockCard member={member!} onUnlocked={() => void refreshMembers()} />
       ) : res.loading && !res.data ? (
@@ -166,15 +166,15 @@ function HealthList({ route }: { route: Route }) {
       ) : (res.data ?? []).length === 0 ? (
         <EmptyState
           icon={kind === "lab" ? "flask" : "trend"}
-          title={kind === "lab" ? `No results yet for ${name}` : `No trends yet for ${name}`}
+          title={kind === "lab" ? `No 结果 yet for ${name}` : `No trends yet for ${name}`}
           action={
             <div className="empty-actions">
               <Button variant="primary" icon="plus" onClick={() => navigate("/add", { member: memberId })}>
-                Add a record
+                添加记录
               </Button>
               {kind === "vital" ? (
                 <Button icon="health" onClick={() => openQuickAdd({ kind: "measurement", memberId })}>
-                  Add a measurement
+                  添加测量值
                 </Button>
               ) : null}
             </div>
@@ -182,8 +182,8 @@ function HealthList({ route }: { route: Route }) {
         >
           <p>
             {kind === "lab"
-              ? "Add a lab report PDF or a download from a patient portal. Each result will appear here with its usual range."
-              : "Add an Apple Health export to see weight, heart rate, blood pressure, sleep and steps over time."}
+              ? "添加化验报告 PDF 或从患者门户下载的文件。每项结果都会连同其参考范围显示在这里。"
+              : "添加 Apple Health 导出数据，即可查看体重、心率、血压、睡眠和步数的变化趋势。"}
           </p>
         </EmptyState>
       ) : (
@@ -194,7 +194,7 @@ function HealthList({ route }: { route: Route }) {
             <section>
               <h2 className="group-title">
                 <span className="discuss-mark" aria-hidden="true" />
-                Something to discuss with your doctor
+                需要与医生讨论的事项
               </h2>
               <ul className="series-list">
                 {groups.discuss.map((s) => (
@@ -205,7 +205,7 @@ function HealthList({ route }: { route: Route }) {
           ) : null}
           {groups.usual.length ? (
             <section>
-              <h2 className="group-title">In the usual range</h2>
+              <h2 className="group-title">在正常范围内</h2>
               <ul className="series-list">
                 {groups.usual.map((s) => (
                   <SeriesRow key={s.key} s={s} memberId={memberId} kind={kind} />
@@ -215,7 +215,7 @@ function HealthList({ route }: { route: Route }) {
           ) : null}
           {groups.other.length ? (
             <section>
-              <h2 className="group-title">Activity and body</h2>
+              <h2 className="group-title">活动与身体</h2>
               <ul className="series-list">
                 {groups.other.map((s) => (
                   <SeriesRow key={s.key} s={s} memberId={memberId} kind={kind} />
@@ -286,9 +286,9 @@ function Explain({ recordId }: { recordId: string | null | undefined }) {
     return (
       <div className="explain-cta">
         <Button variant="primary" icon="leaf" onClick={run} disabled={!recordId || !appStatus.ready}>
-          Explain this
+          解释此项
         </Button>
-        {appStatus.ready ? <span className="soft small">In plain words, using this result and its history.</span> : null}
+        {appStatus.ready ? <span className="soft small">用通俗的语言，结合该结果及其历史记录进行说明。</span> : null}
         <GettingReady what="explanations" compact />
       </div>
     );
@@ -296,18 +296,18 @@ function Explain({ recordId }: { recordId: string | null | undefined }) {
   return (
     <section className="explain" aria-live="polite">
       <header>
-        <h2>In plain words</h2>
+        <h2>通俗地说</h2>
         {state === "streaming" ? (
           <Button size="sm" variant="quiet" icon="stop" onClick={() => { ctrl.current?.abort(); setState(text ? "done" : "idle"); }}>
-            Stop
+            停止
           </Button>
         ) : (
           <Button size="sm" variant="quiet" icon="refresh" onClick={run}>
-            Explain again
+            解释again
           </Button>
         )}
       </header>
-      {state === "streaming" && !text ? <Working>{status ?? "Reading the result…"}</Working> : null}
+      {state === "streaming" && !text ? <Working>{status ?? "正在读取结果…"}</Working> : null}
       {look?.verdict === "recheck" && <SecondLookMark look={look} />}
       {text ? <Markdown md={text} ctx={ctx} streaming={state === "streaming"} /> : null}
       {state === "streaming" && text && status ? (
@@ -351,7 +351,7 @@ function HealthDetail({ route }: { route: Route }) {
 
   const fromHistory = route.query.get("from") === "history";
   const back = { href: href("/health", { member: memberId, kind: kind === "vital" ? "vital" : fromHistory ? "history" : null }),
-    label: fromHistory ? "Lab history" : "Health" };
+    label: fromHistory ? "化验历史" : "健康" };
   if (res.loading && !res.data) {
     // The page's shape while it loads, so nothing jumps when the chart arrives.
     return (
@@ -368,7 +368,7 @@ function HealthDetail({ route }: { route: Route }) {
           <span className="skel skel-value" />
         </header>
         <section className="hd-chart-card skel-chart">
-          <span className="sr-only">Opening the result…</span>
+          <span className="sr-only">正在打开结果…</span>
         </section>
       </div>
     );
@@ -377,8 +377,8 @@ function HealthDetail({ route }: { route: Route }) {
   if (!s) {
     return (
       <div className="page">
-        <PageHeader title="Not found" back={back} />
-        <EmptyState icon="flask" title="This result is not in Haven" action={<Button onClick={() => navigate(back.href.slice(1))}>Back to Health</Button>} />
+        <PageHeader title="未找到" back={back} />
+        <EmptyState icon="flask" title="此结果不在 MEDIKA 中" action={<Button onClick={() => navigate(back.href.slice(1))}>返回健康</Button>} />
       </div>
     );
   }
@@ -394,7 +394,7 @@ function HealthDetail({ route }: { route: Route }) {
   };
   const spanOptions = (["6m", "1y", "3y", "all"] as Span[])
     .filter((x) => x === "all" || spanAvailable(SPAN_DAYS[x]))
-    .map((x) => ({ value: x, label: x === "6m" ? "6 months" : x === "1y" ? "1 year" : x === "3y" ? "3 years" : "All" }));
+    .map((x) => ({ value: x, label: x === "6m" ? "6 个月" : x === "1y" ? "1 年" : x === "3y" ? "3 年" : "全部" }));
 
   return (
     <div className="page health-detail">
@@ -407,15 +407,15 @@ function HealthDetail({ route }: { route: Route }) {
           <h1>{s.title}</h1>
           <p className="soft">
             {plural(s.count, "reading")}
-            {member ? ` for ${member.relation?.toLowerCase() === "me" ? "you" : firstName(member.name)}` : ""}{first?.date ? ` since ${monthYearLong(first.date)}` : ""}
+            {member ? `，属于${member.relation?.toLowerCase() === "me" ? "你" : firstName(member.name)}` : ""}{first?.date ? `，自 ${monthYearLong(first.date)} 起` : ""}
           </p>
         </div>
-        <div className={`hd-latest${discuss ? " is-discuss" : ""}`}>
+        <div className={`hd-最近${discuss ? " is-discuss" : ""}`}>
           <span className="hd-value">
             {s.latest.value != null ? pointValue(s.latest, s.unit) : measured(s.latest, s.unit)}
             {s.unit && s.latest.value != null ? <span className="hd-unit">{unitGap(s.unit)}{s.unit}</span> : null}
           </span>
-          <span className="hd-when soft small">{s.latest.date ? "Latest, " + longDate(s.latest.date, { omitThisYear: true }) : "Date unknown"}</span>
+          <span className="hd-when soft small">{s.latest.date ? "最新，" + longDate(s.latest.date, { omitThisYear: true }) : "日期未知"}</span>
           {s.latest.note || s.note ? <span className="hd-note">{s.latest.note || s.note}</span> : null}
           {kind === "lab" ? <FlagMark point={s.latest} /> : s.latest.flag ? (
             <span className={`hd-flag${discuss ? " is-discuss" : ""}`}>
@@ -434,17 +434,17 @@ function HealthDetail({ route }: { route: Route }) {
         <div className="hd-chart-bar">
           <span className="soft small chart-key">
             {range && !varied && !mixed ? <i className="band-swatch" aria-hidden="true" /> : null}
-            {varied ? "Ranges vary by reading. See each range in History." : range
+            {varied ? "不同读数范围不同，请在历史记录中查看各项范围。" : range
               ? s.latest.value2 != null
-                ? `Usual range ${rangeText(s.ref_low, s.ref_high, null)} for the top number and ${rangeText(BP_DIASTOLIC.low, BP_DIASTOLIC.high, null)} for the bottom, ${s.unit}`
-                : `${s.latest.range_source === "record" ? "Record range" : "General reference"} ${range}`
+                ? `通常范围：收缩压 ${rangeText(s.ref_low, s.ref_high, null)}，舒张压 ${rangeText(BP_DIASTOLIC.low, BP_DIASTOLIC.high, null)}，${s.unit}`
+                : `${s.latest.range_source === "record" ? "记录中的范围" : "通用参考范围"} ${range}`
               : s.points.every((p) => p.value == null)
-                ? "Reported in words, not numbers"
-                : "No usual range for this measurement"}
+                ? "以文字而非数字报告"
+                : "此测量项目无通常范围"}
           </span>
-          {spanOptions.length > 1 ? <Segmented size="sm" label="Time range" value={span} onChange={setSpan} options={spanOptions} /> : null}
+          {spanOptions.length > 1 ? <Segmented size="sm" label="时间范围" value={span} onChange={setSpan} options={spanOptions} /> : null}
         </div>
-        {visible.length === 0 ? <p className="soft">No readings in this period. Choose a longer time range.</p> :
+        {visible.length === 0 ? <p className="soft">此时间段没有读数。请选择更长的时间范围。</p> :
           mixed ? <p className="reading-caution">{mixed} Check the original records in History before comparing these results.</p> :
           visible.some((p) => p.value != null && p.date) ? (
           <TrendChart
@@ -476,8 +476,8 @@ function HealthDetail({ route }: { route: Route }) {
       <div className="hd-actions">
         {status.sample && !status.ready ? null : current && memberId ? <div className="explain-cta">
           <Button variant="primary" icon="ask" disabled={!status.ready || !current.point.record_id}
-            onClick={() => askHaven(memberId, `Can you explain my ${s.title} result in plain language? What does its history tell us?`, readingIds([current]))}>
-            Explain this
+            onClick={() => askHaven(memberId, `请用通俗的话解释我的${s.title}结果？它的历史变化说明了什么？`, readingIds([current]))}>
+            解释此项
           </Button>
           <GettingReady what="explanations" compact />
         </div> : <Explain key={s.latest.record_id} recordId={s.latest.record_id} />}
@@ -485,15 +485,15 @@ function HealthDetail({ route }: { route: Route }) {
       </div>
 
       <section className="hd-history">
-        <h2>History</h2>
-        <div className="history-scroll" role="region" aria-label="All readings" tabIndex={0}>
+        <h2>历史</h2>
+        <div className="history-scroll" role="region" aria-label="全部读数" tabIndex={0}>
         <table className="table">
           <thead>
             <tr>
-              <th scope="col">Date</th>
-              <th scope="col" className="num-col">Value</th>
-              <th scope="col">Flag</th>
-              {kind === "lab" && <th scope="col">Reference range</th>}
+              <th scope="col">日期</th>
+              <th scope="col" className="num-col">数值</th>
+              <th scope="col">标记</th>
+              {kind === "lab" && <th scope="col">参考范围</th>}
             </tr>
           </thead>
           <tbody>
@@ -518,8 +518,8 @@ function HealthDetail({ route }: { route: Route }) {
                   ) : null}
                 </td>
                 <td className="soft">{p.note || <FlagMark point={p} />}{p.revision && <div>{revisionLabel(p.revision)}</div>}</td>
-                {kind === "lab" && <td>{reference(p, s.unit) || "Unavailable"}
-                  {p.range_source && <span className="soft small range-origin">{p.range_source === "record" ? p.provider || "From record" : "General guide"}</span>}
+                {kind === "lab" && <td>{reference(p, s.unit) || "不可用"}
+                  {p.range_source && <span className="soft small range-origin">{p.range_source === "record" ? p.provider || "来自记录" : "通用指南"}</span>}
                 </td>}
               </tr>
             ))}

@@ -82,7 +82,7 @@ export function fromSaved(messages: Message[]): Turn[] {
         user: {
           content: m.content,
           labIds: m.sources?.flatMap((s) => s.kind === "lab" && s.record_id ? [s.record_id] : []),
-          attachments: m.attachments.map((id) => ({ key: id, kind: "image", name: "Photo", url: fileUrl(id), file_id: id, import_id: null, state: "ready", member: "" })),
+          attachments: m.attachments.map((id) => ({ key: id, kind: "image", name: "照片", url: fileUrl(id), file_id: id, import_id: null, state: "ready", member: "" })),
         },
         answer: { ...blank(), emergency: m.emergency ?? null, done: true },
       });
@@ -124,7 +124,7 @@ function ConversationList({
 }) {
   const { memberById } = useApp();
   return (
-    <nav className="conv-list" aria-label="Conversations">
+    <nav className="conv-list" aria-label="对话列表">
       <Button
         variant="secondary"
         icon="plus"
@@ -135,10 +135,10 @@ function ConversationList({
           setTimeout(() => window.dispatchEvent(new Event(FOCUS_ASK_EVENT)), 30);
         }}
       >
-        New conversation
+        新对话
       </Button>
       {conversations === undefined ? null : conversations.length === 0 ? (
-        <p className="soft small conv-empty">Your conversations will be kept here, on this Mac.</p>
+        <p className="soft small conv-empty">你的对话将保存在这台 Mac 上。</p>
       ) : (
         <ul>
           {conversations.map((c) => {
@@ -147,10 +147,10 @@ function ConversationList({
               <li key={c.id} className={c.id === activeId ? "on" : ""}>
                 <a href={`#/ask/${c.id}`} onClick={onPick} aria-current={c.id === activeId ? "page" : undefined}>
                   {m ? <Avatar member={m} size={22} /> : <FamilyGlyph size={22} />}
-                  <span className="conv-title">{c.title || "New conversation"}</span>
+                  <span className="conv-title">{c.title || "新对话"}</span>
                   <span className="conv-date">{whenShort(c.updated_at)}</span>
                 </a>
-                <IconButton icon="trash" label="Delete this conversation" size={15} className="conv-delete" onClick={() => onDelete(c)} />
+                <IconButton icon="trash" label="删除此对话" size={15} className="conv-delete" onClick={() => onDelete(c)} />
               </li>
             );
           })}
@@ -190,8 +190,8 @@ function AnswerView({
   // context's member, and an "Answering about …" status).
   const asked = a.askedFor === undefined ? undefined : memberById(a.askedFor);
   const switched =
-    a.switchNote ?? (a.askedFor !== undefined && a.member && a.member.id !== a.askedFor ? `Answering about ${firstName(a.member.name)}` : null);
-  const backTo = a.askedFor === undefined ? null : asked ? (asked.relation?.toLowerCase() === "me" ? "you" : firstName(asked.name)) : "the whole family";
+    a.switchNote ?? (a.askedFor !== undefined && a.member && a.member.id !== a.askedFor ? `正在回答关于${firstName(a.member.name)}的问题` : null);
+  const backTo = a.askedFor === undefined ? null : asked ? (asked.relation?.toLowerCase() === "me" ? "你自己" : firstName(asked.name)) : "全家";
   return (
     <div className="turn-answer">
       {a.emergency ? <EmergencyCard e={a.emergency} /> : null}
@@ -199,20 +199,20 @@ function AnswerView({
       {switched ? (
         <p className="turn-switched" role="status">
           <Icon name="person" size={15} />
-          <span>{switched.replace(/\.$/, "")}.</span>
+          <span>{switched.replace(/[.。]$/, "")}。</span>
           {onAskInstead && backTo && !streaming ? (
             <button type="button" className="link-quiet" onClick={onAskInstead}>
-              Ask about {backTo} instead
+              改为询问{backTo}
             </button>
           ) : null}
         </p>
       ) : null}
       {showWorking ? (
         <div className="turn-waiting">
-          <Working>{a.status ?? "Reading the records…"}</Working>
+          <Working>{a.status ?? "正在读取记录…"}</Working>
           {a.waitingFor && onSendNow ? (
             <Button size="sm" variant="quiet" onClick={onSendNow}>
-              Send now without it
+              不使用它，立即发送
             </Button>
           ) : null}
         </div>
@@ -231,7 +231,7 @@ function AnswerView({
       {!a.emergency && a.done && !a.error && <ComparisonVisit ctx={ctx} memberId={a.member?.id ?? a.answeredFor ?? null} />}
       {!immediate && a.summary ? <AnswerCardView card={a.summary} visitFor={a.member?.id ?? a.answeredFor ?? null} /> : null}
       {a.secondLook?.verdict === "ok" ? <SecondLookMark look={a.secondLook} /> : null}
-      {a.stopped ? <p className="soft small turn-stopped">Stopped. Ask again whenever you like.</p> : null}
+      {a.stopped ? <p className="soft small turn-stopped">已停止。你可以随时再次提问。</p> : null}
       {a.error && a.errorCode === "locked" && m ? (
         // The unlock prompt itself, under any emergency card that came first.
         <div className="turn-locked">
@@ -241,12 +241,12 @@ function AnswerView({
         <Notice icon="person">
           <p>{a.error}</p>
           <div className="turn-profile">
-            <select aria-label="Profile for this question" value={memberId ?? ""} onChange={e => onChoose(e.target.value)}>
-              <option value="" disabled>Choose a person</option>
+            <select aria-label="此问题的档案" value={memberId ?? ""} onChange={e => onChoose(e.target.value)}>
+              <option value="" disabled>选择一个人</option>
               {members.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
             </select>
             <Button variant="primary" size="sm" disabled={!memberId || !onAskInstead}
-              onClick={onAskInstead}>Use this profile</Button>
+              onClick={onAskInstead}>使用此档案</Button>
           </div>
         </Notice>
       ) : a.error ? (
@@ -255,9 +255,9 @@ function AnswerView({
           icon={a.errorCode === "locked" ? "lock" : "info"}
           action={
             a.errorCode === "locked" && m ? (
-              <Button size="sm" variant="quiet" icon="lock" onClick={() => navigate(`/family/${m.id}`)}>Unlock</Button>
+              <Button size="sm" variant="quiet" icon="lock" onClick={() => navigate(`/family/${m.id}`)}>解锁</Button>
             ) : onRetry ? (
-              <Button size="sm" variant="quiet" icon="refresh" onClick={onRetry}>Try again</Button>
+              <Button size="sm" variant="quiet" icon="refresh" onClick={onRetry}>重试</Button>
             ) : undefined
           }
         >
@@ -285,18 +285,18 @@ function ChartSuggestions({ memberId }: { memberId: string | null }) {
   const choices = (labs.data ?? []).filter(s => s.points.length > 1 && s.points.every(p => p.record_id))
     .sort((a, b) => b.points.length - a.points.length).slice(0, 4);
   return <div className="ask-empty">
-    <h2>{choices.length ? "Explore your results" : "What would you like to look up?"}</h2>
-    <a className="trend-link" href={href("/today", { member: memberId })}><Icon name="book" size={16} /> Quick lookup · Browse health topics without saving a chat</a>
-    <p className="soft">{!memberId ? "Choose someone above to compare their tests." :
-      "See the numbers and the range on each date. Each reading opens its source."}</p>
+    <h2>{choices.length ? "查看你的结果" : "你想查询什么？"}</h2>
+    <a className="trend-link" href={href("/today", { member: memberId })}><Icon name="book" size={16} /> 快速查询 · 浏览健康主题，不保存对话</a>
+    <p className="soft">{!memberId ? "请在上方选择一位成员以对比其检验结果。" :
+      "查看每个日期的数值和参考范围。点击任意读数可打开其来源。"}</p>
     {memberId && <ul className="suggestions">
       {choices.map(s => <li key={s.key}>
         <button type="button" onClick={() => askHaven(memberId, COMPARE_READINGS, s.points.slice(-8).map(p => p.record_id!))}>
-          <Icon name="health" size={17} /> <span>{s.title} · {s.points.length > 8 ? "Last 8" : s.points.length} readings</span>
+          <Icon name="health" size={17} /> <span>{s.title} · {s.points.length > 8 ? "最近 8 项" : s.points.length} readings</span>
         </button>
       </li>)}
     </ul>}
-    <a className="trend-link" href={href("/health", { member: memberId, kind: "history" })}>Choose readings in Health <Icon name="arrowRight" size={16} /></a>
+    <a className="trend-link" href={href("/health", { member: memberId, kind: "history" })}>在健康页选择读数 <Icon name="arrowRight" size={16} /></a>
   </div>;
 }
 
@@ -305,15 +305,15 @@ function EmptyAsk({ memberId, onAsk }: { memberId: string | null; onAsk: (q: str
   const m = memberById(memberId);
   const sug = useResource<Suggestion[]>((s) => api.suggestions(memberId, s), [memberId]);
   const fallback: Suggestion[] = [
-    { text: "What do my latest results mean?", kind: "result" },
-    { text: "What should I ask at my next check-up?", kind: "general" },
-    { text: "Is this cough something to worry about?", kind: "general" },
+    { text: "我最近的结果意味着什么？", kind: "result" },
+    { text: "下次体检我应该问什么？", kind: "general" },
+    { text: "这种咳嗽需要担心吗？", kind: "general" },
   ];
   const list = sug.data?.length ? sug.data : fallback;
   const who = m ? (m.relation?.toLowerCase() === "me" ? "you" : firstName(m.name)) : "your family";
   return (
     <div className="ask-empty">
-      <h2>What would you like to understand?</h2>
+      <h2>你想了解什么？</h2>
       <p className="soft">
         Ask a health question for {who}, even without records. When records help, you can open the sources behind the answer.
       </p>
@@ -396,7 +396,7 @@ function Composer({
       <div className="composer-row">
         {onFiles && <AttachButton onFiles={onFiles} />}
         <label htmlFor="composer" className="sr-only">
-          Your question
+          你的问题
         </label>
         <textarea
           id="composer"
@@ -412,14 +412,14 @@ function Composer({
               onFiles?.(files);
             }
           }}
-          placeholder={streaming ? "Haven is answering…" : "Ask a question, or describe what's going on…"}
+          placeholder={streaming ? "MEDIKA 正在回答…" : "提出问题，或描述当前情况…"}
         />
         {streaming ? (
-          <button type="button" className="send-btn is-stop" aria-label="Stop" onClick={onStop}>
+          <button type="button" className="send-btn is-stop" aria-label="停止" onClick={onStop}>
             <Icon name="stop" size={16} strokeWidth={2.2} />
           </button>
         ) : (
-          <button type="submit" className="send-btn" aria-label="Ask" disabled={!text.trim() || busy}>
+          <button type="submit" className="send-btn" aria-label="提问" disabled={!text.trim() || busy}>
             <Icon name="send" size={18} strokeWidth={2} />
           </button>
         )}
@@ -484,7 +484,7 @@ export function Ask({ route }: { route: Route }) {
               .map((imp) => ({
                 key: imp.id,
                 kind: "record",
-                name: imp.label ?? "a file",
+                name: imp.label ?? "文件",
                 url: null,
                 file_id: null,
                 import_id: imp.id,
@@ -570,7 +570,7 @@ export function Ask({ route }: { route: Route }) {
           }
           if (screen.confirm_profile) {
             patchLast(a => ({ ...a, done: true, errorCode: "choose_profile",
-              error: "Check whose records to use before saving this attachment." }));
+              error: "保存附件前，请确认使用谁的记录。" }));
             return;
           }
         }
@@ -598,10 +598,10 @@ export function Ask({ route }: { route: Route }) {
           if (ctrl.current !== ac || ac.signal.aborted) return;
           let importId = r.import_id;
           if (!importId && r.draft) {
-            patchLast((a) => ({ ...a, status: `Adding ${r.name} to ${r.member} records…` }));
+            patchLast((a) => ({ ...a, status: `Adding ${r.name} to ${r.member} 记录…` }));
             const imports = await api.importFiles([r.draft], memberId, ac.signal);
             if (ctrl.current !== ac || ac.signal.aborted) return;
-            if (!imports.length) throw new ApiError(400, "import", "This file could not be added.");
+            if (!imports.length) throw new ApiError(400, "import", "无法添加此文件。");
             window.dispatchEvent(new Event("haven:imports-added"));
             importId = imports[0]!.id;
             patchAttachment(r.key, { import_id: importId, draft: undefined, ...chipFromImport(imports[0]!) });
@@ -617,7 +617,7 @@ export function Ask({ route }: { route: Route }) {
             last = imp ?? last;
             if (!imp || !["queued", "reading"].includes(imp.status)) break;
             const eta = /about [^.…]+/i.exec(imp.message ?? "")?.[0];
-            patchLast((a) => ({ ...a, waitingFor: r.name, status: `Reading ${r.name} carefully before answering, ${eta ?? "usually about a minute"}.` }));
+            patchLast((a) => ({ ...a, waitingFor: r.name, status: `回答前正在仔细读取${r.name}，${eta ?? "通常约需一分钟"}。` }));
             await new Promise((res) => setTimeout(res, 1000));
           }
           if (ctrl.current !== ac) return;
@@ -662,7 +662,7 @@ export function Ask({ route }: { route: Route }) {
               break;
             case "status":
               // "Answering about Rosa" is a note above the answer, not a working line.
-              if (/^Answering about /.test(ev.data.text)) patchLast((a) => ({ ...a, switchNote: ev.data.text }));
+              if (/^正在回答关于/.test(ev.data.text)) patchLast((a) => ({ ...a, switchNote: ev.data.text }));
               else patchLast((a) => ({ ...a, status: ev.data.text }));
               break;
             case "token":
@@ -753,8 +753,8 @@ export function Ask({ route }: { route: Route }) {
     const t = setTimeout(() => {
       void api.deleteConversation(c.id).catch(() => {}).then(() => convs.reload());
     }, 7000);
-    toast("Conversation deleted", {
-      label: "Undo",
+    toast("对话已删除", {
+      label: "撤销",
       run: () => {
         clearTimeout(t);
         setHidden((h) => {
@@ -791,7 +791,7 @@ export function Ask({ route }: { route: Route }) {
     <div
       className={`ask${listOpen ? " list-open" : ""}`}
       onDragOver={(e) => {
-        if (e.dataTransfer.types.includes("Files")) {
+        if (e.dataTransfer.types.includes("文件")) {
           e.preventDefault();
           setDragging(true);
         }
@@ -807,16 +807,16 @@ export function Ask({ route }: { route: Route }) {
       </aside>
       {listOpen ? <div className="ask-side-scrim" onClick={() => setListOpen(false)} /> : null}
 
-      <section className="ask-main" aria-label="Conversation">
+      <section className="ask-main" aria-label="对话">
         <header className="ask-head">
-          <IconButton icon="records" label={listOpen ? "Hide conversations" : "Show conversations"} className="ask-list-toggle" onClick={() => setListOpen((o) => !o)} />
-          <h1 className="sr-only">Ask Haven</h1>
+          <IconButton icon="records" label={listOpen ? "隐藏对话列表" : "显示对话列表"} className="ask-list-toggle" onClick={() => setListOpen((o) => !o)} />
+          <h1 className="sr-only">问 MEDIKA</h1>
           <WhoSwitcher members={members} value={memberId} onChange={setMemberId} allowFamily />
           <div className="ask-head-actions">
             {turns.length ? (
               // Only when the list (with its "New conversation" button) is tucked away.
               <Button size="sm" variant="quiet" icon="plus" className="ask-new-narrow" onClick={newConversation}>
-                New
+                新增
               </Button>
             ) : null}
           </div>
@@ -833,7 +833,7 @@ export function Ask({ route }: { route: Route }) {
           aria-busy={streaming}
         >
           <div className="ask-thread-inner">
-            {loading ? <Working>Opening the conversation…</Working> : null}
+            {loading ? <Working>正在打开对话…</Working> : null}
             {loadError ? <Notice>{loadError}</Notice> : null}
             {!loading && !loadError && turns.length === 0 && (notReady
               ? <ChartSuggestions memberId={memberId} />
@@ -876,7 +876,7 @@ export function Ask({ route }: { route: Route }) {
                   {isLast && !streaming && t.answer.done && !t.answer.error && lastUser && !t.answer.sources.some(s => s.reading?.calculated) ? (
                     <div className="turn-actions">
                       <Button size="sm" variant="quiet" icon="refresh" onClick={askAgain}>
-                        Ask again
+                        再次提问
                       </Button>
                     </div>
                   ) : null}
@@ -891,7 +891,7 @@ export function Ask({ route }: { route: Route }) {
             <div className="ask-ready-note">
               {download
                 ? <GettingReady what="answers" compact />
-                : <p>Try “Show my glucose history” or <a href="#/settings/advanced">set up a model</a> for other questions.</p>}
+                : <p>试试“显示我的血糖历史”或 <a href="#/settings/advanced">设置模型</a> 以用于其他问题。</p>}
             </div>
           ) : null}
           {(!status.sample || !notReady) && <Composer
@@ -912,7 +912,7 @@ export function Ask({ route }: { route: Route }) {
         {dragging ? (
           <div className="drop-overlay" aria-hidden="true">
             <Icon name="photo" size={28} />
-            <p>Drop to attach to your question</p>
+            <p>拖放到此处附到你的问题上</p>
           </div>
         ) : null}
       </section>

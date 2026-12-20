@@ -19,13 +19,13 @@ import { hasShell, openExternal, revealInFinder } from "../lib/shell";
 import { readCjkFont, readZhTheme, setCjkFont, setZhTheme, ZH_THEMES } from "../lib/zhPreferences";
 
 const SECTIONS: { id: string; label: string; icon: IconName }[] = [
-  { id: "privacy", label: "Privacy", icon: "lock" },
-  { id: "backup", label: "Backup and restore", icon: "disk" },
-  { id: "emergency", label: "Emergency number", icon: "phone" },
-  { id: "appearance", label: "Appearance", icon: "sun" },
-  { id: "passcodes", label: "Profile passcodes", icon: "people" },
-  { id: "about", label: "About Haven", icon: "leaf" },
-  { id: "advanced", label: "Advanced", icon: "settings" },
+  { id: "privacy", label: "隐私", icon: "lock" },
+  { id: "backup", label: "备份与恢复", icon: "disk" },
+  { id: "emergency", label: "紧急电话号码", icon: "phone" },
+  { id: "appearance", label: "外观", icon: "sun" },
+  { id: "passcodes", label: "档案密码", icon: "people" },
+  { id: "about", label: "关于 MEDIKA", icon: "leaf" },
+  { id: "advanced", label: "高级", icon: "settings" },
 ];
 
 function Row({ title, children, aside }: { title: string; children?: React.ReactNode; aside?: React.ReactNode }) {
@@ -68,34 +68,34 @@ function Privacy() {
   const recordsBytes = u ? u.db_bytes + u.files_bytes : 0;
   return (
     <>
-      <Row title="Your private records">
+      <Row title="你的私密记录">
         <ul className="set-checks">
-          <Check ok>No Haven account or cloud storage. Your vault lives on this Mac.</Check>
-          <Check ok>This Mac reads records and runs answers locally. Downloads fetch the models.</Check>
-          <Check ok>No analytics or tracking of any kind.</Check>
-          <Check ok>A temporary local connection lets you receive selected Apple Health readings or scanned pages, or send a visit report to iPhone. Each transfer needs your approval.</Check>
-          <Check ok>Source links open in your browser. Copies you export, print or save are outside the vault.</Check>
+          <Check ok>无需 MEDIKA 账号或云存储，保险库保存在这台 Mac 上。</Check>
+          <Check ok>记录读取和回答均在本机完成，只有下载模型时才联网。</Check>
+          <Check ok>不含任何分析或追踪。</Check>
+          <Check ok>临时本地连接可让你接收选定的 Apple Health 读数或扫描页面，或将就诊报告发送到 iPhone。每次传输都需要你批准。</Check>
+          <Check ok>来源链接在浏览器中打开。导出、打印或保存的副本不在保险库内。</Check>
           {u ? (
             <Check ok={u.outbound_since_launch === 0 ? true : null}>
               {u.outbound_since_launch === 0
-                ? "No model download connections since Haven opened."
-                : `The model downloader has opened ${u.outbound_since_launch} ${u.outbound_since_launch === 1 ? "connection" : "connections"} since Haven opened.`}
+                ? "自 MEDIKA 打开以来没有模型下载连接。"
+                : `自 MEDIKA 打开以来，模型下载程序已建立 ${u.outbound_since_launch} 个连接。`}
             </Check>
           ) : null}
           <Check ok={v.encrypted && v.key_store !== "file"}>
-            {!v.encrypted ? "This development vault is unencrypted. Use fictional data only."
-              : v.key_store === "keychain" ? "Your records are encrypted. The key is in your Mac’s login Keychain."
-              : v.key_store === "file" ? "Your records are encrypted, but the key is saved beside the database. Anyone with a copy of the folder could read it."
-              : v.key_store === "temporary" ? "This temporary vault is encrypted. Its key is in memory."
-              : "Your records are encrypted."}
+            {!v.encrypted ? "此开发保险库未加密，请仅使用虚构数据。"
+              : v.key_store === "keychain" ? "你的记录已加密，密钥保存在 Mac 登录钥匙串中。"
+              : v.key_store === "file" ? "你的记录已加密，但密钥保存在数据库旁。任何取得该文件夹的人都能读取。"
+              : v.key_store === "temporary" ? "此临时保险库已加密，密钥保存在内存中。"
+              : "你的记录已加密。"}
           </Check>
           <Check ok={v.filevault}>
-            {v.filevault === true ? "FileVault is on, so the whole disk is encrypted." : v.filevault === false ? "FileVault is off. Turn it on in System Settings, Privacy and Security, to protect everything on this Mac." : "Haven could not tell whether FileVault is on."}
+            {v.filevault === true ? "FileVault 已开启，整块磁盘均已加密。" : v.filevault === false ? "FileVault 未开启。请在「系统设置 → 隐私与安全性」中开启，以保护本机所有内容。" : "MEDIKA 无法判断 FileVault 是否开启。"}
           </Check>
         </ul>
         {u?.listening.length ? (
           <details className="tech">
-            <summary>Technical details</summary>
+            <summary>技术详情</summary>
             <p className="soft small">
               保险库接口监听 {u.listening.join("、")}。只有这台 Mac 能访问这些地址。iPhone 接收端是独立的，仅在你开始配对时才会打开。
             </p>
@@ -103,11 +103,11 @@ function Privacy() {
         ) : null}
       </Row>
       <Row
-        title="Where your records are"
+        title="记录的存储位置"
         aside={
           v.path && hasShell() ? (
             <Button size="sm" icon="records" onClick={() => revealInFinder(v.path!)}>
-              Show in Finder
+              在访达中显示
             </Button>
           ) : undefined
         }
@@ -118,13 +118,13 @@ function Privacy() {
         {u ? (
           <dl className="usage">
             <div>
-              <dt>Your records</dt>
+              <dt>你的记录</dt>
               <dd className="num">
-                {`${u.records.toLocaleString("en-US")} records and ${u.files.toLocaleString("en-US")} ${u.files === 1 ? "file" : "files"}, ${bytesLabel(recordsBytes)}`}
+                {`${u.records.toLocaleString("en-US")} 记录 and ${u.files.toLocaleString("en-US")} ${u.files === 1 ? "file" : "files"}, ${bytesLabel(recordsBytes)}`}
               </dd>
             </div>
             <div>
-              <dt>What Haven needs to work offline</dt>
+              <dt>MEDIKA 离线工作所需的条件</dt>
               <dd className="num">{bytesLabel(u.models_bytes)}</dd>
             </div>
           </dl>
@@ -133,7 +133,7 @@ function Privacy() {
         ) : null}
         {u && u.models_bytes > 0 ? (
           <p className="soft small">
-            To free space, remove versions you do not use in <a href="#/settings/advanced">Advanced</a>. Your records are not affected.
+            要释放空间，请删除你不再使用的版本 <a href="#/settings/advanced">高级</a>。你的记录不受影响。
           </p>
         ) : null}
       </Row>
@@ -142,7 +142,7 @@ function Privacy() {
 }
 
 /** "Choose a backup", then its passphrase. Used in Settings and at first run. */
-export function RestoreBackup({ label = "Choose a backup", variant = "secondary" }: { label?: string; variant?: "secondary" | "quiet" }) {
+export function RestoreBackup({ label = "选择备份", variant = "secondary" }: { label?: string; variant?: "secondary" | "quiet" }) {
   const [file, setFile] = useState<File | null>(null);
   const [pass, setPass] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -173,14 +173,14 @@ export function RestoreBackup({ label = "Choose a backup", variant = "secondary"
       <Dialog
         open={!!file}
         onClose={close}
-        title="Restore this backup?"
+        title="恢复此备份？"
         footer={
           <>
             <Button variant="quiet" onClick={close}>
-              Cancel
+              取消
             </Button>
             <Button type="submit" form="restore-form" variant="primary" disabled={!pass} busy={busy}>
-              Replace with the backup
+              用备份替换
             </Button>
           </>
         }
@@ -198,16 +198,16 @@ export function RestoreBackup({ label = "Choose a backup", variant = "secondary"
               clearPrivateViews();
             } catch (err) {
               const ae = toApiError(err);
-              setError(ae.code === "wrong_passphrase" ? "That passphrase does not open this backup." : errorWords(ae));
+              setError(ae.code === "wrong_passphrase" ? "该密码短语无法打开此备份。" : errorWords(ae));
             } finally {
               setBusy(false);
             }
           }}
         >
           <p>
-            Everything in Haven now will be replaced with <strong>{file?.name}</strong>. Records added since that backup was made will be lost.
+            MEDIKA 中的所有内容都将被替换为 <strong>{file?.name}</strong>该备份创建之后添加的记录将会丢失。
           </p>
-          <Field label="The backup's passphrase">{(id) => <TextInput id={id} type="password" value={pass} onChange={(e) => setPass(e.target.value)} data-autofocus />}</Field>
+          <Field label="备份的密码短语">{(id) => <TextInput id={id} type="password" value={pass} onChange={(e) => setPass(e.target.value)} data-autofocus />}</Field>
           {error ? <p className="field-hint field-hint-error" role="alert">{error}</p> : null}
         </form>
       </Dialog>
@@ -229,7 +229,7 @@ function Backup() {
 
   const backup = async () => {
     if (pass.length < 8) return setPassError("Use at least 8 characters.");
-    if (pass !== pass2) return setPassError("The two passphrases do not match.");
+    if (pass !== pass2) return setPassError("两次输入的密码短语不一致。");
     setBusy(true);
     setPassError(null);
     try {
@@ -243,7 +243,7 @@ function Backup() {
       setMaking(false);
       setPass("");
       setPass2("");
-      toast(hasShell() ? "Backup saved. Keep the passphrase somewhere safe." : "Backup saved to your downloads. Keep the passphrase somewhere safe.");
+      toast(hasShell() ? "备份已保存。请将口令存放在安全的地方。" : "备份已保存到下载文件夹。请将密码短语妥善保管。");
     } catch (e) {
       setPassError(errorWords(toApiError(e)));
     } finally {
@@ -253,42 +253,42 @@ function Backup() {
 
   return (
     <>
-      <p className="soft small">Before backing up, replacing or erasing your vault, <a href="#/family">unlock every profile in Family</a>, including anyone removed from the list.</p>
-      <Row title="Make a backup" aside={<Button icon="download" onClick={() => setMaking(true)}>Make a backup</Button>}>
-        <p>One file with every record, document and note, locked with a passphrase you choose. Keep it somewhere safe, like an external drive. It works on any Mac with Haven, as long as you have the passphrase.</p>
+      <p className="soft small">在备份、替换或清除你的加密库之前， <a href="#/family">在家人中解锁所有档案</a>，包括任何已从列表中移除的人。</p>
+      <Row title="创建备份" aside={<Button icon="download" onClick={() => setMaking(true)}>创建备份</Button>}>
+        <p>一个包含所有记录、文档和笔记的文件，用你设置的口令加密。请把它保存在安全的地方，比如外接硬盘。只要你有这个口令，就能在任何装有 MEDIKA 的 Mac 上使用它。</p>
       </Row>
       <Row
-        title="Restore from a backup"
+        title="从备份恢复"
         aside={<RestoreBackup />}
       >
-        <p>Replaces what is in Haven now with the contents of a backup.</p>
+        <p>用备份内容替换 MEDIKA 中现有的内容。</p>
       </Row>
-      <Row title="Erase everything" aside={<Button variant="danger" onClick={() => setErase(true)}>Erase everything</Button>}>
-        <p>Deletes every record, document and note from this Mac, and optionally Haven's downloads. This cannot be undone. Make a backup first if you might want them later.</p>
+      <Row title="清除全部" aside={<Button variant="danger" onClick={() => setErase(true)}>清除全部</Button>}>
+        <p>删除这台 Mac 上的所有记录、文档和笔记，也可选择一并删除 MEDIKA 的下载内容。此操作无法撤销。如果以后还可能用到，请先备份。</p>
       </Row>
       {error ? <Notice>{error}</Notice> : null}
 
       <Dialog
         open={making}
         onClose={() => setMaking(false)}
-        title="Choose a passphrase"
-        description={<p>The backup is locked with it. Haven cannot recover it for you, so write it down and keep it apart from the backup.</p>}
+        title="设置密码短语"
+        description={<p>备份已用它加密锁定。MEDIKA 无法为您找回，请把它记下来，并与备份分开保存。</p>}
         footer={
           <>
             <Button variant="quiet" onClick={() => setMaking(false)}>
-              Cancel
+              取消
             </Button>
             <Button variant="primary" busy={busy} onClick={backup}>
-              Make the backup
+              创建备份
             </Button>
           </>
         }
       >
         <div className="stack">
-          <Field label="Passphrase" hint="At least 8 characters. A few unrelated words work well.">
+          <Field label="Passphrase" hint="至少 8 个字符，几个不相关的词组合效果较好。">
             {(id, d) => <TextInput id={id} aria-describedby={d} type="password" value={pass} onChange={(e) => setPass(e.target.value)} data-autofocus />}
           </Field>
-          <Field label="Type it again">{(id) => <TextInput id={id} type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} />}</Field>
+          <Field label="再次输入">{(id) => <TextInput id={id} type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} />}</Field>
           {passError ? <p className="field-hint field-hint-error" role="alert">{passError}</p> : null}
         </div>
       </Dialog>
@@ -299,11 +299,11 @@ function Backup() {
           setErase(false);
           setTyped("");
         }}
-        title="Erase everything in Haven?"
+        title="删除 MEDIKA 中的所有内容？"
         footer={
           <>
             <Button variant="quiet" onClick={() => setErase(false)}>
-              Keep everything
+              保留全部
             </Button>
             <Button
               variant="danger"
@@ -320,18 +320,18 @@ function Backup() {
                 }
               }}
             >
-              Erase everything
+              清除全部
             </Button>
           </>
         }
       >
         <div className="stack">
-          <p>Every person, record, document, conversation and visit will be deleted from this Mac. There is no undo.</p>
+          <p>所有人员、记录、文档、对话和就诊信息都将从这台 Mac 上删除，且无法撤销。</p>
           <label className="check">
             <input type="checkbox" checked={eraseModels} onChange={(e) => setEraseModels(e.target.checked)} />
-            <span>Also delete Haven's downloads. You would need to download them again to use Haven.</span>
+            <span>同时删除 MEDIKA 的下载文件。再次使用 MEDIKA 时需要重新下载。</span>
           </label>
-          <Field label="To confirm, type erase">{(id) => <TextInput id={id} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" data-autofocus />}</Field>
+          <Field label="确认请输入 erase">{(id) => <TextInput id={id} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" data-autofocus />}</Field>
         </div>
       </Dialog>
     </>
@@ -341,11 +341,11 @@ function Backup() {
 /** The same rule as the server: digits, maybe a leading + and spaces or dashes. */
 export function emergencyNumberProblem(n: string): string | null {
   const v = n.trim();
-  if (!v) return "Type the number you would call for an ambulance.";
-  if (!/^\+?[0-9][0-9 -]*$/.test(v)) return "Use digits only, like 911 or 112.";
+  if (!v) return "输入你会拨打的急救电话。";
+  if (!/^\+?[0-9][0-9 -]*$/.test(v)) return "仅使用数字，例如 120 或 110。";
   const digits = v.replace(/\D/g, "").length;
-  if (digits < 2) return "An emergency number has at least 2 digits, like 911 or 112.";
-  if (digits > 15) return "That is longer than any phone number. Use at most 15 digits.";
+  if (digits < 2) return "急救号码至少有 2 位数字，例如 120 或 112。";
+  if (digits > 15) return "这比任何电话号码都长。最多输入 15 位数字。";
   return null;
 }
 
@@ -362,11 +362,11 @@ function Emergency() {
   useEffect(() => {
     if (saved) setNumber(saved);
   }, [saved]);
-  if (!settings) return <ErrorNote message="Settings could not be opened just now." />;
+  if (!settings) return <ErrorNote message="暂时无法打开设置。" />;
   const countries = list.data ?? [];
   // Older servers may not list China yet; keep the China option available.
   if (countries.length && !countries.some((c) => c.country === "CN")) {
-    countries.unshift({ country: "CN", name: "China", emergency: "120", crisis: "120", crisis_name: "the emergency number" });
+    countries.unshift({ country: "CN", name: "中国", emergency: "120", crisis: "120", crisis_name: "急救电话" });
   }
   const known = countries.find((c) => c.country === settings.country && c.emergency);
   // "Somewhere else": chosen just now, saved as country null, or a number that is not the country's.
@@ -382,7 +382,7 @@ function Emergency() {
       // Somewhere else is saved as country null, so no country's crisis line is assumed.
       await saveSettings(other ? { country: null, emergency_number: number.trim() } : { emergency_number: number.trim() });
       setChoice(null);
-      toast(`Emergency number saved: ${number.trim()}`);
+      toast(`紧急电话号码 saved: ${number.trim()}`);
     } catch (e) {
       setNumberError(errorWords(toApiError(e)));
     } finally {
@@ -391,14 +391,14 @@ function Emergency() {
   };
   return (
     <>
-      <Row title="Where you are">
+      <Row title="你所在的地区">
         <p>当情况听起来像急症时，MEDIKA 会显示应拨打的号码。这里只列出已核对过的号码；其他地区请在下方自行填写。</p>
         {list.error ? (
           <ErrorNote message={errorWords(list.error)} onRetry={list.reload} />
         ) : (
           <div className="set-inline">
             <Select
-              aria-label="Country"
+              aria-label="国家/地区"
               value={selectValue}
               onChange={async (e) => {
                 setCountryError(null);
@@ -415,7 +415,7 @@ function Emergency() {
                   await saveSettings({ country: c.country, emergency_number: c.emergency });
                   setChoice(null);
                   setNumber(c.emergency);
-                  toast(`Saved. Haven will show ${c.emergency} in an emergency.`);
+                  toast(`已保存。紧急情况下 MEDIKA 将显示 ${c.emergency}。`);
                 } catch (err) {
                   setCountryError(errorWords(toApiError(err)));
                 }
@@ -431,8 +431,8 @@ function Emergency() {
         )}
         {countryError ? <p className="field-hint field-hint-error" role="alert">{countryError}</p> : null}
       </Row>
-      <Row title="Emergency number">
-        {other ? <p>Type the number you would call for an ambulance where you live.</p> : null}
+      <Row title="紧急电话号码">
+        {other ? <p>输入你所在地拨打救护车的电话号码。</p> : null}
         <form
           className="set-inline"
           noValidate
@@ -443,7 +443,7 @@ function Emergency() {
         >
           <TextInput
             ref={numberRef}
-            aria-label="Emergency number"
+            aria-label="紧急电话号码"
             aria-invalid={numberError ? true : undefined}
             value={number}
             onChange={(e) => {
@@ -454,7 +454,7 @@ function Emergency() {
             inputMode="tel"
           />
           <Button type="submit" size="sm" busy={busy} disabled={number.trim() === settings.emergency_number && !choice}>
-            Save
+            保存
           </Button>
         </form>
         {numberError ? <p className="field-hint field-hint-error" role="alert">{numberError}</p> : null}
@@ -519,7 +519,7 @@ function Appearance() {
       />
     </Row>
     <Row title="浅色或深色">
-      <p>除非你另行选择，Haven 会跟随你的 Mac。</p>
+      <p>除非你另行选择，MEDIKA 会跟随你的 Mac。</p>
       <Segmented
         label="外观"
         value={settings?.appearance ?? "system"}
@@ -544,7 +544,7 @@ function Passcodes() {
     try {
       await saveSettings({ profile_lock_minutes: interval });
       profileSessionChanged();
-      toast("Lock time saved");
+      toast("锁定时间已保存");
     } catch (e) {
       toast(errorWords(toApiError(e)));
     } finally {
@@ -553,30 +553,30 @@ function Passcodes() {
   };
   return (
     <>
-    <Row title="Automatic lock" aside={
-      <Select aria-label="Lock protected profiles after" value={minutes} disabled={busy || !settings}
+    <Row title="自动锁定" aside={
+      <Select aria-label="锁定受保护档案的时限" value={minutes} disabled={busy || !settings}
         onChange={e => void change(Number(e.target.value))}>
         {[...new Set([1, 5, 15, 30, minutes])].sort((a, b) => a - b).map(n =>
-          <option key={n} value={n}>{n === 1 ? "1 minute" : n + " minutes"}</option>)}
+          <option key={n} value={n}>{n} 分钟</option>)}
       </Select>
     }>
-      <p>After this long without activity in Haven, profiles with a passcode lock in all windows.
-        Save changes before stepping away. Unsaved edits and drafts close when profiles lock.</p>
+      <p>在 MEDIKA 中闲置达到此时间后，设有密码的档案会在所有窗口中锁定。
+        离开前请保存更改。档案锁定时，未保存的编辑和草稿将被关闭。</p>
       {members.some(m => m.locked && m.unlocked) &&
-        <Button size="sm" icon="lock" onClick={lockProtectedProfiles}>Lock profiles now</Button>}
+        <Button size="sm" icon="lock" onClick={lockProtectedProfiles}>立即锁定档案</Button>}
     </Row>
-    <Row title="Profile passcodes">
+    <Row title="档案密码">
       <p>
-        A passcode hides a profile and any chats that used it. Older chats wait until all profiles are unlocked. All profiles use one vault. A Mac user who can authenticate can reset a passcode.
+        密码会隐藏某个档案以及使用过它的所有对话。较早的对话要等所有档案解锁后才会显示。所有档案共用一个保险库。能通过身份验证的 Mac 用户可以重置密码。
       </p>
       <ul className="set-people">
         {members.map((m) => (
           <li key={m.id}>
             <Avatar member={m} size={28} />
             <span>{m.name}</span>
-            <span className="soft small">{m.locked ? (m.unlocked ? "Passcode on, open for now" : "Passcode on, locked") : "No passcode"}</span>
+            <span className="soft small">{m.locked ? (m.unlocked ? "密码已启用，当前未锁定" : "密码已启用，已锁定") : "无密码"}</span>
             <Button size="sm" variant="quiet" onClick={() => navigate(`/family/${m.id}`)}>
-              {m.locked ? "Change" : "Add"}
+              {m.locked ? "修改" : "添加"}
             </Button>
           </li>
         ))}
@@ -587,20 +587,20 @@ function Passcodes() {
 }
 
 const LICENCES: [string, string][] = [
-  ["Haven", "MIT licence"],
-  ["Fraunces and Inter typefaces", "SIL Open Font License 1.1"],
-  ["React", "MIT licence"],
-  ["Python libraries", "Permissive licences (MIT, BSD, Apache 2.0); listed in docs/dependencies.md"],
-  ["Health topic summaries", "MedlinePlus, National Library of Medicine (public domain)"],
-  ["Medicine labels", "openFDA drug labels (public domain)"],
-  ["Medicine names", "RxNorm, National Library of Medicine (public domain)"],
-  ["Children's growth charts", "CDC growth charts (public domain)"],
-  ["Chinese growth standard (reference)", "WS/T 423-2022 Growth Standard for Children Under 7, National Health Commission of China (public standard, effective 2023-03-01)."],
-  ["Chinese medicine names (reference)", "Chinese Pharmacopoeia, Chinese Pharmacopoeia Commission (published by the National Medical Products Administration)."],
+  ["Haven", "MIT 许可"],
+  ["Fraunces 与 Inter 字体", "SIL Open Font License 1.1"],
+  ["React", "MIT 许可"],
+  ["Python 库", "Permissive licences (MIT, BSD, Apache 2.0); listed in docs/dependencies.md"],
+  ["健康主题摘要", "MedlinePlus, National Library of Medicine (public domain)"],
+  ["药品说明书", "openFDA drug labels (public domain)"],
+  ["药品名称", "RxNorm, National Library of Medicine (public domain)"],
+  ["儿童生长曲线", "CDC growth charts (public domain)"],
+  ["中国儿童生长标准（参考）", "WS/T 423—2022《7 岁以下儿童生长标准》，国家卫生健康委员会发布（公开标准，2023 年 3 月 1 日起施行）。"],
+  ["中国药品名称（参考）", "《中国药典》，国家药典委员会编纂（国家药品监督管理局颁布）。"],
 ];
 
 const LOINC_NOTICE =
-  "This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.";
+  "本材料包含来自 LOINC（http://loinc.org）的内容。LOINC 的版权归 Regenstrief Institute, Inc. 及“逻辑观察标识符名称与编码（LOINC）委员会”所有，并依据 http://loinc.org/license 的许可免费提供。LOINC® 是 Regenstrief Institute, Inc. 在美国注册的商标。";
 
 function About() {
   const { status } = useApp();
@@ -612,18 +612,18 @@ function About() {
         </span>
         <p className="soft">Version {status.version}. Care begins at home.</p>
       </div>
-      <Row title="Free and open source">
-        <p>Haven is free for good, with no ads, no subscription and no account. Anyone can read how it works.</p>
+      <Row title="免费开源">
+        <p>MEDIKA 永久免费，没有广告、没有订阅，也不需要账号。任何人都可以查看它的工作原理。</p>
         <Button size="sm" variant="quiet" icon="document" onClick={() => void openExternal("https://github.com/dylan121016/MEDIKA")}>
-          See the source code
+          查看源代码
         </Button>
       </Row>
-      <Row title="Not a medical device">
-        <p>Haven gives health information to help you understand records and prepare for visits. It is not a doctor, does not diagnose, and can be wrong. In an emergency, call your local emergency number.</p>
+      <Row title="非医疗设备">
+        <p>MEDIKA 提供健康信息，帮助你理解医疗记录并为就诊做准备。它不是医生，不做诊断，也可能出错。遇紧急情况，请拨打当地急救电话。</p>
       </Row>
-      <Row title="Open-source licences">
+      <Row title="开源许可">
         <details className="tech">
-          <summary>Show the licences</summary>
+          <summary>查看许可</summary>
         <dl className="licences">
           {LICENCES.map(([a, b]) => (
             <div key={a}>
@@ -633,7 +633,7 @@ function About() {
           ))}
         </dl>
         </details>
-        <p className="soft small">The licences for Haven's downloaded parts are listed under Advanced.</p>
+        <p className="soft small">MEDIKA 下载组件的许可协议列在“高级”下。</p>
       </Row>
       <Row title="LOINC">
         <p className="small">{LOINC_NOTICE}</p>
@@ -643,12 +643,12 @@ function About() {
 }
 
 const STATE_WORDS: { [k: string]: string } = {
-  missing: "Not downloaded",
-  downloading: "Downloading",
-  ready: "Downloaded",
-  loading: "Starting",
-  loaded: "In use",
-  error: "Needs attention",
+  missing: "未下载",
+  downloading: "正在下载",
+  ready: "已下载",
+  loading: "启动中",
+  loaded: "使用中",
+  error: "需要处理",
 };
 
 // 状态词的中文写法。这里是模板拼接的独立文本节点，i18n 的整句匹配覆盖不到，
@@ -689,22 +689,22 @@ function ModelRow({ m, onChange }: { m: ModelStatus; onChange: () => void }) {
           {m.size_gb.toFixed(1)} GB
           {m.optional_followup ? "，可选" : ""}
         </span>
-        {m.state === "downloading" ? <Progress value={m.progress} label={`Downloading ${m.name}`} /> : null}
+        {m.state === "downloading" ? <Progress value={m.progress} label={`正在下载 ${m.name}`} /> : null}
         {m.message || error ? <span className="soft small">{error ?? m.message}</span> : null}
       </div>
       <span className={`model-state is-${m.state}`}>{STATE_WORDS[m.state] ?? m.state}</span>
       <div className="model-actions">
         {m.state === "missing" || m.state === "error" ? (
           <Button size="sm" busy={busy} icon="download" onClick={() => act(() => api.downloadModel(m.id))}>
-            {m.progress > 0 ? "Resume" : "Download"}
+            {m.progress > 0 ? "继续" : "下载"}
           </Button>
         ) : m.state === "downloading" ? (
           <Button size="sm" variant="quiet" busy={busy} icon="pause" onClick={() => act(() => api.cancelModel(m.id))}>
-            Pause
+            暂停
           </Button>
         ) : m.state === "ready" ? (
           <Button size="sm" variant="quiet" busy={busy} icon="trash" onClick={() => act(() => api.deleteModel(m.id))}>
-            Delete
+            删除
           </Button>
         ) : null}
       </div>
@@ -735,21 +735,21 @@ function GetReady() {
   };
   return (
     <Row
-      title="Getting Haven ready"
+      title="正在准备 MEDIKA"
       aside={
         download.state === "downloading" ? undefined : (
           <Button variant="primary" icon="download" busy={busy} onClick={start}>
-            {download.progress > 0 ? "Resume" : "Start the download"}
+            {download.progress > 0 ? "继续" : "开始下载"}
           </Button>
         )
       }
     >
       <p>
         {download.state === "downloading"
-          ? `${pct}% of ${download.totalGb.toFixed(1)} GB. ${download.message ?? ""}`
-          : `Haven needs ${download.totalGb.toFixed(1)} GB, downloaded once, to answer questions and read documents on this Mac.`}
+          ? `已下载 ${pct}%，共 ${download.totalGb.toFixed(1)} GB。${download.message ?? ""}`
+          : `MEDIKA 需要 ${download.totalGb.toFixed(1)} GB（只需下载一次），才能在这台 Mac 上回答问题、阅读文档。`}
       </p>
-      {download.state === "downloading" || download.progress > 0 ? <Progress value={download.progress} label="Download progress" /> : null}
+      {download.state === "downloading" || download.progress > 0 ? <Progress value={download.progress} label="下载进度" /> : null}
       {error ? <p className="field-hint field-hint-error">{error}</p> : null}
     </Row>
   );
@@ -776,8 +776,8 @@ function Followups() {
     }
   };
   return (
-    <Row title="Optional extras">
-      <p>Haven works well without these. Nothing downloads unless you choose it here.</p>
+    <Row title="可选组件">
+      <p>没有这些，MEDIKA 也能正常运行。除非你在此选择，否则不会下载任何内容。</p>
       <ul className="models">
         {list.map((m) => (
           <li key={m.id} className="model-row">
@@ -786,17 +786,17 @@ function Followups() {
               {/* A level's note describes the level, not the fallback role; the reader's fits. */}
               {m.role === "clerk" && (m as Extra).note ? <span className="soft small">{(m as Extra).note}</span> : null}
               <span className="soft small">{m.message ?? sizeWords(m.size_gb)}</span>
-              {m.state === "downloading" ? <Progress value={m.progress} label={`Downloading ${m.name}`} /> : null}
+              {m.state === "downloading" ? <Progress value={m.progress} label={`正在下载 ${m.name}`} /> : null}
             </div>
             <span className={`model-state is-${m.state}`}>{m.state === "downloading" ? `${Math.round(m.progress * 100)}%` : STATE_WORDS[m.state]}</span>
             <div className="model-actions">
               {m.state === "downloading" ? (
                 <Button size="sm" variant="quiet" icon="pause" busy={busy === m.id} onClick={() => act(m.id, () => api.cancelModel(m.id))}>
-                  Pause
+                  暂停
                 </Button>
               ) : (
                 <Button size="sm" icon="download" busy={busy === m.id} onClick={() => act(m.id, () => { clearNotNow(m.id); return api.startFollowups([m.id]); })}>
-                  {m.progress > 0 ? "Resume" : "Download"}
+                  {m.progress > 0 ? "继续" : "下载"}
                 </Button>
               )}
             </div>
@@ -816,10 +816,10 @@ function DocumentReaderRow() {
   const here = reader.state === "ready" || reader.state === "loaded";
   return (
     <Row
-      title="Reading documents"
+      title="读取文档"
       aside={
         <Switch
-          label="Use the separate document reader"
+          label="使用独立文档阅读器"
           checked={here && settings.use_document_reader}
           disabled={!here}
           onChange={(v) => void saveSettings({ use_document_reader: v })}
@@ -860,7 +860,7 @@ function Advanced() {
       await saveSettings({ doctor_model: id === "auto" ? null : id });
       await refreshModels();
       // Say what happens next (QA: choosing another level said nothing).
-      toast("Model preference saved. Haven will use it for the next question if it fits in memory.");
+      toast("模型偏好已保存。只要内存允许，MEDIKA 下次提问就会使用它。");
     } catch (e) {
       setQError(errorWords(toApiError(e)));
     }
@@ -872,7 +872,7 @@ function Advanced() {
       await api.downloadModel(m.id);
       setConfirm(null);
       await refreshModels();
-      toast(`Downloading ${levelName(m)}. Choose it again once it has finished.`);
+      toast(`正在下载 ${levelName(m)}. Choose it again once it has finished.`);
     } catch (e) {
       setQError(errorWords(toApiError(e)));
     } finally {
@@ -883,19 +883,19 @@ function Advanced() {
   return (
     <>
       <Notice tone="calm" icon="info">
-        These are technical choices most people never need. Haven picks sensible ones for this Mac.
+        这些是大多数人用不到的技术选项。MEDIKA 会为这台 Mac 选择合理的默认设置。
       </Notice>
       <GetReady />
       <Followups />
-      <Row title="Medical model">
+      <Row title="医疗模型">
         <p>这台 Mac 有 {status.memory_gb.toFixed(0)} GB 内存。更大的版本需要更多磁盘空间，下载也可能更久。精度更高并不保证回答一定更准确。</p>
         {switched ? (
           <Notice tone="discuss" icon="info">
             {switched.message}
           </Notice>
         ) : null}
-        <div className="quality" role="radiogroup" aria-label="Medical model">
-          {[{ id: "auto", label: "Automatic", note: "Haven chooses for this Mac." }, ...doctors.map((d) => ({ id: d.id, label: levelName(d), note: d.note ?? null }))].map((q) => {
+        <div className="quality" role="radiogroup" aria-label="医疗模型">
+          {[{ id: "auto", label: "自动", note: "MEDIKA 会为这台 Mac 自动选择。" }, ...doctors.map((d) => ({ id: d.id, label: levelName(d), note: d.note ?? null }))].map((q) => {
             const m = doctors.find((x) => x.id === q.id);
             return (
               <button
@@ -921,16 +921,16 @@ function Advanced() {
           })}
         </div>
         {confirm ? (
-          <div className="quality-confirm" role="group" aria-label={`Download ${levelName(confirm)}`}>
+          <div className="quality-confirm" role="group" aria-label={`下载 ${levelName(confirm)}`}>
             <p>
               This downloads {leftGb(confirm).toFixed(1)} GB.
             </p>
             <div className="quality-confirm-actions">
               <Button size="sm" variant="primary" icon="download" busy={starting} onClick={() => void startLevel(confirm)}>
-                Download
+                下载
               </Button>
               <Button size="sm" variant="quiet" disabled={starting} onClick={() => setConfirm(null)}>
-                Cancel
+                取消
               </Button>
             </div>
           </div>
@@ -938,26 +938,26 @@ function Advanced() {
         {qError ? <p className="field-hint field-hint-error">{qError}</p> : null}
       </Row>
       <DocumentReaderRow />
-      <Row title="Double-check answers" aside={<Switch label="Double-check answers" checked={settings?.second_look ?? true} onChange={(v) => void saveSettings({ second_look: v })} />}>
-        <p>Ask the local model to look for possible mistakes after each answer. It can take longer and can miss errors. Basic number and medicine checks always run.</p>
+      <Row title="复核回答" aside={<Switch label="复核回答" checked={settings?.second_look ?? true} onChange={(v) => void saveSettings({ second_look: v })} />}>
+        <p>让本地模型在每次回答后检查可能的错误。这可能会更耗时，而且可能漏掉错误。基本的数字和药物检查始终会运行。</p>
       </Row>
-      <Row title="Keep ready for">
-        <p>How long Haven stays ready after a question. Longer means faster answers but more memory in use.</p>
+      <Row title="保持就绪时长">
+        <p>提问后 MEDIKA 保持就绪的时长。时间越长，回答越快，但占用内存越多。</p>
         <Select
-          aria-label="Keep ready for"
+          aria-label="保持就绪时长"
           value={String(settings?.keep_loaded_minutes ?? 30)}
           onChange={(e) => void saveSettings({ keep_loaded_minutes: Number(e.target.value) })}
         >
-          <option value="5">5 minutes</option>
-          <option value="15">15 minutes</option>
-          <option value="30">30 minutes</option>
-          <option value="60">1 hour</option>
-          <option value="240">4 hours</option>
-          <option value="1440">All day</option>
+          <option value="5">5 分钟</option>
+          <option value="15">15 分钟</option>
+          <option value="30">30 分钟</option>
+          <option value="60">1 小时</option>
+          <option value="240">4 小时</option>
+          <option value="1440">全天</option>
         </Select>
       </Row>
-      <Row title="Models on this Mac">
-        <p>The language models Haven runs locally with llama.cpp. Each is downloaded once from Hugging Face under its own licence.</p>
+      <Row title="本机上的模型">
+        <p>MEDIKA 通过 llama.cpp 在本机运行的语言模型。每个模型都从 Hugging Face 下载一次，并遵循各自的许可协议。</p>
         {models.length ? (
           <ul className="models">
             {models.map((m) => (
@@ -965,15 +965,15 @@ function Advanced() {
             ))}
           </ul>
         ) : (
-          <p className="soft small">Haven could not list them just now.</p>
+          <p className="soft small">MEDIKA 暂时无法列出这些。</p>
         )}
         <dl className="licences">
           <div>
             <dt>MedGemma 2</dt>
-            <dd>Google Health AI Developer Foundations terms of use</dd>
+            <dd>Google Health AI Developer Foundations 使用条款</dd>
           </div>
           <div>
-            <dt>OpenMed add-ons</dt>
+            <dt>OpenMed 插件</dt>
             <dd>Apache 2.0</dd>
           </div>
           <div>
@@ -982,7 +982,7 @@ function Advanced() {
           </div>
           <div>
             <dt>llama.cpp</dt>
-            <dd>MIT licence</dd>
+            <dd>MIT 许可</dd>
           </div>
         </dl>
       </Row>
@@ -995,9 +995,9 @@ export function SettingsScreen({ route }: { route: Route }) {
   const current = SECTIONS.find((s) => s.id === section) ?? SECTIONS[0]!;
   return (
     <div className="page settings">
-      <PageHeader title="Settings" />
+      <PageHeader title="设置" />
       <div className="settings-layout">
-        <nav className="settings-nav" aria-label="Settings sections">
+        <nav className="settings-nav" aria-label="设置分类">
           {SECTIONS.map((s) => (
             <a key={s.id} href={`#/settings/${s.id}`} className={s.id === current.id ? "on" : ""} aria-current={s.id === current.id ? "page" : undefined}>
               <Icon name={s.icon} size={17} />

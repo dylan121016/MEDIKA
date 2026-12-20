@@ -28,16 +28,16 @@ describe("getting ready", () => {
   it("offers the download right there when it never started, and only on click", async () => {
     const calls = withModels(main({}));
     const { el } = await mount(<GettingReady what="explanations" />, notReady);
-    expect(el.textContent).toContain("Explanations need Haven's one-time download (28 GB), which has not started yet.");
+    expect(el.textContent).toContain("解读需要 MEDIKA 的一次性下载（28 GB），目前尚未开始。");
     expect(calls.some((c) => c.method === "POST")).toBe(false);
     await click(button(el, /Get Haven ready \(28 GB\)/));
     expect(calls.filter((c) => c.method === "POST").map((c) => c.path)).toEqual(["/api/models/main/download"]);
   });
 
   it("says how far along it is and how long is left", async () => {
-    withModels(main({ state: "downloading", progress: 0.62, message: "17.2 of 27.7 GB, about 4 minutes left" }));
+    withModels(main({ state: "downloading", progress: 0.62, message: "27.7 GB 中的 17.2 GB，大约还剩 4 分钟" }));
     const { el } = await mount(<GettingReady what="explanations" />, notReady);
-    expect(el.textContent).toContain("Haven is still getting ready (62%, about 4 minutes left). You can look around; explanations will be ready when it finishes.");
+    expect(el.textContent).toContain("MEDIKA 仍在准备中（62%，约还需 4 分钟）。你可以先随便看看；准备完成后即可查看解读。");
     expect(el.querySelector(".progress")).not.toBeNull();
   });
 

@@ -20,7 +20,7 @@ import { labTitle, medName } from "../lib/labels";
 import { clearPrivateViews } from "../lib/privacy";
 import { profileOpened } from "../lib/profileSession";
 
-const RELATIONS = ["Partner", "Daughter", "Son", "Mother", "Father", "Grandmother", "Grandfather", "Sister", "Brother", "Friend"];
+const RELATIONS = ["伴侣", "女儿", "儿子", "母亲", "父亲", "祖母", "祖父", "姐妹", "兄弟", "朋友"];
 
 // ---------------------------------------------------------------- add / edit
 
@@ -41,7 +41,7 @@ export function MemberForm({
   const known = member?.relation && (RELATIONS.includes(member.relation) || isMe);
   const [name, setName] = useState(member?.name ?? "");
   const [birth, setBirth] = useState(member?.birth_date ?? "");
-  const [relation, setRelation] = useState(isMe ? "Me" : known ? member!.relation! : member?.relation ? "Other" : "");
+  const [relation, setRelation] = useState(isMe ? "Me" : known ? member!.relation! : member?.relation ? "其他" : "");
   const [otherRel, setOtherRel] = useState(known ? "" : member?.relation ?? "");
   const [sex, setSex] = useState<Sex | "">(member?.sex ?? "");
   const [notes, setNotes] = useState(member?.notes ?? "");
@@ -57,7 +57,7 @@ export function MemberForm({
 
   const save = async () => {
     if (!name.trim()) {
-      setNameError("Add a name, even just a first name or a nickname.");
+      setNameError("填写姓名，名字或昵称即可。");
       return;
     }
     setBusy(true);
@@ -65,7 +65,7 @@ export function MemberForm({
     const body: MemberCreate = {
       name: name.trim(),
       birth_date: birth || null,
-      relation: relation === "Other" ? otherRel.trim() || null : relation || null,
+      relation: relation === "其他" ? otherRel.trim() || null : relation || null,
       sex: sex || null,
       notes: notes.trim() || null,
       photo_file_id: photo,
@@ -92,7 +92,7 @@ export function MemberForm({
   const pickPhoto = async (f: File | undefined) => {
     if (!f) return;
     if (!f.type.startsWith("image/") && !/\.(jpe?g|png|gif|webp|heic|heif)$/i.test(f.name)) {
-      setError(`${f.name} is not a photo. Choose a JPEG or PNG.`);
+      setError(`${f.name} 不是照片。请选择 JPEG 或 PNG 图片。`);
       return;
     }
     setBusy(true);
@@ -100,7 +100,7 @@ export function MemberForm({
     try {
       setDraft(await avatarFile(f));
     } catch {
-      setError("That photo could not be added. Try a JPEG or PNG.");
+      setError("无法添加该照片，请使用 JPEG 或 PNG。");
     } finally {
       setBusy(false);
     }
@@ -115,20 +115,20 @@ export function MemberForm({
       }}
     >
       <div className="member-form-photo">
-        <label className="photo-pick" title="Add a photo (optional)">
+        <label className="photo-pick" title="添加照片（可选）">
           {photoUrl ? <img src={photoUrl} alt="" /> : <Icon name="photo" size={22} />}
           <input type="file" accept="image/*" disabled={busy} className="sr-only" onChange={(e) => {
             void pickPhoto(e.target.files?.[0]);
             e.target.value = "";
           }} />
-          <span className="sr-only">Add a photo (optional)</span>
+          <span className="sr-only">添加照片（可选）</span>
         </label>
         {photoUrl ? <button type="button" className="link-quiet small" disabled={busy}
-          onClick={() => { setDraft(undefined); setPhoto(null); }}>Remove photo</button>
-          : <span className="soft small">Photo, optional</span>}
+          onClick={() => { setDraft(undefined); setPhoto(null); }}>移除照片</button>
+          : <span className="soft small">照片（选填）</span>}
       </div>
       <div className="member-form-fields">
-        <Field label={isMe ? "Your name" : "Name"} error={nameError}>
+        <Field label={isMe ? "你的姓名" : "姓名"} error={nameError}>
           {(id, d) => (
             <TextInput
               id={id}
@@ -140,61 +140,61 @@ export function MemberForm({
                 setName(e.target.value);
                 setNameError(null);
               }}
-              placeholder={isMe ? "Maya" : "Their name or what you call them"}
+              placeholder={isMe ? "Maya" : "他们的姓名或你对他们的称呼"}
               data-autofocus
             />
           )}
         </Field>
         <div className="form-row">
-          <Field label="Birthday" hint="Optional">
+          <Field label="生日" hint="可选">
             {(id, d) => <TextInput id={id} aria-describedby={d} type="date" value={birth} max={isoDate(new Date())} onChange={(e) => setBirth(e.target.value)} />}
           </Field>
           {!isMe ? (
-            <Field label="They are your">
+            <Field label="它们是你的">
               {(id) => (
                 <Select id={id} value={relation} onChange={(e) => setRelation(e.target.value)}>
-                  <option value="">Choose…</option>
+                  <option value="">选择…</option>
                   {RELATIONS.map((r) => (
                     <option key={r} value={r}>
                       {r.toLowerCase()}
                     </option>
                   ))}
-                  <option value="Other">someone else</option>
+                  <option value="其他">其他人</option>
                 </Select>
               )}
             </Field>
           ) : (
-            <Field label="Sex" hint="Optional. Some usual ranges depend on it.">
+            <Field label="Sex" hint="可选。某些通常范围取决于它。">
               {(id, d) => (
                 <Select id={id} aria-describedby={d} value={sex} onChange={(e) => setSex(e.target.value as Sex | "")}>
-                  <option value="">Prefer not to say</option>
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
-                  <option value="other">Other</option>
+                  <option value="">不便透露</option>
+                  <option value="female">女</option>
+                  <option value="male">男</option>
+                  <option value="other">其他</option>
                 </Select>
               )}
             </Field>
           )}
         </div>
-        {relation === "Other" ? (
-          <Field label="How are they related to you?">
-            {(id) => <TextInput id={id} value={otherRel} onChange={(e) => setOtherRel(e.target.value)} placeholder="Aunt, carer, neighbour…" />}
+        {relation === "其他" ? (
+          <Field label="他们与你的关系是？">
+            {(id) => <TextInput id={id} value={otherRel} onChange={(e) => setOtherRel(e.target.value)} placeholder="姑姑、照护者、邻居……" />}
           </Field>
         ) : null}
         {!isMe ? (
-          <Field label="Sex" hint="Optional. Some usual ranges depend on it.">
+          <Field label="Sex" hint="可选。某些通常范围取决于它。">
             {(id, d) => (
               <Select id={id} aria-describedby={d} value={sex} onChange={(e) => setSex(e.target.value as Sex | "")}>
-                <option value="">Prefer not to say</option>
-                <option value="female">Female</option>
-                <option value="male">Male</option>
-                <option value="other">Other</option>
+                <option value="">不便透露</option>
+                <option value="female">女</option>
+                <option value="male">男</option>
+                <option value="other">其他</option>
               </Select>
             )}
           </Field>
         ) : null}
         {member ? (
-          <Field label="Anything Haven should keep in mind" hint="For example: hard of hearing, prefers morning appointments.">
+          <Field label="需要 MEDIKA 留意的事项" hint="例如：听力不佳、偏好上午预约。">
             {(id, d) => <TextArea id={id} aria-describedby={d} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />}
           </Field>
         ) : null}
@@ -202,11 +202,11 @@ export function MemberForm({
         <div className="form-actions">
           {onCancel ? (
             <Button variant="quiet" onClick={onCancel}>
-              Cancel
+              取消
             </Button>
           ) : null}
           <Button type="submit" variant="primary" busy={busy}>
-            {submitLabel ?? (member ? "Save" : "Add")}
+            {submitLabel ?? (member ? "保存" : "添加")}
           </Button>
         </div>
       </div>
@@ -228,7 +228,7 @@ export function MemberDialog({
   first?: boolean;
 }) {
   return (
-    <Dialog open={open} onClose={onClose} title={member ? `Edit ${firstName(member.name)}` : first ? "Add yourself" : "Add someone"} width={560}>
+    <Dialog open={open} onClose={onClose} title={member ? `Edit ${firstName(member.name)}` : first ? "添加自己" : "添加成员"} width={560}>
       <MemberForm member={member} first={first} onSaved={onSaved} onCancel={onClose} />
     </Dialog>
   );
@@ -258,7 +258,7 @@ function PasscodeDialog({ member, open, onClose, onChanged }: { member: Member; 
   const submit = async () => {
     setError(null);
     if (mode !== "remove" && code.length < 4) return setError("Use at least 4 characters.");
-    if (mode !== "remove" && code !== again) return setError("The two passcodes do not match.");
+    if (mode !== "remove" && code !== again) return setError("两次输入的密码不一致。");
     setBusy(true);
     try {
       if (mode === "remove") await api.removeLock(member.id, { passcode: current });
@@ -267,7 +267,7 @@ function PasscodeDialog({ member, open, onClose, onChanged }: { member: Member; 
       else clearPrivateViews();
       onClose();
     } catch (e) {
-      setError(passcodeError(toApiError(e), "That is not the current passcode.", startWait));
+      setError(passcodeError(toApiError(e), "这不是当前的密码。", startWait));
     } finally {
       setBusy(false);
     }
@@ -277,25 +277,25 @@ function PasscodeDialog({ member, open, onClose, onChanged }: { member: Member; 
     <Dialog
       open={open}
       onClose={onClose}
-      title={has ? `${possessive(firstName(member.name))} passcode` : `Add a passcode for ${firstName(member.name)}`}
+      title={has ? `${possessive(firstName(member.name))} passcode` : `添加密码 for ${firstName(member.name)}`}
       description={
         <p>
-          A passcode hides this profile and chats that used it, including older chats where Haven can’t tell who was included. Records share the same encrypted vault. Anyone who can authenticate as the Mac user can reset a passcode.
+          密码会隐藏此档案以及使用过它的对话，包括 MEDIKA 无法判断涉及哪些人的较早对话。所有记录共用一个加密保险库。任何能通过 Mac 用户身份验证的人都可以重置密码。
         </p>
       }
       footer={
         <>
           {has ? (
             <Button variant="quiet" onClick={() => setMode(mode === "remove" ? "change" : "remove")}>
-              {mode === "remove" ? "Change it instead" : "Remove the passcode"}
+              {mode === "remove" ? "改为其他" : "移除密码"}
             </Button>
           ) : null}
           <span className="grow" />
           <Button variant="quiet" onClick={onClose}>
-            Cancel
+            取消
           </Button>
           <Button type="submit" form={`passcode-${member.id}`} variant={mode === "remove" ? "danger" : "primary"} busy={busy} disabled={wait > 0}>
-            {wait > 0 ? `Wait ${wait}s` : mode === "remove" ? "Remove passcode" : has ? "Change passcode" : "Add passcode"}
+            {wait > 0 ? `Wait ${wait}s` : mode === "remove" ? "移除密码" : has ? "修改密码" : "添加密码"}
           </Button>
         </>
       }
@@ -308,13 +308,13 @@ function PasscodeDialog({ member, open, onClose, onChanged }: { member: Member; 
           void submit();
         }}
       >
-        {has ? <Field label="Current passcode">{(id) => <TextInput id={id} type="password" value={current} onChange={(e) => setCurrent(e.target.value)} data-autofocus />}</Field> : null}
+        {has ? <Field label="当前密码">{(id) => <TextInput id={id} type="password" value={current} onChange={(e) => setCurrent(e.target.value)} data-autofocus />}</Field> : null}
         {mode !== "remove" ? (
           <>
-            <Field label={has ? "New passcode" : "Passcode"} hint="At least 4 characters.">
+            <Field label={has ? "新密码" : "密码"} hint="至少 4 个字符。">
               {(id, d) => <TextInput id={id} aria-describedby={d} type="password" value={code} onChange={(e) => setCode(e.target.value)} data-autofocus={!has || undefined} />}
             </Field>
-            <Field label="Type it again">{(id) => <TextInput id={id} type="password" value={again} onChange={(e) => setAgain(e.target.value)} />}</Field>
+            <Field label="再次输入">{(id) => <TextInput id={id} type="password" value={again} onChange={(e) => setAgain(e.target.value)} />}</Field>
           </>
         ) : null}
         {wait > 0 ? (
@@ -345,21 +345,21 @@ export function UnlockCard({ member, onUnlocked }: { member: Member; onUnlocked:
       profileOpened();
       onUnlocked();
     } catch (e) {
-      setError(passcodeError(toApiError(e), "That passcode is not right. Try again.", startWait));
+      setError(passcodeError(toApiError(e), "密码不正确，请重试。", startWait));
     } finally {
       setBusy(false);
     }
   };
   const reset = async () => {
     const ok = await resetPasscode(member.id, `remove the passcode on ${possessive(firstName(member.name))} profile`);
-    if (!ok) setError("Haven could not confirm it is you, so the passcode was not reset.");
+    if (!ok) setError("MEDIKA 无法确认操作者是你本人，因此密码未重置。");
     else onUnlocked();
   };
   return (
     <div className="unlock">
       <Avatar member={member} size={64} />
-      <h2>{possessive(firstName(member.name))} profile is locked</h2>
-      <p className="soft">Enter the passcode to open this profile. It locks after {plural(interval, "minute")} of inactivity in Haven or when you quit.</p>
+      <h2>{possessive(firstName(member.name))}的档案已锁定</h2>
+      <p className="soft">输入密码以打开此档案。在 MEDIKA 中闲置 {plural(interval, "minute")} 后或当你退出时，它会自动锁定。</p>
       <form
         className="unlock-form"
         onSubmit={(e) => {
@@ -368,11 +368,11 @@ export function UnlockCard({ member, onUnlocked }: { member: Member; onUnlocked:
         }}
       >
         <label htmlFor="unlock-code" className="sr-only">
-          Passcode
+          密码
         </label>
-        <TextInput id="unlock-code" type="password" value={code} onChange={(e) => setCode(e.target.value)} placeholder="Passcode" autoFocus />
+        <TextInput id="unlock-code" type="password" value={code} onChange={(e) => setCode(e.target.value)} placeholder="密码" autoFocus />
         <Button type="submit" variant="primary" busy={busy} disabled={!code || wait > 0}>
-          {wait > 0 ? `Wait ${wait}s` : "Unlock"}
+          {wait > 0 ? `Wait ${wait}s` : "解锁"}
         </Button>
       </form>
       {wait > 0 ? (
@@ -383,7 +383,7 @@ export function UnlockCard({ member, onUnlocked }: { member: Member; onUnlocked:
         <p className="field-hint field-hint-error" role="alert">{error}</p>
       ) : null}
       <button type="button" className="link-quiet" onClick={() => setForgot((f) => !f)}>
-        Forgot the passcode?
+        忘记密码了？
       </button>
       {forgot ? (
         <p className="soft small unlock-forgot">
@@ -391,11 +391,11 @@ export function UnlockCard({ member, onUnlocked }: { member: Member; onUnlocked:
             <>
               You can reset it with Touch ID or your Mac password.{" "}
               <Button size="sm" variant="quiet" onClick={reset}>
-                Reset with Touch ID
+                使用 Touch ID 重置
               </Button>
             </>
           ) : (
-            "Resetting a forgotten passcode needs the Haven Mac app, where Touch ID or your Mac password can confirm it is you. In this browser window it is not available."
+            "重置忘记的密码需要使用 MEDIKA Mac 应用，在该应用中可用 Touch ID 或 Mac 密码确认你的身份。在此浏览器窗口中无法使用。"
           )}
         </p>
       ) : null}
@@ -427,7 +427,7 @@ function PersonCard({ m }: { m: Member }) {
           <>
             <span>{plural(dedupeMedicines(foldSameAs(o.medications).shown).length, "medicine")}</span>
             <span>{plural(foldSameAs(o.conditions).shown.length, "condition")}</span>
-            {flagged ? <span className="is-discuss">{plural(flagged, "result")} to discuss</span> : null}
+            {flagged ? <span className="is-discuss">{plural(flagged, "result")}待讨论</span> : null}
           </>
         ) : (
           <span className="soft small">&nbsp;</span>
@@ -461,13 +461,13 @@ function RemoveDialog({ open, onClose, id, name }: { open: boolean; onClose: () 
       await refreshMembers();
       onClose();
       navigate("/family");
-      if (purge) toast(`${name} and everything of theirs was deleted from this Mac.`);
+      if (purge) toast(`${name} 及其全部记录已从这台 Mac 删除。`);
       else
         bringBack.set(
           id,
-          toast(`${name} was taken off the family list. Their records are kept.`, {
-            label: "Bring back",
-            run: () => void api.restoreMember(id).then(() => refreshMembers(), () => toast(`Haven could not bring ${name} back.`)),
+          toast(`已将${name}从家人列表中移除。其记录仍会保留。`, {
+            label: "恢复",
+            run: () => void api.restoreMember(id).then(() => refreshMembers(), () => toast(`MEDIKA 无法恢复${name}。`)),
           }),
         );
     } catch (e) {
@@ -480,21 +480,21 @@ function RemoveDialog({ open, onClose, id, name }: { open: boolean; onClose: () 
     <Dialog
       open={open}
       onClose={onClose}
-      title={`Remove ${name}?`}
+      title={`移除 ${name}?`}
       footer={
         <>
           <Button variant="quiet" onClick={onClose}>
             Keep {name}
           </Button>
           <Button variant="danger" busy={busy} onClick={go}>
-            {purge ? "Delete for good" : "Remove from the list"}
+            {purge ? "永久删除" : "从列表中移除"}
           </Button>
         </>
       }
     >
       <div className="stack">
         <p>
-          {name} will no longer appear in Haven. Their records stay on this Mac, and you can bring {name} back from Family at any time.
+          {name} 将不再显示在 MEDIKA 中。其记录仍保留在这台 Mac 上，你可以随时从"家人"页面恢复 {name}。
         </p>
         <label className="check-row">
           <input type="checkbox" checked={purge} onChange={(e) => setPurge(e.target.checked)} />
@@ -518,15 +518,15 @@ function RemovedPeople() {
   const [error, setError] = useState<string | null>(null);
   if (!list.data?.length) return null;
   return (
-    <section className="removed-people" aria-label="Removed from the list">
-      <h2 className="group-title">Removed from the list</h2>
+    <section className="removed-people" aria-label="已从列表中移除">
+      <h2 className="group-title">已从列表中移除</h2>
       <ul>
         {list.data.map((m) => (
           <li key={m.id}>
             <Avatar member={m} size={32} />
             <span className="removed-name">{m.name}</span>
             {isLockedNow(m) ? (
-              <Button size="sm" variant="quiet" icon="lock" onClick={() => setUnlocking(m)}>Unlock</Button>
+              <Button size="sm" variant="quiet" icon="lock" onClick={() => setUnlocking(m)}>解锁</Button>
             ) : <>
             <Button
               size="sm"
@@ -542,26 +542,26 @@ function RemovedPeople() {
                 }
               }}
             >
-              Bring back
+              恢复
             </Button>
             <Button size="sm" variant="quiet" icon="trash" onClick={() => setPurging(m)}>
-              Delete for good
+              永久删除
             </Button>
             </>}
           </li>
         ))}
       </ul>
       {error ? <p className="field-hint field-hint-error" role="alert">{error}</p> : null}
-      <Dialog open={!!unlocking} onClose={() => setUnlocking(null)} title="Unlock a removed profile">
+      <Dialog open={!!unlocking} onClose={() => setUnlocking(null)} title="解锁已移除的个人资料">
         {unlocking ? <UnlockCard member={unlocking} onUnlocked={() => { setUnlocking(null); list.reload(); }} /> : null}
       </Dialog>
       <Dialog
         open={!!purging}
         onClose={() => setPurging(null)}
-        title={`Delete ${purging?.name ?? ""} for good?`}
+        title={`删除 ${purging?.name ?? ""} for good?`}
         footer={
           <>
-            <Button variant="quiet" onClick={() => setPurging(null)}>Cancel</Button>
+            <Button variant="quiet" onClick={() => setPurging(null)}>取消</Button>
             <Button
               variant="danger"
               onClick={async () => {
@@ -573,19 +573,19 @@ function RemovedPeople() {
                   bringBack.delete(m.id);
                   setPurging(null);
                   list.reload();
-                  toast(`${m.name} and everything of theirs was deleted from this Mac.`);
+                  toast(`${m.name} 及其全部记录已从这台 Mac 删除。`);
                 } catch (e) {
                   setPurging(null);
                   setError(errorWords(toApiError(e)));
                 }
               }}
             >
-              Delete for good
+              永久删除
             </Button>
           </>
         }
       >
-        <p>This permanently deletes their records, documents, visits and chats, including shared chats that used this profile and older whole-family chats. You can only recover them from a previous backup.</p>
+        <p>这会永久删除他们的记录、文档、就诊记录和对话，包括使用此档案的共享对话以及较早的全家对话。只能从之前的备份中恢复。</p>
       </Dialog>
     </section>
   );
@@ -594,25 +594,25 @@ function RemovedPeople() {
 function FamilyList() {
   const { members, membersLoaded, refreshMembers } = useApp();
   const [adding, setAdding] = useState(false);
-  if (!membersLoaded) return <Loading>Opening your family…</Loading>;
+  if (!membersLoaded) return <Loading>正在打开你的家庭…</Loading>;
   return (
     <div className="page">
       <PageHeader
-        title="Family"
+        title="家人"
         actions={
           // The "Add someone" card in the grid does this once there is a family.
           members.length === 0 ? (
             <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>
-              Add someone
+              添加成员
             </Button>
           ) : undefined
         }
       >
-        A profile for everyone you care for. Open one to see their conditions, medicines, allergies and vaccines.
+        为你关心的每个人建立一份档案。打开即可查看其疾病、药物、过敏和疫苗情况。
       </PageHeader>
       {members.length === 0 ? (
-        <EmptyState icon="family" title="Start with you" action={<Button variant="primary" onClick={() => setAdding(true)}>Add yourself</Button>}>
-          <p>Then add the people whose health you help look after.</p>
+        <EmptyState icon="family" title="从你开始" action={<Button variant="primary" onClick={() => setAdding(true)}>添加自己</Button>}>
+          <p>然后添加你协助照看健康的人。</p>
         </EmptyState>
       ) : (
         <div className="person-grid">
@@ -623,8 +623,8 @@ function FamilyList() {
             <span className="avatar avatar-add-circle" style={{ width: 64, height: 64 }}>
               <Icon name="plus" size={24} />
             </span>
-            <span className="person-card-name">Add someone</span>
-            <span className="soft small">A partner, child, parent or anyone you care for</span>
+            <span className="person-card-name">添加成员</span>
+            <span className="soft small">伴侣、子女、父母或你关心的任何人</span>
           </button>
         </div>
       )}
@@ -700,7 +700,7 @@ function Person({ id }: { id: string }) {
   if (!member) {
     return (
       <div className="page">
-        <EmptyState icon="family" title="This person is not in Haven" action={<Button onClick={() => navigate("/family")}>Back to family</Button>} />
+        <EmptyState icon="family" title="此人不在 MEDIKA 中" action={<Button onClick={() => navigate("/family")}>返回家人</Button>} />
       </div>
     );
   }
@@ -712,14 +712,14 @@ function Person({ id }: { id: string }) {
     <div className="page person">
       <a className="back-link" href="#/family">
         <Icon name="chevronLeft" size={16} />
-        Family
+        家人
       </a>
       <header className="person-head">
         <Avatar member={member} size={76} />
         <div className="person-head-text">
           <h1>{member.name}</h1>
           <p className="soft">
-            {[relationLabel(member.relation), ageLabel(member.birth_date) ? `${ageLabel(member.birth_date)}${/\d$/.test(ageLabel(member.birth_date)) ? " years old" : " old"}` : null, member.blood_type && !isLockedNow(member) ? `Blood type ${member.blood_type}` : null]
+            {[relationLabel(member.relation), ageLabel(member.birth_date) ? `${ageLabel(member.birth_date)}${/\d$/.test(ageLabel(member.birth_date)) ? " years old" : " old"}` : null, member.blood_type && !isLockedNow(member) ? `血型 ${member.blood_type}` : null]
               .filter(Boolean)
               .join(", ")}
             {member.locked ? (
@@ -734,10 +734,10 @@ function Person({ id }: { id: string }) {
             Ask about {isMe ? "you" : name}
           </Button>
           <Button icon="plus" onClick={() => navigate("/add", { member: id })}>
-            Add a record
+            添加记录
           </Button>
           <Button variant="quiet" icon="pencil" onClick={() => setEditing(true)}>
-            Edit
+            编辑
           </Button>
         </div>
       </header>
@@ -777,7 +777,7 @@ function Person({ id }: { id: string }) {
           </Button>
         ) : null}
         <Button variant="quiet" size="sm" icon="lock" onClick={() => setPasscode(true)}>
-          {member.locked ? "Passcode" : "Add a passcode"}
+          {member.locked ? "密码" : "添加密码"}
         </Button>
         <Button
           variant="quiet"
@@ -792,17 +792,17 @@ function Person({ id }: { id: string }) {
               a.download = file;
               a.click();
               setTimeout(() => URL.revokeObjectURL(url), 5000);
-              toast(`${possessive(name)} records saved, ready for another app or a new doctor`);
+              toast(`${possessive(name)} 记录 saved, ready for another app or a new doctor`);
             } catch (e) {
               toast(errorWords(toApiError(e)));
             }
           }}
         >
-          Export {possessive(name)} records
+          导出{name}的记录
         </Button>
         {!isMe ? (
           <Button variant="quiet" size="sm" icon="trash" onClick={() => setRemoving(true)}>
-            Remove {name} from Haven
+            从 MEDIKA 移除 {name}
           </Button>
         ) : null}
       </div>
@@ -814,7 +814,7 @@ function Person({ id }: { id: string }) {
         onSaved={async () => {
           await refreshMembers();
           setEditing(false);
-          toast("Saved");
+          toast("已保存");
         }}
       />
       <PasscodeDialog member={member} open={passcode} onClose={() => setPasscode(false)} onChanged={() => void refreshMembers()} />
@@ -836,41 +836,41 @@ function PersonBody({ o, onChanged }: { o: Overview; onChanged: () => void }) {
   return (
     <div className="person-body">
       {o.allergies.length ? (
-        <section className="allergy-band" aria-label="Allergies">
+        <section className="allergy-band" aria-label="过敏">
           <Icon name="allergy" size={18} />
-          <span className="allergy-band-title">Allergies</span>
+          <span className="allergy-band-title">过敏</span>
           <ul>
             {mergeAllergies(o.allergies).map((a) => (
               <li key={a.id}>
                 <button type="button" onClick={() => openPanel({ kind: "record", id: a.id, label: a.title })}>
                   <strong>{a.title}</strong>
                   {a.detail.reaction ? <span>{`: ${String(a.detail.reaction).toLowerCase()}`}</span> : null}
-                  {String(a.detail.severity ?? "").toLowerCase() === "severe" ? <span className="tag tag-discuss">Severe</span> : null}
+                  {String(a.detail.severity ?? "").toLowerCase() === "severe" ? <span className="tag tag-discuss">重度</span> : null}
                 </button>
               </li>
             ))}
           </ul>
         </section>
       ) : (
-        <p className="soft small no-allergy">No allergies recorded.</p>
+        <p className="soft small no-allergy">未记录过敏原。</p>
       )}
 
       <div className="ov-grid">
-        <Block title="Conditions" icon="condition" count={conditions.shown.length} empty={o.conditions.length ? undefined : "None recorded."}>
+        <Block title="病症" icon="condition" count={conditions.shown.length} empty={o.conditions.length ? undefined : "暂无记录。"}>
           <ul className="ov-lines">
             {conditions.shown.map((r) => (
               <RecordLine key={r.id} r={r} sub={r.occurred_at ? `Since ${longDate(r.occurred_at)}` : undefined} same={conditions.candidates.get(r.id)} onChanged={onChanged} />
             ))}
           </ul>
         </Block>
-        <Block title="Medicines" icon="medication" count={dedupeMedicines(meds.shown).length} empty={o.medications.length ? undefined : "None recorded."} link={{ href: href("/medicines", { member: id }), label: "Details" }}>
+        <Block title="药品" icon="medication" count={dedupeMedicines(meds.shown).length} empty={o.medications.length ? undefined : "暂无记录。"} link={{ href: href("/medicines", { member: id }), label: "详情" }}>
           <ul className="ov-lines">
             {dedupeMedicines(meds.shown).map((r) => (
               <RecordLine key={r.id} r={{ ...r, title: medName(r.title).name }} sub={medSub(r)} same={meds.candidates.get(r.id)} onChanged={onChanged} />
             ))}
           </ul>
         </Block>
-        <Block title="Recent results" icon="lab" empty={labsByTitle.size ? undefined : "No results yet."} link={{ href: href("/health", { member: id }), label: "All results" }}>
+        <Block title="近期结果" icon="lab" empty={labsByTitle.size ? undefined : "暂无结果。"} link={{ href: href("/health", { member: id }), label: "全部结果" }}>
           <ul className="ov-results">
             {[...labsByTitle.values()].slice(0, 6).map((r) => (
               <li key={r.id}>
@@ -883,7 +883,7 @@ function PersonBody({ o, onChanged }: { o: Overview; onChanged: () => void }) {
             ))}
           </ul>
         </Block>
-        <Block title="Measurements" icon="vital" empty={vitals.length || o.member.height_cm || o.member.weight_kg ? undefined : "None recorded yet. Apple Health exports fill this in."} link={vitals.length ? { href: href("/health", { member: id, kind: "vital" }), label: "Trends" } : undefined}>
+        <Block title="测量" icon="vital" empty={vitals.length || o.member.height_cm || o.member.weight_kg ? undefined : "暂无记录。导入 Apple 健康数据即可填充。"} link={vitals.length ? { href: href("/health", { member: id, kind: "vital" }), label: "趋势" } : undefined}>
           <dl className="measure-grid">
             {vitals.slice(0, 6).map((v) => (
               <div key={v.id}>
@@ -896,14 +896,14 @@ function PersonBody({ o, onChanged }: { o: Overview; onChanged: () => void }) {
             ))}
           </dl>
         </Block>
-        <Block title="Vaccines" icon="immunization" count={o.immunizations.length} empty={o.immunizations.length ? undefined : "None recorded."}>
+        <Block title="疫苗" icon="immunization" count={o.immunizations.length} empty={o.immunizations.length ? undefined : "暂无记录。"}>
           <ul className="ov-lines">
             {o.immunizations.slice(0, 5).map((r) => (
               <RecordLine key={r.id} r={r} sub={longDate(r.occurred_at)} />
             ))}
           </ul>
         </Block>
-        <Block title="Next visit" icon="visits" empty={o.upcoming_visit ? undefined : "Nothing booked."} link={{ href: href("/visits", { member: id }), label: "Visits" }}>
+        <Block title="下次就诊" icon="visits" empty={o.upcoming_visit ? undefined : "暂无预约。"} link={{ href: href("/visits", { member: id }), label: "就诊" }}>
           {o.upcoming_visit ? (
             <a className="ov-visit" href={`#/visits/${o.upcoming_visit.id}`}>
               <strong>{o.upcoming_visit.title}</strong>
@@ -917,14 +917,14 @@ function PersonBody({ o, onChanged }: { o: Overview; onChanged: () => void }) {
 
       {o.member.notes ? (
         <section className="ov-notes">
-          <h2>To keep in mind</h2>
+          <h2>需牢记</h2>
           <p>{o.member.notes}</p>
         </section>
       ) : null}
 
       <a className="ov-all" href={href("/records", { member: id })}>
         <Icon name="records" size={16} />
-        {total ? `See all ${plural(total, "record")} on ${possessive(firstName(o.member.name))} timeline` : `See ${possessive(firstName(o.member.name))} timeline`}
+        {total ? `查看${possessive(firstName(o.member.name))}时间线上的全部${plural(total, "record")}` : `查看${possessive(firstName(o.member.name))}的时间线`}
         <Icon name="chevronRight" size={16} />
       </a>
     </div>

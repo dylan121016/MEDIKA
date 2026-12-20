@@ -12,17 +12,17 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-const rec = { id: "r1", member_id: "m_rosa", kind: "document", title: "Discharge summary", occurred_at: "2025-11-02", summary: "Fall at home, no fracture. Medicines unchanged.", detail: {}, source: "pdf", reviewed: true, created_at: "", updated_at: "" } as unknown as HealthRecord;
+const rec = { id: "r1", member_id: "m_rosa", kind: "document", title: "出院小结", occurred_at: "2025-11-02", summary: "Fall at home, no fracture. Medicines unchanged.", detail: {}, source: "pdf", reviewed: true, created_at: "", updated_at: "" } as unknown as HealthRecord;
 
 describe("the document viewer", () => {
   it("shows whose, when, the first line, and the text", async () => {
-    fakeServer([member("m_rosa", "Rosa Delgado", "Mother")], (c) => {
+    fakeServer([member("m_rosa", "王秀兰", "母亲")], (c) => {
       if (c.path === "/api/files/f1/info") return Response.json({ id: "f1", sha256: "x", kind: "pdf", has_preview: true, has_text: true, created_at: "" });
       if (c.path === "/api/files/f1/text") return Response.json({ text: "Lakeside Community Hospital\nReason for stay: fall at home." });
       return undefined;
     });
-    const { el } = await mount(<DocumentViewer fileId="f1" name="Discharge summary" record={rec} onClose={() => {}} />);
-    expect(el.querySelector(".viewer-about")?.textContent).toBe("Rosa Delgado, November 2, 2025, Fall at home, no fracture.");
+    const { el } = await mount(<DocumentViewer fileId="f1" name="出院小结" record={rec} onClose={() => {}} />);
+    expect(el.querySelector(".viewer-about")?.textContent).toBe("王秀兰, 2025年11月2日, Fall at home, no fracture.");
     expect(el.querySelector(".viewer-text")?.textContent).toContain("Reason for stay: fall at home.");
   });
 

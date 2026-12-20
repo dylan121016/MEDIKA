@@ -18,14 +18,14 @@ import { Icon, KIND_ICON } from "./Icon";
 import { Button, ErrorNote, Loading, Select, Sheet } from "./ui";
 
 const SOURCE_WORDS: { [k: string]: string } = {
-  apple_health: "Apple Health",
-  fhir: "Patient portal",
-  ccda: "Patient portal",
+  apple_health: "Apple 健康",
+  fhir: "患者门户",
+  ccda: "患者门户",
   pdf: "PDF",
-  image: "Photo",
+  image: "照片",
   dicom: "Scan",
-  text: "Note",
-  manual: "Typed in Haven",
+  text: "笔记",
+  manual: "在 MEDIKA 中输入",
 };
 
 export function sourceWords(source: string): string {
@@ -40,7 +40,7 @@ const DETAIL_SKIP = new Set([
 ]);
 
 function humanKey(k: string): string {
-  if (k === "fhir_status") return "Source status";
+  if (k === "fhir_status") return "来源状态";
   const s = k.replace(/_/g, " ");
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
@@ -55,7 +55,7 @@ function DetailList({ detail }: { detail: { [k: string]: unknown } }) {
       {rows.map(([k, v]) => (
         <div key={k}>
           <dt>{humanKey(k)}</dt>
-          <dd>{typeof v === "boolean" ? (v ? "Yes" : "No") : k === "frequency" ? frequencyWords(String(v)) : String(v)}</dd>
+          <dd>{typeof v === "boolean" ? (v ? "是" : "No") : k === "frequency" ? frequencyWords(String(v)) : String(v)}</dd>
         </div>
       ))}
     </dl>
@@ -110,7 +110,7 @@ export function RecordView({ record, onOpenFile }: { record: HealthRecord; onOpe
       ))}
       {evidence ? (
         <figure className="record-evidence">
-          <figcaption>Text Haven read{page ? ` · Page ${page}` : ""}</figcaption>
+          <figcaption>MEDIKA 读取的文字{page ? ` · 第 ${page} 页` : ""}</figcaption>
           <blockquote>{evidence}</blockquote>
         </figure>
       ) : null}
@@ -119,25 +119,25 @@ export function RecordView({ record, onOpenFile }: { record: HealthRecord; onOpe
       {readByHaven ? (
         <p className="read-by-haven">
           <Icon name="info" size={16} />
-          Haven read this from a document. Check it against the original before relying on it.
+          这是 MEDIKA 从文档中识别出来的。请先与原件核对，再据此判断。
         </p>
       ) : null}
 
       <dl className="kv kv-quiet">
         {record.provider ? (
           <div>
-            <dt>From</dt>
+            <dt>来源</dt>
             <dd>{record.provider}</dd>
           </div>
         ) : null}
         <div>
-          <dt>Source</dt>
-          <dd>{record.detail.hl7_line != null || record.detail.format === "hl7" ? "HL7 lab report" :
-            record.detail.csv_row != null || record.detail.format === "csv" ? "Lab spreadsheet" : sourceWords(record.source)}</dd>
+          <dt>来源</dt>
+          <dd>{record.detail.hl7_line != null || record.detail.format === "hl7" ? "HL7 化验报告" :
+            record.detail.csv_row != null || record.detail.format === "csv" ? "化验表格" : sourceWords(record.source)}</dd>
         </div>
         {record.status && record.status !== "unknown" ? (
           <div>
-            <dt>Status</dt>
+            <dt>状态</dt>
             <dd>{humanKey(record.status)}</dd>
           </div>
         ) : null}
@@ -148,10 +148,10 @@ export function RecordView({ record, onOpenFile }: { record: HealthRecord; onOpe
         <p className="read-by-haven">
           <Icon name="info" size={16} />
           <span>
-            Not in the records yet: Haven read it and is waiting for you to check what it read.{" "}
+            尚未加入记录：MEDIKA 已读取此内容，正在等待你核对其读取结果。{" "}
             {record.import_id ? (
               <a href={`#/add/review/${record.import_id}`} className="link-quiet">
-                Check what Haven read
+                核对 MEDIKA 读取的内容
               </a>
             ) : null}
           </span>
@@ -160,7 +160,7 @@ export function RecordView({ record, onOpenFile }: { record: HealthRecord; onOpe
       <div className="record-view-actions">
         {record.file_id ? (
           <Button icon="document" onClick={() => onOpenFile(record.file_id!, record.title)}>
-            {page ? `Open page ${page} of the original` : "Open the original"}
+            {page ? `打开原件第 ${page} 页` : "打开原件"}
           </Button>
         ) : null}
         {!record.held && (record.kind === "lab" || record.kind === "vital") ? (
@@ -169,15 +169,15 @@ export function RecordView({ record, onOpenFile }: { record: HealthRecord; onOpe
             icon="trend"
             onClick={() => navigate(`/health/${encodeURIComponent(record.code || record.title.toLowerCase())}`, { member: record.member_id, kind: record.kind })}
           >
-            See the trend
+            查看趋势
           </Button>
         ) : null}
         {status.ready && !record.held && <Button
           variant="quiet"
           icon="ask"
-          onClick={() => askHaven(record.member_id, `What does this ${record.title} ${record.kind === "lab" ? "result" : "record"}${record.occurred_at ? ` from ${longDate(record.occurred_at)}` : ""} mean?`, record.kind === "lab" ? [record.id] : [], record.kind === "lab")}
+          onClick={() => askHaven(record.member_id, `这条${record.kind === "lab" ? "化验结果" : "记录"}「${record.title}」${record.occurred_at ? `（${longDate(record.occurred_at)}）` : ""}是什么意思？`, record.kind === "lab" ? [record.id] : [], record.kind === "lab")}
         >
-          Ask about this
+          询问此事
         </Button>}
       </div>
       {record.held ? null : <RecordActions record={record} />}
@@ -214,9 +214,9 @@ function RecordActions({ record }: { record: HealthRecord }) {
       await api.updateRecord(record.id, { member_id: to });
       dataChanged();
       openPanel(null);
-      toast(`Moved to ${whose(to)} records`, {
-        label: "Undo",
-        run: () => void api.updateRecord(record.id, { member_id: from }).then(dataChanged, () => toast("Haven could not move it back.")),
+      toast(`已移至${whose(to)}的记录`, {
+        label: "撤销",
+        run: () => void api.updateRecord(record.id, { member_id: from }).then(dataChanged, () => toast("MEDIKA 无法将其移回。")),
       });
     });
   const remove = () =>
@@ -236,7 +236,7 @@ function RecordActions({ record }: { record: HealthRecord }) {
           : null;
       toast(
         "Deleted",
-        again ? { label: "Undo", run: () => void api.createRecord(again).then(dataChanged, () => toast("Haven could not bring it back.")) } : undefined,
+        again ? { label: "撤销", run: () => void api.createRecord(again).then(dataChanged, () => toast("MEDIKA 无法将其恢复。")) } : undefined,
       );
     });
 
@@ -245,36 +245,36 @@ function RecordActions({ record }: { record: HealthRecord }) {
       {mode === "idle" ? (
         <div className="record-manage-row">
           <Button size="sm" variant="quiet" icon="pencil" onClick={() => { openPanel(null); openQuickAdd({ kind: "note", record }); }}>
-            Edit
+            编辑
           </Button>
           {others.length ? (
             <Button size="sm" variant="quiet" icon="person" onClick={() => setMode("move")}>
-              Move to another person
+              移至另一位人员
             </Button>
           ) : null}
           <Button size="sm" variant="quiet" icon="trash" onClick={() => setMode("delete")}>
-            Delete
+            删除
           </Button>
         </div>
       ) : mode === "move" ? (
-        <div className="record-manage-confirm" role="group" aria-label="Move this record">
-          <label htmlFor="move-to">Move to</label>
+        <div className="record-manage-confirm" role="group" aria-label="移动这条记录">
+          <label htmlFor="move-to">移动到</label>
           <Select id="move-to" value={to} onChange={(e) => setTo(e.target.value)}>
             {others.map((m) => (
               <option key={m.id} value={m.id}>{m.name}</option>
             ))}
           </Select>
-          <Button size="sm" variant="primary" busy={busy} disabled={!to} onClick={() => void move()}>Move</Button>
-          <Button size="sm" variant="quiet" disabled={busy} onClick={() => setMode("idle")}>Cancel</Button>
+          <Button size="sm" variant="primary" busy={busy} disabled={!to} onClick={() => void move()}>移动</Button>
+          <Button size="sm" variant="quiet" disabled={busy} onClick={() => setMode("idle")}>取消</Button>
         </div>
       ) : (
-        <div className="record-manage-confirm" role="group" aria-label="Delete this record">
+        <div className="record-manage-confirm" role="group" aria-label="删除这条记录">
           <span>
             Delete this record from {whose(record.member_id)} records?
-            {record.source === "manual" ? "" : " The file it came from stays in Haven."}
+            {record.source === "manual" ? "" : "原始文件仍保留在 MEDIKA 中。"}
           </span>
-          <Button size="sm" variant="danger" busy={busy} onClick={() => void remove()}>Delete</Button>
-          <Button size="sm" variant="quiet" disabled={busy} onClick={() => setMode("idle")}>Cancel</Button>
+          <Button size="sm" variant="danger" busy={busy} onClick={() => void remove()}>删除</Button>
+          <Button size="sm" variant="quiet" disabled={busy} onClick={() => setMode("idle")}>取消</Button>
         </div>
       )}
       {error ? <p className="field-hint field-hint-error" role="alert">{error}</p> : null}
@@ -308,7 +308,7 @@ export function SidePanel() {
         {panel?.kind === "ref" ? (
           <ReferenceView id={panel.id} />
         ) : rec.loading ? (
-          <Loading>Opening the record…</Loading>
+          <Loading>正在打开记录…</Loading>
         ) : rec.error ? (
           <ErrorNote message={errorWords(rec.error)} onRetry={rec.reload} />
         ) : rec.data ? (
@@ -348,11 +348,13 @@ export function historyLines(detail: { [k: string]: unknown } | undefined): stri
   if (!Array.isArray(h)) return [];
   return h
     .map((e: { at?: string; changes?: { [f: string]: [unknown, unknown] } }) => {
+      const FIELD_ZH: { [k: string]: string } = { dose: "剂量", frequency: "频次", reaction: "反应", severity: "严重程度", status: "状态" };
       const parts = Object.entries(e?.changes ?? {}).map(([f, [from, to]]) => {
-        const name = f.replace(/^detail\./, "").replace(/_num$|_text$/, "").replace(/_/g, " ");
-        return `${name} from ${from ?? "nothing"} to ${to ?? "nothing"}`;
+        const key = f.replace(/^detail\./, "").replace(/_num$|_text$/, "");
+        const name = FIELD_ZH[key] ?? key.replace(/_/g, " ");
+        return `${name}从 ${from ?? "无"} 调整为 ${to ?? "无"}`;
       });
-      return parts.length ? `Changed on ${longDate(e.at ?? "")}: ${parts.join(", ")}.` : "";
+      return parts.length ? `${longDate(e.at ?? "")} 变更：${parts.join("，")}。` : "";
     })
     .filter(Boolean);
 }
@@ -364,8 +366,8 @@ export function documentNotes(detail: { [k: string]: unknown } | undefined): str
   const possible = list(detail?.possible_conditions);
   const family = list(detail?.family_history);
   const ruled = list(detail?.ruled_out);
-  if (possible.length) out.push(`The document mentions as possible: ${possible.join(", ")}.`);
-  if (family.length) out.push(`In the family: ${family.join(", ")}.`);
-  if (ruled.length) out.push(`Ruled out: ${ruled.join(", ")}.`);
+  if (possible.length) out.push(`文档中可能提到：${possible.join("、")}。`);
+  if (family.length) out.push(`家人中：${family.join("、")}。`);
+  if (ruled.length) out.push(`已排除：${ruled.join("、")}。`);
   return out;
 }

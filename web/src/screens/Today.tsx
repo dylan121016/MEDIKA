@@ -106,7 +106,7 @@ function AskBox({ memberId, labs }: { memberId: string | null; labs: LabSeries[]
         send();
       }}
       onDragOver={(e) => {
-        if (e.dataTransfer.types.includes("Files")) {
+        if (e.dataTransfer.types.includes("文件")) {
           e.preventDefault();
           setOver(true);
         }
@@ -123,18 +123,18 @@ function AskBox({ memberId, labs }: { memberId: string | null; labs: LabSeries[]
       }}
     >
       <div className="today-ask-top">
-        <div className="question-modes" role="group" aria-label="Question mode">
+        <div className="question-modes" role="group" aria-label="提问模式">
           {status.ready && <button type="button" aria-pressed={!quick} onClick={() => {
             setBook(false); setLookup(""); typeQuery(""); setDropHint(false); ref.current?.focus();
-          }}><Icon name="ask" size={18} />Ask Haven</button>}
+          }}><Icon name="ask" size={18} />问 MEDIKA</button>}
           {status.ready ? <button type="button" aria-pressed={quick} disabled={att.busy || !!att.items.length} onClick={() => {
             setBook(true); setDropHint(false); ref.current?.focus();
-          }}><Icon name="book" size={17} />Quick lookup</button> :
-            <span className="today-ask-label"><Icon name="book" size={19} />Quick lookup</span>}
+          }}><Icon name="book" size={17} />快速查询</button> :
+            <span className="today-ask-label"><Icon name="book" size={19} />快速查询</span>}
         </div>
         <span className="today-ask-hint">
-          <Icon name="lock" size={14} /> {quick ? "On this Mac · No records or chat history" :
-            isLockedNow(focus) ? "Profile locked" : `Uses ${whoseRecords(focus)} records · On this Mac`}
+          <Icon name="lock" size={14} /> {quick ? "在本机运行 · 不读取记录或聊天历史" :
+            isLockedNow(focus) ? "档案已锁定" : `Uses ${whoseRecords(focus)} 记录 · On this Mac`}
         </span>
       </div>
       <textarea
@@ -142,7 +142,7 @@ function AskBox({ memberId, labs }: { memberId: string | null; labs: LabSeries[]
         ref={ref}
         rows={1}
         value={quick ? query : text}
-        aria-label={quick ? "Quick lookup" : "Ask Haven"}
+        aria-label={quick ? "快速查询" : "问 MEDIKA"}
         maxLength={quick ? 4000 : undefined}
         autoComplete="off"
         spellCheck={false}
@@ -160,24 +160,24 @@ function AskBox({ memberId, labs }: { memberId: string | null; labs: LabSeries[]
             else void att.add(files);
           }
         }}
-        placeholder={quick ? "Look up a health topic, symptom or lab test…" : `Ask about ${who === "you" ? "your" : possessive(who)} results, medicines or symptoms…`}
+        placeholder={quick ? "查询健康主题、症状或化验项目…" : `询问 ${who === "you" ? "your" : possessive(who)} 结果, medicines or symptoms…`}
       />
-      {dropHint && <p className="soft small" role="status">This view is text only. No file was added.</p>}
+      {dropHint && <p className="soft small" role="status">此视图仅支持文字，未添加文件。</p>}
       {quick ? <>
         <div className="today-ask-foot">
           <div className="today-prompts">
-            {!query && ["Sleep better", "Sore throat", "Heartburn", "What is A1c?"].map(topic =>
+            {!query && ["改善睡眠", "喉咙痛", "烧心", "什么是糖化血红蛋白（A1c）？"].map(topic =>
               <button type="button" key={topic} onClick={() => { typeQuery(topic); setLookup(topic); }}>{topic}</button>)}
-            {query && <button type="button" onClick={clearLookup}>Clear</button>}
+            {query && <button type="button" onClick={clearLookup}>清除</button>}
           </div>
-          <button type="submit" className="send-btn" aria-label="Search health library" disabled={!query.trim()}>
+          <button type="submit" className="send-btn" aria-label="搜索健康资料库" disabled={!query.trim()}>
             <Icon name="search" size={18} />
           </button>
         </div>
         {lookup && <QuickLookup key={lookup} question={lookup} clear={clearLookup} />}
         {!status.ready && !status.sample && <div className="quick-setup">
-          <span>Want a conversation about your own records?</span>
-          <a href="#/settings/advanced">{installing ? `Downloading model · ${Math.round(download.progress * 100)}%` : "Set up Ask Haven"}</a>
+          <span>想针对自己的记录进行对话吗？</span>
+          <a href="#/settings/advanced">{installing ? `正在下载 model · ${Math.round(download.progress * 100)}%` : "设置问答功能"}</a>
         </div>}
       </> : <>
       <AttachmentChips items={att.items} onRemove={att.remove} />
@@ -185,16 +185,16 @@ function AskBox({ memberId, labs }: { memberId: string | null; labs: LabSeries[]
         {!status.sample && <AttachButton onFiles={(f) => void att.add(f)} />}
         <div className="today-prompts">
           {!text && !att.items.length && <>
-            <button type="button" onClick={() => starter("What could be causing this, and when should I get help?\nWhat I’m feeling: ")}>Describe a symptom</button>
-            <button type="button" onClick={() => starter("What should I check with a pharmacist about ")}>Check a medicine</button>
+            <button type="button" onClick={() => starter("可能是什么原因引起的？什么时候需要就医？\n我的症状：")}>描述症状</button>
+            <button type="button" onClick={() => starter("我应该向药师咨询什么")}>核对药品</button>
           </>}
           {!text && !att.items.length && first && status.ready ? <button type="button" onClick={() => askHaven(memberId,
-            `Explain the selected ${first.series.title} results in plain words. What should I ask at the next visit?`, readingIds([first]))}>
-            Explain {first.series.title}
+            `请用通俗的话解释选中的${first.series.title}结果？下次就诊我应该问什么？`, readingIds([first]))}>
+            解释{first.series.title}
           </button> : null}
-          {!status.sample && !text && !att.items.length && memberId ? <a href={href("/add", { member: memberId })}>Import a report</a> : null}
+          {!status.sample && !text && !att.items.length && memberId ? <a href={href("/add", { member: memberId })}>导入报告</a> : null}
         </div>
-        <button type="submit" className="send-btn" aria-label="Ask" disabled={(!text.trim() && !att.items.some((x) => x.state === "ready")) || att.busy}>
+        <button type="submit" className="send-btn" aria-label="提问" disabled={(!text.trim() && !att.items.some((x) => x.state === "ready")) || att.busy}>
           <Icon name="send" size={18} strokeWidth={2} />
         </button>
       </div>
@@ -234,7 +234,7 @@ function ResultRow({ r }: { r: HealthRecord }) {
           {r.value_num != null && (r.ref_low != null || r.ref_high != null) ? (
             <RangeBar value={r.value_num} low={r.ref_low} high={r.ref_high} flag={r.flag} unit={r.unit} />
           ) : (
-            <span className="soft small">{r.flag === "normal" ? "As expected" : ""}</span>
+            <span className="soft small">{r.flag === "normal" ? "正常" : ""}</span>
           )}
         </span>
       </button>
@@ -263,7 +263,7 @@ function VisitCard({ v, showWho }: { v: Visit; showWho?: boolean }) {
         <span className="soft">
           {[v.clinician, v.clinician ? relativeDayInline(v.visit_date) : days].filter(Boolean).join(", ")}
         </span>
-        <span className="visit-card-cta">{v.brief_md ? "Open the brief" : "Prepare the brief"}</span>
+        <span className="visit-card-cta">{v.brief_md ? "打开摘要" : "准备摘要"}</span>
       </span>
     </a>
   );
@@ -287,20 +287,20 @@ function Below({ memberId, series }: { memberId: string; series: LabSeries[] }) 
           id: r.point.record_id ?? r.series.key,
           text: r.series.title,
           sub: `${measured(r.point, r.series.unit)}. ${flagWords(r.point.flag)}. ${when(r.point)}.`,
-          ask: `Can you explain this ${r.series.title} result?`,
+          ask: `请解释这个${r.series.title}结果？`,
           ids: readingIds([r]),
         });
       }
     }
     for (const r of dedupeByTitle([...(series.length ? [] : ov.data?.recent_labs ?? []), ...Object.values(ov.data?.vitals ?? {})])) {
       if (isDiscuss(r.flag)) {
-        items.push({ id: r.id, text: labTitle(r), sub: `${recordValue(r)}. ${flagWords(r.flag)}.`, ask: `Can you explain this ${r.title} result of ${recordValue(r)}?`, ids: r.kind === "lab" ? [r.id] : [] });
+        items.push({ id: r.id, text: labTitle(r), sub: `${recordValue(r)}. ${flagWords(r.flag)}.`, ask: `请解释这个${r.title}结果（${recordValue(r)}）？`, ids: r.kind === "lab" ? [r.id] : [] });
       }
     }
     const v = visits.data?.filter((x) => x.questions?.length && (!x.visit_date || x.visit_date >= isoDate(today())))
       .sort((a, b) => (a.visit_date || "9999").localeCompare(b.visit_date || "9999"))[0];
     for (const q of v?.questions ?? []) {
-      items.push({ id: q, text: q, sub: `Saved for ${v?.title}` });
+      items.push({ id: q, text: q, sub: `来自「${v?.title}」` });
     }
     return items;
   }, [ov.data, visits.data, series]);
@@ -308,8 +308,8 @@ function Below({ memberId, series }: { memberId: string; series: LabSeries[] }) 
   if (isLockedNow(member)) {
     return (
       <div className="today-below">
-        <EmptyState icon="lock" title={`${possessive(firstName(member!.name))} profile is locked`} action={<Button onClick={() => navigate(`/family/${member!.id}`)}>Unlock</Button>}>
-          <p>Unlock it to see results, medicines and visits here.</p>
+        <EmptyState icon="lock" title={`${possessive(firstName(member!.name))}的档案已锁定`} action={<Button onClick={() => navigate(`/family/${member!.id}`)}>解锁</Button>}>
+          <p>解锁后即可在此查看结果、药品和就诊。</p>
         </EmptyState>
       </div>
     );
@@ -340,23 +340,23 @@ function Below({ memberId, series }: { memberId: string; series: LabSeries[] }) 
     return (
       <div className="today-below">
         <section className="first-record">
-          <h2>{name === "you" ? "Start your health record" : `Start ${possessive(name)} health record`}</h2>
+          <h2>{name === "you" ? "开始建立你的健康记录" : `Start ${possessive(name)} health record`}</h2>
           <div>
             <button type="button" onClick={() => navigate("/add", { member: memberId })}>
               <Icon name="records" size={22} />
-              <span><strong>Bring in a report</strong><span>Use a PDF, lab spreadsheet, photo or patient portal download.</span></span>
+              <span><strong>导入报告</strong><span>支持 PDF、化验表格、照片或患者门户下载文件。</span></span>
               <Icon name="chevronRight" size={17} />
             </button>
             <button type="button" onClick={() => openQuickAdd({ kind: "measurement", memberId })}>
               <Icon name="health" size={22} />
-              <span><strong>Log a measurement</strong><span>Keep track of weight, blood pressure and more over time.</span></span>
+              <span><strong>记录测量值</strong><span>长期跟踪体重、血压等指标。</span></span>
               <Icon name="chevronRight" size={17} />
             </button>
           </div>
           <div className="first-extras">
-            <LabEntry memberId={memberId} label="Type or paste lab results" />
-            <LabLibrary memberId={memberId} labs={series} label="Look up a test" />
-            <a className="trend-link" href={href("/add", { member: memberId })}>Connect Apple Health or find portal instructions <Icon name="arrowRight" size={16} /></a>
+            <LabEntry memberId={memberId} label="输入或粘贴化验结果" />
+            <LabLibrary memberId={memberId} labs={series} label="查询检验项目" />
+            <a className="trend-link" href={href("/add", { member: memberId })}>连接 Apple 健康或查看门户说明 <Icon name="arrowRight" size={16} /></a>
           </div>
         </section>
       </div>
@@ -368,8 +368,8 @@ function Below({ memberId, series }: { memberId: string; series: LabSeries[] }) 
       {series.length > 0 && <LabSpotlight list={series} memberId={memberId} />}
       <div className="today-grid">
         {(!series.length || vitals.length > 0) && <Section
-          title={onlyVitals || series.length ? "Recent measurements" : "Recent results"}
-          action={onlyVitals || series.length ? { label: "Trends", href: href("/health", { member: memberId, kind: "vital" }) } : { label: "All results", href: href("/health", { member: memberId }) }}
+          title={onlyVitals || series.length ? "近期测量" : "近期结果"}
+          action={onlyVitals || series.length ? { label: "趋势", href: href("/health", { member: memberId, kind: "vital" }) } : { label: "全部结果", href: href("/health", { member: memberId }) }}
         >
           {labs.length ? (
             <ul className="result-list">
@@ -378,12 +378,12 @@ function Below({ memberId, series }: { memberId: string; series: LabSeries[] }) 
               ))}
             </ul>
           ) : (
-            <p className="soft">No results yet. Lab reports you add show up here.</p>
+            <p className="soft">暂无结果。你添加的化验报告会显示在这里。</p>
           )}
         </Section>}
 
         <div className="today-side">
-          <Section title="Next visit" action={{ label: "Visits", href: "#/visits" }}>
+          <Section title="下次就诊" action={{ label: "就诊", href: "#/visits" }}>
             {upcoming ? (
               <VisitCard v={upcoming} />
             ) : familyNext ? (
@@ -392,14 +392,14 @@ function Below({ memberId, series }: { memberId: string; series: LabSeries[] }) 
               <a className="quiet-card" href={href("/visits", { new: "1", member: memberId })}>
                 <Icon name="calendarPlus" size={20} />
                 <span>
-                  <strong>Nothing booked</strong>
-                  <span className="soft">Add a visit and Haven will help you prepare.</span>
+                  <strong>暂无预约</strong>
+                  <span className="soft">添加就诊，MEDIKA 会帮你准备。</span>
                 </span>
               </a>
             )}
           </Section>
 
-          <Section title="Medicines" action={{ label: "All medicines", href: href("/medicines", { member: memberId }) }}>
+          <Section title="药品" action={{ label: "全部药品", href: href("/medicines", { member: memberId }) }}>
             {o.medications.length ? (
               <ul className="med-mini">
                 {dedupeMedicines(foldSameAs(o.medications).shown).map((m) => (
@@ -417,13 +417,13 @@ function Below({ memberId, series }: { memberId: string; series: LabSeries[] }) 
                 ))}
               </ul>
             ) : (
-              <p className="soft">No medicines recorded.</p>
+              <p className="soft">暂无药品记录。</p>
             )}
           </Section>
         </div>
       </div>
 
-      <Section title="To discuss with your doctor">
+      <Section title="与医生讨论的问题">
         {discuss.length ? (
           <ul className="discuss-list">
             {discuss.map((d, i) => (
@@ -435,7 +435,7 @@ function Below({ memberId, series }: { memberId: string; series: LabSeries[] }) 
                 </span>
                 {d.ask && status.ready ? (
                   <Button size="sm" variant="quiet" onClick={() => askHaven(memberId, d.ask!, d.ids)}>
-                    Ask about this
+                    询问此事
                   </Button>
                 ) : null}
               </li>
@@ -443,7 +443,7 @@ function Below({ memberId, series }: { memberId: string; series: LabSeries[] }) 
           </ul>
         ) : (
           <p className="soft discuss-none">
-            Flags on your latest results and questions you save for a visit will appear here.
+            最新结果的异常标记，以及你为就诊保存的问题，会显示在这里。
           </p>
         )}
       </Section>
@@ -467,7 +467,7 @@ function PersonalToday({ memberId }: { memberId: string | null }) {
   return (
     <>
       <AskBox memberId={memberId} labs={series} />
-      {!status.ready && (series.length > 0 || !memberId) && <div className="quick-tests"><LabLibrary memberId={memberId} labs={series} label="Look up a test" /></div>}
+      {!status.ready && (series.length > 0 || !memberId) && <div className="quick-tests"><LabLibrary memberId={memberId} labs={series} label="查询检验项目" /></div>}
       {results.error && !locked && <ErrorNote message={errorWords(results.error)} onRetry={results.reload} />}
       {memberId && <Below memberId={memberId} series={series} />}
     </>
@@ -478,15 +478,15 @@ export function Today() {
   const { members, membersLoaded, focusId, focus, setFocusId, refreshMembers, status } = useApp();
   const [adding, setAdding] = useState(false);
   const d = today();
-  const greeting = d.getHours() < 12 ? "Good morning" : d.getHours() < 18 ? "Good afternoon" : "Good evening";
-  const title = !focus ? "Today" : focus.relation?.toLowerCase() === "me"
+  const greeting = d.getHours() < 12 ? "早上好" : d.getHours() < 18 ? "下午好" : "晚上好";
+  const title = !focus ? "今日" : focus.relation?.toLowerCase() === "me"
     ? `${greeting}, ${firstName(focus.name)}` : `${possessive(firstName(focus.name))} health`;
 
   return (
     <div
       className="today"
       onDragOver={(e) => {
-        if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+        if (e.dataTransfer.types.includes("文件")) e.preventDefault();
       }}
       onDrop={(e) => {
         const files = droppedFiles(e);
@@ -503,9 +503,9 @@ export function Today() {
 
         {membersLoaded && members.length === 0 ? (
           <div className="today-nobody">
-            <p>Add yourself first, then the people you care for.</p>
+            <p>先添加你自己，再添加你关心的人。</p>
             <Button variant="primary" icon="plus" onClick={() => setAdding(true)}>
-              Add yourself
+              添加自己
             </Button>
           </div>
         ) : (

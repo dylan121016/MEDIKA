@@ -48,7 +48,7 @@ export function AvatarRow({
     <div
       className="avatar-row"
       role="radiogroup"
-      aria-label="Who is this about"
+      aria-label="这是关于谁的"
       onKeyDown={(e) => {
         // Arrow keys move between people, as in any radio group.
         const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
@@ -76,7 +76,7 @@ export function AvatarRow({
             onClick={() => onChange(m.id)}
           >
             <Avatar member={m} size={38} ring={on} />
-            <span className="avatar-choice-name">{m.relation?.toLowerCase() === "me" ? "You" : firstName(m.name)}</span>
+            <span className="avatar-choice-name">{m.relation?.toLowerCase() === "me" ? "你" : firstName(m.name)}</span>
           </button>
         );
       })}
@@ -85,7 +85,7 @@ export function AvatarRow({
           <span className="avatar avatar-add-circle" style={{ width: 38, height: 38 }}>
             <Icon name="plus" size={20} />
           </span>
-          <span className="avatar-choice-name">Add</span>
+          <span className="avatar-choice-name">添加</span>
         </button>
       ) : null}
     </div>
@@ -98,7 +98,7 @@ export function WhoSwitcher({
   value,
   onChange,
   allowFamily,
-  prefix = "About",
+  prefix = "关于",
 }: {
   members: Member[];
   value: string | null;
@@ -125,7 +125,7 @@ export function WhoSwitcher({
   }, [open]);
 
   const shared = current && members.some(m => m.id !== current.id && firstName(m.name).toLowerCase() === firstName(current.name).toLowerCase());
-  const name = current ? (shared ? current.name : firstName(current.name)) : "the whole family";
+  const name = current ? (shared ? current.name : firstName(current.name)) : "全家";
   const label = current?.relation?.toLowerCase() === "me" ? `${name} (you)` : name;
 
   return (
@@ -145,7 +145,7 @@ export function WhoSwitcher({
         <Icon name="chevronDown" size={14} />
       </button>
       {open ? (
-        <ul className="who-menu" role="listbox" aria-label="Who is this about">
+        <ul className="who-menu" role="listbox" aria-label="这是关于谁的">
           {allowFamily ? (
             <li>
               <button
@@ -158,7 +158,7 @@ export function WhoSwitcher({
                 }}
               >
                 <FamilyGlyph size={28} />
-                <span>The whole family</span>
+                <span>全家人</span>
                 {value === null ? <Icon name="check" size={16} /> : null}
               </button>
             </li>

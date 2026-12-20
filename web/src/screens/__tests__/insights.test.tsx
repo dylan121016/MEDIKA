@@ -29,8 +29,8 @@ describe("visual overview", () => {
       if (!c.path.startsWith("/api/members/m_maya/labs?")) return undefined;
       const kind = new URLSearchParams(c.path.split("?")[1]).get("kind");
       return Response.json(kind === "lab"
-        ? [series("glucose", "Glucose", "high")]
-        : [series("weight", "Weight", "normal")]);
+        ? [series("glucose", "血糖", "high")]
+        : [series("weight", "体重", "normal")]);
     });
     const { el } = await mount(<Insights route={parseHash("#/insights?member=m_maya")} />);
     await settle();
@@ -38,8 +38,8 @@ describe("visual overview", () => {
     expect(el.querySelector("h1")?.textContent).toBe("可视化总览");
     expect(el.textContent).toContain("趋势速览");
     expect(el.querySelectorAll(".insight-card")).toHaveLength(2);
-    expect(el.querySelector(".insight-grid")?.textContent).toContain("Glucose");
-    expect(el.querySelector(".insight-grid")?.textContent).toContain("Weight");
+    expect(el.querySelector(".insight-grid")?.textContent).toContain("血糖");
+    expect(el.querySelector(".insight-grid")?.textContent).toContain("体重");
     expect(el.querySelectorAll(".heat-cell")).toHaveLength(84);
     expect(el.querySelector(".status-bar")).not.toBeNull();
     expect(el.querySelector(".insight-disclaimer")?.textContent).toContain("不用于诊断");

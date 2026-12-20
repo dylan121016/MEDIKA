@@ -10,7 +10,7 @@ import { AppProvider } from "../../app/state";
 import { parseHash } from "../../lib/router";
 import { Ask, fromSaved } from "../Ask";
 
-const CARD: Emergency = { level: "emergency", headline: "This could be an emergency.", steps: ["Call 911 now."], call: "911", rule: "breathing" };
+const CARD: Emergency = { level: "emergency", headline: "这可能是紧急情况。", steps: ["立即拨打 120。"], call: "911", rule: "breathing" };
 const URGENT: Emergency = { level: "urgent", headline: "Get care today.", steps: ["Call the doctor."], call: "911", rule: null };
 
 const msg = (over: Partial<Message>): Message => ({
@@ -26,7 +26,7 @@ describe("saved conversations", () => {
   });
 
   it("show the card from the user message when there is no answer", () => {
-    const turns = fromSaved([msg({ content: "he is not breathing", emergency: CARD })]);
+    const turns = fromSaved([msg({ content: "他没有呼吸", emergency: CARD })]);
     expect(turns).toHaveLength(1);
     expect(turns[0]!.answer.emergency).toEqual(CARD);
   });
@@ -45,7 +45,7 @@ const status: Status = {
   app: "haven", version: "test", consent_accepted: true, onboarding_done: true,
   vault: { members: 1, records: 0 } as unknown as Status["vault"], ready: false, memory_gb: 16,
 };
-const leo: Member = { id: "m_leo", name: "Leo Rivera", relation: "Son", birth_date: null, sex: null, color: "sage", locked: true, unlocked: false } as unknown as Member;
+const leo: Member = { id: "m_leo", name: "Leo Rivera", relation: "儿子", birth_date: null, sex: null, color: "sage", locked: true, unlocked: false } as unknown as Member;
 
 function sse(events: [string, unknown][]): Response {
   const body = events.map(([e, d]) => `event: ${e}\ndata: ${JSON.stringify(d)}\n\n`).join("");
@@ -85,7 +85,7 @@ describe("asking about a locked profile", () => {
     await act(async () => {
       root.render(
         <AppProvider initialStatus={status}>
-          <Ask route={{ ...parseHash("#/ask?member=m_leo"), question: { text: "he is not breathing", send: true, labIds: [] } }} />
+          <Ask route={{ ...parseHash("#/ask?member=m_leo"), question: { text: "他没有呼吸", send: true, labIds: [] } }} />
         </AppProvider>,
       );
     });
@@ -93,11 +93,11 @@ describe("asking about a locked profile", () => {
 
     expect(created).toEqual([{ member_id: "m_leo" }, { member_id: null }]);
     const card = el.querySelector(".emergency");
-    expect(card?.textContent).toContain("This could be an emergency.");
-    expect(el.textContent).toContain("profile is locked");
-    expect([...el.querySelectorAll("button")].some((b) => b.textContent === "Unlock")).toBe(true);
+    expect(card?.textContent).toContain("这可能是紧急情况。");
+    expect(el.textContent).toContain("档案已锁定");
+    expect([...el.querySelectorAll("button")].some((b) => b.textContent === "解锁")).toBe(true);
     // The card comes before the locked note.
-    const note = [...el.querySelectorAll(".notice, [role=status], div")].find((d) => d.textContent?.startsWith("Leo Rivera's profile is locked"));
+    const note = [...el.querySelectorAll(".notice, [role=status], div")].find((d) => d.textContent?.startsWith("Leo Rivera的档案已锁定"));
     if (card && note) expect(card.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     act(() => root.unmount());
   });

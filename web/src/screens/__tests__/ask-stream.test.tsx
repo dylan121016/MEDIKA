@@ -11,8 +11,8 @@ import { parseHash } from "../../lib/router";
 import { button, click, fakeServer, member, mount, settle } from "../../test/harness";
 import { Ask } from "../Ask";
 
-const elena = member("m_elena", "Elena Rivera", "Me");
-const rosa = member("m_rosa", "Rosa Delgado", "Mother");
+const elena = member("m_elena", "林静", "Me");
+const rosa = member("m_rosa", "王秀兰", "母亲");
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -67,18 +67,18 @@ describe("the answer stream (L12)", () => {
     serve([elena], [], [s]);
     const { el } = await mount(<Ask route={question("Is my LDL ok")} />);
     await s.send("context", { member: elena, sources: [] });
-    await s.send("context", { member: elena, sources: [{ record_id: "r1", label: "LDL cholesterol", kind: "lab" }] });
+    await s.send("context", { member: elena, sources: [{ record_id: "r1", label: "低密度脂蛋白胆固醇", kind: "lab" }] });
     await s.send("token", { text: RECORDS });
-    await s.send("context", { member: elena, sources: [{ record_id: "r1", label: "LDL cholesterol", kind: "lab" }, { record_id: "r2", label: "HDL cholesterol", kind: "lab" }] });
+    await s.send("context", { member: elena, sources: [{ record_id: "r1", label: "低密度脂蛋白胆固醇", kind: "lab" }, { record_id: "r2", label: "高密度脂蛋白胆固醇", kind: "lab" }] });
     await s.send("token", { text: "## What it could mean\n\nHDL helps [[record:r2]]." });
     await s.send("done", { message_id: "m1" });
     await s.end();
     await settle();
     const chips = [...el.querySelectorAll(".answer .chip-source")].map((c) => c.textContent);
-    expect(chips.join(" ")).toContain("LDL cholesterol");
-    expect(chips.join(" ")).toContain("HDL cholesterol");
-    expect(chips.join(" ")).not.toContain("A record");
-    expect(el.textContent).toContain("Based on 2 sources");
+    expect(chips.join(" ")).toContain("低密度脂蛋白胆固醇");
+    expect(chips.join(" ")).toContain("高密度脂蛋白胆固醇");
+    expect(chips.join(" ")).not.toContain("记录");
+    expect(el.textContent).toContain("基于2 个来源");
   });
 
   it("shows the actual model, review and linked sources even if the selected model changes", async () => {
@@ -86,7 +86,7 @@ describe("the answer stream (L12)", () => {
     serve([elena], [], [s]);
     const { el } = await mount(<Ask route={question("Is my LDL ok")} />);
     await s.send("context", { member: elena, sources: [
-      { record_id: "r1", label: "LDL cholesterol", kind: "lab" },
+      { record_id: "r1", label: "低密度脂蛋白胆固醇", kind: "lab" },
       { reference_id: "guide:lipids", label: "Cholesterol test", kind: "reference" },
     ] });
     await s.send("token", { text: RECORDS });
@@ -95,22 +95,22 @@ describe("the answer stream (L12)", () => {
     await s.end();
     await settle();
     const details = el.querySelector("details.sources")!;
-    expect(details.textContent).toContain("How Haven answered · 2 sources");
-    expect(details.textContent).toContain("saved-model · On this Mac");
-    expect(details.textContent).toContain("The same model reviewed");
+    expect(details.textContent).toContain("MEDIKA 如何回答 · 2 个来源");
+    expect(details.textContent).toContain("saved-model · 在这台 Mac 上");
+    expect(details.textContent).toContain("同一模型已复核草稿中可能的错误。");
     expect(details.querySelectorAll(".source-group")).toHaveLength(2);
   });
 
   it("drops unfinished guidance on an unexpected disconnect and keeps the alert", async () => {
     const s = controllable();
     serve([elena], [], [s]);
-    const { el } = await mount(<Ask route={question("I feel dizzy")} />);
-    await s.send("emergency", { level: "urgent", headline: "Contact your clinician now", steps: [], call: "911" });
+    const { el } = await mount(<Ask route={question("我觉得头晕")} />);
+    await s.send("emergency", { level: "urgent", headline: "立即联系你的医生", steps: [], call: "911" });
     await s.send("token", { text: "Unfinished medical explanation" });
     await s.end();
     await settle();
-    expect(el.textContent).toContain("interrupted before finishing");
-    expect(el.textContent).toContain("Contact your clinician now");
+    expect(el.textContent).toContain("在完成前被中断");
+    expect(el.textContent).toContain("立即联系你的医生");
     expect(el.textContent).not.toContain("Unfinished medical explanation");
   });
 
@@ -118,7 +118,7 @@ describe("the answer stream (L12)", () => {
     const s = controllable();
     serve([elena], [], [s]);
     const { el } = await mount(<Ask route={question("Is my LDL ok")} />);
-    await s.send("context", { member: elena, sources: [{ record_id: "r1", label: "LDL cholesterol", kind: "lab" }] });
+    await s.send("context", { member: elena, sources: [{ record_id: "r1", label: "低密度脂蛋白胆固醇", kind: "lab" }] });
     await s.send("token", { text: RECORDS });
     await s.send("status", { text: "Thinking about what it could mean… usually 10 to 20 seconds" });
     expect(el.textContent).toContain("Your LDL was 131");
@@ -134,10 +134,10 @@ describe("the answer stream (L12)", () => {
     const { el } = await mount(<Ask route={question("chest feels tight")} />);
     await s.send("context", { member: elena, sources: [] });
     await s.send("token", { text: RECORDS });
-    await s.send("emergency", { level: "emergency", headline: "This could be a heart problem.", steps: ["Call 911 now."], call: "911", rule: null });
+    await s.send("emergency", { level: "emergency", headline: "This could be a heart problem.", steps: ["立即拨打 120。"], call: "911", rule: null });
     const turn = el.querySelector(".turn-answer")!;
     expect(turn.firstElementChild?.className).toContain("emergency");
-    expect(turn.querySelector("details.answer-part-quiet")?.textContent).toContain("What your records show");
+    expect(turn.querySelector("details.answer-part-quiet")?.textContent).toContain("你的记录显示");
     await s.end();
   });
 
@@ -146,16 +146,16 @@ describe("the answer stream (L12)", () => {
     const again = controllable();
     const sent: unknown[] = [];
     serve([elena, rosa], sent, [first, again]);
-    const { el } = await mount(<Ask route={question("Is Rosa's kidney number ok")} />);
+    const { el } = await mount(<Ask route={question("Is 王秀兰的 kidney number ok")} />);
     await first.send("context", { member: rosa, sources: [] });
-    await first.send("status", { text: "Answering about Rosa" });
+    await first.send("status", { text: "正在回答关于王秀兰的问题" });
     await first.send("token", { text: RECORDS });
     await first.send("done", { message_id: "m1" });
     await first.end();
     await settle();
-    expect(el.querySelector(".turn-switched")?.textContent).toContain("Answering about Rosa.");
-    await click(button(el, "Ask about you instead"));
-    expect(sent[1]).toMatchObject({ member_id: "m_elena", keep_member: true, content: "Is Rosa's kidney number ok" });
+    expect(el.querySelector(".turn-switched")?.textContent).toContain("正在回答关于王秀兰的问题。");
+    await click(button(el, "改为询问你自己"));
+    expect(sent[1]).toMatchObject({ member_id: "m_elena", keep_member: true, content: "Is 王秀兰的 kidney number ok" });
     await again.end();
   });
 });
@@ -176,9 +176,9 @@ describe("asking with a file still being read (live pass)", () => {
     });
     const { el } = await mount(<Ask route={question("What does this page say", [{ key: "k", kind: "record", name: "scanned_lab_report.pdf", url: null, file_id: null, import_id: "i1", state: "ready", member: "your" }])} />);
     await settle(1300);
-    expect(el.textContent).toContain("Reading scanned_lab_report.pdf carefully before answering, about half a minute.");
+    expect(el.textContent).toContain("回答前正在仔细读取scanned_lab_report.pdf，about half a minute。");
     expect(sent).toHaveLength(0);
-    await click(button(el, "Send now without it"));
+    await click(button(el, "不使用它，立即发送"));
     await settle(1300);
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({ import_ids: ["i1"] });
@@ -186,7 +186,7 @@ describe("asking with a file still being read (live pass)", () => {
   }, 10_000);
 });
 
-describe("Ask again", () => {
+describe("再次提问", () => {
   it("re-sends the question with the same attached page and photo", async () => {
     const live = [controllable(), controllable()];
     const sent: Record<string, unknown>[] = [];
@@ -198,7 +198,7 @@ describe("Ask again", () => {
         return new Response(live[sent.length - 1]!.stream, { headers: { "Content-Type": "text/event-stream" } });
       }
       // The page waits for the person to say whose it is.
-      if (c.path === "/api/imports/i1") return Response.json({ id: "i1", status: "needs_review", needs: "member", progress: 1, message: "This page names Marta Hollis. Is it Elena Rivera's?", counts: {}, already_had: {}, source: "image", created_at: "" });
+      if (c.path === "/api/imports/i1") return Response.json({ id: "i1", status: "needs_review", needs: "member", progress: 1, message: "此页面写的是Marta Hollis。是林静的吗？", counts: {}, already_had: {}, source: "image", created_at: "" });
       if (c.path.startsWith("/api/conversations/c1")) return Response.json({ conversation: { id: "c1", member_id: null }, messages: [] });
       if (c.path.startsWith("/api/conversations")) return Response.json([]);
       if (c.path.startsWith("/api/suggestions")) return Response.json([]);
@@ -213,7 +213,7 @@ describe("Ask again", () => {
     await live[0]!.send("token", { text: "Haven is waiting for you to say whose page this is." });
     await live[0]!.send("done", {});
     await live[0]!.end();
-    await click(button(el, "Ask again"));
+    await click(button(el, "再次提问"));
     await settle(1300);
     expect(sent).toHaveLength(2);
     expect(sent[1]).toMatchObject({ content: "What does this page say", import_ids: ["i1"], attachments: ["f9"] });
@@ -221,7 +221,7 @@ describe("Ask again", () => {
   }, 10_000);
 });
 
-describe("New conversation", () => {
+describe("新对话", () => {
   it("clears the thread even while the last answer is still finishing", async () => {
     const s = controllable();
     serve([elena], [], [s]);
@@ -229,7 +229,7 @@ describe("New conversation", () => {
     await s.send("context", { member: elena, sources: [] });
     await s.send("token", { text: RECORDS });
     expect(el.querySelector(".turn")).not.toBeNull();
-    await click(button(el, "New conversation"));
+    await click(button(el, "新对话"));
     expect(el.querySelector(".turn")).toBeNull();
     expect(window.location.hash).toContain("#/ask");
     expect(window.location.hash).not.toContain("c1");
@@ -241,7 +241,7 @@ it("screens an emergency before waiting for an attached report", async () => {
   const s = controllable();
   const calls = fakeServer([elena], (c) => {
     if (c.path === "/api/ask/screen") return Response.json({ emergency: {
-      level: "emergency", headline: "Get help now.", call: "911", steps: ["Call 911 now."], rule: "breathing",
+      level: "emergency", headline: "Get help now.", call: "911", steps: ["立即拨打 120。"], rule: "breathing",
     }, confirm_profile: false });
     if (c.method === "POST" && c.path === "/api/conversations") return Response.json({ id: "c1" });
     if (c.path.endsWith("/messages")) return new Response(s.stream, { headers: { "Content-Type": "text/event-stream" } });
@@ -296,7 +296,7 @@ it("keeps the emergency visible and a mismatched report unsaved until its profil
   const s = controllable();
   const calls = fakeServer([elena, rosa], (c) => {
     if (c.path === "/api/ask/screen") return Response.json({
-      emergency: { level: "emergency", headline: "Get help now.", call: "911", steps: ["Call 911 now."] },
+      emergency: { level: "emergency", headline: "Get help now.", call: "911", steps: ["立即拨打 120。"] },
       confirm_profile: !(c.body as { keep_member?: boolean }).keep_member,
     });
     if (c.method === "POST" && c.path === "/api/conversations") return Response.json({ id: "c1" });
@@ -306,18 +306,18 @@ it("keeps the emergency visible and a mismatched report unsaved until its profil
     return undefined;
   });
   const file = new File(["example"], "report.pdf", { type: "application/pdf" });
-  const { el } = await mount(<Ask route={question("Rosa can't breathe", [
+  const { el } = await mount(<Ask route={question("王秀兰 can't breathe", [
     { key: "k", kind: "record", draft: file, name: file.name, url: null, file_id: null, import_id: null, state: "ready", member: "your" },
   ])} />);
   expect(el.textContent).toContain("Get help now.");
-  expect(el.textContent).toContain("before saving");
+  expect(el.textContent).toContain("保存附件前");
   expect(calls.filter(c => c.method === "POST").map(c => c.path)).toEqual(["/api/ask/screen"]);
   const picker = el.querySelector<HTMLSelectElement>(".turn-profile select")!;
   await act(async () => {
     picker.value = rosa.id;
     picker.dispatchEvent(new Event("change", { bubbles: true }));
   });
-  await click(button(el, "Use this profile"));
+  await click(button(el, "使用此档案"));
   const posts = calls.filter(c => c.method === "POST");
   expect(posts.map(c => c.path)).toEqual(["/api/ask/screen", "/api/ask/screen", "/api/conversations", "/api/imports", "/api/conversations/c1/messages"]);
   expect(posts.at(-1)?.body).toMatchObject({ keep_member: true, member_id: rosa.id, import_ids: ["i3"] });
@@ -334,7 +334,7 @@ it("repeats an ambiguous question for the confirmed person with no extra chat bu
   await first.end();
   await settle();
   expect(el.textContent).toContain("Choose one person");
-  await click(button(el, "Use this profile"));
+  await click(button(el, "使用此档案"));
   expect(sent.at(-1)).toMatchObject({ keep_member: true, member_id: elena.id });
   expect(el.querySelectorAll(".turn")).toHaveLength(1);
   await again.end();

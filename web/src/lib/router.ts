@@ -27,7 +27,7 @@ export function askHaven(member: string | null, text: string, labIds: string[] =
   }));
 }
 
-export const COMPARE_READINGS = "Compare these selected readings over time.";
+export const COMPARE_READINGS = "比较这些选中读数随时间的变化。";
 
 export function parseHash(hash: string): Route {
   const raw = hash.replace(/^#/, "");

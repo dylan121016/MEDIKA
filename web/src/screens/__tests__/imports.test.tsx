@@ -11,7 +11,7 @@ import { Frame } from "../../app/Frame";
 import { AddRecord, ImportList, namesAgree, statusWords, withoutNameCaution } from "../AddRecord";
 
 const maya = member("m_maya", "Maya Rivera", "Me");
-const jane = member("m_jane", "Jane Doe", "Sister");
+const jane = member("m_jane", "Jane Doe", "姐妹");
 
 const base: Import = {
   id: "i1", member_id: "m_maya", source: "pdf", label: "Quest results", status: "done", progress: 1, counts: { labs: 12 }, already_had: {}, created_at: new Date().toISOString(),
@@ -26,10 +26,10 @@ describe("import rows", () => {
   it("say what the server said, and nothing was added when nothing was", () => {
     expect(statusWords({ ...base, message: "Everything in this file was already in Haven, so nothing new was added." })).toMatch(/already in Haven/);
     // Never made up from counts: the server's sentence or nothing much.
-    expect(statusWords({ ...base, message: null })).toBe("Done.");
+    expect(statusWords({ ...base, message: null })).toBe("完成。");
     // A finished row never carries the review prompt.
-    expect(statusWords({ ...base, message: "Added 3 results. Please check the items Haven read from it." })).toBe("Added 3 results.");
-    expect(withoutNameCaution("Added 6 results. This file names Jane Doe. If that is not Maya Rivera, you can move these records to the right person.")).toBe("Added 6 results.");
+    expect(statusWords({ ...base, message: "已添加 3 项结果。请核对MEDIKA从中读取的内容。" })).toBe("已添加 3 项结果。");
+    expect(withoutNameCaution("已添加 6 项结果。此文件写的是Jane Doe。如果不是Maya Rivera，你可以将这些记录移交给正确的人。")).toBe("已添加 6 项结果。");
     expect(namesAgree("Jane Doe", "Maya Rivera")).toBe(false);
     expect(namesAgree("Jane Rivera", "Maya Rivera")).toBe(true);
   });
@@ -37,51 +37,51 @@ describe("import rows", () => {
   it("caution when the file names someone else, and move the records", async () => {
     const imp: Import = {
       ...base,
-      message: "Added 12 results. This file names Jane Doe. If that is not Maya Rivera, you can move these records to the right person.",
+      message: "已添加 12 项结果。此文件写的是Jane Doe。如果不是Maya Rivera，你可以将这些记录移交给正确的人。",
       patient: { name: "Jane Doe" } as Import["patient"],
       suggested_member_id: "m_jane",
     };
     const calls = fakeServer([maya, jane], (c) => {
       if (c.path === "/api/imports" && c.method === "GET") return Response.json([imp]);
-      if (c.path === "/api/imports/i1/move") return Response.json({ import: { ...imp, member_id: "m_jane" }, moved: 12, already_had: 0, message: "Moved 12 records to Jane." });
+      if (c.path === "/api/imports/i1/move") return Response.json({ import: { ...imp, member_id: "m_jane" }, moved: 12, already_had: 0, message: "已将 12 条记录移动给Jane." });
       return undefined;
     });
     const { el } = await mount(<Frame section="add"><ImportList /></Frame>);
-    expect(el.querySelector(".import-status.is-caution")?.textContent).toContain("This file names Jane Doe");
+    expect(el.querySelector(".import-status.is-caution")?.textContent).toContain("此文件写的是Jane Doe");
     expect(el.querySelector<HTMLSelectElement>("select")!.value).toBe("m_jane"); // the suggestion, ready to confirm
-    await click(button(el, "Move"));
+    await click(button(el, "移动"));
     expect(calls.filter((c) => c.method === "POST")).toEqual([{ method: "POST", path: "/api/imports/i1/move", body: { member_id: "m_jane" } }]);
-    expect(document.body.textContent).toContain("Moved 12 records to Jane.");
+    expect(document.body.textContent).toContain("已将 12 条记录移动给Jane.");
   });
 
   it("says so, and changes nothing, when there was nothing to move", async () => {
-    const imp: Import = { ...base, patient: { name: "Jane Doe" } as Import["patient"], suggested_member_id: "m_jane", message: "Added 12 results. This page names Jane Doe. If that is not Maya Rivera, you can move it to the right person." };
+    const imp: Import = { ...base, patient: { name: "Jane Doe" } as Import["patient"], suggested_member_id: "m_jane", message: "已添加 12 项结果。此页面写的是Jane Doe。如果不是Maya Rivera，你可以将这些记录移交给正确的人。" };
     let lists = 0;
     fakeServer([maya, jane], (c) => {
       if (c.path === "/api/imports" && c.method === "GET") return (lists++, Response.json([imp]));
       if (c.path === "/api/imports/i1/move")
-        return Response.json({ import: imp, moved: 0, already_had: 12, message: "Nothing to move. Everything in this file was already in Haven, so it added no records of its own." });
+        return Response.json({ import: imp, moved: 0, already_had: 12, message: "无需移动。此文件中的所有内容都已在MEDIKA中，因此未添加新记录。" });
       return undefined;
     });
     const { el } = await mount(<Frame section="add"><ImportList /></Frame>);
     const before = lists;
-    await click(button(el, "Move"));
-    expect(document.body.textContent).toContain("Nothing to move.");
+    await click(button(el, "移动"));
+    expect(document.body.textContent).toContain("无需移动。");
     expect(document.body.textContent).not.toMatch(/Moved \d+ record/);
     expect(lists).toBe(before); // no refresh as if something moved
   });
 
   it("removes an import only after a confirm", async () => {
     const calls = fakeServer([maya, jane], (c) => {
-      if (c.path === "/api/imports" && c.method === "GET") return Response.json([{ ...base, message: "Added 12 results." }]);
+      if (c.path === "/api/imports" && c.method === "GET") return Response.json([{ ...base, message: "已添加 12 项结果。" }]);
       if (c.method === "DELETE") return new Response(null, { status: 204 });
       return undefined;
     });
     const { el } = await mount(<ImportList />);
-    await click(button(el, "Remove this import"));
-    expect(el.textContent).toContain("Remove Quest results and the 12 records it added?");
+    await click(button(el, "移除此导入"));
+    expect(el.textContent).toContain("移除「Quest results」及其添加的 12 条记录？");
     expect(calls.some((c) => c.method === "DELETE")).toBe(false);
-    await click(button(el, "Remove"));
+    await click(button(el, "移除"));
     expect(calls.filter((c) => c.method === "DELETE").map((c) => c.path)).toEqual(["/api/imports/i1"]);
   });
 });
@@ -96,14 +96,14 @@ describe("asking whose a file is", () => {
     fakeServer([maya, jane], (c) => (c.path === "/api/imports" && c.method === "GET" ? Response.json([asking("m_jane")]) : undefined));
     const { el } = await mount(<ImportList />);
     expect(el.querySelector<HTMLSelectElement>("select")!.value).toBe("m_jane");
-    expect(el.textContent).not.toContain("Add Jane to Haven");
+    expect(el.textContent).not.toContain("将 Jane 添加到 MEDIKA");
     expect(el.textContent?.match(/This file names Jane Q Doe/g)).toHaveLength(1); // said once
   });
 });
 
 describe("a row the stream forgot", () => {
   it("is asked for directly after 3 s", async () => {
-    const stuck: Import = { ...base, id: "i9", status: "reading", message: "Checking who this is about…", counts: {} };
+    const stuck: Import = { ...base, id: "i9", status: "reading", message: "正在核对这是谁的记录…", counts: {} };
     const asking: Import = { ...stuck, status: "needs_review", needs: "member", message: "This file names Jane Doe, not Maya Rivera. Who is it for?" };
     fakeServer([maya, jane], (c) => {
       if (c.path === "/api/imports" && c.method === "GET") return Response.json([stuck]);
@@ -111,7 +111,7 @@ describe("a row the stream forgot", () => {
       return undefined;
     });
     const { el } = await mount(<ImportList />);
-    expect(el.textContent).toContain("Checking who this is about");
+    expect(el.textContent).toContain("正在核对这是谁的记录");
     await settle(3800);
     expect(el.textContent).toContain("This file names Jane Doe, not Maya Rivera. Who is it for?");
   }, 10_000);
@@ -123,7 +123,7 @@ describe("the review step", () => {
     const calls = fakeServer([maya, jane], (c) => {
       if (c.path === "/api/imports/i2" && c.method === "GET") return Response.json({ ...base, id: "i2", status: "needs_review", needs: "review" });
       if (c.path.startsWith("/api/records")) return Response.json({ items: [rec("a"), rec("b"), rec("c")], next_cursor: null });
-      if (c.path === "/api/imports/i2/move") return Response.json({ import: { ...base, id: "i2", member_id: "m_jane" }, moved: 3, already_had: 0, message: "Moved 3 records to Jane." });
+      if (c.path === "/api/imports/i2/move") return Response.json({ import: { ...base, id: "i2", member_id: "m_jane" }, moved: 3, already_had: 0, message: "已将 3 条记录移动给Jane." });
       if (c.path === "/api/imports/i2/review") return Response.json({ ...base, id: "i2" });
       return undefined;
     });
@@ -138,7 +138,7 @@ describe("the review step", () => {
 
 describe("whose label", () => {
   it("says records, not results, when the page holds medicines", async () => {
-    const med = { id: "m1", member_id: "m_maya", kind: "medication", title: "Ferrous sulfate", detail: {}, source: "image", reviewed: false, created_at: "", updated_at: "" } as unknown as HealthRecord;
+    const med = { id: "m1", member_id: "m_maya", kind: "medication", title: "硫酸亚铁", detail: {}, source: "image", reviewed: false, created_at: "", updated_at: "" } as unknown as HealthRecord;
     fakeServer([maya, jane], (c) => {
       if (c.path === "/api/imports/i3" && c.method === "GET") return Response.json({ ...base, id: "i3", status: "needs_review", needs: "review" });
       if (c.path.startsWith("/api/records")) return Response.json({ items: [med], next_cursor: null });
@@ -146,7 +146,7 @@ describe("whose label", () => {
     });
     const { el } = await mount(<AddRecord route={parseHash("#/add/review/i3")} />);
     await settle();
-    expect(el.querySelector('label[for="review-who"]')?.textContent).toBe("Whose records are these?");
+    expect(el.querySelector('label[for="review-who"]')?.textContent).toBe("这些是谁的记录？");
   });
 });
 
@@ -172,9 +172,9 @@ describe("flagged review items", () => {
     await settle();
     const flagged = el.querySelector(".review-flagged")!;
     expect(flagged.textContent).toContain("The document may say to stop this medicine.");
-    expect(flagged.textContent).toContain("Stopped");
-    expect(flagged.textContent).toContain("Check");
-    expect(button(el, /^Keep the rest/).textContent).toBe("Keep the rest (1 to check)");
+    expect(flagged.textContent).toContain("已停止");
+    expect(flagged.textContent).toContain("核对");
+    expect(button(el, /^Keep the rest/).textContent).toBe("保留其余项（1 项待核对）");
     expect(flagged.querySelector<HTMLInputElement>("input[type=checkbox]")!.checked).toBe(false);
     // No picture of the original known: no preview frame at all (owner: a broken empty card).
     expect(el.querySelector(".review-doc")).toBeNull();
@@ -215,7 +215,7 @@ describe("flagged review items", () => {
 import { possibleLine } from "../../components/Panel";
 describe("possible conditions on a document", () => {
   it("are said as possible, never as conditions", () => {
-    expect(possibleLine({ possible_conditions: ["Pneumonia", "Bronchitis"] })).toBe("The document mentions as possible: Pneumonia, Bronchitis.");
+    expect(possibleLine({ possible_conditions: ["Pneumonia", "Bronchitis"] })).toBe("文档中可能提到：Pneumonia、Bronchitis。");
     expect(possibleLine({})).toBeNull();
   });
 });
@@ -240,10 +240,10 @@ describe("proposed updates to what Haven already has", () => {
     const { el } = await mount(<AddRecord route={parseHash("#/add/review/i5")} />);
     await settle();
     const updates = el.querySelector(".review-updates")!;
-    expect(updates.textContent).toContain("Update it?");
-    expect(updates.textContent).toMatch(/Dose:\s*500 mg\s*→\s*to\s*1000 mg/);
-    expect(updates.textContent).toContain("Twice a day");
-    await click(button(el, "Keep the rest (1 to check)"));
+    expect(updates.textContent).toContain("更新它？");
+    expect(updates.textContent).toMatch(/剂量：\s*500 mg\s*→\s*变为\s*1000 mg/);
+    expect(updates.textContent).toContain("每日两次");
+    await click(button(el, "保留其余项（1 项待核对）"));
     const body = calls.find((c) => c.path === "/api/imports/i5/review")!.body as { accept: string[]; checked: string[] };
     expect(body.accept).toEqual(["a"]);
     expect(body.checked).toEqual([]);
@@ -254,8 +254,8 @@ describe("proposed updates to what Haven already has", () => {
     const { el } = await mount(<AddRecord route={parseHash("#/add/review/i5")} />);
     await settle();
     await click(el.querySelector<HTMLInputElement>(".review-updates input[type=checkbox]")!);
-    expect(el.textContent).not.toContain("Leave all out");
-    await click(button(el, "Keep the rest"));
+    expect(el.textContent).not.toContain("全部排除");
+    await click(button(el, "保留其余项"));
     const body = calls.find((c) => c.path === "/api/imports/i5/review")!.body as { accept: string[]; checked: string[] };
     expect(body.accept.sort()).toEqual(["a", "p1"]);
     expect(body.checked).toEqual(["p1"]);
@@ -263,7 +263,7 @@ describe("proposed updates to what Haven already has", () => {
 
   it("an applied record says what changed", () => {
     expect(historyLines({ history: [{ at: "2026-12-08T10:00:00Z", changes: { "detail.dose": ["500 mg", "1000 mg"] } }] })).toEqual([
-      "Changed on December 8, 2026: dose from 500 mg to 1000 mg.",
+      "2026年12月8日 变更：剂量从 500 mg 调整为 1000 mg。",
     ]);
   });
 });
@@ -284,27 +284,27 @@ describe("QA pass 5", () => {
     expect(el.textContent).toContain("Please check again");
     await click(button(el, /^Keep all/));
     await settle();
-    expect(el.textContent).toContain("Tick the ones to keep and press Save my choices.");
+    expect(el.textContent).toContain("勾选要保留的项目，然后点击「保存选择」。");
     expect(el.textContent).not.toContain("Please check again");
   });
 
   it("lists each waiting file with the server's reason", async () => {
     const w = (id: string, label: string, message: string): Import => ({ ...base, id, label, status: "needs_review", needs: "member", batch_id: "b1", message, counts: {} });
-    fakeServer([maya, jane], (c) => (c.path === "/api/imports" && c.method === "GET" ? Response.json([w("x1", "page1.jpg", "This page has no name on it."), w("x2", "page2.jpg", "This file names Ana Ruiz. Who is it for?")]) : undefined));
+    fakeServer([maya, jane], (c) => (c.path === "/api/imports" && c.method === "GET" ? Response.json([w("x1", "page1.jpg", "This page has no name on it."), w("x2", "page2.jpg", "This file names Ana 王. Who is it for?")]) : undefined));
     const { el } = await mount(<ImportList />);
     const batch = el.querySelector(".import-batch")!;
     expect(batch.textContent).toContain("page1.jpg This page has no name on it.");
-    expect(batch.textContent).toContain("page2.jpg This file names Ana Ruiz.");
+    expect(batch.textContent).toContain("page2.jpg This file names Ana 王.");
     expect(batch.textContent).not.toContain("Who is it for?"); // the form asks it once
   });
 
   it("after the person said whose it is, the name stays as a quiet line with no Move offer", async () => {
-    const kept: Import = { ...base, id: "k1", status: "done", member_id: "m_maya", patient: { name: "Marta Hollis" } as Import["patient"], message: "Added 4 results. This page names Marta Hollis." };
+    const kept: Import = { ...base, id: "k1", status: "done", member_id: "m_maya", patient: { name: "Marta Hollis" } as Import["patient"], message: "已添加 4 项结果。This page names Marta Hollis." };
     fakeServer([maya, jane], (c) => (c.path === "/api/imports" && c.method === "GET" ? Response.json([kept]) : undefined));
     const { el } = await mount(<ImportList />);
-    expect(el.textContent).toContain("Added 4 results. This page names Marta Hollis.");
+    expect(el.textContent).toContain("已添加 4 项结果。This page names Marta Hollis.");
     expect(el.querySelector(".import-status.is-caution")).toBeNull();
-    expect(el.querySelector('[aria-label="Move these records"]')).toBeNull(); // the move form is not opened for them
+    expect(el.querySelector('[aria-label="移动这些记录"]')).toBeNull(); // the move form is not opened for them
   });
 
   it("with no family yet, offers to add someone first", async () => {
@@ -312,6 +312,6 @@ describe("QA pass 5", () => {
     fakeServer([], (c) => (c.path === "/api/imports" && c.method === "GET" ? Response.json([lone]) : undefined));
     const { el } = await mount(<ImportList />);
     expect(el.textContent).toContain("Add the person to your family first");
-    expect(button(el, "Add someone to your family")).toBeTruthy();
+    expect(button(el, "添加一位家人")).toBeTruthy();
   });
 });

@@ -33,9 +33,9 @@ export function LabelSheet({ name, onClose }: { name: string | null; onClose: ()
   const res = useResource<MedicineLookup | null>((sig) => (name ? api.medicineLookup(name, sig) : Promise.resolve(null)), [name]);
   const d = res.data;
   return (
-    <Sheet open={!!name} onClose={onClose} title={name ?? ""} subtitle="What the label says" wide>
+    <Sheet open={!!name} onClose={onClose} title={name ?? ""} subtitle="说明书内容" wide>
       {res.loading ? (
-        <Loading>Opening the label…</Loading>
+        <Loading>正在打开标签…</Loading>
       ) : res.error ? (
         <ErrorNote message={errorWords(res.error)} onRetry={res.reload} />
       ) : d ? (
@@ -59,7 +59,7 @@ export function LabelSheet({ name, onClose }: { name: string | null; onClose: ()
           {/* No label for this form on the Mac: the full label can still be looked up (opens only on click). */}
           {!d.found && d.url ? (
             <div className="label-source">
-              <ExternalLink url={d.url} label="Search the full label on DailyMed" />
+              <ExternalLink url={d.url} label="在 DailyMed 搜索完整说明书" />
             </div>
           ) : null}
         </div>
@@ -74,10 +74,10 @@ function LabelCheck({ member, count }: { member: Member; count: number }) {
   if (count < 2) return null;
   const d = res.data;
   return (
-    <section className="label-check" aria-label="What the labels say about taking these together">
-      <h3>What the labels say about taking these together</h3>
+    <section className="label-check" aria-label="说明书关于同时服用这些药物的说明">
+      <h3>说明书关于同时服用这些药物的说明</h3>
       {res.loading ? (
-        <Loading>Reading the labels…</Loading>
+        <Loading>正在读取标签…</Loading>
       ) : res.error ? (
         <ErrorNote message={errorWords(res.error)} onRetry={res.reload} />
       ) : d ? (
@@ -90,7 +90,7 @@ function LabelCheck({ member, count }: { member: Member; count: number }) {
                     <p className="passage-head">
                       <strong>{p.between.join(" and ")}</strong>
                       <span className="soft small">
-                        {p.says_no_change ? "The label says no change is needed. " : ""}
+                        {p.says_no_change ? "说明书显示无需调整。" : ""}
                         {[p.section, p.heading && !/^\s*[\d.]+\s/.test(p.heading) ? p.heading : null].filter(Boolean).join(", ")}
                       </span>
                     </p>
@@ -128,7 +128,7 @@ function MedCard({ r, member, onLabel, same, onChanged }: { r: HealthRecord; mem
   const { openPanel } = useApp();
   const raw = r.detail as { dose?: string; frequency?: string; reason?: string; prescriber?: string };
   const d = { dose: present(raw.dose), frequency: present(raw.frequency), reason: present(raw.reason), prescriber: present(raw.prescriber) };
-  const who = member.relation?.toLowerCase() === "me" ? "I am" : `${firstName(member.name)} is`;
+  const who = member.relation?.toLowerCase() === "me" ? "我在服用" : `${firstName(member.name)} is`;
   return (
     <li className="med-card">
       <div className="med-card-head">
@@ -146,23 +146,23 @@ function MedCard({ r, member, onLabel, same, onChanged }: { r: HealthRecord; mem
       <dl className="med-facts">
         {d.frequency ? (
           <div>
-            <dt>How</dt>
+            <dt>如何</dt>
             <dd>{frequencyWords(d.frequency)}</dd>
           </div>
         ) : null}
         {d.reason ? (
           <div>
-            <dt>For</dt>
+            <dt>对象：</dt>
             <dd>{d.reason}</dd>
           </div>
         ) : null}
         <div>
-          <dt>Since</dt>
-          <dd>{longDate(r.occurred_at) || "Not recorded"}</dd>
+          <dt>自</dt>
+          <dd>{longDate(r.occurred_at) || "未记录"}</dd>
         </div>
         {d.prescriber || r.provider ? (
           <div>
-            <dt>From</dt>
+            <dt>来源</dt>
             <dd>{d.prescriber ?? r.provider}</dd>
           </div>
         ) : null}
@@ -172,15 +172,15 @@ function MedCard({ r, member, onLabel, same, onChanged }: { r: HealthRecord; mem
           size="sm"
           variant="quiet"
           icon="ask"
-          onClick={() => askHaven(member.id, `${who} taking ${r.title}${d.dose ? ` ${d.dose}` : ""}. What is it for, and what side effects should we watch for?`)}
+          onClick={() => askHaven(member.id, `${who}正在服用${r.title}${d.dose ? `（${d.dose}）` : ""}。这个药是做什么用的？需要注意哪些副作用？`)}
         >
-          Ask about it
+          就此提问
         </Button>
         <Button size="sm" variant="quiet" onClick={() => onLabel(r.title)}>
-          The label
+          标签
         </Button>
         <Button size="sm" variant="quiet" onClick={() => openPanel({ kind: "record", id: r.id, label: r.title })}>
-          Details
+          详情
         </Button>
       </div>
       {same ? <SameAsNote keep={r} other={same} onDone={() => onChanged?.()} /> : null}
@@ -200,7 +200,7 @@ function PersonMeds({ member, solo }: { member: Member; solo: boolean }) {
   const now = meds.filter((r) => r.status === "active");
   const past = meds.filter((r) => r.status !== "active");
   const allergies = mergeAllergies((res.data ?? []).filter((r) => r.kind === "allergy"));
-  const name = member.relation?.toLowerCase() === "me" ? "You" : firstName(member.name);
+  const name = member.relation?.toLowerCase() === "me" ? "你" : firstName(member.name);
 
   return (
     <section className="med-person">
@@ -211,7 +211,7 @@ function PersonMeds({ member, solo }: { member: Member; solo: boolean }) {
         </header>
       ) : null}
       {isLockedNow(member) ? (
-        solo ? <UnlockCard member={member} onUnlocked={() => void refreshMembers()} /> : <p className="soft small"><Icon name="lock" size={13} /> Locked. <a href={`#/family/${member.id}`}>Open {possessive(firstName(member.name))} profile</a> to unlock it.</p>
+        solo ? <UnlockCard member={member} onUnlocked={() => void refreshMembers()} /> : <p className="soft small"><Icon name="lock" size={13} /> 已锁定。 <a href={`#/family/${member.id}`}>Open {possessive(firstName(member.name))} profile</a> 以解锁它。</p>
       ) : res.loading && !res.data ? (
         <Loading>Opening {possessive(name.toLowerCase() === "you" ? "your" : name)} medicines…</Loading>
       ) : res.error ? (
@@ -222,7 +222,7 @@ function PersonMeds({ member, solo }: { member: Member; solo: boolean }) {
             <p className="med-allergies">
               <Icon name="allergy" size={15} />
               <span>
-                Allergic to <strong>{allergies.map((a) => (present(a.detail.reaction) ? `${a.title} (${String(a.detail.reaction).toLowerCase()})` : a.title)).join(", ")}</strong>
+                过敏于 <strong>{allergies.map((a) => (present(a.detail.reaction) ? `${a.title} (${String(a.detail.reaction).toLowerCase()})` : a.title)).join(", ")}</strong>
               </span>
             </p>
           ) : null}
@@ -234,9 +234,9 @@ function PersonMeds({ member, solo }: { member: Member; solo: boolean }) {
             </ul>
           ) : (
             <p className="soft med-none">
-              {name === "You" ? "You are not" : `${name} is not`} taking anything that Haven knows of.{" "}
+              {name === "你" ? "你目前没有" : `${name}目前没有`}MEDIKA 记录在案的药物。{" "}
               <button type="button" className="link-quiet" onClick={() => openQuickAdd({ kind: "medication", memberId: member.id })}>
-                Add a medicine
+                添加药物
               </button>
             </p>
           )}
@@ -244,7 +244,7 @@ function PersonMeds({ member, solo }: { member: Member; solo: boolean }) {
           {past.length ? (
             <details className="med-past">
               <summary>
-                Past medicines <span className="soft">({past.length})</span>
+                既往药物 <span className="soft">({past.length})</span>
               </summary>
               <ul>
                 {past.map((r) => (
@@ -272,22 +272,22 @@ export function Medicines({ route }: { route: Route }) {
   return (
     <div className="page">
       <PageHeader
-        title="Medicines"
+        title="药品"
         actions={
           <>
             <Button icon="plus" onClick={() => openQuickAdd({ kind: "medication", memberId })}>
-              Add a medicine
+              添加药物
             </Button>
-            <WhoSwitcher members={members} value={memberId} onChange={(id) => navigate("/medicines", { member: id }, true)} allowFamily prefix="For" />
+            <WhoSwitcher members={members} value={memberId} onChange={(id) => navigate("/medicines", { member: id }, true)} allowFamily prefix="对象：" />
           </>
         }
       >
-        What everyone takes now and what it is for. Haven explains medicines but never suggests starting, stopping or changing one; ask your doctor or pharmacist first.
+        所有人目前正在服用的药物及其用途。MEDIKA 只作解释，绝不建议开始、停止或更改药物；请先咨询医生或药师。
       </PageHeader>
       {!membersLoaded ? (
         <Loading />
       ) : shown.length === 0 ? (
-        <EmptyState icon="medicines" title="No one here yet" action={<Button onClick={() => navigate("/family")}>Add someone</Button>} />
+        <EmptyState icon="medicines" title="暂无成员" action={<Button onClick={() => navigate("/family")}>添加成员</Button>} />
       ) : (
         <div className="med-people">
           {shown.map((m) => (
@@ -296,7 +296,7 @@ export function Medicines({ route }: { route: Route }) {
         </div>
       )}
       <p className="med-add soft small">
-        Missing something? <a href="#/add">Add a prescription label photo or a portal download</a> and Haven will add it here.
+        缺少什么内容吗？ <a href="#/add">添加处方标签照片或门诊下载文件</a> MEDIKA 会将其添加到此处。
       </p>
     </div>
   );

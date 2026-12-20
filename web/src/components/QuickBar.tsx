@@ -9,25 +9,25 @@ import { navigate } from "../lib/router";
 type Target = { label: string; hint: string; icon: IconName; go: () => void };
 
 const SECTIONS: { label: string; path: string; icon: IconName; keys: string }[] = [
-  { label: "今日", path: "/today", icon: "today", keys: "today 今日 首页 home" },
-  { label: "问 Haven", path: "/ask", icon: "ask", keys: "ask 问 问答 提问" },
-  { label: "家人", path: "/family", icon: "family", keys: "family 家人 成员" },
-  { label: "记录", path: "/records", icon: "records", keys: "records 记录 档案" },
-  { label: "健康", path: "/health", icon: "health", keys: "health 健康 化验 趋势" },
-  { label: "药品", path: "/medicines", icon: "medicines", keys: "medicines 药品 药物" },
-  { label: "就诊", path: "/visits", icon: "visits", keys: "visits 就诊 看诊" },
+  { label: "今日", path: "/today", icon: "today", keys: "today 今日首页 home" },
+  { label: "问 MEDIKA", path: "/ask", icon: "ask", keys: "ask 问问答提问" },
+  { label: "家人", path: "/family", icon: "family", keys: "family 家人成员" },
+  { label: "记录", path: "/records", icon: "records", keys: "records 记录档案" },
+  { label: "健康", path: "/health", icon: "health", keys: "health 健康化验趋势" },
+  { label: "药品", path: "/medicines", icon: "medicines", keys: "medicines 药品药物" },
+  { label: "就诊", path: "/visits", icon: "visits", keys: "visits 就诊看诊" },
   { label: "设置", path: "/settings", icon: "settings", keys: "settings 设置" },
 ];
 
 const TESTS: { label: string; keys: string }[] = [
-  { label: "糖化血红蛋白 A1c", keys: "a1c hemoglobin 糖化 血红蛋白" },
+  { label: "糖化血红蛋白 A1c", keys: "a1c hemoglobin 糖化血红蛋白" },
   { label: "铁蛋白", keys: "ferritin 铁蛋白 iron" },
   { label: "血红蛋白", keys: "hemoglobin hgb 血红蛋白" },
   { label: "血压", keys: "blood pressure 血压 bp" },
   { label: "血糖", keys: "glucose 血糖 blood sugar" },
   { label: "胆固醇", keys: "cholesterol ldl hdl 胆固醇" },
   { label: "维生素 D", keys: "vitamin d 维生素" },
-  { label: "eGFR 肾功能", keys: "egfr kidney 肾功能 肾" },
+  { label: "eGFR 肾功能", keys: "egfr kidney 肾功能肾" },
   { label: "甲状腺功能", keys: "thyroid tsh 甲状腺" },
   { label: "体重", keys: "weight 体重" },
 ];

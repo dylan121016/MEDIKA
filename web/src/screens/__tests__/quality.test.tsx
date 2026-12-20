@@ -24,7 +24,7 @@ const status: Status = {
 const NOTE = "Largest version. Needs almost all of a 64 GB Mac's memory; no more accurate in our tests.";
 const models: Extra[] = [
   { role: "doctor", id: "q8", name: "Main Q8", label: "Higher", note: null, size_gb: 27.7, state: "ready", progress: 1, message: null, recommended: true, optional_followup: false, skipped: false },
-  { role: "doctor", id: "bf16", name: "Main BF16", label: "Largest version", note: NOTE, size_gb: 51.7, state: "missing", progress: 0, message: null, recommended: false, optional_followup: false, skipped: false },
+  { role: "doctor", id: "bf16", name: "Main BF16", label: "最大版本", note: NOTE, size_gb: 51.7, state: "missing", progress: 0, message: null, recommended: false, optional_followup: false, skipped: false },
 ];
 
 afterEach(() => {
@@ -61,19 +61,19 @@ describe("Quality chooser", () => {
     await act(async () => { await new Promise((r) => setTimeout(r, 200)); });
 
     expect(el.textContent).toContain(NOTE);
-    const level = [...el.querySelectorAll<HTMLButtonElement>("button[role=radio]")].find((b) => b.textContent?.includes("Largest version"))!;
+    const level = [...el.querySelectorAll<HTMLButtonElement>("button[role=radio]")].find((b) => b.textContent?.includes("最大版本"))!;
     await act(async () => level.click());
     expect(el.textContent).toContain("This downloads 51.7 GB.");
     const isDownload = (c: { method: string; url: string }) => c.method === "POST" && /\/download|followups\/start/.test(c.url);
     expect(calls.filter(isDownload)).toEqual([]);
 
-    const cancel = [...el.querySelectorAll("button")].find((b) => b.textContent === "Cancel")!;
+    const cancel = [...el.querySelectorAll("button")].find((b) => b.textContent === "取消")!;
     await act(async () => cancel.click());
-    expect(el.textContent).not.toContain("This downloads");
+    expect(el.textContent).not.toContain("此操作将下载");
     expect(calls.filter(isDownload)).toEqual([]);
 
     await act(async () => level.click());
-    const go = [...el.querySelectorAll(".quality-confirm button")].find((b) => b.textContent?.includes("Download"))!;
+    const go = [...el.querySelectorAll(".quality-confirm button")].find((b) => b.textContent?.includes("下载"))!;
     await act(async () => (go as HTMLButtonElement).click());
     expect(calls.filter(isDownload).map((c) => c.url)).toEqual(["/api/models/bf16/download"]);
     act(() => root.unmount());

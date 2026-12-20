@@ -36,36 +36,36 @@ it("keeps repeated results separate and preserves their own source ranges", asyn
   expect(el.querySelector(".matrix-chosen")?.textContent).toContain("South");
   expect(el.querySelector(".matrix-chosen")?.textContent).not.toContain("North");
   await click(buttons[0]!);
-  expect(el.querySelector(".matrix-chosen")?.textContent).toContain("Record range ≥ 4");
-  expect(el.querySelector(".matrix-chosen")?.textContent).toContain("General guide ≥ 2");
+  expect(el.querySelector(".matrix-chosen")?.textContent).toContain("记录范围≥ 4");
+  expect(el.querySelector(".matrix-chosen")?.textContent).toContain("通用指南≥ 2");
   expect(el.querySelectorAll(".matrix-record")).toHaveLength(2);
 });
 
 it("does not turn missing days, qualitative results or an undated reading into measurements", async () => {
   const { el } = await show([series("Example", [""], [{ value: null, text: "<0.008", original_unit: "mg/dL" }]),
-    series("Other", ["2025-01-01"], [{ value: null, text: "Negative", flag: "normal" }])], false);
-  expect(el.querySelector("thead")?.textContent).toContain("Date unknown");
+    series("其他", ["2025-01-01"], [{ value: null, text: "Negative", flag: "normal" }])], false);
+  expect(el.querySelector("thead")?.textContent).toContain("日期未知");
   expect(el.querySelectorAll("thead button")).toHaveLength(1);
   expect(el.querySelectorAll(".matrix-gap")).toHaveLength(2);
   expect(el.querySelector(".matrix-value")?.textContent).toContain("<0.008 mg/dL");
   const qualitative = button(el, /Negative/);
   expect(qualitative.querySelector("strong")?.textContent).toBe("Negative");
-  expect(qualitative.textContent).toContain("Marked normal");
+  expect(qualitative.textContent).toContain("标记为正常");
   await click(qualitative);
   expect(el.querySelector(".matrix-chosen input")).toBeNull();
-  expect(button(el, "Prepare a report")).toBeTruthy();
+  expect(button(el, "准备报告")).toBeTruthy();
   expect(el.querySelector(".matrix-record")?.textContent).toContain("Negative");
 });
 
 it("keeps chosen IDs through a filter and allows no more than eight measurements", async () => {
-  const { el } = await show(Array.from({ length: 9 }, (_, n) => series("Test " + n, ["2026-01-01"])));
+  const { el } = await show(Array.from({ length: 9 }, (_, n) => series("检测" + n, ["2026-01-01"])));
   expect(el.querySelector("thead button")).toBeNull();
   const cells = [...el.querySelectorAll<HTMLButtonElement>(".matrix-value")];
   for (const b of cells.slice(0, 8)) await click(b);
   expect(cells[8]?.disabled).toBe(true);
   await type(el.querySelector("input[type=search]")!, "missing");
   expect(el.querySelectorAll(".matrix-record")).toHaveLength(8);
-  await click(button(el, "Clear selection"));
+  await click(button(el, "清除选择"));
   expect(el.querySelector(".matrix-record")).toBeNull();
 });
 
@@ -94,6 +94,6 @@ it("keeps the chosen jump date visible when the earliest column fills out a page
   });
   expect(jump.value).toBe("2023-01-01");
   expect(el.querySelector("thead")?.textContent).toContain("2023");
-  await click(el.querySelector<HTMLButtonElement>('button[aria-label="Later dates"]')!);
+  await click(el.querySelector<HTMLButtonElement>('button[aria-label="更晚日期"]')!);
   expect(jump.value).toBe("2025-01-01");
 });

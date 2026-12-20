@@ -13,11 +13,11 @@ import type { HealthRecord, LabPoint, Member } from "../../api/types";
 
 /** 每种慢病默认关注哪些指标；也作为指标分组的依据。 */
 const WATCH: { [condition: string]: string[] } = {
-  "Type 2 diabetes": ["Hemoglobin A1c", "Glucose, fasting", "eGFR", "Creatinine"],
-  "High blood pressure": ["Blood pressure", "Resting heart rate", "LDL cholesterol"],
-  "Iron deficiency anemia": ["Hemoglobin", "Ferritin"],
+  "2 型糖尿病": ["糖化血红蛋白 A1c", "空腹血糖", "eGFR", "肌酐"],
+  "高血压": ["血压", "静息心率", "低密度脂蛋白胆固醇"],
+  "缺铁性贫血": ["血红蛋白", "铁蛋白"],
 };
-const DEFAULT_WATCH = ["Hemoglobin A1c", "Blood pressure", "Weight"];
+const DEFAULT_WATCH = ["糖化血红蛋白 A1c", "血压", "体重"];
 
 function watchedTitles(conditions: HealthRecord[]): string[] {
   const set = new Set<string>();

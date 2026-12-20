@@ -8,8 +8,8 @@ import { flagLabel } from "../lib/labs";
 import { navigate } from "../lib/router";
 import { Button, Dialog, IconButton, Segmented, Select, TextArea, TextInput } from "./ui";
 
-const columns = ["Test", "Result", "Unit", "Reference range"];
-const examples = ["Ferritin", "24", "ng/mL", "15–150"];
+const columns = ["检测", "结果", "单位", "参考范围"];
+const examples = ["铁蛋白", "24", "ng/mL", "15–150"];
 type PanelRow = { id: number; cells: string[] };
 type Mode = "type" | "paste";
 
@@ -64,11 +64,11 @@ function Entry({ initial, close }: { initial: string | null; close: () => void }
         const count = saved.filter((r) => !r.duplicate).length;
         close();
         dataChanged();
-        toast(count ? `Saved ${plural(count, "result")} for ${person.name}` : "Those results are already in Haven.",
-          { label: "Review results", run: () => navigate("/health", { member: memberId, kind: "lab" }) });
+        toast(count ? `已为${person.name}保存${plural(count, "result")}` : "这些结果已在 MEDIKA 中。",
+          { label: "核对结果", run: () => navigate("/health", { member: memberId, kind: "lab" }) });
       } else {
         const request = { table: mode === "paste" ? paste : panelTable(rows), date: date || null, provider: provider.trim() || null };
-        if (request.table.length > 65536) return setError("Paste a smaller table or add the spreadsheet as a file.");
+        if (request.table.length > 65536) return setError("请粘贴一个较小的表格，或将电子表格作为文件添加。");
         const results = await api.labEntry(memberId, request, ctrl.signal);
         if (ctrl.signal.aborted) return;
         setKeep(results.flatMap((r, i) => r.duplicate || r.note ? [] : [i]));
@@ -83,7 +83,7 @@ function Entry({ initial, close }: { initial: string | null; close: () => void }
 
   const empty = mode === "paste" ? !paste.trim() : !rows.some((r) => r.cells.some((v) => v.trim()));
   return (
-    <Dialog open width={830} title={preview ? "Check your results" : "Enter lab results"} onClose={() => { if (!busy) close(); }}
+    <Dialog open width={830} title={preview ? "核对你的结果" : "录入化验结果"} onClose={() => { if (!busy) close(); }}
       footer={<div className="entry-footer">
         {error && <p className="field-hint field-hint-error" role="alert">{error}</p>}
         <div>
@@ -93,15 +93,15 @@ function Entry({ initial, close }: { initial: string | null; close: () => void }
               setError("");
               setPreview(undefined);
             }
-          }}>{preview ? "Back to edit" : "Cancel"}</Button>
+          }}>{preview ? "返回编辑" : "取消"}</Button>
           <Button variant="primary" busy={busy} onClick={send} disabled={unavailable || (preview ? !keep.length : empty)}>
-            {preview ? keep.length ? `Save ${plural(keep.length, "result")}` : "Choose results" : "Review results"}
+            {preview ? keep.length ? `保存${plural(keep.length, "result")}` : "选择结果" : "核对结果"}
           </Button>
         </div>
       </div>}>
       {preview ? <section className="entry-review">
         <h3 tabIndex={-1} ref={heading}>For {person?.name}</h3>
-        <p className="soft">Compare each row with the original. Only checked readings will be saved.</p>
+        <p className="soft">将每一行与原件核对。只有勾选的读数会被保存。</p>
         {preview.results.map((r, i) => (
           <label className="entry-check" key={i}>
             <input type="checkbox" checked={keep.includes(i)} disabled={busy || r.duplicate}
@@ -112,8 +112,8 @@ function Entry({ initial, close }: { initial: string | null; close: () => void }
             <span>
               <strong>{r.title}</strong>
               {r.display_name !== r.title && <span>Shown as {r.display_name}</span>}
-              <span>{[r.date ? longDate(r.date) : "Date unknown", r.provider, r.loinc && "LOINC " + r.loinc].filter(Boolean).join(" · ")}</span>
-              {r.duplicate ? <span className="entry-note">Matching entry found. This row will be skipped.</span>
+              <span>{[r.date ? longDate(r.date) : "日期未知", r.provider, r.loinc && "LOINC " + r.loinc].filter(Boolean).join(" · ")}</span>
+              {r.duplicate ? <span className="entry-note">找到匹配条目。此行将被跳过。</span>
                 : r.note && <span className="entry-note">{r.note}</span>}
             </span>
             <span className="num"><strong>{r.value} {r.unit}</strong>
@@ -124,24 +124,24 @@ function Entry({ initial, close }: { initial: string | null; close: () => void }
         ))}
       </section> : <fieldset className="lab-entry" disabled={busy}>
         <div className="entry-mode">
-          <Segmented label="Enter by" value={mode} options={[{ value: "type", label: "Type results" }, { value: "paste", label: "Paste a table" }]}
+          <Segmented label="录入人" value={mode} options={[{ value: "type", label: "输入结果" }, { value: "paste", label: "粘贴表格" }]}
             onChange={(v) => { setMode(v); setError(""); }} />
-          <span className="soft small">Nothing is saved until you confirm.</span>
+          <span className="soft small">确认之前不会保存任何内容。</span>
         </div>
         <div className="entry-meta">
-          <label><span>For</span>
+          <label><span>对象：</span>
             <Select value={memberId} onChange={(e) => setMemberId(e.target.value)}>
-              <option value="">Choose a person</option>
+              <option value="">选择一个人</option>
               {members.map((m) => <option key={m.id} value={m.id} disabled={isLockedNow(m)}>
                 {m.name}{isLockedNow(m) ? " (locked)" : ""}
               </option>)}
             </Select>
           </label>
-          <label><span>Test date</span>
+          <label><span>检验日期</span>
             <TextInput type="date" value={date} max={isoDate(today())} onChange={(e) => setDate(e.target.value)} />
           </label>
-          <label><span>Lab or provider</span>
-            <TextInput autoComplete="off" value={provider} maxLength={150} onChange={(e) => setProvider(e.target.value)} placeholder="Optional" />
+          <label><span>实验室或医疗机构</span>
+            <TextInput autoComplete="off" value={provider} maxLength={150} onChange={(e) => setProvider(e.target.value)} placeholder="可选" />
           </label>
         </div>
         {mode === "type" ? <>
@@ -157,27 +157,27 @@ function Entry({ initial, close }: { initial: string | null; close: () => void }
                     onChange={(e) => changeCell(id, j, e.target.value)} />
                 </label>
               ))}
-              {rows.length > 1 && <IconButton icon="close" label={`Remove row ${i + 1}`} onClick={() => setRows(rows.filter((r) => r.id !== id))} />}
+              {rows.length > 1 && <IconButton icon="close" label={`移除 row ${i + 1}`} onClick={() => setRows(rows.filter((r) => r.id !== id))} />}
             </div>)}
           </div>
           {rows.length < 100 && <Button size="sm" variant="quiet" icon="plus" onClick={() => {
             setRows([...rows, row(next.current++)]);
-          }}>Add another test</Button>}
+          }}>添加另一项检验</Button>}
         </> : <>
           <label className="entry-paste">
-            <span>Table with column names</span>
+            <span>带列名的表格</span>
             <TextArea value={paste} rows={6} spellCheck={false} autoComplete="off" autoCapitalize="off"
               onChange={(e) => setPaste(e.target.value)} placeholder={"Test\tResult\tUnit\tRange\nFerritin\t24\tng/mL\t15–150"} />
           </label>
           <p className="soft small">Paste up to 100 rows with Test and Result. You can also include Unit, Range, Date (YYYY-MM-DD), Flag, LOINC and Lab. If a column has the date or lab, leave that field above blank.</p>
-          <p className="soft small">Use tabs, commas or semicolons. Leave out patient identifiers. Haven keeps only the results you select.</p>
+          <p className="soft small">使用制表符、逗号或分号分隔。请勿包含患者身份信息。MEDIKA 只保留您选择的结果。</p>
         </>}
       </fieldset>}
     </Dialog>
   );
 }
 
-export function LabEntry({ memberId, label = "Enter results" }: { memberId: string | null; label?: string }) {
+export function LabEntry({ memberId, label = "录入结果" }: { memberId: string | null; label?: string }) {
   const [open, setOpen] = useState(false);
   const { status } = useApp();
   if (status.sample) return null;

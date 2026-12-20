@@ -100,21 +100,28 @@ export function isoDate(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-/** "December 7, 2026"; the year is left out when it is this year and `short` is set. */
+/** "2026年12月7日"; the year is left out when it is this year and `short` is set. */
 export function longDate(value: string | null | undefined, opts: { omitThisYear?: boolean } = {}): string {
   const d = parseDate(value);
   if (!d) return "";
   const sameYear = d.getFullYear() === today().getFullYear();
-  const base = `${MONTHS[d.getMonth()]} ${d.getDate()}`;
-  return opts.omitThisYear && sameYear ? base : `${base}, ${d.getFullYear()}`;
+  const base = `${d.getMonth() + 1}月${d.getDate()}日`;
+  return opts.omitThisYear && sameYear ? base : `${d.getFullYear()}年${base}`;
 }
 
-/** "Mar 4, 2026" or "Mar 4" this year. */
+/** The original English long date, for parsing legacy citation labels (not shown in UI). */
+export function longDateEn(value: string | null | undefined): string {
+  const d = parseDate(value);
+  if (!d) return "";
+  return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+}
+
+/** "12月7日" or "2026年12月7日". */
 export function shortDate(value: string | null | undefined): string {
   const d = parseDate(value);
   if (!d) return "";
-  const base = `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}`;
-  return d.getFullYear() === today().getFullYear() ? base : `${base}, ${d.getFullYear()}`;
+  const base = `${d.getMonth() + 1}月${d.getDate()}日`;
+  return d.getFullYear() === today().getFullYear() ? base : `${d.getFullYear()}年${base}`;
 }
 
 /** 中文短日期："12月7日"；跨年时带上年份："2025年12月7日"。
@@ -215,7 +222,26 @@ export function whenShort(iso: string): string {
   return relativeDay(iso);
 }
 
+/** Chinese has no singular/plural; map the count nouns used in the UI to a measure word + noun.
+ *  Unknown words keep the old English behaviour so callers outside the UI are unaffected. */
+const PLURAL_ZH: Record<string, string> = {
+  reading: "项读数",
+  "linked reading": "项关联读数",
+  minute: "分钟",
+  medicine: "种药品",
+  condition: "项病症",
+  result: "项结果",
+  test: "项检验",
+  date: "个日期",
+  record: "条记录",
+  file: "个文件",
+  document: "份文档",
+  item: "项",
+};
+
 export function plural(n: number, one: string, many = one + "s"): string {
+  const zh = PLURAL_ZH[one];
+  if (zh) return `${n.toLocaleString("en-US")} ${zh}`;
   return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 }
 
@@ -263,13 +289,13 @@ export function rangeText(lowIn?: number | null, high?: number | null, unit?: st
   const u = unit ? ` ${unitLabel(unit)}` : "";
   // A lower bound of 0 means "no lower limit" (labs often store "<100" as 0 to 99).
   const low = lowIn != null && lowIn > 0 ? lowIn : null;
-  if (low != null && high != null) return `${formatValue(low)} to ${formatValue(high)}${u}`;
+  if (low != null && high != null) return `${formatValue(low)} 至 ${formatValue(high)}${u}`;
   if (high != null) {
     // "0 to 99" is how "under 100" is often stored; say it the way the report did.
-    if (Number.isInteger(high) && (high + 1) % 10 === 0) return `under ${formatValue(high + 1)}${u}`;
-    return `up to ${formatValue(high)}${u}`;
+    if (Number.isInteger(high) && (high + 1) % 10 === 0) return `低于 ${formatValue(high + 1)}${u}`;
+    return `最高 ${formatValue(high)}${u}`;
   }
-  if (low != null) return `above ${formatValue(low)}${u}`;
+  if (low != null) return `高于 ${formatValue(low)}${u}`;
   return "";
 }
 
@@ -374,9 +400,10 @@ export function frequencyWords(f: string): string {
   const n = Number(m[1]);
   const every = Number(m[2] || "1");
   const unit = /^h/i.test(m[3]!) ? "hour" : /^d/i.test(m[3]!) ? "day" : /^w/i.test(m[3]!) ? "week" : "month";
-  if (every === 1) return `${n === 1 ? "Once" : n === 2 ? "Twice" : `${n} times`} a ${unit}`;
-  if (n === 1) return `Every ${every} ${unit}s`;
-  return `${n} times every ${every} ${unit}s`;
+  const unitZh = unit === "hour" ? "小时" : unit === "day" ? "天" : unit === "week" ? "周" : "月";
+  if (every === 1) return `${n === 1 ? "每日" : n === 2 ? "每日两次" : `每日 ${n} 次`}${unit === "day" ? "" : `，每 ${unitZh}`}`;
+  if (n === 1) return `每 ${every} ${unitZh}一次`;
+  return `每 ${every} ${unitZh} ${n} 次`;
 }
 
 export function doseLine(detail: { [k: string]: unknown }): string {

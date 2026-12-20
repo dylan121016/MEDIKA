@@ -12,12 +12,24 @@ import { Button, Progress } from "./ui";
 
 /** "about 4 minutes left" from the runtime's progress message, when it has one. */
 export function etaWords(message: string | null | undefined): string | null {
-  const m = /about (.+? left)/i.exec(message ?? "")?.[0];
+  const text = message ?? "";
+  const cn = /(?:大约还剩|还剩|约需)\s*([^，。]*?\d[^，。]*?)\s*(?=，|。|$)/.exec(text);
+  if (cn) return `约还需 ${cn[1]!.trim()}`;
+  const m = /about (.+? left)/i.exec(text)?.[0];
   return m ? m.charAt(0).toLowerCase() + m.slice(1) : null;
 }
 
+/** Normalise the capability name to a Chinese phrase used inside sentences. */
+function whatWords(what: string): string {
+  if (/解读|explan/i.test(what)) return "解读";
+  if (/回答|answer/i.test(what)) return "回答";
+  if (/摘要|brief|summary/i.test(what)) return "摘要";
+  return what;
+}
+
 /** `what`: what becomes possible ("explanations", "answers", "the brief"). */
-export function GettingReady({ what, compact }: { what: string; compact?: boolean }) {
+export function GettingReady({ what: whatRaw, compact }: { what: string; compact?: boolean }) {
+  const what = whatWords(whatRaw);
   const { status, download, models, refreshModels } = useApp();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,19 +55,19 @@ export function GettingReady({ what, compact }: { what: string; compact?: boolea
   };
   let words: string;
   let action: { label: string } | null = null;
-  if (!d) words = `Haven is starting up. ${cap(what)} will work in a moment.`;
+  if (!d) words = `MEDIKA 正在启动。${cap(what)}稍后即可使用。`;
   else if (d.state === "downloading") {
     const eta = etaWords(d.message);
-    words = `Haven is still getting ready (${pct}%${eta ? `, ${eta}` : ""}). You can look around; ${what} will be ready when it finishes.`;
+    words = `MEDIKA 仍在准备中（${pct}%${eta ? `，${eta}` : ""}）。你可以先随便看看；准备完成后即可查看${what}。`;
   } else if (d.state === "paused") {
-    words = `Haven's one-time download is paused at ${pct}%. ${cap(what)} will work once it finishes.`;
-    action = { label: "Resume" };
+    words = `MEDIKA 的一次性下载已暂停于 ${pct}%。${cap(what)}将在完成后可用。`;
+    action = { label: "继续" };
   } else if (d.state === "error") {
-    words = `${d.message ?? "Haven's download stopped."} ${cap(what)} will work once it finishes.`;
-    action = { label: "Try again" };
+    words = `${d.message ?? "MEDIKA 的下载已停止。"} ${cap(what)}将在完成后可用。`;
+    action = { label: "重试" };
   } else {
-    words = `${cap(what)} need${/s$/.test(what) ? "" : "s"} Haven's one-time download${gb ? ` (${gb} GB)` : ""}, which has not started yet.`;
-    action = { label: gb ? `Get Haven ready (${gb} GB)` : "Get Haven ready" };
+    words = `${cap(what)}需要 MEDIKA 的一次性下载${gb ? `（${gb} GB）` : ""}，目前尚未开始。`;
+    action = { label: gb ? `准备 MEDIKA（${gb} GB）` : "准备 MEDIKA" };
   }
   return (
     <div className={`getting-ready${compact ? " is-compact" : ""}`} role="status">
@@ -63,7 +75,7 @@ export function GettingReady({ what, compact }: { what: string; compact?: boolea
         <Icon name="download" size={15} />
         <span>{words}</span>
       </p>
-      {d && (d.state === "downloading" || d.progress > 0) ? <Progress value={d.progress} label="Haven getting ready" /> : null}
+      {d && (d.state === "downloading" || d.progress > 0) ? <Progress value={d.progress} label="MEDIKA 准备中" /> : null}
       {action ? (
         <Button size="sm" variant={d?.state === "missing" ? "primary" : "secondary"} icon="download" busy={busy} onClick={() => void start()}>
           {action.label}

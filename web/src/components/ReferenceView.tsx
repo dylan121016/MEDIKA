@@ -8,12 +8,12 @@ import { ErrorNote, Loading } from "./ui";
 
 export function ReferenceView({ id }: { id: string }) {
   const ref = useResource<Reference>((s) => api.reference(id, s), [id]);
-  if (ref.loading) return <Loading>Opening the reference…</Loading>;
+  if (ref.loading) return <Loading>正在打开参考资料…</Loading>;
   if (ref.error || !ref.data) {
     return (
       <div className="record-view">
         <p>
-          This is background reading Haven keeps on this Mac, used to explain things in plain words. It could not be opened just now.
+          这是 MEDIKA 保存在这台 Mac 上、用于通俗解释事物的背景资料。现在无法打开它。
         </p>
         <ErrorNote message={errorWords(ref.error)} onRetry={ref.reload} />
       </div>
@@ -29,7 +29,7 @@ export function ReferenceView({ id }: { id: string }) {
       {ref.data.url ? <ExternalLink url={ref.data.url} /> : null}
       {/National Library of Medicine|Source:/i.test(ref.data.summary_md) ? null : (
         <p className="soft small ref-attribution">
-          {/medlineplus/i.test(ref.data.source) ? "Source: MedlinePlus, National Library of Medicine." : `Source: ${ref.data.source}.`}
+          {/medlineplus/i.test(ref.data.source) ? "来源：MedlinePlus，美国国家医学图书馆。" : `来源: ${ref.data.source}.`}
         </p>
       )}
     </div>

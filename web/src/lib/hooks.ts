@@ -38,15 +38,15 @@ export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, deps: 
 export function toApiError(err: unknown): ApiError {
   if (err instanceof ApiError) return err;
   if (err instanceof DOMException && err.name === "AbortError") return new ApiError(0, "aborted", "Stopped.");
-  return new ApiError(0, "offline", "Haven is not answering right now. It may still be starting up.");
+  return new ApiError(0, "offline", "MEDIKA 暂时无响应，可能仍在启动中。");
 }
 
 /** Plain words for an error, never raw. 501 means that part of Haven is not built yet. */
 export function errorWords(err: ApiError | null | undefined): string {
   if (!err) return "";
-  if (err.status === 501) return "This part of Haven is still being finished.";
-  if (err.code === "locked") return "This profile is locked. Unlock it to see it.";
-  return err.message || "Haven could not do that just now.";
+  if (err.status === 501) return "MEDIKA 的这部分仍在完善中。";
+  if (err.code === "locked") return "此档案已锁定。解锁后即可查看。";
+  return err.message || "MEDIKA 暂时无法执行此操作。";
 }
 
 /** Seconds left of a wait (e.g. after too many passcode tries); 0 when none. */

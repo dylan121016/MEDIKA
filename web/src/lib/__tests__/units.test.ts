@@ -57,8 +57,8 @@ describe("emergency numbers (QA)", () => {
   it("take 2 to 15 digits and say what is wrong", () => {
     expect(emergencyNumberProblem("911")).toBeNull();
     expect(emergencyNumberProblem("+44 20 7946 0000")).toBeNull();
-    expect(emergencyNumberProblem("1")).toMatch(/at least 2 digits/);
-    expect(emergencyNumberProblem("1".repeat(30))).toMatch(/at most 15 digits/);
-    expect(emergencyNumberProblem("abc")).toMatch(/digits only/);
+    expect(emergencyNumberProblem("1")).toMatch(/至少有 2 位数字/);
+    expect(emergencyNumberProblem("1".repeat(30))).toMatch(/最多输入 15 位数字/);
+    expect(emergencyNumberProblem("abc")).toMatch(/仅使用数字/);
   });
 });

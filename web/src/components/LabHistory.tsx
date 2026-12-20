@@ -11,11 +11,11 @@ import { Button } from "./ui";
 
 const MAX = 8;
 type Item = { series: LabSeries; point: LabPoint };
-const title = (p: LabPoint) => longDate(p.date) || "Date unknown";
+const title = (p: LabPoint) => longDate(p.date) || "日期未知";
 const name = ({ series: s, point: p }: Item) => `${s.title}, ${measured(p, s.unit)}, ${title(p)}`;
 const range = ({ series: s, point: p }: Item) => {
   const ref = reference(p, s.unit);
-  return ref ? (p.range_source === "guide" ? "General guide " : "Record range ") + ref : "No range available";
+  return ref ? (p.range_source === "guide" ? "通用指南" : "记录范围") + ref : "无可用范围";
 };
 
 /** One slot per observed date, never interpolated. Repeated results keep
@@ -31,7 +31,7 @@ function timeline(list: LabSeries[]) {
       days.get(point.date)!.push(item);
     }
     return { series, days, flagged: series.points.some(p => isDiscuss(p.flag)),
-      caution: historyCaution(series.points) || (varyingRanges(series.points) ? "Reference ranges vary." : null) };
+      caution: historyCaution(series.points) || (varyingRanges(series.points) ? "参考范围各不相同。" : null) };
   });
   rows.sort((a, b) => Number(b.flagged) - Number(a.flagged) || a.series.title.localeCompare(b.series.title));
   return { rows, byId };
@@ -61,7 +61,7 @@ function move(event: KeyboardEvent<HTMLTableElement>) {
 function Value({ item, chosen, full, toggle }: { item: Item; chosen: boolean; full: boolean; toggle: () => void }) {
   const { series, point: p } = item;
   const flagged = isDiscuss(p.flag);
-  const words = p.note || (p.flag === "normal" && p.value == null ? "Marked normal" : flagLabel(p.flag));
+  const words = p.note || (p.flag === "normal" && p.value == null ? "标记为正常" : flagLabel(p.flag));
   const label = [name(item), words, revisionLabel(p.revision), range(item), p.provider].filter(Boolean).join(" · ");
   const different = p.value == null && p.original_unit && p.original_unit !== series.unit;
   return <button type="button"
@@ -86,34 +86,34 @@ function Selection({ items, memberId, remove, clear }: {
   const [report, setReport] = useState(false);
   const [question, setQuestion] = useState("");
   const ids = items.map(i => i.point.record_id!);
-  return <section className="matrix-chosen" aria-label="Selected readings" tabIndex={-1}>
+  return <section className="matrix-chosen" aria-label="已选读数" tabIndex={-1}>
     <div className="matrix-chosen-head">
-      <h2>{plural(items.length, "reading")} selected</h2>
-      <button type="button" className="trend-link" onClick={clear}>Clear selection</button>
+      <h2>已选择 {plural(items.length, "reading")}</h2>
+      <button type="button" className="trend-link" onClick={clear}>清除选择</button>
       {ids.length > 1 && <Button size="sm" icon="health" onClick={() => askHaven(memberId, COMPARE_READINGS, ids)}>
-        Compare readings
+        比较读数
       </Button>}
-      <Button icon="print" size="sm" onClick={() => setReport(true)}>Prepare a report</Button>
+      <Button icon="print" size="sm" onClick={() => setReport(true)}>准备报告</Button>
     </div>
     {status.ready && <form onSubmit={e => {
       e.preventDefault();
-      askHaven(memberId, question.trim() || "How have these results changed? Explain each test and what to ask at my next visit.", ids);
+      askHaven(memberId, question.trim() || "这些结果有什么变化？请解释每一项检查，并告诉我下次就诊时该问些什么。", ids);
     }}>
-      <input aria-label="Question about the selected results" value={question} onChange={e => setQuestion(e.target.value)}
-        placeholder="What do these readings mean together?" />
-      <Button type="submit" variant="primary" icon="ask">Ask Haven</Button>
+      <input aria-label="关于所选结果的问题" value={question} onChange={e => setQuestion(e.target.value)}
+        placeholder="这些读数合在一起是什么意思？" />
+      <Button type="submit" variant="primary" icon="ask">问 MEDIKA</Button>
     </form>}
     <ul>{items.map(item => {
       const { series: s, point: p } = item;
       return <li key={p.record_id}>
-        <button type="button" className="matrix-record" title="Open source"
+        <button type="button" className="matrix-record" title="打开来源"
           onClick={() => openPanel({ kind: "record", id: p.record_id!, label: s.title })}>
           <Icon name="document" size={18} />
           <span><strong>{s.title}</strong><span>{[title(p), revisionLabel(p.revision), p.provider].filter(Boolean).join(" · ")}</span></span>
           <span><strong className="num">{measured(p, s.unit)}</strong><span>{range(item)}</span></span>
           <Icon name="chevronRight" size={16} />
         </button>
-        <button type="button" className="matrix-remove" aria-label={`Remove ${name(item)}`} onClick={() => remove(p.record_id!)}>
+        <button type="button" className="matrix-remove" aria-label={`移除 ${name(item)}`} onClick={() => remove(p.record_id!)}>
           <Icon name="close" size={16} />
         </button>
       </li>;
@@ -150,34 +150,34 @@ export function LabHistory({ list, memberId }: { list: LabSeries[]; memberId: st
     <div className="matrix-tools">
       <label className="matrix-search">
         <Icon name="search" size={17} />
-        <input type="search" aria-label="Find a test" placeholder="Find a test" value={search}
+        <input type="search" aria-label="查找检测项目" placeholder="查找检测项目" value={search}
           onChange={e => { setSearch(e.target.value); setOffset(0); }} />
       </label>
       <button type="button" className="matrix-filter" aria-pressed={flagged}
         onClick={() => { setFlagged(!flagged); setOffset(0); }}>
-        <span aria-hidden="true" />Ever flagged
+        <span aria-hidden="true" />曾被标记
       </button>
       {dates.length > capacity && <div className="matrix-dates">
-        <button type="button" aria-label="Earlier dates" disabled={skip === maxOffset}
+        <button type="button" aria-label="更早日期" disabled={skip === maxOffset}
           onClick={() => setOffset(Math.min(maxOffset, skip + capacity))}><Icon name="chevronLeft" size={18} /></button>
-        <select aria-label="Jump to date" value={dates[anchor]} onChange={e => setOffset(Number(e.target.selectedIndex))}>
-          {dates.map((d, i) => <option value={d} key={d}>{i === 0 && d ? "Latest dates" : longDate(d) || "Date unknown"}</option>)}
+        <select aria-label="跳转到日期" value={dates[anchor]} onChange={e => setOffset(Number(e.target.selectedIndex))}>
+          {dates.map((d, i) => <option value={d} key={d}>{i === 0 && d ? "最近日期" : longDate(d) || "日期未知"}</option>)}
         </select>
-        <button type="button" aria-label="Later dates" disabled={!skip}
+        <button type="button" aria-label="更晚日期" disabled={!skip}
           onClick={() => setOffset(Math.max(0, skip - capacity))}><Icon name="chevronRight" size={18} /></button>
       </div>}
     </div>
     <div className="matrix-top">
-      <span>Select up to eight readings. Use a date button to choose a column.</span>
+      <span>最多选择八个读数。使用日期按钮选择列。</span>
       <span aria-live="polite">{count > 0 &&
         <button className="trend-link" type="button" onClick={jump}>
           Review {count} selected <Icon name="chevronDown" size={15} />
         </button>}
       </span>
     </div>
-    {shown.length ? <div className="matrix-scroll" tabIndex={0} role="region" aria-label="Results by test date">
+    {shown.length ? <div className="matrix-scroll" tabIndex={0} role="region" aria-label="按检验日期排列的结果">
       <table onKeyDown={move}>
-        <caption className="sr-only">Choose readings to compare. Use the arrow keys to move between readings.</caption>
+        <caption className="sr-only">选择要比较的读数。使用方向键在读数之间移动。</caption>
         <colgroup><col className="matrix-title" />{columns.map(d => <col key={d} />)}</colgroup>
         <thead><tr>
           <th scope="col">{plural(shown.length, "test")}<span>{plural(dates.filter(Boolean).length, "date")}</span></th>
@@ -185,17 +185,17 @@ export function LabHistory({ list, memberId }: { list: LabSeries[]; memberId: st
             const column = shown.flatMap(row => row.days.get(d) ?? []).flatMap(i => i.point.record_id ? [i.point.record_id] : []);
             const complete = column.every(id => allIds.includes(id));
             const merged = [...new Set([...allIds, ...column])];
-            const label = longDate(d) || "Date unknown";
-            const day = shortDate(d).split(",")[0] || "Date";
-            const year = d.slice(0, 4) || "unknown";
-            const text = <>{day} <span>{year}</span></>;
+            const label = longDate(d) || "日期未知";
+            const day = shortDate(d).split(",")[0] || "";
+            const year = d.slice(0, 4) || "";
+            const text = d ? <>{day} <span>{year}</span></> : <span>日期未知</span>;
             return <th key={d} scope="col">
               {d && column.length > 0 && column.length <= MAX ?
                 <button type="button" aria-pressed={complete}
-                  title={`${complete ? "Remove" : "Select"} ${plural(column.length, "reading")} on ${label}`}
+                  title={`${complete ? "移除" : "选择"}${label}的${plural(column.length, "reading")}`}
                   disabled={!complete && merged.length > MAX}
                   onClick={() => setPicked(complete ? allIds.filter(id => !column.includes(id)) : merged)}>
-                  {text}<span className="sr-only">, all visible readings</span>
+                  {text}<span className="sr-only">，所有可见读数</span>
                 </button> : text}
             </th>;
           })}
@@ -212,13 +212,13 @@ export function LabHistory({ list, memberId }: { list: LabSeries[]; memberId: st
                 const id = item.point.record_id;
                 return <Value key={id || i} item={item} chosen={!!id && allIds.includes(id)} full={all}
                   toggle={() => id && (allIds.includes(id) ? remove(id) : setPicked([...allIds, id]))} />;
-              }) ?? <span className="matrix-gap"><span className="sr-only">No result</span><span aria-hidden="true">—</span></span>}
+              }) ?? <span className="matrix-gap"><span className="sr-only">无结果</span><span aria-hidden="true">—</span></span>}
             </td>)}
           </tr>)}</tbody>
       </table>
-    </div> : <div className="matrix-empty">No matching tests. Try a different name or filter.</div>}
+    </div> : <div className="matrix-empty">没有匹配的检验。请尝试其他名称或筛选条件。</div>}
     <div className="matrix-legend">
-      <p>Each reading has its own range. A dash means no result was recorded. Tests from different labs may use different methods.</p>
+      <p>每项读数都有各自的范围。破折号表示未记录结果。不同实验室的检验可能采用不同方法。</p>
       {all && <span>8 selected · Limit reached</span>}
     </div>
     {selected.length > 0 && <Selection memberId={memberId} items={selected} clear={() => setPicked([])} remove={remove} />}

@@ -26,11 +26,11 @@ describe("choosing files in the Mac app", () => {
       },
     };
     const { el } = await mount(<DropZone memberId={null} />);
-    await click(button(el, "Choose files"));
-    expect(el.textContent).toContain("1 file was not added");
+    await click(button(el, "选择文件"));
+    expect(el.textContent).toContain("有 1 个文件未添加");
     expect(el.textContent).toContain("scan.pdf");
     expect(el.textContent).toContain("Haven only adds files from your own folders or an external drive or disc.");
-    await click(button(el, "Dismiss"));
+    await click(button(el, "关闭"));
     expect(el.textContent).not.toContain("scan.pdf");
   });
 });

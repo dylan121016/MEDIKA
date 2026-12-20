@@ -21,7 +21,7 @@ const status: Status = {
 
 const models: ModelStatus[] = [
   { role: "doctor", id: "main", name: "Main", size_gb: 52, state: "ready", progress: 1, message: null, recommended: true, optional_followup: false, skipped: false },
-  { role: "doctor", id: "lighter", name: "Lighter", size_gb: 28, state: "missing", progress: 0.4, message: null, recommended: false, optional_followup: true, skipped: false },
+  { role: "doctor", id: "lighter", name: "精简", size_gb: 28, state: "missing", progress: 0.4, message: null, recommended: false, optional_followup: true, skipped: false },
   { role: "clerk", id: "reader", name: "Reader", size_gb: 33, state: "missing", progress: 0, message: null, recommended: false, optional_followup: true, skipped: false },
 ];
 
@@ -58,7 +58,7 @@ async function mount() {
     root.render(
       <AppProvider initialStatus={status}>
         <Frame section="today">
-          <p>Today</p>
+          <p>今日</p>
         </Frame>
       </AppProvider>,
     );
@@ -86,7 +86,7 @@ describe("opening the app", () => {
   it("'Not now' hides the offer and downloads nothing", async () => {
     localStorage.clear();
     const { calls, el, root } = await mount();
-    const later = [...el.querySelectorAll("button")].find((b) => b.textContent === "Not now")!;
+    const later = [...el.querySelectorAll("button")].find((b) => b.textContent === "暂不")!;
     await act(async () => later.click());
     await settle();
     expect(el.textContent).not.toContain("可选下载");
@@ -112,8 +112,8 @@ describe("opening the app", () => {
   it("offers only the lighter version when the reader is on disk but not an extra, and nothing once it is skipped", async () => {
     const l11 = [
       models[0]!,
-      { ...models[1]!, label: "Lighter version", progress: 0 },
-      { ...models[2]!, state: "ready" as const, optional_followup: false, label: "Separate document reader" },
+      { ...models[1]!, label: "精简版", progress: 0 },
+      { ...models[2]!, state: "ready" as const, optional_followup: false, label: "独立文档阅读器" },
     ];
     vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -126,7 +126,7 @@ describe("opening the app", () => {
     await act(async () => {
       root.render(
         <AppProvider initialStatus={status}>
-          <Frame section="today"><p>Today</p></Frame>
+          <Frame section="today"><p>今日</p></Frame>
         </AppProvider>,
       );
     });
@@ -151,7 +151,7 @@ describe("opening the app", () => {
     await act(async () => {
       root2.render(
         <AppProvider initialStatus={status}>
-          <Frame section="today"><p>Today</p></Frame>
+          <Frame section="today"><p>今日</p></Frame>
         </AppProvider>,
       );
     });

@@ -34,7 +34,7 @@ it.each([
     .mockResolvedValueOnce(page(person, "New note"));
   const { el, root } = await mount(<Records route={parseHash("#/records?member=first&q=private")} />);
   expect(el.textContent).toContain("Private note");
-  await click(button(el, "Show older records"));
+  await click(button(el, "显示更早的记录"));
   const signal = records.mock.calls[1]![1]!;
   expect(signal.aborted).toBe(false);
   await act(async () => root.render(<AppProvider initialStatus={STATUS}><Records route={parseHash(next)} /></AppProvider>));

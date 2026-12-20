@@ -14,7 +14,7 @@ describe("a medicine with no label for its form", () => {
   it("shows the note and a DailyMed search, opened only when clicked", async () => {
     fakeServer([member("m1", "Maya Rivera", "Me")], (c) =>
       c.path.startsWith("/api/medicines/lookup")
-        ? Response.json({ available: true, name: "amoxicillin suppository", found: false, sections: [], url: URL_, note: "Haven has no label for this form of amoxicillin (suppository)." })
+        ? Response.json({ available: true, name: "amoxicillin suppository", found: false, sections: [], url: URL_, note: "MEDIKA 尚无阿莫西林这种剂型（栓剂）的说明书。" })
         : undefined,
     );
     const open = vi.fn(() => ({}) as Window);
@@ -22,8 +22,8 @@ describe("a medicine with no label for its form", () => {
     const { el } = await mount(<LabelSheet name="amoxicillin suppository" onClose={() => {}} />);
     await settle();
     const root = document.body;
-    expect(root.textContent).toContain("Haven has no label for this form of amoxicillin (suppository).");
-    expect(root.textContent).toContain("This opens your web browser.");
+    expect(root.textContent).toContain("MEDIKA 尚无阿莫西林这种剂型（栓剂）的说明书。");
+    expect(root.textContent).toContain("这会打开你的网页浏览器。");
     expect(open).not.toHaveBeenCalled();
     await click(button(root as HTMLElement, /Search the full label on DailyMed/));
     expect(open).toHaveBeenCalledWith(URL_, "_blank", "noopener,noreferrer");

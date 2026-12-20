@@ -91,7 +91,7 @@ if (scenario === "downloading") {
   const m = db.models.find((x) => x.id === "medgemma-2-26b-q8_0")!;
   m.state = "downloading";
   m.progress = 0.62;
-  m.message = "17.2 of 27.7 GB, about 4 minutes left";
+  m.message = "27.7 GB 中的 17.2 GB，大约还剩 4 分钟";
 }
 if (scenario === "full") {
   // Dev has a passcode in the full family, to show the soft lock.
@@ -197,7 +197,7 @@ function labSeries(memberId: string, kind: RecordKind): LabSeries[] {
       original_unit: r.unit, original_value: r.value_num, test_code: r.code,
       range_source: r.ref_low != null || r.ref_high != null ? "record" : null,
       // Stands in for the server's plain-words notes (e.g. a low resting pulse).
-      note: r.code === "40443-4" && (r.value_num ?? 99) < 62 ? "Lower than most adults. Common in people who exercise regularly." : null,
+      note: r.code === "40443-4" && (r.value_num ?? 99) < 62 ? "低于大多数成年人。经常锻炼的人中很常见。" : null,
     }));
     const last = rs[rs.length - 1]!;
     return {
@@ -278,8 +278,8 @@ function emergencyFor(text: string): Emergency | null {
   if (/(kill myself|end my life|suicid|self.?harm|hurt myself)/.test(t)) {
     return {
       level: "emergency",
-      headline: "You deserve support right now",
-      steps: ["If you might act on these thoughts, call 911 or go to the nearest emergency room.", "Call or text 988 to talk to someone now. It is free and open all day and night.", "If you can, stay with someone you trust and move away from anything you could use to hurt yourself."],
+      headline: "你现在需要支持",
+      steps: ["如果你可能付诸行动，请拨打 120 或前往最近的急诊室。", "请拨打 120 或立即前往最近的急诊，也可以联系当地心理援助热线求助。", "如果可以，请与信任的人待在一起，并远离任何可能伤害自己的东西。"],
       call: "988",
       rule: "self_harm",
     };
@@ -288,7 +288,7 @@ function emergencyFor(text: string): Emergency | null {
     return {
       level: "emergency",
       headline: "Chest pain with these signs needs help now",
-      steps: ["Call 911 now. Do not drive yourself.", "Stop what you are doing and sit down.", "If you are not allergic and a doctor has not said otherwise, chew one regular 325 mg aspirin.", "Unlock the door and keep your phone with you."],
+      steps: ["Call 911 now. Do not drive yourself.", "停下手中的事并坐下。", "If you are not allergic and a doctor has not said otherwise, chew one regular 325 mg aspirin.", "打开门，并把手机带在身边。"],
       call: "911",
       rule: "chest_pain_breathless",
     };
@@ -327,18 +327,18 @@ function answerFrames(content: string, member: Member | null): Frame[] {
   if (emergency) frames.push(["emergency", emergency, 120]);
   const sources = sourcesFor(member?.id ?? null, content);
   frames.push(["context", { member, sources }, 200]);
-  frames.push(["status", { text: `Reading ${name} records…` }, 300]);
+  frames.push(["status", { text: `Reading ${name} 记录…` }, 300]);
   if (/photo|picture|image|rash|attached/.test(t)) frames.push(["status", { text: "Looking at the photo…" }, 900]);
   frames.push(["status", { text: "Thinking it through…" }, 900]);
 
   let body: string;
   let card: AnswerCard | null = null;
   if (emergency) {
-    body = `Please follow the steps above first. Help is the priority right now.\n\n## What your records show\n\n- Nothing in the records changes what to do right now.\n\n## What it could mean\n\nSymptoms like these can have several causes, and some need treatment within minutes. Only an in-person check can tell them apart, so do not wait to see if it passes.`;
+    body = `Please follow the steps above first. Help is the priority right now.\n\n## 你的记录显示\n\n- Nothing in the 记录 changes what to do right now.\n\n## 可能意味着什么\n\nSymptoms like these can have several causes, and some need treatment within minutes. Only an in-person check can tell them apart, so do not wait to see if it passes.`;
     card = { kind: "symptom", care: "now", care_reason: "These signs can be serious and need to be checked in person straight away.", possibilities: [], at_home: [], watch_for: [], ask_the_doctor: [], call: emergency.call };
   } else if (/fever|headache|cough|sore|pain|rash|ache|vomit|tired/.test(t)) {
     const cite = sources.slice(0, 2).map((s) => `[[record:${s.record_id}]]`).join(" ");
-    body = `Thank you for the detail; it helps.\n\n## What your records show\n\n- Nothing in ${name} records points to a long-running problem that would explain this ${cite}.\n- There are no recent results that change the picture.\n\n## What it could mean\n\nMost of the time this is a **common virus** that settles in a few days with rest and fluids. A few signs would make something more serious more likely, and they are listed below so you know what to look for.\n\nIf you are unsure at any point, a call to the doctor's office or a nurse line is always reasonable.`;
+    body = `Thank you for the detail; it helps.\n\n## 你的记录显示\n\n- Nothing in ${name} 记录 points to a long-running problem that would explain this ${cite}.\n- There are no recent 结果 that change the picture.\n\n## 可能意味着什么\n\nMost of the time this is a **common virus** that settles in a few days with rest and fluids. A few signs would make something more serious more likely, and they are listed below so you know what to look for.\n\nIf you are unsure at any point, a call to the doctor's office or a nurse line is always reasonable.`;
     card = SYMPTOM_CARD;
   } else {
     const s = sources.slice(0, 3);
@@ -348,7 +348,7 @@ function answerFrames(content: string, member: Member | null): Frame[] {
       const when = x.date ? new Date(x.date + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
       return `- ${x.label}${v ? `: **${v}**` : ""}${when ? `, ${when}` : ""} [[record:${x.record_id}]]`;
     });
-    body = `Here is what I found.\n\n## What your records show\n\n${lines.join("\n") || "- I could not find anything about this in the records yet."}\n\n## What it could mean\n\nThese look steady overall. A single result can vary from day to day, so the trend matters more than any one number [[ref:medlineplus:ldl]]. If something here worries you, it is a good thing to bring to the next visit.`;
+    body = `Here is what I found.\n\n## 你的记录显示\n\n${lines.join("\n") || "- I could not find anything about this in the records yet."}\n\n## 可能意味着什么\n\nThese look steady overall. A single result can vary from day to day, so the trend matters more than any one number [[ref:medlineplus:ldl]]. If something here worries you, it is a good thing to bring to the next visit.`;
     card = {
       kind: "result",
       care: "routine",
@@ -741,9 +741,9 @@ on("GET", "/api/members/{id}/medicine-check", (m) => {
         source: "FDA label for metformin (synthetic sample)",
         url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=sample",
       }, {
-        between: ["Atorvastatin", "Amlodipine"],
+        between: ["阿托伐他汀", "氨氯地平"],
         says_no_change: true,
-        section: "Drug interactions",
+        section: "药物相互作用",
         heading: null,
         text: "No dose adjustment of atorvastatin is needed when coadministered with amlodipine (synthetic sample text).",
         source: "FDA label for atorvastatin (synthetic sample)",
@@ -754,11 +754,11 @@ on("GET", "/api/members/{id}/medicine-check", (m) => {
 });
 on("GET", "/api/emergency-numbers", () =>
   json([
-    { country: "CN", name: "China", emergency: "120", crisis: "120", crisis_name: "the emergency number" },
-    { country: "US", name: "United States", emergency: "911", crisis: "988", crisis_name: "the 988 Suicide & Crisis Lifeline (call or text)" },
-    { country: "CA", name: "Canada", emergency: "911", crisis: "988", crisis_name: "9-8-8 Suicide Crisis Helpline (call or text)" },
-    { country: "GB", name: "United Kingdom", emergency: "999", crisis: "116 123", crisis_name: "Samaritans" },
-    { country: "other", name: "Somewhere else", emergency: null, crisis: null },
+    { country: "CN", name: "中国", emergency: "120", crisis: "120", crisis_name: "急救电话" },
+    { country: "US", name: "美国", emergency: "911", crisis: "988", crisis_name: "当地心理援助热线" },
+    { country: "CA", name: "加拿大", emergency: "911", crisis: "988", crisis_name: "9-8-8 Suicide Crisis Helpline (call or text)" },
+    { country: "GB", name: "英国", emergency: "999", crisis: "116 123", crisis_name: "Samaritans" },
+    { country: "other", name: "其他地方", emergency: null, crisis: null },
   ]),
 );
 on("GET", "/api/medicines/lookup", (_m, r) => {
@@ -784,7 +784,7 @@ on("GET", "/api/references/{id}", (m) => {
   const ref = REFERENCES[id];
   return ref
     ? json({ id, source: "MedlinePlus", updated: "2026-09-01", url: `https://medlineplus.gov/${id.split(":")[1]}.html`, ...ref })
-    : err(404, "not_found", "That reference is not available.");
+    : err(404, "not_found", "该参考资料不可用。");
 });
 on("GET", "/api/files/{id}/preview", (m) => {
   const blob = db.uploads.get(m[1]!);
@@ -797,7 +797,7 @@ const NO_PREVIEW = new Set(["f_kp", "f_dup"]);
 on("GET", "/api/files/{id}/info", (m) =>
   json({ id: m[1], name: m[1], mime: NO_PREVIEW.has(m[1]!) ? "application/zip" : "application/pdf", size: 1000, has_preview: !NO_PREVIEW.has(m[1]!), has_text: true }),
 );
-on("GET", "/api/files/{id}/text", () => json({ text: "Synthetic document text for development." }));
+on("GET", "/api/files/{id}/text", () => json({ text: "用于开发的合成文档文本。" }));
 on("GET", "/api/files/{id}", (m) => {
   const blob = db.uploads.get(m[1]!);
   return new Response(blob ?? new Blob(["synthetic file"]), { headers: { "Content-Type": blob?.type || "application/pdf" } });
@@ -815,7 +815,7 @@ on("POST", "/api/imports", (_m, r) => {
       label: f.name,
       status: "queued",
       progress: 0,
-      message: "Waiting to start…",
+      message: "等待开始…",
       counts: {},
       already_had: {},
       created_at: now(),
@@ -837,7 +837,7 @@ on("POST", "/api/imports/path", (_m, r) => {
 on("GET", "/api/imports", () => json(db.imports));
 on("POST", "/api/imports/{id}/move", (m, r) => {
   const imp = db.imports.find((x) => x.id === m[1]);
-  if (!imp) return err(404, "not_found", "That import is not in Haven.");
+  if (!imp) return err(404, "not_found", "该导入内容不在 MEDIKA 中。");
   const to = (r.body as { member_id: string }).member_id;
   let moved = 0;
   for (const rec of db.records) if (rec.import_id === imp.id && rec.member_id !== to) (rec.member_id = to), moved++;
@@ -862,29 +862,29 @@ on("GET", "/api/imports/events", (_m, r) =>
 );
 on("POST", "/api/imports/{id}/cancel", (m) => {
   const imp = db.imports.find((y) => y.id === m[1])!;
-  Object.assign(imp, { status: "failed", message: "Stopped. Nothing from this file was added.", needs: null });
+  Object.assign(imp, { status: "failed", message: "已停止，未添加此文件中的任何内容。", needs: null });
   publish("import", { ...imp });
   return json(imp);
 });
 on("POST", "/api/imports/{id}/retry", (m) => {
   const imp = db.imports.find((y) => y.id === m[1])!;
-  Object.assign(imp, { status: "queued", progress: 0, message: "Waiting to start…" });
+  Object.assign(imp, { status: "queued", progress: 0, message: "等待开始…" });
   runImport(imp, imp.label ?? "file.pdf");
   return json(imp);
 });
 on("GET", "/api/members/{id}/fhir", (m) =>
   new Response(JSON.stringify({ resourceType: "Bundle", type: "collection", entry: [] }), {
-    headers: { "Content-Type": "application/fhir+json", "Content-Disposition": `attachment; filename="${m[1]}-records.fhir.json"` },
+    headers: { "Content-Type": "application/fhir+json", "Content-Disposition": `attachment; filename="${m[1]}-记录.fhir.json"` },
   }),
 );
 on("GET", "/api/imports/{id}", (m) => {
   const x = db.imports.find((y) => y.id === m[1]);
-  return x ? json(x) : err(404, "not_found", "That import is not in Haven any more.");
+  return x ? json(x) : err(404, "not_found", "该导入内容已不在 MEDIKA 中。");
 });
 on("POST", "/api/imports/{id}/password", (m, r) => {
   const imp = db.imports.find((y) => y.id === m[1])!;
   const pw = (r.body as { password: string }).password;
-  if (pw !== "haven") return err(403, "wrong_password", "That password did not open the PDF. Check it and try again.");
+  if (pw !== "haven") return err(403, "wrong_password", "密码无法打开此 PDF，请核对后重试。");
   runImport(imp, "unlocked.pdf", pw);
   imp.status = "reading";
   imp.needs = null;
@@ -930,7 +930,7 @@ on("POST", "/api/conversations", (_m, r) => {
 });
 on("GET", "/api/conversations/{id}", (m) => {
   const c = db.conversations.find((x) => x.conversation.id === m[1]);
-  return c ? json(c) : err(404, "not_found", "That conversation is not in Haven any more.");
+  return c ? json(c) : err(404, "not_found", "该对话已不在 MEDIKA 中。");
 });
 on("DELETE", "/api/conversations/{id}", (m) => {
   db.conversations = db.conversations.filter((x) => x.conversation.id !== m[1]);
@@ -941,7 +941,7 @@ on("POST", "/api/ask/screen", (_m, r) => json({
 }));
 on("POST", "/api/conversations/{id}/messages", (m, r) => {
   const c = db.conversations.find((x) => x.conversation.id === m[1]);
-  if (!c) return err(404, "not_found", "That conversation is not in Haven any more.");
+  if (!c) return err(404, "not_found", "该对话已不在 MEDIKA 中。");
   const b = r.body as { content: string; attachments?: string[]; member_id?: string | null; import_ids?: string[] };
   const memberId = b.member_id ?? c.conversation.member_id ?? null;
   const member = db.members.find((x) => x.id === memberId) ?? null;
@@ -976,9 +976,9 @@ on("POST", "/api/explain", (_m, r) => {
   const v = x?.value_num != null ? `${x.value_num} ${x.unit ?? ""}`.trim() : x?.value_text ?? "";
   const range = x?.ref_high != null && x.ref_low == null ? `under ${x.ref_high}` : x?.ref_low != null && x.ref_high == null ? `over ${x.ref_low}` : x?.ref_low != null ? `${x.ref_low} to ${x.ref_high}` : "";
   const when = x?.occurred_at ? new Date(x.occurred_at.slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
-  const text = `**${x?.title}** was **${v}** on ${when} [[record:${id}]]. The usual range is ${range}.\n\n${x?.flag && x.flag !== "normal" ? "It is a little outside the usual range. On its own, one result like this is rarely urgent; what matters most is the direction over time and how you feel." : "It is in the usual range."}\n\n- Labs set their own ranges, so compare results from the same lab when you can.\n- Food, sleep, exercise and some medicines can all move this number.\n\nA good question for your doctor: *is this trend what you would expect, and when should it be checked again?*`;
+  const text = `**${x?.title}** was **${v}** on ${when} [[record:${id}]]. The usual range is ${range}.\n\n${x?.flag && x.flag !== "normal" ? "It is a little outside the usual range. On its own, one result like this is rarely urgent; what matters most is the direction over time and how you feel." : "It is in the usual range."}\n\n- Labs set their own ranges, so compare 结果 from the same lab when you can.\n- Food, sleep, exercise and some medicines can all move this number.\n\nA good question for your doctor: *is this trend what you would expect, and when should it be checked again?*`;
   return sse((emit, signal) =>
-    play([["context", { member: null, sources: x ? [{ record_id: x.id, label: x.title, kind: x.kind, date: x.occurred_at }] : [] }, 100], ["status", { text: "Reading the result…" }, 200], ...tokens(text, 16), ["done", { message_id: null }, 50]], emit, signal), r.signal);
+    play([["context", { member: null, sources: x ? [{ record_id: x.id, label: x.title, kind: x.kind, date: x.occurred_at }] : [] }, 100], ["status", { text: "正在读取结果…" }, 200], ...tokens(text, 16), ["done", { message_id: null }, 50]], emit, signal), r.signal);
 });
 on("POST", "/api/upload", (_m, r) => {
   const f = r.form?.get("file") as File | null;
@@ -1000,7 +1000,7 @@ on("POST", "/api/visits", (_m, r) => {
 });
 on("GET", "/api/visits/{id}", (m) => {
   const v = db.visits.find((x) => x.id === m[1]);
-  return v ? json(v) : err(404, "not_found", "That visit is not in Haven any more.");
+  return v ? json(v) : err(404, "not_found", "该就诊已不在 MEDIKA 中。");
 });
 on("PATCH", "/api/visits/{id}", (m, r) => {
   const v = db.visits.find((x) => x.id === m[1])!;
@@ -1024,9 +1024,9 @@ on("POST", "/api/visits/{id}/brief", (m, r) => {
   const meds = ov.medications.map((x) => `- ${x.title} ${String(x.detail.dose ?? "")}, ${String(x.detail.frequency ?? "").toLowerCase()}`).join("\n");
   const labs = ov.recent_labs.slice(0, 4).map((x) => `- ${x.title}: ${x.value_num ?? x.value_text} ${x.unit ?? ""} (${x.occurred_at})${x.flag && x.flag !== "normal" ? ", outside the usual range" : ""}`).join("\n");
   const qs = (v.questions ?? []).map((q) => `- ${q}`).join("\n");
-  const md = `## ${who.name}, ${ov.age}\n\n**Visit:** ${v.title} with ${v.clinician ?? "the doctor"}, ${v.visit_date}\n\n### Why we are here\n${v.reason ?? "A check-in."}\n\n### Conditions\n${ov.conditions.map((c) => `- ${c.title}`).join("\n")}\n\n### Medicines now\n${meds || "- None recorded"}\n\n### Allergies\n${ov.allergies.map((a) => `- ${a.title}: ${a.summary ?? ""}`).join("\n") || "- None recorded"}\n\n### Recent results\n${labs || "- None recorded"}\n\n### Questions\n${qs || "- What should we watch before the next visit?"}`;
+  const md = `## ${who.name}, ${ov.age}\n\n**Visit:** ${v.title} with ${v.clinician ?? "the doctor"}, ${v.visit_date}\n\n### Why we are here\n${v.reason ?? "A check-in."}\n\n### Conditions\n${ov.conditions.map((c) => `- ${c.title}`).join("\n")}\n\n### 药品 now\n${meds || "- None recorded"}\n\n### 过敏\n${ov.allergies.map((a) => `- ${a.title}: ${a.summary ?? ""}`).join("\n") || "- None recorded"}\n\n### 近期结果\n${labs || "- None recorded"}\n\n### Questions\n${qs || "- What should we watch before the next visit?"}`;
   return sse(async (emit, signal) => {
-    await play([["status", { text: `Gathering ${who.name.split(" ")[0]}'s records…` }, 200], ["status", { text: "Writing the brief…" }, 700], ...tokens(md, 12)], emit, signal);
+    await play([["status", { text: `Gathering ${who.name.split(" ")[0]}'s 记录…` }, 200], ["status", { text: "Writing the brief…" }, 700], ...tokens(md, 12)], emit, signal);
     if (!signal.aborted) {
       v.brief_md = md;
       emit("done", { message_id: null });
@@ -1061,8 +1061,8 @@ export function installMock(): void {
       if (!url.pathname.includes("events") && !url.pathname.includes("/preview")) await sleep(fast ? 0 : 60 + Math.random() * 90);
       return h(match, { method, url, body: parsed, form, signal: init?.signal });
     }
-    return err(501, "not_implemented", "This part of Haven is still being finished.");
+    return err(501, "not_implemented", "MEDIKA 的这部分仍在完善中。");
   };
   // eslint-disable-next-line no-console
-  console.info(`[haven] mock API on (${scenario}). Scenarios: ?mock=full|fresh|setup|downloading|empty|offline|broken`);
+  console.info(`[haven] mock API on (${scenario}). 健康场景: ?mock=full|fresh|setup|downloading|empty|offline|broken`);
 }

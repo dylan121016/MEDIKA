@@ -13,12 +13,12 @@ import { Icon, type IconName } from "./Icon";
 import { Button, Field, Segmented, Select, Sheet, TextArea, TextInput } from "./ui";
 
 export const QUICK_KINDS: { kind: QuickAddKind; label: string; icon: IconName; title: string }[] = [
-  { kind: "medication", label: "Medicine", icon: "medicines", title: "Add a medicine" },
-  { kind: "measurement", label: "Measurement", icon: "health", title: "Add a measurement" },
-  { kind: "condition", label: "Condition", icon: "clipboard", title: "Add a condition" },
-  { kind: "allergy", label: "Allergy", icon: "allergy", title: "Add an allergy" },
-  { kind: "immunization", label: "Vaccine", icon: "syringe", title: "Add a vaccine" },
-  { kind: "note", label: "Note", icon: "note", title: "Add a note" },
+  { kind: "medication", label: "药物", icon: "medicines", title: "添加药物" },
+  { kind: "measurement", label: "测量", icon: "health", title: "添加测量值" },
+  { kind: "condition", label: "病症", icon: "clipboard", title: "添加病症" },
+  { kind: "allergy", label: "过敏", icon: "allergy", title: "添加过敏原" },
+  { kind: "immunization", label: "疫苗", icon: "syringe", title: "添加疫苗" },
+  { kind: "note", label: "笔记", icon: "note", title: "添加备注" },
 ];
 
 type Measure = "bp" | "weight" | "temperature" | "glucose";
@@ -155,11 +155,11 @@ export function QuickAddSheet() {
 
   /** The record to send, or an error in plain words. */
   const build = (): RecordCreate | string => {
-    if (!memberId) return "Choose who this is for.";
+    if (!memberId) return "请选择这是谁的记录。";
     const base = { member_id: memberId, occurred_at: date || null };
     switch (kind) {
       case "medication":
-        if (!name.trim()) return "Add the medicine's name, as it is on the box or label.";
+        if (!name.trim()) return "请输入药物名称，按药盒或标签上的写法填写。";
         return {
           ...base,
           kind: "medication",
@@ -173,23 +173,23 @@ export function QuickAddSheet() {
         if (measure === "bp") {
           const bp = checkBloodPressure(a, b);
           if (typeof bp === "string") return bp;
-          return { ...base, kind: "vital", title: "Blood pressure", value_num: bp.sys, unit: "mmHg", detail: { diastolic: bp.dia } };
+          return { ...base, kind: "vital", title: "血压", value_num: bp.sys, unit: "mmHg", detail: { diastolic: bp.dia } };
         }
         const v = num(a);
         const unit = measure === "weight" ? weightUnit : measure === "temperature" ? tempUnit : "mg/dL";
-        if (!inRange(v, unit)) return `That number does not look right for ${measure === "glucose" ? "blood sugar" : measure} in ${unit}.`;
+        if (!inRange(v, unit)) return `${measure === "glucose" ? "血糖" : measure}的数值为 ${v} ${unit}，看起来不太合理，请核对。`;
         if (measure === "weight" && oddAdultWeight(v!, unit, ageParts(who?.birth_date)?.years ?? null) && okOdd !== `${v}${unit}`) {
           setOkOdd(`${v}${unit}`);
-          return `${v} ${unit} is unusual for an adult. Check the number, or press Save again to keep it.`;
+          return `${v} ${unit} 对成年人来说不常见。请核对数值，或再次点击"保存"以保留。`;
         }
-        const title = measure === "weight" ? "Weight" : measure === "temperature" ? "Body temperature" : "Blood sugar";
+        const title = measure === "weight" ? "体重" : measure === "temperature" ? "体温" : "血糖";
         return { ...base, kind: "vital", title, value_num: v, unit };
       }
       case "condition":
-        if (!name.trim()) return "Add the condition's name.";
+        if (!name.trim()) return "填写病症名称。";
         return { ...base, kind: "condition", title: name.trim(), status: "active" };
       case "allergy":
-        if (!name.trim()) return "Say what they are allergic to.";
+        if (!name.trim()) return "说明他们对什么过敏。";
         return {
           ...base,
           kind: "allergy",
@@ -198,23 +198,23 @@ export function QuickAddSheet() {
           detail: Object.fromEntries(Object.entries({ reaction: a.trim(), severity: c }).filter(([, v]) => v)),
         };
       case "immunization":
-        if (!name.trim()) return "Add the vaccine's name.";
+        if (!name.trim()) return "填写疫苗名称。";
         return { ...base, kind: "immunization", title: name.trim(), status: "completed", provider: a.trim() || null };
       case "note": {
         const text = a.trim();
-        if (!text) return "Write the note first.";
+        if (!text) return "先写备注。";
         const first = text.split("\n")[0]!.trim();
         return { ...base, kind: "note", title: name.trim() || (first.length > 60 ? first.slice(0, 57) + "…" : first), summary: text };
       }
       case "other": {
-        if (!name.trim()) return "Add a name.";
+        if (!name.trim()) return "请填写名称。";
         const r = editing!;
         const v = a.trim();
         const n = num(v);
         const value = r.value_num != null || (n !== null && r.value_text == null)
           ? { value_num: v ? n : null, value_text: v && n === null ? v : r.value_text ?? null }
           : { value_text: v || null };
-        if (v && r.value_num != null && n === null) return "The value should be a number.";
+        if (v && r.value_num != null && n === null) return "数值应为数字。";
         return { ...base, kind: r.kind, title: name.trim(), summary: c.trim() || null, ...value };
       }
     }
@@ -249,13 +249,13 @@ export function QuickAddSheet() {
         close();
         dataChanged();
         const moved = rec.member_id !== editing.member_id;
-        toast(moved ? `Moved to ${whose} records` : "Saved", { label: "Open", run: () => openPanel({ kind: "record", id: rec.id, label: rec.title }) });
+        toast(moved ? `已移至${whose}记录` : "已保存", { label: "打开", run: () => openPanel({ kind: "record", id: rec.id, label: rec.title }) });
         return;
       }
       const rec = await api.createRecord(r);
       close();
       dataChanged();
-      toast(`Added to ${whose} records`, { label: "Open", run: () => openPanel({ kind: "record", id: rec.id, label: rec.title }) });
+      toast(`已添加到${whose}记录`, { label: "打开", run: () => openPanel({ kind: "record", id: rec.id, label: rec.title }) });
     } catch (e) {
       setError(errorWords(toApiError(e)));
     } finally {
@@ -268,19 +268,19 @@ export function QuickAddSheet() {
       case "medication":
         return (
           <>
-            <Field label="Medicine">{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} placeholder="Amoxicillin" data-autofocus />}</Field>
+            <Field label="药物">{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} placeholder="阿莫西林" data-autofocus />}</Field>
             <div className="form-row">
-              <Field label="Dose" hint="Optional">{(id, d) => <TextInput id={id} aria-describedby={d} value={a} onChange={(e) => setA(e.target.value)} placeholder="250 mg" />}</Field>
-              <Field label="How often" hint="Optional">{(id, d) => <TextInput id={id} aria-describedby={d} value={b} onChange={(e) => setB(e.target.value)} placeholder="Three times a day" />}</Field>
+              <Field label="剂量" hint="可选">{(id, d) => <TextInput id={id} aria-describedby={d} value={a} onChange={(e) => setA(e.target.value)} placeholder="250 mg" />}</Field>
+              <Field label="频次" hint="可选">{(id, d) => <TextInput id={id} aria-describedby={d} value={b} onChange={(e) => setB(e.target.value)} placeholder="每日三次" />}</Field>
             </div>
-            <Field label="What it is for" hint="Optional">{(id, d) => <TextInput id={id} aria-describedby={d} value={c} onChange={(e) => setC(e.target.value)} placeholder="Ear infection" />}</Field>
+            <Field label="用途" hint="可选">{(id, d) => <TextInput id={id} aria-describedby={d} value={c} onChange={(e) => setC(e.target.value)} placeholder="耳部感染" />}</Field>
           </>
         );
       case "measurement":
         return (
           <>
             <Segmented
-              label="What you measured"
+              label="你测量的内容"
               value={measure}
               onChange={(v) => {
                 setMeasure(v);
@@ -317,20 +317,20 @@ export function QuickAddSheet() {
           </>
         );
       case "condition":
-        return <Field label="Condition">{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} placeholder="Asthma" data-autofocus />}</Field>;
+        return <Field label="病症">{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} placeholder="哮喘" data-autofocus />}</Field>;
       case "allergy":
         return (
           <>
-            <Field label="Allergic to">{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} placeholder="Penicillin, peanuts, bee stings…" data-autofocus />}</Field>
+            <Field label="过敏于">{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} placeholder="青霉素、花生、蜂蜇……" data-autofocus />}</Field>
             <div className="form-row">
-              <Field label="What happens" hint="Optional">{(id, d) => <TextInput id={id} aria-describedby={d} value={a} onChange={(e) => setA(e.target.value)} placeholder="Hives" />}</Field>
-              <Field label="How bad" hint="Optional">
+              <Field label="出现什么反应" hint="可选">{(id, d) => <TextInput id={id} aria-describedby={d} value={a} onChange={(e) => setA(e.target.value)} placeholder="荨麻疹" />}</Field>
+              <Field label="严重程度" hint="可选">
                 {(id, d) => (
                   <Select id={id} aria-describedby={d} value={c} onChange={(e) => setC(e.target.value)}>
-                    <option value="">Not sure</option>
-                    <option value="Mild">Mild</option>
-                    <option value="Moderate">Moderate</option>
-                    <option value="Severe">Severe</option>
+                    <option value="">不确定</option>
+                    <option value="轻度">轻度</option>
+                    <option value="中度">中度</option>
+                    <option value="重度">重度</option>
                   </Select>
                 )}
               </Field>
@@ -340,34 +340,34 @@ export function QuickAddSheet() {
       case "immunization":
         return (
           <>
-            <Field label="Vaccine">{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} placeholder="Flu vaccine" data-autofocus />}</Field>
-            <Field label="Where" hint="Optional">{(id, d) => <TextInput id={id} aria-describedby={d} value={a} onChange={(e) => setA(e.target.value)} placeholder="Pharmacy or clinic" />}</Field>
+            <Field label="疫苗">{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} placeholder="流感疫苗" data-autofocus />}</Field>
+            <Field label="接种地点" hint="可选">{(id, d) => <TextInput id={id} aria-describedby={d} value={a} onChange={(e) => setA(e.target.value)} placeholder="药房或诊所" />}</Field>
           </>
         );
       case "note":
         return (
           <>
-            <Field label="Note">{(id) => <TextArea id={id} rows={5} value={a} onChange={(e) => setA(e.target.value)} placeholder="Cough worse at night, no fever. Using the inhaler twice a day." data-autofocus />}</Field>
-            <Field label="Title" hint="Optional. The first line is used otherwise.">{(id, d) => <TextInput id={id} aria-describedby={d} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
+            <Field label="笔记">{(id) => <TextArea id={id} rows={5} value={a} onChange={(e) => setA(e.target.value)} placeholder="夜间咳嗽加重，无发热。每天使用两次吸入剂。" data-autofocus />}</Field>
+            <Field label="标题" hint="可选。留空时使用第一行。">{(id, d) => <TextInput id={id} aria-describedby={d} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
           </>
         );
       case "other":
         return (
           <>
-            <Field label="Name">{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} data-autofocus />}</Field>
+            <Field label="姓名">{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} data-autofocus />}</Field>
             {editing && (editing.value_num != null || editing.value_text) ? (
-              <Field label={editing.unit ? `Value in ${editing.display_unit || editing.unit}` : "Value"}>
+              <Field label={editing.unit ? `Value in ${editing.display_unit || editing.unit}` : "数值"}>
                 {(id) => <TextInput id={id} value={a} onChange={(e) => setA(e.target.value)} className={editing.value_num != null ? "input-short num" : undefined} inputMode={editing.value_num != null ? "decimal" : undefined} />}
               </Field>
             ) : null}
-            <Field label="Notes" hint="Optional">{(id, d) => <TextArea id={id} aria-describedby={d} rows={3} value={c} onChange={(e) => setC(e.target.value)} />}</Field>
+            <Field label="Notes" hint="可选">{(id, d) => <TextArea id={id} aria-describedby={d} rows={3} value={c} onChange={(e) => setC(e.target.value)} />}</Field>
           </>
         );
     }
   })();
 
   return (
-    <Sheet open={!!quickAdd} onClose={close} title={sheetTitle} subtitle={editing ? "Changes are saved on this Mac. The original file is not changed." : "Saved on this Mac, with the rest of their records."}>
+    <Sheet open={!!quickAdd} onClose={close} title={sheetTitle} subtitle={editing ? "更改保存在本机。原始文件不会被修改。" : "与其余记录一起保存在这台 Mac 上。"}>
       <form
         className="quick-add stack"
         onSubmit={(e) => {
@@ -375,7 +375,7 @@ export function QuickAddSheet() {
           void save();
         }}
       >
-        <Field label="For">
+        <Field label="对象：">
           {(id) => (
             <Select id={id} value={memberId} onChange={(e) => setMemberId(e.target.value)}>
               {members.map((m) => (
@@ -387,7 +387,7 @@ export function QuickAddSheet() {
           )}
         </Field>
         {fields}
-        <Field label={kind === "medication" ? "Started" : kind === "condition" ? "Since" : "Date"}>
+        <Field label={kind === "medication" ? "已开始" : kind === "condition" ? "自" : "日期"}>
           {(id) => <TextInput id={id} type="date" value={date} max={isoDate(today())} onChange={(e) => setDate(e.target.value)} className="input-date" />}
         </Field>
         {error ? (
@@ -397,10 +397,10 @@ export function QuickAddSheet() {
         ) : null}
         <div className="form-actions">
           <Button variant="quiet" onClick={close}>
-            Cancel
+            取消
           </Button>
           <Button type="submit" variant="primary" busy={busy}>
-            Save
+            保存
           </Button>
         </div>
       </form>
@@ -412,8 +412,8 @@ export function QuickAddSheet() {
 export function QuickAddRow({ memberId }: { memberId?: string | null }) {
   const { openQuickAdd } = useApp();
   return (
-    <div className="quick-row" role="group" aria-label="Add by hand">
-      <span className="quick-row-label">Add by hand</span>
+    <div className="quick-row" role="group" aria-label="手动添加">
+      <span className="quick-row-label">手动添加</span>
       {QUICK_KINDS.map((k) => (
         <button key={k.kind} type="button" className="quick-chip" onClick={() => openQuickAdd({ kind: k.kind, memberId })}>
           <Icon name={k.icon} size={15} />

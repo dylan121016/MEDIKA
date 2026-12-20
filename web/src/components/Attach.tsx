@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from "react";
 import { useLocalPhoto } from "../lib/localPhoto";
 import type { Import, Member } from "../api/types";
-import { firstName, possessive } from "../lib/format";
+import { firstName } from "../lib/format";
 import { Icon } from "./Icon";
 import { IconButton } from "./ui";
 
@@ -35,8 +35,8 @@ export function isImage(f: File): boolean {
 }
 
 export function whoseRecords(m: Member | undefined | null): string {
-  if (!m) return "the family's";
-  return m.relation?.toLowerCase() === "me" ? "your" : possessive(firstName(m.name));
+  if (!m) return "家人的";
+  return m.relation?.toLowerCase() === "me" ? "你的" : `${firstName(m.name)}的`;
 }
 
 /** A record chip's state from its import, as the server sees it (QA: chips said "Added"
@@ -49,20 +49,20 @@ export function chipFromImport(imp: Import): Partial<ChatAttachment> {
       state: "ready",
       reading: false,
       unchecked: imp.needs !== "member" && imp.needs !== "password",
-      reason: imp.needs === "member" ? "Haven needs to know whose this is. See Add a record." : imp.needs === "password" ? "It needs its password. See Add a record." : null,
+      reason: imp.needs === "member" ? "MEDIKA 需要知道这是谁的，请参阅「添加记录」。" : imp.needs === "password" ? "需要密码。参见“添加记录”。" : null,
     };
   return { state: "ready", reading: false, unchecked: false, reason: null };
 }
 
 export function attachmentWords(a: ChatAttachment): string {
-  if (a.draft && a.kind === "record" && a.state === "ready") return `${a.name} · Adds to ${a.member} records on send`;
-  if (a.kind === "image") return a.state === "failed" ? `${a.name} could not be attached` : a.state === "working" ? `Attaching ${a.name}…` : a.name;
-  if (a.state === "failed") return a.reason ? `${a.name} was not added. ${a.reason}` : `${a.name} could not be added`;
-  if (a.state === "working") return `Adding ${a.name}…`;
-  if (a.reading) return `Reading ${a.name}…`;
-  if (a.unchecked) return `${a.name}: read. Not yet checked: open to check`;
+  if (a.draft && a.kind === "record" && a.state === "ready") return `${a.name} · 发送后添加到${a.member}记录`;
+  if (a.kind === "image") return a.state === "failed" ? `${a.name} 无法附加` : a.state === "working" ? `正在附加${a.name}…` : a.name;
+  if (a.state === "failed") return a.reason ? `${a.name} 未添加。${a.reason}` : `${a.name} 无法添加`;
+  if (a.state === "working") return `正在添加${a.name}…`;
+  if (a.reading) return `正在读取${a.name}…`;
+  if (a.unchecked) return `${a.name}：已读取，尚未核对，打开以核对`;
   if (a.reason) return `${a.name}: ${a.reason}`;
-  return `Added ${a.name} to ${a.member} records`;
+  return `已将${a.name}添加到${a.member}记录`;
 }
 
 let seq = 0;
@@ -82,7 +82,7 @@ export function useChatAttachments(member: Member | undefined | null) {
       return {
         key: `a${++seq}`,
         kind: image ? "image" : "record",
-        name: f.name || (image ? "Photo" : "File"),
+        name: f.name || (image ? "照片" : "File"),
         url: null, draft: f, file_id: null, import_id: null,
         state: "ready", member: forWhom,
       };
@@ -114,8 +114,8 @@ export function AttachButton({ onFiles, disabled }: { onFiles: (files: File[]) =
       <button
         type="button"
         className="attach-btn"
-        aria-label="Add a photo or file"
-        title="Add a photo or file"
+        aria-label="添加照片或文件"
+        title="添加照片或文件"
         disabled={disabled}
         onClick={() => input.current?.click()}
       >
@@ -155,7 +155,7 @@ export function AttachmentChips({ items, onRemove }: { items: ChatAttachment[]; 
           ) : (
             <span title={attachmentWords(a)}>{attachmentWords(a)}</span>
           )}
-          {onRemove ? <IconButton icon="close" size={14} label={`Remove ${a.name}`} onClick={() => onRemove(a.key)} /> : null}
+          {onRemove ? <IconButton icon="close" size={14} label={`移除 ${a.name}`} onClick={() => onRemove(a.key)} /> : null}
         </li>
       ))}
     </ul>

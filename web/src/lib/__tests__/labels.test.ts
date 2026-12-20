@@ -10,12 +10,12 @@ describe("lab names", () => {
 
 describe("units", () => {
   it("reads like words", () => {
-    expect(unitLabel("x10E3/uL")).toBe("thousand/µL");
-    expect(unitLabel("10^3/uL")).toBe("thousand/µL");
+    expect(unitLabel("x10E3/uL")).toBe("千/µL");
+    expect(unitLabel("10^3/uL")).toBe("千/µL");
     expect(unitLabel("uIU/mL")).toBe("µIU/mL");
     expect(unitLabel("mL/min/1.73m2")).toBe("mL/min");
     expect(unitLabel("mg/dL")).toBe("mg/dL");
-    expect(withUnit("259", "x10E3/uL")).toBe("259 thousand/µL");
+    expect(withUnit("259", "x10E3/uL")).toBe("259 千/µL");
     expect(withUnit("5.7", "%")).toBe("5.7%");
   });
 });
@@ -33,9 +33,9 @@ describe("medicine names", () => {
 import { frequencyWords } from "../format";
 describe("medicine words (QA)", () => {
   it("humanises portal frequencies and hides approval codes", () => {
-    expect(frequencyWords("1 time(s) every 1 d")).toBe("Once a day");
-    expect(frequencyWords("2 time(s) every 1 d")).toBe("Twice a day");
-    expect(frequencyWords("1 time(s) every 6 h")).toBe("Every 6 hours");
+    expect(frequencyWords("1 time(s) every 1 d")).toBe("每日");
+    expect(frequencyWords("2 time(s) every 1 d")).toBe("每日两次");
+    expect(frequencyWords("1 time(s) every 6 h")).toBe("每 6 小时一次");
     expect(frequencyWords("With food")).toBe("With food");
     expect(medName("NDA020983 200 ACTUAT albuterol").name).toBe("Albuterol");
   });

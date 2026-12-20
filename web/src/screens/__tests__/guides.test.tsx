@@ -31,19 +31,19 @@ describe("how to get your records", () => {
     const { el } = await mount(<SourceGuides />);
     await click(button(el, /Android/));
     const text = document.body.textContent;
-    expect(text).toContain("source preview");
-    expect(text).toContain("Health Connect backup leaves out medical records");
-    expect(text).toContain("Keep the code separate");
-    expect(text).toContain("Haven.zip");
-    expect(text).toContain("Download a PDF or FHIR report");
+    expect(text).toContain("源码预览");
+    expect(text).toContain("Google Health Connect 备份不含医疗记录");
+    expect(text).toContain("请单独保存验证码");
+    expect(text).toContain("MEDIKA.zip");
+    expect(text).toContain("下载 PDF 或 FHIR 报告");
   });
 
   it("says the same thing about passwords for Kaiser and MyChart, and never to unzip", () => {
     const kp = GUIDES.find((g) => g.id === "kaiser")!;
     const mc = GUIDES.find((g) => g.id === "mychart")!;
     for (const g of [kp, mc]) {
-      expect(g.steps.join(" ")).toContain("either choice is fine: if");
-      expect(g.steps.at(-1)).toBe("Drop the .zip here as it is. Do not unzip it first.");
+      expect(g.steps.join(" ")).toContain("选哪个都可以：如果");
+      expect(g.steps.at(-1)).toBe("直接将 .zip 文件拖到这里。请勿先解压。");
     }
     expect(kp.gets).toContain("HealthSummary_Mar_14_2026.zip");
   });
@@ -54,8 +54,8 @@ describe("how to get your records", () => {
     await click(button(el, /Kaiser Permanente/));
     const sheet = document.body;
     expect(sheet.textContent).toContain("From Kaiser Permanente");
-    expect(sheet.textContent).toContain("If it goes wrong");
-    expect(sheet.textContent).toContain("The file name has only a date");
-    expect(sheet.textContent).toContain("Checked against each company's help pages in December 2026.");
+    expect(sheet.textContent).toContain("如果出现问题");
+    expect(sheet.textContent).toContain("文件名只有日期");
+    expect(sheet.textContent).toContain("已于 2026 年 12 月对照各家公司的帮助页面核对。");
   });
 });

@@ -8,6 +8,7 @@ import type { HealthRecord } from "../api/types";
 import { useApp } from "../app/state";
 import { errorWords, toApiError } from "../lib/hooks";
 import { sameAsPatch } from "../lib/merge";
+import { translate } from "../lib/i18n";
 import { sourceWords } from "./Panel";
 
 export function SameAsNote({ keep, other, onDone }: { keep: HealthRecord; other: HealthRecord; onDone: () => void }) {
@@ -26,8 +27,8 @@ export function SameAsNote({ keep, other, onDone }: { keep: HealthRecord; other:
     }
   };
   return (
-    <p className="same-as soft small" role="group" aria-label={`May be the same as ${other.title}`}>
-      May be the same as {other.title} (from {sourceWords(other.source)}). Same?{" "}
+    <p className="same-as soft small" role="group" aria-label={`可能与以下相同 ${other.title}`}>
+      可能与{translate(other.title)}（来自 {sourceWords(other.source)}）相同。相同？{" "}
       <button
         type="button"
         className="link-quiet"
@@ -37,10 +38,10 @@ export function SameAsNote({ keep, other, onDone }: { keep: HealthRecord; other:
             const patch = sameAsPatch(keep, other);
             if (Object.keys(patch).length) await api.updateRecord(keep.id, patch);
             await api.deleteRecord(other.id);
-          }, "Kept as one")
+          }, "合并保留")
         }
       >
-        Same
+        相同
       </button>{" "}
       <button
         type="button"
@@ -50,10 +51,10 @@ export function SameAsNote({ keep, other, onDone }: { keep: HealthRecord; other:
           void run(async () => {
             const { same_as: _a, same_as_reason: _b, ...detail } = other.detail ?? {};
             await api.updateRecord(other.id, { detail });
-          }, "Kept both")
+          }, "两项都保留")
         }
       >
-        Different
+        不同
       </button>
     </p>
   );

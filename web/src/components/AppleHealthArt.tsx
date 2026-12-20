@@ -28,8 +28,8 @@ export function AppleHealthStep({ step }: { step: number }) {
   switch (step) {
     case 0:
       return (
-        <Phone label="The Health app, Summary tab">
-          <text x="14" y="40" fontSize="11" fontWeight="600" fill={INK} fontFamily="var(--font-body)">Summary</text>
+        <Phone label="Health app 的「摘要」标签页">
+          <text x="14" y="40" fontSize="11" fontWeight="600" fill={INK} fontFamily="var(--font-body)">摘要</text>
           {rows(50, 6)}
           <rect x="4" y="166" width="112" height="30" fill="var(--oat)" />
           <circle cx="36" cy="180" r="6" fill={HI} />
@@ -38,8 +38,8 @@ export function AppleHealthStep({ step }: { step: number }) {
       );
     case 1:
       return (
-        <Phone label="Tap your picture at the top right">
-          <text x="14" y="40" fontSize="11" fontWeight="600" fill={INK} fontFamily="var(--font-body)">Summary</text>
+        <Phone label="点击右上角的头像">
+          <text x="14" y="40" fontSize="11" fontWeight="600" fill={INK} fontFamily="var(--font-body)">摘要</text>
           <circle cx="96" cy="36" r="9" fill="var(--clay)" />
           <circle cx="96" cy="36" r="14" fill="none" stroke={HI} strokeWidth="2" />
           {rows(56, 5)}
@@ -47,23 +47,23 @@ export function AppleHealthStep({ step }: { step: number }) {
       );
     case 2:
       return (
-        <Phone label="Export All Health Data, near the bottom of the list">
+        <Phone label="Export All Health Data，位于列表底部附近">
           <circle cx="60" cy="38" r="12" fill="var(--clay)" />
           {rows(60, 5, 4)}
-          <text x="22" y="140" fontSize="5.4" fill={HI} fontFamily="var(--font-body)" fontWeight="600">Export All Health Data</text>
+          <text x="22" y="140" fontSize="5.4" fill={HI} fontFamily="var(--font-body)" fontWeight="600">导出全部健康数据</text>
         </Phone>
       );
     case 3:
       return (
-        <Phone label="Wait while it prepares the file">
+        <Phone label="请稍候，正在准备文件">
           <circle cx="60" cy="92" r="18" fill="none" stroke={LINE} strokeWidth="4" />
           <path d="M60 74 a18 18 0 0 1 18 18" fill="none" stroke={HI} strokeWidth="4" strokeLinecap="round" />
-          <text x="60" y="132" fontSize="7" textAnchor="middle" fill={SOFT} fontFamily="var(--font-body)">Exporting…</text>
+          <text x="60" y="132" fontSize="7" textAnchor="middle" fill={SOFT} fontFamily="var(--font-body)">正在导出…</text>
         </Phone>
       );
     case 4:
       return (
-        <Phone label="Share with AirDrop to your Mac">
+        <Phone label="通过 AirDrop 共享到你的 Mac">
           <rect x="4" y="96" width="112" height="100" rx="14" fill="var(--oat)" />
           <circle cx="34" cy="130" r="12" fill="var(--sage)" stroke={HI} strokeWidth="2" />
           <path d="M28 132 a6 6 0 1 1 12 0 M24 135 a10 10 0 1 1 20 0" fill="none" stroke={HI} strokeWidth="1.6" strokeLinecap="round" />
@@ -74,7 +74,7 @@ export function AppleHealthStep({ step }: { step: number }) {
       );
     default:
       return (
-        <svg viewBox="0 0 200 140" className="phone-art mac-art" role="img" aria-label="Drop the file into Haven on your Mac">
+        <svg viewBox="0 0 200 140" className="phone-art mac-art" role="img" aria-label="把文件拖到 Mac 上的 MEDIKA 中">
           <rect x="6" y="6" width="188" height="110" rx="10" fill="var(--surface)" stroke={LINE} strokeWidth="2" />
           <rect x="6" y="6" width="46" height="110" rx="10" fill="var(--oat)" />
           <rect x="64" y="26" width="116" height="70" rx="12" fill="var(--sage)" stroke={HI} strokeWidth="1.5" strokeDasharray="4 4" />

@@ -11,7 +11,7 @@ import { Icon } from "../components/Icon";
 import { LoadError } from "../components/Locked";
 import { GettingReady } from "../components/GettingReady";
 import { Button, Dialog, EmptyState, ErrorNote, Field, IconButton, Loading, Notice, PageHeader, Select, TextArea, TextInput, Working } from "../components/ui";
-import { daysFrom, firstName, longDate, possessive, relativeDay, relativeDayInline, today, isoDate } from "../lib/format";
+import { daysFrom, firstName, longDate, relativeDay, relativeDayInline, today, isoDate } from "../lib/format";
 import { errorWords, toApiError, useResource } from "../lib/hooks";
 import { navigate, type Route } from "../lib/router";
 import { hasShell, printPage } from "../lib/shell";
@@ -53,12 +53,12 @@ function VisitDialog({
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async () => {
-    if (!title.trim()) return setError("Give the visit a name, like “Yearly check-up”.");
+    if (!title.trim()) return setError("给这次就诊起个名字，例如“年度体检”。");
     setBusy(true);
     try {
       if (visit) {
         await api.updateVisit(visit.id, { title: title.trim(), visit_date: date || null, clinician: clinician.trim() || null, reason: reason.trim() || null });
-        toast("Visit saved");
+        toast("就诊已保存");
         onClose();
       } else {
         const v = await api.createVisit({ member_id: memberId, title: title.trim(), visit_date: date || null, clinician: clinician.trim() || null, reason: reason.trim() || null });
@@ -76,7 +76,7 @@ function VisitDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={visit ? "Edit the visit" : "Prepare for a visit"}
+      title={visit ? "编辑就诊" : "准备就诊"}
       width={540}
       footer={
         <>
@@ -87,10 +87,10 @@ function VisitDialog({
           ) : null}
           <span className="grow" />
           <Button variant="quiet" onClick={onClose}>
-            Cancel
+            取消
           </Button>
           <Button variant="primary" busy={busy} onClick={save}>
-            {visit ? "Save" : "Continue"}
+            {visit ? "保存" : "继续"}
           </Button>
         </>
       }
@@ -103,7 +103,7 @@ function VisitDialog({
         }}
       >
         {!visit ? (
-          <Field label="Who is the visit for?">
+          <Field label="就诊对象是谁？">
             {(id) => (
               <Select id={id} value={memberId} onChange={(e) => setMemberId(e.target.value)}>
                 {members.map((m) => (
@@ -115,16 +115,16 @@ function VisitDialog({
             )}
           </Field>
         ) : null}
-        <Field label="What is it?">{(id) => <TextInput id={id} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Yearly check-up, follow-up, specialist…" data-autofocus />}</Field>
+        <Field label="就诊事由？">{(id) => <TextInput id={id} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="年度体检、随访、专科……" data-autofocus />}</Field>
         <div className="form-row">
-          <Field label="When" hint="Optional">
+          <Field label="时间" hint="可选">
             {(id, d) => <TextInput id={id} aria-describedby={d} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}
           </Field>
-          <Field label="With" hint="Optional">
-            {(id, d) => <TextInput id={id} aria-describedby={d} value={clinician} onChange={(e) => setClinician(e.target.value)} placeholder="Dr. Ruiz" />}
+          <Field label="医生" hint="可选">
+            {(id, d) => <TextInput id={id} aria-describedby={d} value={clinician} onChange={(e) => setClinician(e.target.value)} placeholder="Dr. 王" />}
           </Field>
         </div>
-        <Field label="What do you want to talk about?" hint="In your own words. Haven uses this to decide what to put in the brief.">
+        <Field label="你想讨论什么？" hint="用你自己的话描述，MEDIKA 据此决定摘要内容。">
           {(id, d) => <TextArea id={id} aria-describedby={d} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />}
         </Field>
         {error ? <Notice>{error}</Notice> : null}
@@ -162,7 +162,7 @@ function VisitRow({ v }: { v: V }) {
         <DateBlock date={v.visit_date} />
         <span className="visit-row-main">
           <strong>{v.title}</strong>
-          <span className="soft small">{[v.clinician, v.visit_date ? relativeDayInline(v.visit_date) : "No date yet"].filter(Boolean).join(", ")}</span>
+          <span className="soft small">{[v.clinician, v.visit_date ? relativeDayInline(v.visit_date) : "暂无日期"].filter(Boolean).join(", ")}</span>
         </span>
         {m ? (
           <span className="visit-row-who">
@@ -171,9 +171,9 @@ function VisitRow({ v }: { v: V }) {
           </span>
         ) : null}
         {past ? (
-          <span className={`visit-row-state${v.after_notes ? " is-ready" : ""}`}>{v.after_notes ? "Notes saved" : "Add notes"}</span>
+          <span className={`visit-row-state${v.after_notes ? " is-ready" : ""}`}>{v.after_notes ? "笔记已保存" : "添加笔记"}</span>
         ) : v.brief_md ? (
-          <span className="visit-row-state is-ready">Brief ready</span>
+          <span className="visit-row-state is-ready">摘要已就绪</span>
         ) : (
           <span className="visit-row-state" aria-hidden="true" />
         )}
@@ -182,7 +182,7 @@ function VisitRow({ v }: { v: V }) {
       {!past && !v.brief_md ? (
         // Outside the row's link, so it is its own control.
         <button type="button" className="visit-row-prepare" onClick={() => navigate(`/visits/${v.id}`, { prepare: "1" })}>
-          Prepare
+          准备
         </button>
       ) : null}
     </li>
@@ -199,27 +199,27 @@ function VisitList({ route }: { route: Route }) {
   return (
     <div className="page">
       <PageHeader
-        title="Visits"
+        title="就诊"
         actions={
           <Button variant="primary" icon="calendarPlus" onClick={() => setCreating(true)}>
-            Prepare for a visit
+            准备就诊
           </Button>
         }
       >
-        A one-page brief for the doctor with what matters from the records and your questions. Print it, or save it as a PDF.
+        一页纸的就诊摘要，包含记录中最重要的内容和你的问题。可以打印，或保存为 PDF。
       </PageHeader>
       {res.loading && !res.data ? (
-        <Loading>Opening visits…</Loading>
+        <Loading>正在打开就诊记录…</Loading>
       ) : res.error ? (
         <ErrorNote message={errorWords(res.error)} onRetry={res.reload} />
       ) : list.length === 0 ? (
-        <EmptyState icon="visits" title="No visits yet" action={<Button variant="primary" onClick={() => setCreating(true)}>Prepare for a visit</Button>}>
-          <p>Add an appointment and Haven will put together what the doctor needs to know, with room for your questions.</p>
+        <EmptyState icon="visits" title="暂无就诊" action={<Button variant="primary" onClick={() => setCreating(true)}>准备就诊</Button>}>
+          <p>添加一次预约后，MEDIKA 会整理出医生需要了解的信息，并留出空间记录您的问题。</p>
         </EmptyState>
       ) : (
         <>
           <section className="visit-section">
-            <h2 className="group-title">Coming up</h2>
+            <h2 className="group-title">即将到来</h2>
             {upcoming.length ? (
               <ul className="visit-list">
                 {upcoming.map((v) => (
@@ -227,12 +227,12 @@ function VisitList({ route }: { route: Route }) {
                 ))}
               </ul>
             ) : (
-              <p className="soft">Nothing booked.</p>
+              <p className="soft">暂无预约。</p>
             )}
           </section>
           {past.length ? (
             <section className="visit-section">
-              <h2 className="group-title">Before</h2>
+              <h2 className="group-title">之前</h2>
               <ul className="visit-list">
                 {past.map((v) => (
                   <VisitRow key={v.id} v={v} />
@@ -263,18 +263,18 @@ function Questions({ visit, onSaved }: { visit: V; onSaved: (v: V) => void }) {
   };
   return (
     <section className="visit-side-block">
-      <h2>Your questions</h2>
+      <h2>你的问题</h2>
       {qs.length ? (
         <ol className="visit-questions">
           {qs.map((q, i) => (
             <li key={i}>
               <span>{q}</span>
-              <IconButton icon="close" size={14} label={`Remove: ${q}`} onClick={() => void save(qs.filter((_, j) => j !== i))} />
+              <IconButton icon="close" size={14} label={`移除: ${q}`} onClick={() => void save(qs.filter((_, j) => j !== i))} />
             </li>
           ))}
         </ol>
       ) : (
-        <p className="soft small">Questions you save from answers appear here. You can add your own too.</p>
+        <p className="soft small">你从回答中保存的问题会显示在这里。你也可以自己添加。</p>
       )}
       <form
         className="inline-add"
@@ -286,11 +286,11 @@ function Questions({ visit, onSaved }: { visit: V; onSaved: (v: V) => void }) {
         }}
       >
         <label htmlFor="add-q" className="sr-only">
-          Add a question
+          添加问题
         </label>
-        <TextInput id="add-q" value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a question" />
+        <TextInput id="add-q" value={text} onChange={(e) => setText(e.target.value)} placeholder="添加问题" />
         <Button type="submit" size="sm" disabled={!text.trim()}>
-          Add
+          添加
         </Button>
       </form>
     </section>
@@ -310,13 +310,13 @@ function AfterNotes({ visit, onSaved }: { visit: V; onSaved: (v: V) => void }) {
   };
   return (
     <section className="visit-side-block">
-      <h2>After the visit</h2>
+      <h2>就诊后</h2>
       <label htmlFor="after" className="sr-only">
-        Notes after the visit
+        就诊后记录
       </label>
-      <TextArea id="after" rows={6} value={text} onChange={(e) => setText(e.target.value)} onBlur={save} placeholder="What did the doctor say? Any changes, tests or a follow-up date?" />
+      <TextArea id="after" rows={6} value={text} onChange={(e) => setText(e.target.value)} onBlur={save} placeholder="医生怎么说？有无调整、检查或复诊日期？" />
       <p className="soft small" aria-live="polite">
-        {state === "saving" ? "Saving…" : state === "saved" ? "Saved" : "Saved on this Mac when you click away."}
+        {state === "saving" ? "Saving…" : state === "saved" ? "已保存" : "点击别处后即保存在本机。"}
       </p>
     </section>
   );
@@ -400,7 +400,7 @@ function VisitDetail({ id, route }: { id: string; route: Route }) {
     }
   }, [visit]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (res.loading && !visit) return <div className="page"><Loading>Opening the visit…</Loading></div>;
+  if (res.loading && !visit) return <div className="page"><Loading>正在打开就诊…</Loading></div>;
   if (res.error || !visit) return <div className="page"><LoadError error={res.error} memberId={route.query.get("member")} onRetry={res.reload} /></div>;
 
   const m = memberById(visit.member_id);
@@ -411,7 +411,7 @@ function VisitDetail({ id, route }: { id: string; route: Route }) {
     <div className="page visit-detail">
       <a className="back-link" href="#/visits">
         <Icon name="chevronLeft" size={16} />
-        Visits
+        就诊
       </a>
       <header className="visit-head">
         <DateBlock date={visit.visit_date} />
@@ -419,13 +419,13 @@ function VisitDetail({ id, route }: { id: string; route: Route }) {
           <h1>{visit.title}</h1>
           {visit.clinician ? <p className="visit-line">With {visit.clinician}</p> : null}
           <p className="soft visit-line">
-            {[m ? `For ${m.relation?.toLowerCase() === "me" ? "you" : m.name}` : null, visit.visit_date ? (((d) => d !== null && d >= -6 && d <= 21 ? `${longDate(visit.visit_date)}, ${relativeDay(visit.visit_date).toLowerCase()}` : longDate(visit.visit_date))(daysFrom(visit.visit_date))) : "No date yet"].filter(Boolean).join(", ")}
+            {[m ? `For ${m.relation?.toLowerCase() === "me" ? "you" : m.name}` : null, visit.visit_date ? (((d) => d !== null && d >= -6 && d <= 21 ? `${longDate(visit.visit_date)}, ${relativeDay(visit.visit_date).toLowerCase()}` : longDate(visit.visit_date))(daysFrom(visit.visit_date))) : "暂无日期"].filter(Boolean).join(", ")}
           </p>
           {visit.reason ? <p className="visit-reason">{visit.reason}</p> : null}
         </div>
         <div className="visit-head-actions">
           <Button variant="quiet" icon="pencil" onClick={() => setEditVisit(true)}>
-            Edit visit
+            编辑就诊
           </Button>
         </div>
       </header>
@@ -433,24 +433,24 @@ function VisitDetail({ id, route }: { id: string; route: Route }) {
       <div className="visit-body">
         <section className="brief-col">
           <div className="brief-bar">
-            <h2>The brief</h2>
+            <h2>摘要</h2>
             <div className="brief-actions">
               {brief && !streaming && !editing ? (
                 <>
                   <Button size="sm" variant="quiet" icon="pencil" onClick={() => { setDraft(visit.brief_md ?? ""); setEditing(true); }}>
-                    Edit brief
+                    编辑摘要
                   </Button>
                   <Button size="sm" variant="quiet" icon="refresh" onClick={prepareAgain}>
-                    Prepare again
+                    重新准备
                   </Button>
                   <Button size="sm" variant="primary" icon="print" onClick={() => printPage(hasShell() ? new URL(briefHtmlUrl(visit.id), window.location.href).href : undefined)}>
-                    Print or save as PDF
+                    打印或另存为 PDF
                   </Button>
                 </>
               ) : null}
               {streaming ? (
                 <Button size="sm" variant="quiet" icon="stop" onClick={() => ctrl.current?.abort()}>
-                  Stop
+                  停止
                 </Button>
               ) : null}
             </div>
@@ -459,9 +459,9 @@ function VisitDetail({ id, route }: { id: string; route: Route }) {
             <Notice
               tone="calm"
               icon="info"
-              action={<Button size="sm" variant="quiet" icon="refresh" onClick={prepareAgain}>Prepare again</Button>}
+              action={<Button size="sm" variant="quiet" icon="refresh" onClick={prepareAgain}>重新准备</Button>}
             >
-              Out of date: the visit changed since this brief was written.
+              已过期：自撰写这份摘要以来，就诊信息已发生变化。
             </Notice>
           ) : null}
           {briefStatus?.previous_md && !briefStatus.edited && brief && !streaming && !editing ? (
@@ -485,23 +485,23 @@ function VisitDetail({ id, route }: { id: string; route: Route }) {
               icon="info"
               action={
                 <>
-                  <Button size="sm" variant="danger" onClick={() => { setConfirmAgain(false); void prepare(); }}>Replace my edits</Button>
-                  <Button size="sm" variant="quiet" onClick={() => setConfirmAgain(false)}>Keep them</Button>
+                  <Button size="sm" variant="danger" onClick={() => { setConfirmAgain(false); void prepare(); }}>替换我的修改</Button>
+                  <Button size="sm" variant="quiet" onClick={() => setConfirmAgain(false)}>保留</Button>
                 </>
               }
             >
-              You edited this brief. Your changes will be replaced by a new one.
+              你编辑过这份摘要。你的改动将被新版本覆盖。
             </Notice>
           ) : null}
           {editing ? (
             <div className="brief-edit">
               <label htmlFor="brief-md" className="sr-only">
-                Edit the brief
+                编辑摘要
               </label>
               <TextArea id="brief-md" rows={18} value={draft} onChange={(e) => setDraft(e.target.value)} />
               <div className="form-actions">
                 <Button variant="quiet" onClick={() => setEditing(false)}>
-                  Cancel
+                  取消
                 </Button>
                 <Button
                   variant="primary"
@@ -511,34 +511,34 @@ function VisitDetail({ id, route }: { id: string; route: Route }) {
                     setEditing(false);
                   }}
                 >
-                  Save the brief
+                  保存摘要
                 </Button>
               </div>
             </div>
           ) : brief ? (
             <div className="paper-frame">
-            <p className="paper-caption">As it will print</p>
+            <p className="paper-caption">与打印效果一致</p>
             <article className="paper print-brief" aria-busy={streaming}>
-              {streaming && !streamText ? <Working>{statusLine ?? "Gathering the records…"}</Working> : null}
+              {streaming && !streamText ? <Working>{statusLine ?? "正在汇总记录…"}</Working> : null}
               <Markdown md={brief} ctx={null} streaming={streaming} />
               <p className="paper-foot">
-                Prepared with Haven from {m ? possessive(firstName(m.name)) : "the family's"} records on {longDate(briefStatus?.generated_at?.slice(0, 10) ?? isoDate(today()))}. Please check anything important against the original records.
+                由 MEDIKA 根据 {m ? firstName(m.name) : "家人"}的记录于 {longDate(briefStatus?.generated_at?.slice(0, 10) ?? isoDate(today()))} 生成。重要内容请对照原始记录核对。
               </p>
             </article>
             </div>
           ) : streaming ? (
             <article className="paper">
-              <Working>{statusLine ?? "Gathering the records…"}</Working>
+              <Working>{statusLine ?? "正在汇总记录…"}</Working>
             </article>
           ) : (
             <div className="brief-empty">
               <p>
-                Haven will gather what matters for this visit: conditions, current medicines, allergies, recent results and changes, and your questions, on one page.
+                MEDIKA 会把这次就诊的重要内容汇总在一页上：病情、当前用药、过敏史、近期结果及变化，还有你的问题。
               </p>
               <Button variant="primary" icon="leaf" onClick={prepare} disabled={!status.ready}>
-                Prepare the brief
+                准备摘要
               </Button>
-              <GettingReady what="the brief" compact />
+              <GettingReady what="摘要" compact />
             </div>
           )}
           {error ? <Notice>{error}</Notice> : null}
@@ -564,19 +564,19 @@ function VisitDetail({ id, route }: { id: string; route: Route }) {
       <Dialog
         open={deleting}
         onClose={() => setDeleting(false)}
-        title="Delete this visit?"
+        title="删除此次就诊？"
         footer={
           <>
             <Button variant="quiet" onClick={() => setDeleting(false)}>
               Keep it
             </Button>
             <Button variant="danger" onClick={async () => { await api.deleteVisit(visit.id).catch(() => {}); navigate("/visits"); }}>
-              Delete
+              删除
             </Button>
           </>
         }
       >
-        <p>The brief, your questions and your notes for this visit will be deleted from this Mac.</p>
+        <p>本次就诊的摘要、您的问题和笔记将从这台 Mac 上删除。</p>
       </Dialog>
     </div>
   );

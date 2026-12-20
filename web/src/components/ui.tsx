@@ -204,7 +204,7 @@ export function Working({ children, progress }: { children: ReactNode; progress?
         {children}
         {secs >= 8 ? <span className="working-time">{secs < 60 ? ` ${secs} s` : ` ${Math.floor(secs / 60)} min ${secs % 60} s`}</span> : null}
       </p>
-      {secs >= 15 ? <p className="working-note">The first answer after a pause takes longer while Haven's helper starts up.</p> : null}
+      {secs >= 15 ? <p className="working-note">暂停后的第一个答案需要更长时间，因为 MEDIKA 的辅助程序需要启动。</p> : null}
       {progress != null ? <Progress value={progress} label="Progress" /> : null}
     </div>
   );
@@ -260,7 +260,7 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
     <Notice
       tone="calm"
       icon="info"
-      action={onRetry ? <Button size="sm" variant="quiet" icon="refresh" onClick={onRetry}>Try again</Button> : undefined}
+      action={onRetry ? <Button size="sm" variant="quiet" icon="refresh" onClick={onRetry}>重试</Button> : undefined}
     >
       {message}
     </Notice>
@@ -351,7 +351,7 @@ export function Dialog({
       >
         <header className="dialog-head">
           <h2 id={titleId}>{title}</h2>
-          <IconButton icon="close" label="Close" onClick={onClose} />
+          <IconButton icon="close" label="关闭" onClick={onClose} />
         </header>
         {description ? <div className="dialog-desc">{description}</div> : null}
         <div className="dialog-body">{children}</div>
@@ -397,7 +397,7 @@ export function Sheet({
             <h2 id={titleId}>{title}</h2>
             {subtitle ? <div className="sheet-sub">{subtitle}</div> : null}
           </div>
-          <IconButton icon="close" label="Close" onClick={onClose} />
+          <IconButton icon="close" label="关闭" onClick={onClose} />
         </header>
         <div className="sheet-body">{children}</div>
       </aside>
@@ -437,7 +437,7 @@ export function PageHeader({
 }
 
 /** Shown while a screen loads: words, never an empty spinner. */
-export function Loading({ children = "Getting this ready…" }: { children?: ReactNode }) {
+export function Loading({ children = "正在准备…" }: { children?: ReactNode }) {
   return (
     <div className="loading">
       <Working>{children}</Working>

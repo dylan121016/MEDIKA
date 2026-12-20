@@ -108,12 +108,12 @@ describe("chartDomain: honest about size", () => {
 
 describe("rangeText", () => {
   it("says 'under 100' for a stored 0 to 99", () => {
-    expect(rangeText(0, 99, "mg/dL")).toBe("under 100 mg/dL");
-    expect(rangeText(null, 100, "mg/dL")).toBe("up to 100 mg/dL");
-    expect(rangeText(null, 5.6, "%")).toBe("up to 5.6 %");
+    expect(rangeText(0, 99, "mg/dL")).toBe("低于 100 mg/dL");
+    expect(rangeText(null, 100, "mg/dL")).toBe("最高 100 mg/dL");
+    expect(rangeText(null, 5.6, "%")).toBe("最高 5.6 %");
   });
   it("says 'above' for a lower bound only, and 'to' for both", () => {
-    expect(rangeText(40, null, "mg/dL")).toBe("above 40 mg/dL");
-    expect(rangeText(70, 99, "mg/dL")).toBe("70 to 99 mg/dL");
+    expect(rangeText(40, null, "mg/dL")).toBe("高于 40 mg/dL");
+    expect(rangeText(70, 99, "mg/dL")).toBe("70 至 99 mg/dL");
   });
 });

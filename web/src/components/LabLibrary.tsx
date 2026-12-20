@@ -51,27 +51,27 @@ function Library({ memberId, labs, close }: Props & { close: () => void }) {
   const rows = useMemo(() => findTopics((res.data ?? []).filter((t) => !mine || byKey.has(t.key)), q),
     [res.data, mine, byKey, q]);
   return (
-    <Dialog open onClose={close} title="Lab test library" width={685}
-      description="Search on this Mac. Your report has the reference range for your test.">
+    <Dialog open onClose={close} title="检验项目库" width={685}
+      description="在本机搜索。你的报告中有该检验的参考范围。">
       <div className="library">
         <div className="search">
           <Icon name="search" size={17} />
           <TextInput type="search" value={q} onChange={(e) => setQ(e.target.value)} data-autofocus
-            aria-label="Find a test by name, topic or LOINC code" autoComplete="off" spellCheck={false}
-            placeholder="Try iron, A1c or 4548-4" />
+            aria-label="按名称、主题或LOINC编码查找检验项目" autoComplete="off" spellCheck={false}
+            placeholder="试试查铁、A1c 或 4548-4" />
         </div>
         <div className="library-tools">
           <span role="status" className="small soft">{res.data ? plural(rows.length, "test") : ""}</span>
           {(byKey.size > 0 || mine) && <label className="check-row"><input type="checkbox" checked={mine}
-            onChange={(e) => setMine(e.target.checked)} />Only tests in this profile</label>}
+            onChange={(e) => setMine(e.target.checked)} />仅显示此档案中的检验</label>}
         </div>
         {res.error ? <ErrorNote message={errorWords(res.error)} onRetry={res.reload} />
-          : res.loading ? <Loading>Opening the library…</Loading>
-          : <div className="library-list" role="region" aria-label="Test definitions" tabIndex={0} key={q + mine}>
+          : res.loading ? <Loading>正在打开资料库…</Loading>
+          : <div className="library-list" role="region" aria-label="检验定义" tabIndex={0} key={q + mine}>
             {rows.length === 0 && <div className="library-empty">
-              <h3>No matching tests</h3>
-              <p>Try a shorter name or check the spelling on the report.</p>
-              <Button size="sm" onClick={() => { setQ(""); setMine(false); }}>See all tests</Button>
+              <h3>没有匹配的检验</h3>
+              <p>尝试更短的名称，或核对报告上的拼写。</p>
+              <Button size="sm" onClick={() => { setQ(""); setMine(false); }}>查看所有检验</Button>
             </div>}
             {rows.map(({ key, title, what, codes, guide }) => (
               <article key={key} className="library-entry">
@@ -103,7 +103,7 @@ function Library({ memberId, labs, close }: Props & { close: () => void }) {
 export function LabLibrary(props: Props) {
   const [open, setOpen] = useState(false);
   return <>
-    <Button icon="book" onClick={() => setOpen(true)}>{props.label ?? "Test library"}</Button>
+    <Button icon="book" onClick={() => setOpen(true)}>{props.label ?? "检测库"}</Button>
     {open && <Library {...props} close={() => setOpen(false)} />}
   </>;
 }

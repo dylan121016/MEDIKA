@@ -8,10 +8,10 @@ import { RecordView } from "../Panel";
 import { QuickAddSheet, checkBloodPressure, num, oddAdultWeight } from "../QuickAdd";
 
 const maya = member("m_maya", "Maya Rivera", "Me");
-const nani = member("m_nani", "Nani Rivera", "Grandmother");
+const nani = member("m_nani", "外婆 Rivera", "祖母");
 
 const bp: HealthRecord = {
-  id: "r1", member_id: "m_maya", kind: "vital", title: "Blood pressure", source: "manual", occurred_at: "2026-12-01",
+  id: "r1", member_id: "m_maya", kind: "vital", title: "血压", source: "manual", occurred_at: "2026-12-01",
   value_num: 128, unit: "mmHg", detail: { diastolic: 84 }, reviewed: true, created_at: "", updated_at: "",
 } as unknown as HealthRecord;
 
@@ -35,12 +35,12 @@ describe("the record panel", () => {
         <QuickAddSheet />
       </>,
     );
-    await click(button(document.body, "Edit"));
+    await click(button(document.body, "编辑"));
     const top = document.querySelector<HTMLInputElement>("input[placeholder='120']")!;
     expect(top.value).toBe("128");
     expect(document.querySelector<HTMLInputElement>("input[placeholder='80']")!.value).toBe("84");
     await type(top, "131");
-    await click(button(document.body, "Save"));
+    await click(button(document.body, "保存"));
     const patch = calls.find((c) => c.method === "PATCH");
     expect(patch?.path).toBe("/api/records/r1");
     expect(patch?.body).toMatchObject({ member_id: "m_maya", value_num: 131, detail: { diastolic: 84 } });
@@ -50,19 +50,19 @@ describe("the record panel", () => {
   it("moves a record to another person", async () => {
     const calls = fakeServer([maya, nani], routes);
     const { el } = await mount(<RecordView record={bp} onOpenFile={() => {}} />);
-    await click(button(el, "Move to another person"));
+    await click(button(el, "移至另一位人员"));
     await choose(el.querySelector<HTMLSelectElement>("#move-to")!, "m_nani");
-    await click(button(el, "Move"));
+    await click(button(el, "移动"));
     expect(calls.filter((c) => c.method === "PATCH")).toEqual([{ method: "PATCH", path: "/api/records/r1", body: { member_id: "m_nani" } }]);
   });
 
   it("deletes only after a confirm", async () => {
     const calls = fakeServer([maya, nani], routes);
     const { el } = await mount(<RecordView record={bp} onOpenFile={() => {}} />);
-    await click(button(el, "Delete"));
+    await click(button(el, "删除"));
     expect(calls.some((c) => c.method === "DELETE")).toBe(false);
     expect(el.textContent).toContain("Delete this record from your records?");
-    await click(button(el, "Delete"));
+    await click(button(el, "删除"));
     expect(calls.filter((c) => c.method === "DELETE").map((c) => c.path)).toEqual(["/api/records/r1"]);
   });
 });

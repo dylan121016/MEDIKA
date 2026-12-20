@@ -22,7 +22,7 @@ export interface ChipContext {
 function chipLabel(ctx: ChipContext, source: "record" | "ref", id: string): { label: string; kind: string; date?: string | null } {
   const s = ctx.sources.find((x) => (source === "record" ? x.record_id === id : x.reference_id === id));
   if (s) return { label: sourceLabel(s), kind: s.kind ?? (source === "ref" ? "reference" : "record"), date: s.date };
-  return { label: source === "ref" ? "Reference" : "A record", kind: source === "ref" ? "reference" : "document" };
+  return { label: source === "ref" ? "Reference" : "记录", kind: source === "ref" ? "reference" : "document" };
 }
 
 export function SourceChip({ source, id, ctx }: { source: "record" | "ref"; id: string; ctx: ChipContext }) {
@@ -140,7 +140,7 @@ export function AnswerBody({ md, ctx, streaming, quietRecords }: { md: string; c
         <details className="answer-part answer-part-quiet">
           <summary className="answer-part-title">
             <Icon name="records" size={16} />
-            What your records show
+            你的记录显示
           </summary>
           <Markdown md={s.records} ctx={ctx} />
         </details>
@@ -148,7 +148,7 @@ export function AnswerBody({ md, ctx, streaming, quietRecords }: { md: string; c
         <section className="answer-part">
           <h3 className="answer-part-title">
             <Icon name="records" size={16} />
-            What your records show
+            你的记录显示
           </h3>
           <AnswerEvidence ctx={ctx} />
           <Markdown md={s.records} ctx={ctx} />
@@ -158,7 +158,7 @@ export function AnswerBody({ md, ctx, streaming, quietRecords }: { md: string; c
         <section className="answer-part">
           <h3 className="answer-part-title">
             <Icon name="leaf" size={16} />
-            What it could mean
+            可能意味着什么
           </h3>
           <Markdown md={s.meaning} ctx={ctx} />
         </section>
@@ -204,22 +204,22 @@ export function AnswerSources({ ctx, model, look }: {
       </ul>
     </div>
   ) : null;
-  const quantity = count + (count === 1 ? " source" : " sources");
+  const quantity = `${count} 个来源`;
   return (
     <details className="sources">
-      <summary>{model ? "How Haven answered" + (count ? " · " + quantity : "") : "Based on " + quantity}</summary>
+      <summary>{model ? "MEDIKA 如何回答" + (count ? " · " + quantity : "") : `基于${quantity}`}</summary>
       <div className="source-details">
-        {group("Linked records", records)}
-        {group("Reference texts", refs)}
+        {group("关联记录", records)}
+        {group("参考资料", refs)}
         {model ? (
           <div className="source-model">
             <Icon name="lock" size={16} />
             <div>
-              <strong>{name(model)} · On this Mac</strong>
-              {count ? <p>Open a source to compare it with the explanation. The model can draw conclusions beyond what the sources say.</p>
-                : <p>This explanation has no linked records or references.</p>}
-              {look?.reviewer ? <p>{look.reviewer === model ? "The same model" : name(look.reviewer)} reviewed the draft for possible errors. This is an automated check.</p>
-                : look ? <p>Haven ran automated checks. No separate model review was recorded.</p> : null}
+              <strong>{name(model)} · 在这台 Mac 上</strong>
+              {count ? <p>打开来源与解释进行对比。模型可能得出超出来源内容的结论。</p>
+                : <p>此解释没有关联的记录或参考资料。</p>}
+              {look?.reviewer ? <p>{look.reviewer === model ? "同一模型" : name(look.reviewer)}已复核草稿中可能的错误。这是一次自动检查。</p>
+                : look ? <p>MEDIKA 已运行自动检查。未记录单独的模型审核。</p> : null}
             </div>
           </div>
         ) : null}
@@ -260,7 +260,7 @@ export function CopyNumber({ number, large }: { number: string; large?: boolean 
       <Icon name="phone" size={large ? 22 : 18} />
       <span className="call-number-digits num">{number}</span>
       <span className="call-number-hint" aria-live="polite">
-        {copied === "yes" ? "Copied" : copied === "no" ? "Dial it on your phone" : "Copy number"}
+        {copied === "yes" ? "Copied" : copied === "no" ? "在你的手机上拨打" : "复制编号"}
       </span>
     </button>
   );
@@ -280,7 +280,7 @@ export function EmergencyCard({ e }: { e: Emergency }) {
         ) : null}
       </div>
       <div className="emergency-call">
-        <p>{e.level === "emergency" ? `Call ${e.call} from your phone` : `Get help today. In an emergency, call ${e.call}.`}</p>
+        <p>{e.level === "emergency" ? `请立即用手机拨打 ${e.call}` : `今天就去寻求帮助。遇到紧急情况，请拨打 ${e.call}。`}</p>
         <CopyNumber number={e.call} large />
       </div>
     </section>
@@ -290,14 +290,14 @@ export function EmergencyCard({ e }: { e: Emergency }) {
 // ---------------------------------------------------------------- answer card
 
 export const CARE: { [K in Care]: { title: string; tone: "urgent" | "discuss" | "calm"; step: number } } = {
-  self_care: { title: "Care for it at home", tone: "calm", step: 0 },
-  routine: { title: "Mention it at your next visit", tone: "calm", step: 1 },
-  this_week: { title: "Book a visit this week", tone: "calm", step: 2 },
-  today: { title: "See a doctor today", tone: "discuss", step: 3 },
-  now: { title: "Get care now", tone: "urgent", step: 4 },
+  self_care: { title: "在家护理", tone: "calm", step: 0 },
+  routine: { title: "下次就诊时提及", tone: "calm", step: 1 },
+  this_week: { title: "预约本周就诊", tone: "calm", step: 2 },
+  today: { title: "今天就医", tone: "discuss", step: 3 },
+  now: { title: "立即就医", tone: "urgent", step: 4 },
 };
 
-const CARE_SCALE = ["At home", "Next visit", "This week", "Today", "Now"];
+const CARE_SCALE = ["在家", "下次就诊", "本周", "今日", "Now"];
 
 function routineResult(card: AnswerCard): boolean {
   return card.kind === "result" && (card.care === "self_care" || card.care === "routine");
@@ -308,8 +308,8 @@ export function CareLevel({ card }: { card: AnswerCard }) {
     return (
       <div className="care care-calm">
         <div className="care-head">
-          <span className="care-kicker">Reading a test result</span>
-          <strong className="care-title">Bring the original report</strong>
+          <span className="care-kicker">正在读取检验结果</span>
+          <strong className="care-title">带上原始报告</strong>
           <p className="care-reason">{card.care_reason}</p>
         </div>
       </div>
@@ -321,8 +321,8 @@ export function CareLevel({ card }: { card: AnswerCard }) {
     return (
       <div className="care care-discuss">
         <div className="care-head">
-          <span className="care-kicker">{missed ? "Missed dose" : "Before using this medicine"}</span>
-          <strong className="care-title">{missed ? "Call a pharmacist or the prescriber now" : "Check with a pharmacist or doctor"}</strong>
+          <span className="care-kicker">{missed ? "Missed dose" : "服用此药前"}</span>
+          <strong className="care-title">{missed ? "立即致电药师或开方医生" : "咨询药师或医生"}</strong>
           <p className="care-reason">{card.care_reason}</p>
         </div>
       </div>
@@ -332,7 +332,7 @@ export function CareLevel({ card }: { card: AnswerCard }) {
   return (
     <div className={`care care-${c.tone}`}>
       <div className="care-head">
-        <span className="care-kicker">When to get care</span>
+        <span className="care-kicker">何时就医</span>
         <strong className="care-title">{c.title}</strong>
         {card.care_reason ? <p className="care-reason">{card.care_reason}</p> : null}
       </div>
@@ -363,30 +363,30 @@ export function AnswerCardView({
   const remaining = card.ask_the_doctor.filter((q) => !added.has(q));
   const said = (t: string | null | undefined) => !!t && !/^(none|n\/a|-|nothing)\.?$/i.test(t.trim());
   return (
-    <section className="answer-card" aria-label="Summary">
+    <section className="answer-card" aria-label="摘要">
       <CareLevel card={card} />
 
       {!routineResult(card) && card.possibilities.length ? (
         <div className="ac-section">
-          <h3>What it could be</h3>
-          <p className="ac-note">These are possible explanations to discuss with a clinician.</p>
+          <h3>可能是什么</h3>
+          <p className="ac-note">这些是可以与医生讨论的可能解释。</p>
           <ul className="possibilities">
             {card.possibilities.map((p, i) => (
               <li key={i} className="possibility">
                 <div className="possibility-head">
                   <span className="possibility-name">{p.name}</span>
-                  {p.common === true ? <span className="tag">Common</span> : p.common === false ? <span className="tag tag-quiet">Less common</span> : null}
+                  {p.common === true ? <span className="tag">常见</span> : p.common === false ? <span className="tag tag-quiet">较少见</span> : null}
                 </div>
                 <div className="possibility-why">
                   {said(p.why_it_fits) ? (
                     <div>
-                      <span className="why-label">Points toward</span>
+                      <span className="why-label">支持</span>
                       <p>{p.why_it_fits}</p>
                     </div>
                   ) : null}
                   {said(p.why_it_may_not) ? (
                     <div>
-                      <span className="why-label">Points away</span>
+                      <span className="why-label">不支持</span>
                       <p>{p.why_it_may_not}</p>
                     </div>
                   ) : null}
@@ -401,7 +401,7 @@ export function AnswerCardView({
         <div className="ac-two">
           {atHome.length ? (
             <div className="ac-section">
-              <h3>At home</h3>
+              <h3>在家</h3>
               <ul className="ac-list">
                 {atHome.map((t, i) => (
                   <li key={i}>{t}</li>
@@ -411,7 +411,7 @@ export function AnswerCardView({
           ) : null}
           {card.watch_for.length ? (
             <div className="ac-section">
-              <h3>Watch for</h3>
+              <h3>留意</h3>
               <ul className="ac-list ac-list-watch">
                 {card.watch_for.map((t, i) => (
                   <li key={i}>{t}</li>
@@ -425,10 +425,10 @@ export function AnswerCardView({
       {card.ask_the_doctor.length ? (
         <div className="ac-section">
           <div className="ac-section-head">
-            <h3>Questions for the doctor</h3>
+            <h3>要问医生的问题</h3>
             {visitFor !== undefined && remaining.length > 1 ? (
               <Button size="sm" variant="quiet" icon="calendarPlus" onClick={() => add(remaining)}>
-                Add all to a visit
+                全部添加到就诊
               </Button>
             ) : null}
           </div>
@@ -443,7 +443,7 @@ export function AnswerCardView({
                     </span>
                   ) : (
                     <Button size="sm" variant="quiet" onClick={() => add([q])}>
-                      Add to visit
+                      添加到就诊
                     </Button>
                   )
                 ) : null}
@@ -452,8 +452,8 @@ export function AnswerCardView({
           </ul>
         </div>
       ) : null}
-      {additions && <Dialog open title="Save to a visit" onClose={() => add(null)}>
-        <VisitQuestions initial={additions} memberId={visitFor ?? null} newTitle="Questions for my clinician" close={(saved) => {
+      {additions && <Dialog open title="保存到就诊" onClose={() => add(null)}>
+        <VisitQuestions initial={additions} memberId={visitFor ?? null} newTitle="给我的医生的问题" close={(saved) => {
           if (saved) setAdded((s) => new Set([...s, ...additions]));
           add(null);
         }} />
@@ -475,8 +475,8 @@ export function SecondLookMark({ look }: { look: SecondLook }) {
     <div className="second-look is-recheck" role="alert">
       <Icon name="info" size={16} />
       <div>
-        <strong>Check this before relying on the answer</strong>
-        <p>{look.note ?? "Part of the answer may not match your records."}</p>
+        <strong>依赖此答案前请先核对</strong>
+        <p>{look.note ?? "部分回答可能与你的记录不符。"}</p>
       </div>
     </div>
   );

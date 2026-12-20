@@ -20,17 +20,17 @@ const IMPORTS: Import[] = [
   imp("waiting", { label: "Patient Health Summary from Kaiser", source: "ccda", status: "needs_review", needs: "review", message: "Read 1 medicine and 22 conditions. Waiting for you to check them.", file_id: "f1" }),
   imp("whose", { member_id: null, label: "lab.pdf", status: "needs_review", needs: "member", message: "This page has no name on it. Who is it for?" }),
   imp("locked", { member_id: null, label: "records.zip", status: "needs_review", needs: "password", message: "This zip is protected with a password." }),
-  imp("broken", { label: "scan.pdf", status: "failed", message: "Haven could not read this file.", file_id: "f4" }),
-  imp("busy", { label: "export.zip", status: "reading", progress: 0.4, message: "Reading…" }),
+  imp("broken", { label: "scan.pdf", status: "failed", message: "MEDIKA 无法读取此文件。", file_id: "f4" }),
+  imp("busy", { label: "export.zip", status: "reading", progress: 0.4, message: "正在读取…" }),
   imp("doc1", { label: "Health summary", source: "ccda", batch_id: "b1", origin: "HealthSummary_Mar_14_2026.zip", counts: { conditions: 2 } }),
   imp("doc2", { label: "Health summary", source: "ccda", batch_id: "b1", origin: "HealthSummary_Mar_14_2026.zip", status: "needs_review", needs: "review", message: "Read 1 note." }),
-  imp("kept", { label: "Quest results", counts: { labs: 3 }, message: "Added 3 lab results." }),
+  imp("kept", { label: "Quest results", counts: { labs: 3 }, message: "已添加 3 项化验结果。" }),
 ];
 
 const lab = { id: "r1", member_id: "m1", kind: "lab", title: "LDL", value_num: 100, unit: "mg/dL", detail: {}, source: "ccda", reviewed: false, created_at: "", updated_at: "" } as unknown as HealthRecord;
 
 async function toRecordsStep() {
-  const calls = fakeServer([member("m1", "Elena Rivera", "Me")], (c) => {
+  const calls = fakeServer([member("m1", "林静", "Me")], (c) => {
     if (c.path === "/api/imports" && c.method === "GET") return Response.json(IMPORTS);
     if (/^\/api\/imports\/(waiting|doc2|busy)$/.test(c.path) && c.method === "GET") return Response.json(IMPORTS.find((x) => c.path.endsWith(x.id)), { headers: { ETag: '"1"' } });
     if (c.path.startsWith("/api/records")) return Response.json({ items: [lab], next_cursor: null });
@@ -40,11 +40,11 @@ async function toRecordsStep() {
   });
   const { el } = await mount(<Welcome onDone={() => {}} />, { ...STATUS, consent_accepted: true, onboarding_done: false });
   await settle(200);
-  for (let n = 0; n < 3 && !el.textContent?.includes("Add your first records"); n++) {
-    await click([...el.querySelectorAll("button")].find((b) => /^Continue/.test(b.textContent ?? ""))!);
+  for (let n = 0; n < 3 && !el.textContent?.includes("添加你的第一批记录"); n++) {
+    await click([...el.querySelectorAll("button")].find((b) => /^(开始使用|同意并继续|继续|添加到家人|只添加我自己)/.test(b.textContent ?? ""))!);
     await settle(300);
   }
-  expect(el.textContent).toContain("Add your first records");
+  expect(el.textContent).toContain("添加你的第一批记录");
   return { el, calls };
 }
 const row = (el: HTMLElement, text: string) => [...el.querySelectorAll<HTMLElement>(".imports > ul > li")].find((li) => li.textContent?.includes(text))!;
@@ -52,26 +52,26 @@ const row = (el: HTMLElement, text: string) => [...el.querySelectorAll<HTMLEleme
 describe("imports during setup", () => {
   it("Check them opens the review right there, and finishing it comes back to the same step", async () => {
     const { el, calls } = await toRecordsStep();
-    await click(button(row(el, "Patient Health Summary"), "Check them"));
+    await click(button(row(el, "Patient Health Summary"), "核对它们"));
     await settle(300);
     expect(el.querySelector(".welcome-review")).not.toBeNull();
-    expect(el.textContent).toContain("Check what Haven read");
+    expect(el.textContent).toContain("核对 MEDIKA 读取的内容");
     expect(el.querySelector('a[href="#/add"]')).toBeNull(); // no link to a section that is not there
-    await click(button(el, /^Keep/));
+    await click(button(el, "全部保留"));
     await settle(400);
     expect(calls.some((c) => c.path === "/api/imports/waiting/review" && c.method === "POST")).toBe(true);
     expect(el.querySelector(".welcome-review")).toBeNull();
-    expect(el.textContent).toContain("Add your first records");
+    expect(el.textContent).toContain("添加你的第一批记录");
   });
 
   it("Back to adding records leaves the review, and the grouped file's Check them opens its waiting document", async () => {
     const { el } = await toRecordsStep();
-    await click(button(row(el, "HealthSummary_Mar_14_2026.zip"), "Check them"));
+    await click(button(row(el, "HealthSummary_Mar_14_2026.zip"), "核对它们"));
     await settle(300);
     expect(el.querySelector(".welcome-review")).not.toBeNull();
-    await click(button(el, "Back to adding records"));
+    await click(button(el, "返回添加记录"));
     expect(el.querySelector(".welcome-review")).toBeNull();
-    expect(el.textContent).toContain("Add your first records");
+    expect(el.textContent).toContain("添加你的第一批记录");
   });
 
   it("every other control works in place", async () => {
@@ -83,7 +83,7 @@ describe("imports during setup", () => {
     sel.value = "m1";
     sel.dispatchEvent(new Event("change", { bubbles: true }));
     await settle(50);
-    await click(button(whose, /^Add to/));
+    await click(button(whose, /^添加到/));
     expect(posted("/api/imports/whose/review")).toBe(true);
     // Password
     const locked = row(el, "records.zip");
@@ -95,12 +95,12 @@ describe("imports during setup", () => {
     await click(button(locked, "Open it"));
     expect(posted("/api/imports/locked/password")).toBe(true);
     // Try again, Stop
-    await click(button(row(el, "scan.pdf"), "Try again"));
+    await click(button(row(el, "scan.pdf"), "重试"));
     expect(posted("/api/imports/broken/retry")).toBe(true);
-    await click(button(row(el, "export.zip"), "Stop"));
+    await click(button(row(el, "export.zip"), "停止"));
     expect(calls.some((c) => c.path.startsWith("/api/imports/busy") && c.method === "POST")).toBe(true);
     // Remove works in place (finished rows give way to the ones that need you in setup)
-    await click(button(row(el, "lab.pdf"), "Remove this file"));
+    await click(button(row(el, "lab.pdf"), "移除此文件"));
     expect(calls.some((c) => c.method === "DELETE" && c.path === "/api/imports/whose")).toBe(true);
     // The documents of a grouped file unfold
     const file = row(el, "HealthSummary_Mar_14_2026.zip");

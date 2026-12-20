@@ -15,9 +15,10 @@ import { Thumb } from "../components/Panel";
 import { Button, EmptyState, ErrorNote, IconButton, Loading, Notice, PageHeader, Progress, Select, Sheet, TextInput, Working } from "../components/ui";
 import { GUIDES, type Guide } from "../lib/guides";
 import { QuickAddRow, num, unusualValue } from "../components/QuickAdd";
-import { firstName, longDate, plural, possessive, rangeText, relativeDay, present, recordValue, isoDate, today, frequencyWords } from "../lib/format";
+import { firstName, longDate, possessive, rangeText, relativeDay, present, recordValue, isoDate, today, frequencyWords } from "../lib/format";
 import { whoseRecords as whoseRecordsLabel } from "../components/Attach";
 import { errorWords, toApiError, useResource } from "../lib/hooks";
+import { translate } from "../lib/i18n";
 import { pictureBox, sourcePage, usePdfPage } from "../lib/page";
 import { navigate, type Route } from "../lib/router";
 import { chooseSource, hasShell, openFilesNative, supportsSource, takeOpenedFiles, type LocalSource, type RefusedPath } from "../lib/shell";
@@ -183,21 +184,24 @@ export function useImports(pollMs = 3000) {
 
 /** Plain words for an import row: the server's sentence when it sent one. */
 export function statusWords(i: Import): string {
-  if (i.needs === "password") return i.message ?? "This file is protected with a password.";
-  if (i.needs === "member") return i.message ?? "Haven could not tell whose this is.";
+  if (i.needs === "password") return i.message ?? "此文件受密码保护。";
+  if (i.needs === "member") return i.message ?? "MEDIKA 无法判断这是谁的。";
   switch (i.status) {
     case "queued":
-      return "Waiting to start…";
+      return "等待开始…";
     case "reading":
-      return i.message ?? "Reading…";
+      return i.message ?? "正在读取…";
     case "needs_review":
-      return i.message ?? "Some items need checking";
+      return i.message ?? "部分项目需要核对";
     case "done":
       // The server's sentence, never one made up from counts (QA: "Added N" after every
       // item was left out on review), and never the review prompt once it is finished.
-      return (i.message ?? "").replace(/\s*Please check the items Haven read from it\.?/, "").trim() || "Done.";
+      return (i.message ?? "")
+        .replace(/[，,。.]\s*请核对(?:MEDIKA|Haven|它)从中读取的内容[。.]?/g, "。")
+        .replace(/\s*Please check the items Haven read from it\.?/, "")
+        .trim() || "完成。";
     case "failed":
-      return i.message ?? "Haven could not read this file.";
+      return i.message ?? "MEDIKA 无法读取此文件。";
   }
 }
 
@@ -225,11 +229,11 @@ function PasswordForm({ imp, onDone }: { imp: Import; onDone: () => void }) {
       <label htmlFor={`pw-${imp.id}`} className="sr-only">
         Password for {imp.label}
       </label>
-      <TextInput id={`pw-${imp.id}`} type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="The PDF's password" />
+      <TextInput id={`pw-${imp.id}`} type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="PDF 的密码" />
       <Button type="submit" size="sm" variant="primary" busy={busy} disabled={!pw}>
         Open it
       </Button>
-      {error ? <p className="field-hint field-hint-error" role="alert">{error}</p> : <p className="soft small">Portals often show it next to the download, for example under Requested Records in MyChart. Haven only uses it to open this file.</p>}
+      {error ? <p className="field-hint field-hint-error" role="alert">{error}</p> : <p className="soft small">患者门户通常会在下载项旁边显示它，例如 MyChart 中的 Requested Records（已申请的记录）。MEDIKA 只是用它来打开这个文件。</p>}
     </form>
   );
 }
@@ -263,10 +267,10 @@ function WhoseForm({ imp, onDone, defaultMember }: { imp: Import; onDone: () => 
       }}
     >
       <label htmlFor={`who-${imp.id}`} className="sr-only">
-        Whose records are these?
+        这些是谁的记录？
       </label>
       <Select id={`who-${imp.id}`} value={who} onChange={(e) => setWho(e.target.value)}>
-        <option value="">Choose someone…</option>
+        <option value="">选择某人…</option>
         {members.map((m) => (
           <option key={m.id} value={m.id}>
             {m.name}
@@ -274,7 +278,7 @@ function WhoseForm({ imp, onDone, defaultMember }: { imp: Import; onDone: () => 
         ))}
       </Select>
       <Button type="submit" size="sm" variant="primary" busy={busy} disabled={!who}>
-        {chosen ? `Add to ${whoseRecordsLabel(chosen)} records` : "Add to their records"}
+        {chosen ? `添加到${whoseRecordsLabel(chosen)}的记录` : "添加到他们的记录"}
       </Button>
       {error ? (
         <p className="field-hint field-hint-error" role="alert">{error}</p>
@@ -296,7 +300,7 @@ function WhoseForm({ imp, onDone, defaultMember }: { imp: Import; onDone: () => 
                 }
               }}
             >
-              Add {firstName(p.name)} to Haven
+              将 {firstName(p.name)} 添加到 MEDIKA
             </button>
           ) : null}
         </p>
@@ -319,7 +323,10 @@ export function namesAgree(a?: string | null, b?: string | null): boolean {
 /** The server's "This file names X. If that is not Y, you can move…" once it no longer
  *  applies (moved to the right person, or the names agree). */
 export function withoutNameCaution(text: string): string {
-  return text.replace(/\s*This (file|page) names [^.]+\.\s*If that is not [^,]+, you can move (these records|it) to the right person\./, "").trim() || "Done.";
+  return text
+    .replace(/\s*(?:此|这个)(?:file|文件|page|页面)写的是[^。.]+[。.]\s*如果不是[^，,]+[，,]你可以将(?:这些记录|它)移交给正确的人[。.]?/g, "")
+    .replace(/\s*This (file|page) names [^.]+\.\s*If that is not [^,]+, you can move (these records|it) to the right person\./, "")
+    .trim() || "完成。";
 }
 
 /** Move every record of a finished import to someone else, or remove the import. */
@@ -347,10 +354,10 @@ function ImportManage({ imp, caution, onDone }: { imp: Import; caution: boolean;
   };
   if (mode === "move") {
     return (
-      <div className={`import-manage${caution ? " is-caution" : ""}`} role="group" aria-label="Move these records">
-        <label htmlFor={`move-${imp.id}`}>Move these records to</label>
+      <div className={`import-manage${caution ? " is-caution" : ""}`} role="group" aria-label="移动这些记录">
+        <label htmlFor={`move-${imp.id}`}>将这些记录移动到</label>
         <Select id={`move-${imp.id}`} value={to} onChange={(e) => setTo(e.target.value)}>
-          <option value="">Choose someone…</option>
+          <option value="">选择某人…</option>
           {others.map((m) => (
             <option key={m.id} value={m.id}>{m.name}</option>
           ))}
@@ -364,18 +371,18 @@ function ImportManage({ imp, caution, onDone }: { imp: Import; caution: boolean;
             void run(async () => {
               const r = await api.moveImport(imp.id, to);
               // The server's words: "Moved 12 records to Ben." or "Nothing to move. …"
-              toast(r.message || `Moved to ${memberById(to) ? whoseRecordsLabel(memberById(to)!) : "their"} records`);
+              toast(r.message || `已移至${memberById(to) ? whoseRecordsLabel(memberById(to)!) : "他们的"}记录`);
               setMode("idle");
               return r.moved > 0;
             })
           }
         >
-          Move
+          移动
         </Button>
         {caution ? (
-          <Button size="sm" variant="quiet" disabled={busy} onClick={() => setMode("idle")}>They are right</Button>
+          <Button size="sm" variant="quiet" disabled={busy} onClick={() => setMode("idle")}>它们正确</Button>
         ) : (
-          <Button size="sm" variant="quiet" disabled={busy} onClick={() => setMode("idle")}>Cancel</Button>
+          <Button size="sm" variant="quiet" disabled={busy} onClick={() => setMode("idle")}>取消</Button>
         )}
         {error ? <p className="field-hint field-hint-error" role="alert">{error}</p> : null}
       </div>
@@ -383,9 +390,9 @@ function ImportManage({ imp, caution, onDone }: { imp: Import; caution: boolean;
   }
   if (mode === "remove") {
     return (
-      <div className="import-manage" role="group" aria-label="Remove this import">
+      <div className="import-manage" role="group" aria-label="移除此导入">
         <span>
-          Remove {imp.label ?? "this file"}{added ? ` and the ${plural(added, "record")} it added` : ""}? This cannot be undone.
+          移除「{imp.label ?? "此文件"}」{added ? `及其添加的 ${added} 条记录` : ""}？此操作无法撤销。
         </span>
         <Button
           size="sm"
@@ -398,9 +405,9 @@ function ImportManage({ imp, caution, onDone }: { imp: Import; caution: boolean;
             })
           }
         >
-          Remove
+          移除
         </Button>
-        <Button size="sm" variant="quiet" disabled={busy} onClick={() => setMode("idle")}>Cancel</Button>
+        <Button size="sm" variant="quiet" disabled={busy} onClick={() => setMode("idle")}>取消</Button>
         {error ? <p className="field-hint field-hint-error" role="alert">{error}</p> : null}
       </div>
     );
@@ -408,9 +415,9 @@ function ImportManage({ imp, caution, onDone }: { imp: Import; caution: boolean;
   return (
     <div className="import-manage is-quiet">
       {others.length ? (
-        <button type="button" className="link-quiet" onClick={() => setMode("move")}>Move these records to…</button>
+        <button type="button" className="link-quiet" onClick={() => setMode("move")}>将这些记录移动到…</button>
       ) : null}
-      <button type="button" className="link-quiet" onClick={() => setMode("remove")}>Remove this import</button>
+      <button type="button" className="link-quiet" onClick={() => setMode("remove")}>移除此导入</button>
     </div>
   );
 }
@@ -428,7 +435,9 @@ function ImportRow({ i, defaultMember, reload, inBatch }: { i: Import; defaultMe
   // Only when the server's sentence still raises it: after the person said whose it is, the
   // server keeps a quiet "This page names X." with no "If that is not …", and so do we.
   const caution =
-    i.status === "done" && !!m && /This (file|page) names [^.]+\.\s*If that is not /.test(i.message ?? "") && !!i.patient?.name && !namesAgree(m.name, i.patient.name);
+    i.status === "done" && !!m &&
+    /(?:(?:此|这个)(?:file|文件|page|页面)写的是[^。.]+[。.]\s*如果不是|This (file|page) names [^.]+\.\s*If that is not )/.test(i.message ?? "") &&
+    !!i.patient?.name && !namesAgree(m.name, i.patient.name);
   return (
     <li className={`import-item is-${i.status}`}>
       <span className="import-icon" aria-hidden="true">
@@ -447,14 +456,14 @@ function ImportRow({ i, defaultMember, reload, inBatch }: { i: Import; defaultMe
           ) : null}
           <span className="soft small">{relativeDay(i.created_at)}</span>
         </div>
-        {working ? <Progress value={i.progress} label={`Reading ${i.label ?? "the file"}`} /> : null}
+        {working ? <Progress value={i.progress} label={`正在读取${i.label ?? "文件"}`} /> : null}
         <p className={`import-status${i.status === "needs_review" ? " is-discuss" : ""}${caution ? " is-caution" : ""}`} aria-live="polite">
           {caution ? <Icon name="info" size={14} /> : i.status === "done" ? <Icon name="check" size={14} /> : null}
-          {stopping && working ? "Stopping…" : caution || i.status !== "done" ? statusWords(i) : withoutNameCaution(statusWords(i))}
+          {stopping && working ? "正在停止…" : caution || i.status !== "done" ? statusWords(i) : withoutNameCaution(statusWords(i))}
         </p>
         {i.status === "done" && suggestionsOf(i) ? (
           <button type="button" className="link-quiet small import-suggest" onClick={() => nav.openReview(i.id)}>
-            {suggestionsOf(i) === 1 ? "1 thing mentioned in your notes that you may want to add" : `${suggestionsOf(i)} things mentioned in your notes that you may want to add`}
+            {suggestionsOf(i) === 1 ? "备注中有 1 项你可能想添加" : `备注中有 ${suggestionsOf(i)} 项你可能想添加`}
           </button>
         ) : null}
         {i.needs === "password" ? <PasswordForm imp={i} onDone={reload} /> : null}
@@ -475,7 +484,7 @@ function ImportRow({ i, defaultMember, reload, inBatch }: { i: Import; defaultMe
                 )
               }
             >
-              Remove this file
+              移除此文件
             </button>
           </div>
         ) : null}
@@ -490,18 +499,18 @@ function ImportRow({ i, defaultMember, reload, inBatch }: { i: Import; defaultMe
             void api.cancelImport(i.id).catch(() => setStopping(false));
           }}
         >
-          {stopping ? "Stopping…" : "Stop"}
+          {stopping ? "正在停止…" : "停止"}
         </Button>
       ) : i.status === "failed" && i.file_id ? (
         <Button size="sm" variant="quiet" icon="refresh" onClick={() => void api.retryImport(i.id).then(reload, () => {})}>
-          Try again
+          重试
         </Button>
       ) : null}
       {!caution && i.status === "done" && (i.source === "pdf" || i.source === "image") && !!i.counts.labs &&
         i.file_id && m && nav.backHref && <ReadReportButton fileId={i.file_id} memberId={m.id} name={i.label || undefined} />}
       {i.status === "needs_review" && (i.needs === "review" || !i.needs) ? (
         <Button size="sm" variant="primary" onClick={() => nav.openReview(i.id)}>
-          Check them
+          核对它们
         </Button>
       ) : null}
     </li>
@@ -521,7 +530,7 @@ function AddSomeoneFirst() {
   return (
     <p className="soft small">
       <button type="button" className="link-quiet" onClick={add}>
-        Add someone to your family
+        添加一位家人
       </button>
     </p>
   );
@@ -544,7 +553,7 @@ function BatchWhose({ items, defaultMember, onDone }: { items: Import[]; default
         setError(null);
         try {
           for (const i of items) await api.review(i.id, { accept: [], reject: [], member_id: who });
-          toast(`${plural(items.length, "file")} going to ${chosen ? whoseRecordsLabel(chosen) : "their"} records`);
+          toast(`${items.length} 个文件将归入${chosen ? whoseRecordsLabel(chosen) : "他们的"}记录`);
           onDone();
         } catch (err) {
           setError(errorWords(toApiError(err)));
@@ -554,8 +563,8 @@ function BatchWhose({ items, defaultMember, onDone }: { items: Import[]; default
       }}
     >
       <p>
-        <strong>{plural(items.length, "file")}</strong>
-        {origin ? ` from ${origin}` : ""} need to know whose records they are.
+        <strong>{items.length} 个文件</strong>
+        {origin ? `（来自 ${origin}）` : ""}需要你说明属于谁的记录。
       </p>
       {/* Each file with the server's reason ("This page has no name on it"). */}
       <ul className="import-batch-files">
@@ -566,34 +575,34 @@ function BatchWhose({ items, defaultMember, onDone }: { items: Import[]; default
           </li>
         ))}
       </ul>
-      <label htmlFor={`batch-${items[0]!.id}`}>All of these are for</label>
+      <label htmlFor={`batch-${items[0]!.id}`}>这些全都属于</label>
       <Select id={`batch-${items[0]!.id}`} value={who} onChange={(e) => setWho(e.target.value)}>
-        <option value="">Choose someone…</option>
+        <option value="">选择某人…</option>
         {members.map((m) => (
           <option key={m.id} value={m.id}>{m.name}</option>
         ))}
       </Select>
       <Button type="submit" size="sm" variant="primary" busy={busy} disabled={!who}>
-        {chosen ? `Add to ${whoseRecordsLabel(chosen)} records` : "Add to their records"}
+        {chosen ? `添加到${whoseRecordsLabel(chosen)}的记录` : "添加到他们的记录"}
       </Button>
       {error ? <p className="field-hint field-hint-error" role="alert">{error}</p> : !members.length ? <AddSomeoneFirst /> : null}
     </form>
   );
 }
 
-const COUNT_WORDS: [string, string, string][] = [
-  ["labs", "lab result", "lab results"], ["vitals", "measurement", "measurements"],
-  ["medications", "medicine", "medicines"], ["conditions", "condition", "conditions"],
-  ["allergies", "allergy", "allergies"], ["immunizations", "vaccine", "vaccines"],
-  ["procedures", "procedure", "procedures"], ["visits", "visit", "visits"],
-  ["documents", "document", "documents"], ["images", "image", "images"],
-  ["notes", "note", "notes"], ["symptoms", "symptom", "symptoms"],
+const COUNT_WORDS: [string, string][] = [
+  ["labs", "项化验结果"], ["vitals", "项身体指标"],
+  ["medications", "种药品"], ["conditions", "项病症"],
+  ["allergies", "项过敏"], ["immunizations", "项疫苗"],
+  ["procedures", "项诊疗操作"], ["visits", "次就诊"],
+  ["documents", "份文档"], ["images", "张影像"],
+  ["notes", "条笔记"], ["symptoms", "项症状"],
 ];
 
-/** "2 conditions, 37 vaccines and 12 visits", in the server's order and words (importers' describe_counts). */
+/** "140 项化验结果、2 项病症、37 项疫苗、12 次就诊和 5 条笔记"，按服务器顺序。 */
 export function countWords(counts: { [k: string]: number }): string {
-  const parts = COUNT_WORDS.filter(([k]) => (counts[k] ?? 0) > 0).map(([k, one, many]) => plural(counts[k]!, one, many));
-  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : (parts[0] ?? "");
+  const parts = COUNT_WORDS.filter(([k]) => (counts[k] ?? 0) > 0).map(([k, word]) => `${counts[k]!.toLocaleString("en-US")} ${word}`);
+  return parts.length > 2 ? `${parts.slice(0, -1).join("、")}和 ${parts.at(-1)}` : parts.join("和 ");
 }
 
 function sumCounts(items: Import[], key: "counts" | "already_had"): { [k: string]: number } {
@@ -627,7 +636,7 @@ export function groupImports(list: Import[]): ImportEntry[] {
 export function fileWords(items: Import[]): string {
   const total = items.length;
   const working = items.filter((i) => i.status === "queued" || i.status === "reading").length;
-  if (working) return `Reading ${Math.min(total, total - working + 1)} of ${total}…`;
+  if (working) return `正在读取第 ${Math.min(total, total - working + 1)} / ${total} 份…`;
   // `counts` is what each document added; repeats inside the same download are in neither
   // counts nor already_had (importers). Documents are left out: one per distinct file.
   const { documents: _docs, ...addedCounts } = sumCounts(items, "counts");
@@ -637,13 +646,13 @@ export function fileWords(items: Import[]): string {
   const waiting = items.filter((i) => i.status === "needs_review" && (i.needs === "review" || !i.needs)).length;
   const whose = items.some((i) => i.needs === "member");
   const parts = [
-    added ? `Added ${added}.` : before ? "Nothing new to add." : "",
-    before ? `${before[0]!.toUpperCase()}${before.slice(1)} ${/^1 /.test(before) && !before.includes(" and ") ? "was" : "were"} already in Haven.` : "",
-    waiting ? `${plural(waiting, "document")} ${waiting === 1 ? "has" : "have"} items to check.` : "",
-    whose ? "Waiting for you to say whose records these are." : "",
-    failed ? `${plural(failed, "document")} could not be read.` : "",
+    added ? `已添加 ${added}。` : before ? "没有新增内容。" : "",
+    before ? `${before}已在 MEDIKA 中。` : "",
+    waiting ? `${waiting} 份文档有项目待核对。` : "",
+    whose ? "请说明这些记录属于谁。" : "",
+    failed ? `${failed} 份文档无法读取。` : "",
   ].filter(Boolean);
-  return parts.join(" ") || "Nothing new: everything was already in this download.";
+  return parts.join("") || "没有新内容：本次下载里的记录都已存在。";
 }
 
 function FileRow({ name, items, defaultMember, reload, batched }: { name: string; items: Import[]; defaultMember?: string | null; reload: () => void; batched: Set<string> }) {
@@ -684,8 +693,8 @@ function FileRow({ name, items, defaultMember, reload, batched }: { name: string
           <span className="import-names">
             <strong className="import-label">{name}</strong>
             <span className="import-origin">
-              {plural(total, "document")}
-              {orgs.length === 1 ? ` from ${orgs[0]}` : ""}
+              {total} 份文档
+              {orgs.length === 1 ? `，来自 ${orgs[0]}` : ""}
             </span>
           </span>
           {m ? (
@@ -695,7 +704,7 @@ function FileRow({ name, items, defaultMember, reload, batched }: { name: string
           ) : null}
           <span className="soft small">{relativeDay(first)}</span>
         </div>
-        {working ? <Progress value={(total - working) / total} label={`Reading ${name}`} /> : null}
+        {working ? <Progress value={(total - working) / total} label={`正在读取${name}`} /> : null}
         <p className="import-status" aria-live="polite">
           {!working ? <Icon name="check" size={14} /> : null}
           {fileWords(items)}
@@ -706,35 +715,35 @@ function FileRow({ name, items, defaultMember, reload, batched }: { name: string
             const first = items.find((i) => i.status === "done" && suggestionsOf(i))!;
             return (
               <button type="button" className="link-quiet small import-suggest" onClick={() => nav.openReview(first.id)}>
-                {n === 1 ? "1 thing mentioned in your notes that you may want to add" : `${n} things mentioned in your notes that you may want to add`}
+                {n === 1 ? "备注中有 1 项你可能想添加" : `备注中有 ${n} 项你可能想添加`}
               </button>
             );
           })()
         ) : null}
         {!working ? (
           removing ? (
-            <div className="import-manage" role="group" aria-label="Remove this import">
+            <div className="import-manage" role="group" aria-label="移除此导入">
               <span>
-                Remove {name}{addedN ? ` and the ${plural(addedN, "record")} it added` : ""}? This cannot be undone.
+                移除「{name}」{addedN ? `及其添加的 ${addedN} 条记录` : ""}？此操作无法撤销。
               </span>
               <Button size="sm" variant="danger" busy={busy} onClick={() => void removeAll()}>
-                Remove
+                移除
               </Button>
               <Button size="sm" variant="quiet" onClick={() => setRemoving(false)}>
-                Keep it
+                保留它
               </Button>
             </div>
           ) : (
             <div className="import-manage is-quiet">
               <button type="button" className="link-quiet" onClick={() => setRemoving(true)}>
-                Remove this import
+                移除此导入
               </button>
             </div>
           )
         ) : null}
         {/* Open by itself when a document asks something only its own row can answer. */}
         <details className="import-docs" open={items.some((i) => (i.needs === "member" && !batched.has(i.id)) || i.needs === "password") || undefined}>
-          <summary className="link-quiet small">Show the {plural(total, "document")}</summary>
+          <summary className="link-quiet small">显示这 {total} 份文档</summary>
           <ul>
             {items.map((i, n) => (
               // Inside the file's row: numbered, without repeating where they came from.
@@ -745,7 +754,7 @@ function FileRow({ name, items, defaultMember, reload, batched }: { name: string
       </div>
       {waiting.length ? (
         <Button size="sm" variant="primary" onClick={() => nav.openReview(waiting[0]!.id)}>
-          Check them
+          核对它们
         </Button>
       ) : null}
     </li>
@@ -755,7 +764,7 @@ function FileRow({ name, items, defaultMember, reload, batched }: { name: string
 export function ImportList({ compact, defaultMember }: { compact?: boolean; defaultMember?: string | null }) {
   const { list, error, reload } = useImports();
   if (error) return <ErrorNote message={error} onRetry={reload} />;
-  if (!list) return compact ? null : <Loading>Checking what has been added…</Loading>;
+  if (!list) return compact ? null : <Loading>正在检查已添加的内容…</Loading>;
   const recent = (i: Import) => Date.now() - new Date(i.created_at).getTime() < 3_600_000 || i.status !== "done";
   const entries = groupImports(list);
   // Compact (Today, setup): everything that needs the person first, never cut off; then up
@@ -772,8 +781,8 @@ export function ImportList({ compact, defaultMember }: { compact?: boolean; defa
   const batches = [...byBatch.entries()].filter(([, items]) => items.length > 1).map(([id, items]) => ({ id, items }));
   const batched = new Set(batches.flatMap((b) => b.items.map((i) => i.id)));
   return (
-    <section className="imports" aria-label="What you have added">
-      {!compact ? <h2 className="group-title">Recently added</h2> : null}
+    <section className="imports" aria-label="你已添加的内容">
+      {!compact ? <h2 className="group-title">最近添加</h2> : null}
       {batches.map((b) => (
         <BatchWhose key={b.id} items={b.items} defaultMember={defaultMember} onDone={reload} />
       ))}
@@ -844,7 +853,7 @@ export function DropZone({
     if (r.imported) {
       window.dispatchEvent(new Event("haven:imports-added"));
       onImported?.(r.imported);
-      toast(r.imported === 1 ? "Reading 1 file…" : `Reading ${r.imported} files…`);
+      toast(r.imported === 1 ? "正在读取 1 个文件…" : `正在读取 ${r.imported} 个文件…`);
     }
   };
 
@@ -862,21 +871,21 @@ export function DropZone({
         <span className="dropzone-icon" aria-hidden="true">
           <Icon name="upload" size={26} />
         </span>
-        <p className="dropzone-title">{over ? "Let go to add" : "Drop a report or export here"}</p>
+        <p className="dropzone-title">{over ? "松手即可添加" : "将报告或导出文件拖到此处"}</p>
         <p className="dropzone-sub">
-          Add PDFs, photos, lab spreadsheets, HL7 reports, portal downloads or Apple Health exports.
-          {hasShell() ? " You can also add folders and ZIP files." : " ZIP files work here too. Use the Mac app for folders and imaging CDs."}
+          可添加 PDF、照片、化验表格、HL7 报告、门户下载文件或 Apple 健康导出数据。
+          {hasShell() ? "你还可以添加文件夹和 ZIP 文件。" : "这里也支持 ZIP 文件。文件夹和影像光盘请使用 Mac 应用。"}
         </p>
         <Button variant="primary" onClick={choose} busy={busy}>
-          Choose files
+          选择文件
         </Button>
         <input ref={input} type="file" multiple hidden onChange={(e) => { void send(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
       </div>
       {members.length > 1 && !compact ? (
         <div className="dropzone-who">
-          <label htmlFor="drop-who">These records are for</label>
+          <label htmlFor="drop-who">这些记录属于</label>
           <Select id="drop-who" value={memberId ?? ""} onChange={(e) => setMemberId(e.target.value || null)}>
-            <option value="">Let Haven work it out from the file</option>
+            <option value="">让 MEDIKA 从文件中自动识别</option>
             {members.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
@@ -887,8 +896,8 @@ export function DropZone({
       ) : null}
       {error ? <Notice>{error}</Notice> : null}
       {refused.length ? (
-        <section className="waiting refused" aria-label="Not added">
-          <h2 className="group-title">{refused.length === 1 ? "1 file was not added" : `${refused.length} files were not added`}</h2>
+        <section className="waiting refused" aria-label="未添加">
+          <h2 className="group-title">{refused.length === 1 ? "有 1 个文件未添加" : `${refused.length} 个文件未添加`}</h2>
           <ul>
             {refused.map((f) => (
               <li key={f.path}>
@@ -899,7 +908,7 @@ export function DropZone({
             ))}
           </ul>
           <Button size="sm" variant="quiet" onClick={() => setRefused([])}>
-            Dismiss
+            关闭
           </Button>
         </section>
       ) : null}
@@ -915,13 +924,13 @@ function GuideSheet({ guide, onClose }: { guide: Guide | null; onClose: () => vo
       {guide ? (
         <div className="guide">
           <p className="guide-gets">
-            <strong>You end up with</strong>
+            <strong>最终得到</strong>
             {guide.gets}
           </p>
           {guide.id === "lab-csv" && (
             <div className="csv-example">
-              <strong>Example with fictional data</strong>
-              <pre tabIndex={0} aria-label="CSV example">{"Test,Result,Units,Date,Range,Flag,Lab\nFerritin,38,ng/mL,2026-01-04,15-150,N,Example Lab"}</pre>
+              <strong>使用虚构数据的示例</strong>
+              <pre tabIndex={0} aria-label="CSV 示例">{"Test,Result,Units,Date,Range,Flag,Lab\nFerritin,38,ng/mL,2026-01-04,15-150,N,示例实验室"}</pre>
             </div>
           )}
           <ol className={`guide-steps${guide.illustrated ? " is-illustrated" : ""}`}>
@@ -936,12 +945,12 @@ function GuideSheet({ guide, onClose }: { guide: Guide | null; onClose: () => vo
             ))}
           </ol>
           <div className="guide-pitfall">
-            <h3>If it goes wrong</h3>
+            <h3>如果出现问题</h3>
             <p>{guide.pitfall}</p>
           </div>
           {guide.notes.length ? (
             <div className="guide-notes">
-              <h3>Good to know</h3>
+              <h3>值得了解</h3>
               <ul>
                 {guide.notes.map((n, i) => (
                   <li key={i}>{n}</li>
@@ -950,8 +959,8 @@ function GuideSheet({ guide, onClose }: { guide: Guide | null; onClose: () => vo
             </div>
           ) : null}
           {guide.id === "android"
-            ? <p className="soft small">You can also open a clinic’s FHIR file on the phone without giving Haven access to Health Connect.</p>
-            : <p className="soft small">Checked against each company's help pages in December 2026. If menus change, look for Download, Share, Records or Health summary.</p>}
+            ? <p className="soft small">你也可以在手机上打开诊所的 FHIR 文件，无需授予 MEDIKA 访问健康连接的权限。</p>
+            : <p className="soft small">已于 2026 年 12 月对照各家公司的帮助页面核对。如果菜单有变化，请查找 Download、Share、Records 或 Health summary。</p>}
         </div>
       ) : null}
     </Sheet>
@@ -962,8 +971,8 @@ export function SourceGuides({ compact }: { compact?: boolean }) {
   const [open, setOpen] = useState<Guide | null>(null);
   const list = compact ? GUIDES.filter((g) => ["apple-health", "mychart", "quest", "paper"].includes(g.id)) : GUIDES;
   return (
-    <section className="guides" aria-label="Where to find your records">
-      <h2 className="group-title">{compact ? "Where to find your records" : "How to get your records"}</h2>
+    <section className="guides" aria-label="在哪里找到你的记录">
+      <h2 className="group-title">{compact ? "在哪里找到你的记录" : "如何获取你的记录"}</h2>
       <ul className={`guide-tiles${compact ? " is-compact" : ""}`}>
         {list.map((g) => (
           <li key={g.id}>
@@ -990,9 +999,9 @@ export function SourceGuides({ compact }: { compact?: boolean }) {
 type Decision = "accept" | "reject" | null;
 
 const FIELD_WORDS: { [k: string]: string } = {
-  title: "Name", value_num: "Value", value_text: "Value", unit: "Unit", occurred_at: "Date", ended_at: "End date", status: "Status",
-  ref_low: "Usual range from", ref_high: "Usual range to", ref_text: "Usual range", provider: "From",
-  "detail.dose": "Dose", "detail.frequency": "How often", "detail.reaction": "Reaction", "detail.severity": "How bad", "detail.on_hold": "On hold", "detail.as_needed": "As needed",
+  title: "Name", value_num: "数值", value_text: "数值", unit: "Unit", occurred_at: "Date", ended_at: "结束日期", status: "状态",
+  ref_low: "正常范围下限", ref_high: "正常范围上限", ref_text: "通常范围", provider: "From",
+  "detail.dose": "剂量", "detail.frequency": "频次", "detail.reaction": "反应", "detail.severity": "严重程度", "detail.on_hold": "已暂停", "detail.as_needed": "按需",
 };
 
 /** A proposal to change a record the person already has (vault: detail.updates + changes). */
@@ -1012,11 +1021,11 @@ export function proposalChanges(r: HealthRecord): { field: string; label: string
 function ProposalLines({ r }: { r: HealthRecord }) {
   const lines = proposalChanges(r) ?? [];
   return (
-    <ul className="review-changes" aria-label="What would change">
+    <ul className="review-changes" aria-label="将发生的更改">
       {lines.map((c) => (
         <li key={c.field}>
-          <span className="soft">{c.label}:</span> <s>{c.from}</s> <span aria-hidden="true">→</span>
-          <span className="sr-only">to</span> <strong>{c.to}</strong>
+          <span className="soft">{c.label}：</span> <s>{c.from}</s> <span aria-hidden="true">→</span>
+          <span className="sr-only">变为</span> <strong>{c.to}</strong>
         </li>
       ))}
     </ul>
@@ -1036,18 +1045,18 @@ export function takingWords(r: HealthRecord): string | null {
   if (r.kind !== "medication") return null;
   const st = (r.status ?? "").toLowerCase().replace(/[-\s]/g, "_");
   // On hold is saved as stopped plus detail.on_hold (importers), so check it first.
-  if (r.detail?.on_hold === true || st === "on_hold" || st === "suspended" || st === "paused") return "On hold";
-  if (STOPPED.has(st)) return "Stopped";
-  if (r.detail?.as_needed === true || st === "as_needed" || st === "prn") return "As needed";
-  if (st === "active") return "Being taken";
+  if (r.detail?.on_hold === true || st === "on_hold" || st === "suspended" || st === "paused") return "已暂停";
+  if (STOPPED.has(st)) return "已停止";
+  if (r.detail?.as_needed === true || st === "as_needed" || st === "prn") return "按需";
+  if (st === "active") return "正在服用";
   return null;
 }
 
 const TAKING: { value: string; label: string }[] = [
-  { value: "active", label: "Being taken" },
-  { value: "stopped", label: "Stopped" },
-  { value: "on-hold", label: "On hold" },
-  { value: "as-needed", label: "As needed" },
+  { value: "active", label: "正在服用" },
+  { value: "stopped", label: "已停止" },
+  { value: "on-hold", label: "已暂停" },
+  { value: "as-needed", label: "按需" },
 ];
 
 /** "Above the usual range" / "Below…", from the flag or the numbers. */
@@ -1055,8 +1064,8 @@ export function rangeMark(r: HealthRecord): { dir: "above" | "below"; words: str
   const v = r.value_num;
   const hi = r.flag === "high" || r.flag === "critical_high" || (v != null && r.ref_high != null && v > r.ref_high);
   const lo = r.flag === "low" || r.flag === "critical_low" || (v != null && r.ref_low != null && r.ref_low > 0 && v < r.ref_low);
-  if (hi) return { dir: "above", words: "Above the usual range" };
-  if (lo) return { dir: "below", words: "Below the usual range" };
+  if (hi) return { dir: "above", words: "高于通常范围" };
+  if (lo) return { dir: "below", words: "低于通常范围" };
   return null;
 }
 
@@ -1072,13 +1081,20 @@ export function secondLookSays(r: HealthRecord): string | null {
   return sl && sl.verdict !== "yes" ? present(sl.page_says) : null;
 }
 
+
+/** Reorder a Chinese band label into natural word order: "儿童 6-12 岁" -> "6-12 岁儿童". */
+function bandZh(band: string): string {
+  const m = /^([\u4e00-\u9fff]+)\s+(\d[\d\-–— ]*(?:岁|y|years?))\s*岁?$/i.exec(band.trim());
+  if (m) return `${m[2]!.replace(/\s*岁?$/, "")} 岁${m[1]}`;
+  return band;
+}
 /** Where on the page the usual range came from (importers' detail.range_from). */
 export function rangeFromWords(r: HealthRecord): string | null {
   const from = present(r.detail?.range_from);
-  if (from === "range column") return "From the page's range column.";
+  if (from === "range column") return "来自页面的范围栏。";
   if (from === "band table") {
     const band = present(r.detail?.range_band);
-    return `From the page's table of ranges${band ? `, the row for ${band.charAt(0).toLowerCase() + band.slice(1)}` : ""}.`;
+    return `来自页面上的范围表${band ? `，对应 ${bandZh(band)} 那一行` : ""}。`;
   }
   return null;
 }
@@ -1092,7 +1108,7 @@ export function rangeWithBand(r: HealthRecord): string | null {
   const band = present(r.detail?.range_band) ?? present(r.detail?.range_label);
   if (!band) return range;
   const soft = /^[A-Z][a-z]/.test(band) ? band.charAt(0).toLowerCase() + band.slice(1) : band; // "Female" -> "female"
-  return `${range}, ${/^for /i.test(soft) ? soft : `for ${soft}`}`;
+  return `${range}，适用于 ${/^for /i.test(soft) ? soft.slice(4).trim() : bandZh(soft)}`;
 }
 
 function ReviewItem({
@@ -1144,14 +1160,14 @@ function ReviewItem({
     // Editing the date of "1,300" must not guess what the comma meant.
     const n = (r.detail?.csv_row || r.detail?.hl7_line) && r.value_text === value ? null : num(value);
     // The same care as adding by hand (QA: empty, future, upside-down and impossible values).
-    if (measured && !value.trim()) return setError("Add the value, as it is on the page.");
-    if (numeric && value.trim() && n === null) return setError("The value should be a number, as on the page.");
-    if (numeric && n !== null && n < 0) return setError("A result cannot be below zero. Check it against the page.");
-    if (date && date > isoDate(today())) return setError("That date is in the future. Check it against the page.");
+    if (measured && !value.trim()) return setError("按页面上的数值填写。");
+    if (numeric && value.trim() && n === null) return setError("数值应为数字，与页面一致。");
+    if (numeric && n !== null && n < 0) return setError("结果不能低于零，请与页面核对。");
+    if (date && date > isoDate(today())) return setError("该日期在未来，请与页面核对。");
     const lo = low.trim() ? num(low) : null;
     const hi = high.trim() ? num(high) : null;
-    if ((low.trim() && lo === null) || (high.trim() && hi === null)) return setError("The usual range should be numbers.");
-    if (lo !== null && hi !== null && lo >= hi) return setError("The low end of the usual range should be below the high end.");
+    if ((low.trim() && lo === null) || (high.trim() && hi === null)) return setError("通常范围应为数字。");
+    if (lo !== null && hi !== null && lo >= hi) return setError("通常范围的下限应低于上限。");
     if (numeric && n !== null && unusualValue(n, unit) && okOdd !== `${n}${unit}`) {
       setOkOdd(`${n}${unit}`);
       return setError(`${n.toLocaleString()} ${unit} is unusual. Check it against the page, or press Save again to keep it.`);
@@ -1192,14 +1208,14 @@ function ReviewItem({
   };
   const tags = (
     <>
-      {r.detail?.column === "previous" && <span className="tag tag-quiet review-stopped">Earlier result</span>}
-      {r.detail?.column === "current" && <span className="tag tag-quiet review-stopped">Current result</span>}
-      {r.kind === "allergy" ? <span className="tag tag-discuss review-stopped">Allergy</span> : null}
-      {r.detail?.change === "new" ? <span className="tag tag-quiet review-stopped">New</span> : r.detail?.change === "changed" ? <span className="tag tag-quiet review-stopped">Changed</span> : null}
-      {r.kind === "condition" && r.detail?.certainty === "history" ? <span className="tag tag-quiet review-stopped">In the past</span> : null}
-      {r.kind === "medication" && !picture && takingWords(r) === "Stopped" ? <span className="tag tag-quiet review-stopped">Stopped</span> : null}
-      {proposalChanges(r) ? <span className="tag tag-quiet review-stopped">Update it?</span> : flagged ? <span className="tag tag-discuss review-stopped">Check</span> : null}
-      {times && times > 1 ? <span className="tag tag-quiet review-stopped">{times} times in this file</span> : null}
+      {r.detail?.column === "previous" && <span className="tag tag-quiet review-stopped">较早的结果</span>}
+      {r.detail?.column === "current" && <span className="tag tag-quiet review-stopped">当前结果</span>}
+      {r.kind === "allergy" ? <span className="tag tag-discuss review-stopped">过敏</span> : null}
+      {r.detail?.change === "new" ? <span className="tag tag-quiet review-stopped">新增</span> : r.detail?.change === "changed" ? <span className="tag tag-quiet review-stopped">已更改</span> : null}
+      {r.kind === "condition" && r.detail?.certainty === "history" ? <span className="tag tag-quiet review-stopped">过去</span> : null}
+      {r.kind === "medication" && !picture && takingWords(r) === "已停止" ? <span className="tag tag-quiet review-stopped">已停止</span> : null}
+      {proposalChanges(r) ? <span className="tag tag-quiet review-stopped">更新它？</span> : flagged ? <span className="tag tag-discuss review-stopped">核对</span> : null}
+      {times && times > 1 ? <span className="tag tag-quiet review-stopped">此文件中出现 {times} 次</span> : null}
     </>
   );
   return (
@@ -1227,23 +1243,23 @@ function ReviewItem({
           }}
         >
           <label>
-            <span>Name</span>
+            <span>姓名</span>
             <TextInput value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
           </label>
           {measured || r.value_num != null || r.value_text ? (
             <>
               <label>
-                <span>Value</span>
+                <span>数值</span>
                 <TextInput value={value} onChange={(e) => setValue(e.target.value)} inputMode={numeric ? "decimal" : undefined} />
               </label>
               <label>
-                <span>Unit</span>
+                <span>单位</span>
                 <TextInput value={unit} onChange={(e) => setUnit(e.target.value)} />
               </label>
             </>
           ) : null}
           <label>
-            <span>Date</span>
+            <span>日期</span>
             <TextInput type="date" value={date} max={isoDate(today())} onChange={(e) => setDate(e.target.value)} />
           </label>
           {!date && present(r.detail?.date_guess) ? (
@@ -1257,7 +1273,7 @@ function ReviewItem({
           {r.kind === "lab" || r.kind === "vital" ? (
             <>
               <label>
-                <span>Usual range from</span>
+                <span>正常范围下限</span>
                 <TextInput value={low} onChange={(e) => setLow(e.target.value)} inputMode="decimal" />
               </label>
               <label>
@@ -1269,20 +1285,20 @@ function ReviewItem({
           {r.kind === "medication" ? (
             <>
               <label>
-                <span>Dose</span>
+                <span>剂量</span>
                 <TextInput value={dose} onChange={(e) => setDose(e.target.value)} placeholder="500 mg" />
               </label>
               <label>
-                <span>How often</span>
-                <TextInput value={often} onChange={(e) => setOften(e.target.value)} placeholder="Twice a day" />
+                <span>频次</span>
+                <TextInput value={often} onChange={(e) => setOften(e.target.value)} placeholder="每日两次" />
               </label>
             </>
           ) : null}
           {r.kind === "medication" ? (
             <label>
-              <span>Taking it?</span>
+              <span>正在服用？</span>
               <Select value={taking} onChange={(e) => setTaking(e.target.value)}>
-                <option value="">Not sure</option>
+                <option value="">不确定</option>
                 {TAKING.map((t) => (
                   <option key={t.value} value={t.value}>{t.label}</option>
                 ))}
@@ -1291,10 +1307,10 @@ function ReviewItem({
           ) : null}
           <div className="review-fix-actions">
             <Button size="sm" variant="quiet" onClick={() => setFixing(false)}>
-              Cancel
+              取消
             </Button>
             <Button size="sm" variant="primary" type="submit">
-              {flagged || picture ? "Save" : "Save and keep"}
+              {flagged || picture ? "保存" : "保存并保留"}
             </Button>
           </div>
           {error ? <p className="field-hint field-hint-error">{error}</p> : null}
@@ -1310,28 +1326,28 @@ function ReviewItem({
               <dl className="review-facts">
                 {r.value_num != null || r.value_text ? (
                   <div>
-                    <dt>Value</dt>
+                    <dt>数值</dt>
                     <dd className="num">
-                      {recordValue(r) || "Not read"}
+                      {recordValue(r) || "未阅读"}
                       {rangeMark(r) ? <span className={`review-mark is-${rangeMark(r)!.dir}`}>{rangeMark(r)!.words}</span> : null}
                     </dd>
                   </div>
                 ) : null}
                 <div>
-                  <dt>Filed under</dt>
+                  <dt>归档于</dt>
                   <dd>
                     {r.occurred_at
                       ? longDate(r.occurred_at)
                       : present(r.detail?.printed_date)
-                        ? `No date yet: the page says "${present(r.detail?.printed_date)}" with no year`
-                        : "No date read"}
+                        ? `暂无日期：页面写的是"${present(r.detail?.printed_date)}"，但未注明年份`
+                        : "未读取到日期"}
                   </dd>
                 </div>
                 {r.kind === "lab" || r.kind === "vital" ? (
                   <div>
-                    <dt>Usual range</dt>
+                    <dt>通常范围</dt>
                     <dd>
-                      {rangeWithBand(r) ?? "None read"}
+                      {rangeWithBand(r) ?? "未阅读"}
                       {rangeFromWords(r) ? <span className="review-range-from">{rangeFromWords(r)}</span> : null}
                     </dd>
                   </div>
@@ -1339,28 +1355,28 @@ function ReviewItem({
                 {r.kind === "medication" ? (
                   <>
                     <div>
-                      <dt>Dose</dt>
-                      <dd>{present(r.detail?.dose) ?? "Not read"}</dd>
+                      <dt>剂量</dt>
+                      <dd>{present(r.detail?.dose) ?? "未阅读"}</dd>
                     </div>
                     <div>
-                      <dt>How often</dt>
-                      <dd>{present(r.detail?.frequency) ? frequencyWords(present(r.detail?.frequency)!) : "Not read"}</dd>
+                      <dt>频次</dt>
+                      <dd>{present(r.detail?.frequency) ? frequencyWords(present(r.detail?.frequency)!) : "未阅读"}</dd>
                     </div>
                     <div>
-                      <dt>Taking it?</dt>
-                      <dd>{takingWords(r) ?? "Not sure"}</dd>
+                      <dt>正在服用？</dt>
+                      <dd>{takingWords(r) ?? "不确定"}</dd>
                     </div>
                   </>
                 ) : null}
                 {r.kind === "allergy" && reactionWords(r) ? (
                   <div>
-                    <dt>Reaction</dt>
+                    <dt>反应</dt>
                     <dd>{reactionWords(r)}</dd>
                   </div>
                 ) : null}
                 {secondLookSays(r) ? (
                   <div>
-                    <dt>On a second look</dt>
+                    <dt>再看一眼</dt>
                     <dd>The page may say {secondLookSays(r)}</dd>
                   </div>
                 ) : null}
@@ -1368,7 +1384,7 @@ function ReviewItem({
               {/* Always there, so selecting a line never moves the list (QA: first clicks lost). */}
               {evidence ? (
                 <p className="review-evidence">
-                  Read from: <q>{evidence}</q>
+                  读取自：<q>{evidence}</q>
                 </p>
               ) : null}
               {proposalChanges(r) ? <ProposalLines r={r} /> : null}
@@ -1382,7 +1398,7 @@ function ReviewItem({
                   ) : null}
                   <label className="check-row review-tick" onClick={(e) => e.stopPropagation()}>
                     <input type="checkbox" disabled={draft} checked={decision === "accept"} onChange={(e) => onDecide(e.target.checked ? "accept" : null)} />
-                    <span>{proposalChanges(r) ? "Update it. I checked this against the picture." : "I checked this against the picture. Keep it."}</span>
+                    <span>{proposalChanges(r) ? "更新此项，我已与图片核对。" : "我已与图片核对，保留此项。"}</span>
                   </label>
                 </>
               ) : null}
@@ -1402,7 +1418,7 @@ function ReviewItem({
             {r.detail?.column === "previous" && (
               <span className="csv-source small">
                 <Icon name="document" size={15} />
-                {[`Previous column “${r.detail.printed_result}”`, `Date “${r.detail.printed_date}”`].join(" · ")}
+                {[`上一列「${r.detail.printed_result}」`, `日期「${r.detail.printed_date}」`].join(" · ")}
               </span>
             )}
             {onOpenLine && <button type="button" className="trend-link" onClick={onOpenLine}>
@@ -1412,7 +1428,7 @@ function ReviewItem({
               <span className="csv-source small">
                 <Icon name="document" size={15} />
                 {[r.detail.hl7_line ? `HL7 line ${r.detail.hl7_line}` : `Row ${r.detail.csv_row}`, r.provider,
-                  `Result “${r.detail.printed_result}”`,
+                  `结果 “${r.detail.printed_result}”`,
                   r.detail.printed_flag && `Flag “${r.detail.printed_flag}”`, r.ref_text && `Range “${r.ref_text}”`,
                   r.code && `LOINC ${r.code}`].filter(Boolean).join(" · ")}
               </span>
@@ -1429,7 +1445,7 @@ function ReviewItem({
                 ) : null}
                 <label className="check-row review-tick">
                   <input type="checkbox" disabled={draft} checked={decision === "accept"} onChange={(e) => onDecide(e.target.checked ? "accept" : null)} />
-                  <span>{proposalChanges(r) ? "Update it. I checked this against the document." : "I checked this against the document. Keep it."}</span>
+                  <span>{proposalChanges(r) ? "更新此项，我已与文档核对。" : "我已与文档核对，保留此项。"}</span>
                 </label>
               </>
             ) : null}
@@ -1439,14 +1455,14 @@ function ReviewItem({
           <div className="review-actions" role="group" aria-label={`${r.title}: ${flagged ? "fix or leave out" : "keep, fix or leave out"}`} onClick={(e) => e.stopPropagation()}>
             {!flagged ? (
               <button type="button" className={`review-choice${decision === "accept" ? " on" : ""}`} aria-pressed={decision === "accept"} onClick={() => onDecide(decision === "accept" ? null : "accept")}>
-                <Icon name="check" size={15} /> {picture ? "Tick" : "Keep"}
+                <Icon name="check" size={15} /> {picture ? "勾选" : "保留"}
               </button>
             ) : null}
             <button type="button" className="review-choice" onClick={() => setFixing(true)}>
-              <Icon name="pencil" size={15} /> Fix
+              <Icon name="pencil" size={15} /> 修正
             </button>
             <button type="button" className={`review-choice is-reject${decision === "reject" ? " on" : ""}`} aria-pressed={decision === "reject"} onClick={() => onDecide(decision === "reject" ? null : "reject")}>
-              <Icon name="close" size={15} /> Leave out
+              <Icon name="close" size={15} /> 排除
             </button>
           </div>
           )}
@@ -1520,7 +1536,7 @@ export function Review({ id }: { id: string }) {
       if (!next) return;
       if (next.status !== "queued" && next.status !== "reading") {
         await refresh().catch(() => {});
-        setStill("Haven finished reading this page carefully. Here is the careful read.");
+        setStill("MEDIKA 已仔细阅读此页。以下是精读结果。");
       } else setLiveImp(next);
     }, 3000);
     return () => clearInterval(t);
@@ -1548,11 +1564,11 @@ export function Review({ id }: { id: string }) {
       if (after.status === "needs_review") {
         // Some flagged items are still unticked: the server says so; they stay on screen.
         await refresh();
-        setStill(more ? "Saved this group. Check the remaining items below." :
-          after.message ?? "Some items still need a closer look. Tick each one to keep it.");
+        setStill(more ? "已保存此组，请核对下方剩余项目。" :
+          after.message ?? "部分项目仍需仔细核对，请逐项勾选以保留。");
         return;
       }
-      toast(after.message || `${plural(accept.length, "item")} added${reject.length ? `, ${reject.length} left out` : ""}`);
+      toast(after.message || `已添加 ${accept.length} 项${reject.length ? `，排除 ${reject.length} 项` : ""}`);
       await nav.finishReview(id, imp.data?.batch_id);
     } catch (e) {
       const err = toApiError(e);
@@ -1563,8 +1579,8 @@ export function Review({ id }: { id: string }) {
         conflicts.current += 1;
         await refresh().catch(() => {});
         if (conflicts.current >= 2)
-          setStill(cur && isPictureImport(cur, items) ? "Tick the ones to keep and press Keep the ones I ticked." : "Tick the ones to keep and press Save my choices.");
-        else setStill(err.status === 409 && err.message && err.message !== "Haven could not do that just now." ? err.message : "Haven finished reading this page. Here is the careful read.");
+          setStill(cur && isPictureImport(cur, items) ? "勾选要保留的项目，然后点击「保留勾选」。" : "勾选要保留的项目，然后点击「保存选择」。");
+        else setStill(err.status === 409 && err.message && err.message !== "MEDIKA 暂时无法执行此操作。" ? err.message : "MEDIKA 已阅读此页。以下是精读结果。");
       } else setError(errorWords(err));
     } finally {
       setBusy(false);
@@ -1576,7 +1592,7 @@ export function Review({ id }: { id: string }) {
     try {
       if (who && imp.data && who !== imp.data.member_id) await api.moveImport(id, who);
       await api.review(id, { accept: [], reject: items.map((r) => r.id), member_id: who || null, treat_as }, etag.current);
-      toast(treat_as === "imaging" ? "Reading it again as a medical image" : "Kept as a document");
+      toast(treat_as === "imaging" ? "作为医学影像再次读取" : "作为文档保留");
       await nav.finishReview(id, imp.data?.batch_id);
     } catch (e) {
       setError(errorWords(toApiError(e)));
@@ -1585,7 +1601,7 @@ export function Review({ id }: { id: string }) {
     }
   };
 
-  if (imp.loading || recs.loading) return <div className="page"><Loading>Opening what Haven read…</Loading></div>;
+  if (imp.loading || recs.loading) return <div className="page"><Loading>正在打开 MEDIKA 读取的内容…</Loading></div>;
   if (imp.error || recs.error) return <div className="page"><ErrorNote message={errorWords(imp.error ?? recs.error)} onRetry={() => { imp.reload(); recs.reload(); }} /></div>;
   const i = cur!;
   const decided = items.filter((r) => decisions[r.id]).length;
@@ -1649,26 +1665,26 @@ export function Review({ id }: { id: string }) {
     return <Suggestions imp={i} items={items.filter(isSuggestion)} />;
   return (
     <div className="page review">
-      <PageHeader title="Check what Haven read" back={nav.backHref ? { href: nav.backHref, label: "Add a record" } : undefined}>
+      <PageHeader title="核对 MEDIKA 读取的内容" back={nav.backHref ? { href: nav.backHref, label: "添加记录" } : undefined}>
         {picture ? (
           <>
-            Haven read this from a picture. Pictures are easy to misread, so please compare each line with the picture before keeping it.
+            这是 MEDIKA 从图片中识别出来的。图片内容容易识别错误，因此请在保存前将每一行都与原图核对。
           </>
         ) : (
           info.data && !info.data.has_preview ? (
             // A structured file (XML, zip): nothing was misread from a page, so no "compare".
             <>
-              Haven found these in <strong>{i.label ?? "the file"}</strong>. Keep the ones that are yours. Nothing is added until you do.
+              MEDIKA 在以下文件中找到了这些 <strong>{i.label ?? "文件"}</strong>只保留属于你的那些。在你操作之前不会添加任何内容。
             </>
           ) : (
             <>
-              Haven read these from <strong>{i.label ?? "a document"}</strong>. Reading documents can go wrong, so please compare each one with the original before keeping it.
+              MEDIKA 从以下来源读取了这些内容 <strong>{i.label ?? "文档"}</strong>。阅读文档时可能会出错，因此请在保存前将每一份都与原件核对。
             </>
           )
         )}
       </PageHeader>
       {items.length === 0 ? (
-        <EmptyState icon="checkCircle" title="Nothing left to check" action={<Button onClick={nav.exitReview}>Done</Button>} />
+        <EmptyState icon="checkCircle" title="没有需要核对的内容" action={<Button onClick={nav.exitReview}>完成</Button>} />
       ) : (
         <div className={`review-layout${picture ? " is-picture" : ""}${!picture && !info.data?.has_preview ? " is-wide" : ""}`}>
           {i.file_id ? (
@@ -1684,10 +1700,10 @@ export function Review({ id }: { id: string }) {
                 box={pictureBox(linked, picturePage)}
               />
             ) : info.data?.has_preview ? (
-              <button type="button" className="review-doc" onClick={() => setViewer(true)} aria-label="Open the original document">
+              <button type="button" className="review-doc" onClick={() => setViewer(true)} aria-label="打开原始文档">
                 <Thumb fileId={i.file_id} size={28} />
                 <span className="review-doc-cta">
-                  <Icon name="zoomIn" size={16} /> Open the original
+                  <Icon name="zoomIn" size={16} /> 打开原件
                 </span>
               </button>
             ) : null
@@ -1695,13 +1711,13 @@ export function Review({ id }: { id: string }) {
           <div className="review-list">
             {!picture && i.file_id && info.data && !info.data.has_preview && info.data.has_text ? (
               <button type="button" className="link-quiet small review-original" onClick={() => setViewer(true)}>
-                <Icon name="document" size={14} /> Open the original
+                <Icon name="document" size={14} /> 打开原件
               </button>
             ) : null}
             <div className="review-who">
-              <label htmlFor="review-who">{items.some((r) => r.kind !== "lab" && r.kind !== "document") ? "Whose records are these?" : "Whose results are these?"}</label>
+              <label htmlFor="review-who">{items.some((r) => r.kind !== "lab" && r.kind !== "document") ? "这些是谁的记录？" : "这些是谁的结果？"}</label>
               <Select id="review-who" value={who} onChange={(e) => setWho(e.target.value)}>
-                <option value="">Choose…</option>
+                <option value="">选择…</option>
                 {members.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name}
@@ -1712,7 +1728,7 @@ export function Review({ id }: { id: string }) {
             {careful ? (
               <div className="review-careful" role="status">
                 <Working progress={i.progress > 0 && i.progress < 1 ? i.progress : null}>
-                  Haven is still reading this carefully (about half a minute). What is below is a first glance; it can be kept once the careful read is done.
+                  MEDIKA 仍在仔细读取此页（约半分钟）。下面是初步识别结果，仔细读取完成后即可保留。
                 </Working>
               </div>
             ) : null}
@@ -1723,35 +1739,35 @@ export function Review({ id }: { id: string }) {
               <Notice tone="calm" icon="info">{i.message}</Notice>
             ) : null}
             {more && <Notice tone="calm" icon="info">
-              This is a large file. Review up to 200 items at a time. After you save this group, Haven shows what’s left.
+              这是一个较大的文件。每次最多查看 200 项。保存这一批后，MEDIKA 会显示剩余的内容。
             </Notice>}
             {flagged.length ? (
-              <section className="review-flagged" aria-label="Need a closer look">
+              <section className="review-flagged" aria-label="需要仔细查看">
                 <h2 className="group-title">
-                  {flagged.length === 1 ? "1 item needs a closer look" : `${flagged.length} items need a closer look`}
+                  {flagged.length === 1 ? "有 1 项需要仔细核对" : `有 ${flagged.length} 项需要仔细核对`}
                 </h2>
                 <p className="soft small">
                   {picture
-                    ? "Each one is kept only if you tick it yourself."
+                    ? "只有你自己勾选后才会保留。"
                     : plainItems.length
-                      ? 'Tick each one to keep it. “Keep the rest” saves your choices and the unflagged items. Unchecked items here stay in review.'
-                      : "Tick each one to keep it. Choose Leave out for any you don’t want."}
+                      ? "勾选以保留每项。「保留其余项」会保存你的选择和未标记项。未勾选的项保留在待核对中。"
+                      : "勾选以保留每项，不需要的请选择「排除」。"}
                 </p>
                 <ul>{flagged.map((r) => item(r, true))}</ul>
               </section>
             ) : null}
             {proposals.length ? (
-              <section className="review-flagged review-updates" aria-label="Updates to what Haven already has">
+              <section className="review-flagged review-updates" aria-label="对 MEDIKA 现有内容的更新">
                 <h2 className="group-title">
-                  {proposals.length === 1 ? "1 change to something already in Haven" : `${proposals.length} changes to things already in Haven`}
+                  {proposals.length === 1 ? "1 项对 MEDIKA 中已有内容的更改" : `${proposals.length} 项对 MEDIKA 中已有内容的更改`}
                 </h2>
-                <p className="soft small">Each one changes only if you tick it.</p>
+                <p className="soft small">只有勾选后才会更改。</p>
                 <ul>{proposals.map((r) => item(r, true))}</ul>
               </section>
             ) : null}
             {plainItems.length ? (
               <>
-                {flagged.length || proposals.length ? <h2 className="group-title">The rest</h2> : null}
+                {flagged.length || proposals.length ? <h2 className="group-title">其余部分</h2> : null}
                 <ul>{plainGroups.map((g) => item(g[0]!, false, g))}</ul>
               </>
             ) : null}
@@ -1759,34 +1775,34 @@ export function Review({ id }: { id: string }) {
             {picture ? (
               <>
                 {asking ? (
-                  <div className="review-ask" role="group" aria-label="Tick the unflagged items">
-                    <p>Have you compared these with the picture?</p>
-                    <Button size="sm" variant="primary" onClick={tickUnflagged}>Yes, tick them</Button>
-                    <Button size="sm" variant="quiet" onClick={() => setAsking(false)}>Not yet</Button>
+                  <div className="review-ask" role="group" aria-label="勾选未标记的项目">
+                    <p>你已将这些与图片核对过了吗？</p>
+                    <Button size="sm" variant="primary" onClick={tickUnflagged}>是，勾选这些</Button>
+                    <Button size="sm" variant="quiet" onClick={() => setAsking(false)}>尚未</Button>
                   </div>
                 ) : null}
                 <div className="review-foot">
-                  <span className="soft small">{ticked ? `${ticked} of ${items.length} ticked` : "Nothing is added until you tick it."}</span>
+                  <span className="soft small">{ticked ? `已勾选 ${ticked} / ${items.length} 项` : "只有你自己勾选后才会保留。"}</span>
                   <Button variant="quiet" onClick={() => void keepAs("document")} busy={busy} disabled={careful}>
-                    Keep just the picture
+                    仅保留图片
                   </Button>
                   {plainItems.some((r) => !decisions[r.id]) ? (
                     <Button onClick={() => setAsking(true)} disabled={asking || careful}>
-                      Tick all the unflagged ones
+                      勾选所有未标记的项目
                     </Button>
                   ) : null}
                   <Button variant="primary" onClick={() => finish()} disabled={!decided || !who || careful} busy={busy}>
-                    Keep the ones I ticked
+                    保留勾选的项目
                   </Button>
                 </div>
                 <p className="soft small review-safe">
-                  "Keep just the picture" saves the picture with {who ? "their" : "the"} records and adds nothing to Health.
+                  "仅保留图片" saves the picture with {who ? "their" : "the"} records and adds nothing to Health.
                   {i.source === "image" ? (
                     <>
                       {" "}
                       Is it an X-ray or scan?{" "}
                       <button type="button" className="link-quiet" onClick={() => void keepAs("imaging")}>
-                        Keep it as a medical image
+                        将其保留为医学影像
                       </button>
                     </>
                   ) : null}
@@ -1797,24 +1813,24 @@ export function Review({ id }: { id: string }) {
                 <p className="review-not">
                   Not results at all?{" "}
                   <button type="button" className="link-quiet" onClick={() => void keepAs("document")}>
-                    Keep the file as a document instead
+                    改为将文件保存为文档
                   </button>
                 </p>
                 <div className="review-foot">
                   <span className="soft small">{decided ? `${decided} of ${items.length} decided` : "Nothing is added until you say so."}</span>
                   {!ticked && <Button variant="quiet" onClick={() => finish("reject")} disabled={careful} busy={busy}>
-                    {more ? "Leave this group out" : "Leave all out"}
+                    {more ? "排除此组" : "全部排除"}
                   </Button>}
                   <Button variant={plainItems.length ? undefined : "primary"} onClick={() => finish()} disabled={!decided || !who || careful} busy={busy}>
-                    Save my choices
+                    保存我的选择
                   </Button>
                   {plainItems.length > 0 && <Button variant="primary" onClick={() => finish("accept")} disabled={!who || careful} busy={busy}>
                     {flagged.length || proposals.length
                       ? (() => {
                           const open = [...flagged, ...proposals].filter((r) => !decisions[r.id]).length;
-                          return open ? `Keep the rest (${open} to check)` : "Keep the rest";
+                          return open ? `保留其余项（${open} 项待核对）` : "保留其余项";
                         })()
-                      : more ? "Keep this group" : `Keep all${Object.values(decisions).includes("reject") ? " the rest" : ""}`}
+                      : more ? "保留此组" : `全部保留${Object.values(decisions).includes("reject") ? "其余项" : ""}`}
                   </Button>}
                 </div>
               </>
@@ -1853,23 +1869,22 @@ export function usableSuggestion(r: HealthRecord, label?: string | null): boolea
 }
 
 const SUGGEST_KINDS: [string, string, string][] = [
-  ["condition", "Conditions", "conditions"],
-  ["allergy", "Allergies", "allergies"],
-  ["medication", "Medicines", "medicines"],
-  ["immunization", "Vaccines", "vaccines"],
-  ["procedure", "Procedures", "procedures"],
-  ["symptom", "Symptoms", "symptoms"],
+  ["condition", "病症", "病症"],
+  ["allergy", "过敏", "过敏"],
+  ["medication", "药品", "药品"],
+  ["immunization", "疫苗", "疫苗"],
+  ["procedure", "诊疗操作", "诊疗操作"],
+  ["symptom", "症状", "症状"],
 ];
 
-/** "A visit note from March 4, 2024 mentions knee joint pain. Add it to your conditions?" */
+/** "2024年3月4日的一条就诊备注提到膝关节疼痛。要把它加到你的病症里吗？" */
 export function suggestionQuestion(r: HealthRecord): string {
-  const kindWords = SUGGEST_KINDS.find(([k]) => k === r.kind)?.[2] ?? "records";
+  const kindWords = SUGGEST_KINDS.find(([k]) => k === r.kind)?.[2] ?? "记录";
   const nk = present(r.detail?.note_kind);
-  const note = nk ? `A ${nk.toLowerCase()}` : "A note";
+  const note = nk ? `一条${translate(nk)}` : "一条备注";
   const when = present(r.detail?.note_date);
-  const t = r.title.trim();
-  const name = /^[A-Z][a-z]/.test(t) ? t[0]!.toLowerCase() + t.slice(1) : t;
-  return `${note}${when ? ` from ${longDate(when)}` : ""} mentions ${name}. Add it to your ${kindWords}?`;
+  const t = translate(r.title.trim());
+  return `${when ? `${longDate(when)}的` : ""}${note}提到${t}。要把它加到你的${kindWords}里吗？`;
 }
 
 function Suggestions({ imp, items }: { imp: Import; items: HealthRecord[] }) {
@@ -1904,24 +1919,24 @@ function Suggestions({ imp, items }: { imp: Import; items: HealthRecord[] }) {
       await api.updateRecord(r.id, { title });
       setNames((n) => ({ ...n, [r.id]: title }));
       setEditing(null);
-      toast("Saved");
+      toast("已保存");
     } catch (e) {
       setError(errorWords(toApiError(e)));
     }
   };
   const groups = SUGGEST_KINDS.map(([k, heading]) => ({ heading, rs: shown.filter((r) => r.kind === k) }))
-    .concat([{ heading: "Other", rs: shown.filter((r) => !SUGGEST_KINDS.some(([k]) => k === r.kind)) }])
+    .concat([{ heading: "其他", rs: shown.filter((r) => !SUGGEST_KINDS.some(([k]) => k === r.kind)) }])
     .filter((g) => g.rs.length);
   return (
     <div className="page note-suggestions">
-      <PageHeader title="Mentioned in your notes" back={nav.backHref ? { href: nav.backHref, label: "Add a record" } : undefined}>
-        Haven found these mentioned in your clinicians&apos; notes{imp.label ? <> in <strong>{imp.label}</strong></> : null}. They are not on your problem list. Add the ones that are yours.
+      <PageHeader title="在你的备注中提到" back={nav.backHref ? { href: nav.backHref, label: "添加记录" } : undefined}>
+        MEDIKA 在医生的备注中发现了这些内容{imp.label ? <>（<strong>{imp.label}</strong>）</> : null}。它们还不在你的问题清单里。把属于你的添加进去。
       </PageHeader>
       <div className="sugg-bar">
-        <span className="soft small">You can ignore these. Your record is already in.</span>
+        <span className="soft small">你可以忽略这些。你的记录已经录入。</span>
         {open.length ? (
           <Button variant="quiet" onClick={() => void answer(open.map((r) => r.id), "skipped")} busy={busy === "all"} disabled={!!busy}>
-            Skip all
+            全部跳过
           </Button>
         ) : null}
       </div>
@@ -1941,25 +1956,25 @@ function Suggestions({ imp, items }: { imp: Import; items: HealthRecord[] }) {
                   {a === "added" ? (
                     editing === r.id ? (
                       <div className="sugg-edit">
-                        <TextInput aria-label="Name" value={names[r.id] ?? r.title} onChange={(e) => setNames((n) => ({ ...n, [r.id]: e.target.value }))} autoFocus />
-                        <Button size="sm" variant="primary" onClick={() => void rename(r)}>Save</Button>
-                        <Button size="sm" variant="quiet" onClick={() => setEditing(null)}>Cancel</Button>
+                        <TextInput aria-label="姓名" value={names[r.id] ?? r.title} onChange={(e) => setNames((n) => ({ ...n, [r.id]: e.target.value }))} autoFocus />
+                        <Button size="sm" variant="primary" onClick={() => void rename(r)}>保存</Button>
+                        <Button size="sm" variant="quiet" onClick={() => setEditing(null)}>取消</Button>
                       </div>
                     ) : (
                       <p className="sugg-done soft small">
-                        <Icon name="check" size={14} /> Added.{" "}
-                        <button type="button" className="link-quiet" onClick={() => setEditing(r.id)}>Edit the wording</button>
+                        <Icon name="check" size={14} /> 已添加。{" "}
+                        <button type="button" className="link-quiet" onClick={() => setEditing(r.id)}>编辑措辞</button>
                       </p>
                     )
                   ) : a === "skipped" ? (
-                    <p className="sugg-done soft small">Skipped.</p>
+                    <p className="sugg-done soft small">已跳过。</p>
                   ) : (
                     <div className="sugg-actions">
                       <Button size="sm" variant="primary" onClick={() => void answer([r.id], "added")} busy={busy === r.id} disabled={!!busy}>
-                        Add
+                        添加
                       </Button>
                       <Button size="sm" variant="quiet" onClick={() => void answer([r.id], "skipped")} disabled={!!busy}>
-                        Not mine, skip
+                        不是我的，跳过
                       </Button>
                     </div>
                   )}
@@ -1971,9 +1986,9 @@ function Suggestions({ imp, items }: { imp: Import; items: HealthRecord[] }) {
       ))}
       {!open.length ? (
         <div className="sugg-finish">
-          <p>{Object.values(answers).includes("added") ? "Done. What you added is in your records." : shown.length ? "Done. Nothing was added." : "Nothing here to look at."}</p>
+          <p>{Object.values(answers).includes("added") ? "完成。你添加的内容已存入记录。" : shown.length ? "完成。未添加任何内容。" : "这里没有可查看的内容。"}</p>
           <Button variant="primary" onClick={() => void nav.finishReview(imp.id, imp.batch_id)}>
-            Done
+            完成
           </Button>
         </div>
       ) : null}
@@ -2033,19 +2048,19 @@ function ReviewPicture({
     <div className={`review-picture${hidden ? " is-hidden" : ""}`}>
       <button type="button" className="review-picture-toggle link-quiet" aria-expanded={!hidden} onClick={() => setHidden((h) => !h)}>
         <Icon name="photo" size={15} />
-        {hidden ? "Show the picture" : "Hide the picture"}
+        {hidden ? "显示图片" : "隐藏图片"}
       </button>
       <div className="review-picture-frame" ref={frame}>
         {pdf.loading ? <div role="status" className="review-picture-missing">Opening page {number}…</div> : failed || pdf.error ? (
           <div className="review-picture-missing">
             <Icon name="photo" size={28} />
-            <p>{pdf.error?.code === "needs_password" ? "Open full size to enter the PDF password." : "The picture could not be shown here."}</p>
+            <p>{pdf.error?.code === "needs_password" ? "打开全屏视图以输入 PDF 密码。" : "此处无法显示图片。"}</p>
           </div>
         ) : (
           <div className="review-picture-page" ref={page} style={{ width: `${zoom * 100}%`, aspectRatio: aspect ?? undefined }}>
             <img
               src={url}
-              alt="The picture Haven read"
+              alt="MEDIKA 读取的图片"
               onError={() => setFailed(true)}
               onLoad={(e) => setNat({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
             />
@@ -2060,12 +2075,12 @@ function ReviewPicture({
         )}
       </div>
       <div className="review-picture-tools">
-        <IconButton icon="zoomOut" label="Zoom out" onClick={() => setZoom((z) => Math.max(1, z / 1.25))} />
+        <IconButton icon="zoomOut" label="缩小" onClick={() => setZoom((z) => Math.max(1, z / 1.25))} />
         <span className="num soft small">{Math.round(zoom * 100)}%</span>
-        <IconButton icon="zoomIn" label="Zoom in" onClick={() => setZoom((z) => Math.min(4, z * 1.25))} />
+        <IconButton icon="zoomIn" label="放大" onClick={() => setZoom((z) => Math.min(4, z * 1.25))} />
         {number > 1 && url ? <span className="soft small">Page {number}</span> : null}
         <Button size="sm" variant="quiet" icon="fit" onClick={onOpen}>
-          Full size
+          原图尺寸
         </Button>
       </div>
       {/* Always the same box, so choosing a line never moves the list below it. */}
@@ -2073,11 +2088,11 @@ function ReviewPicture({
         <p className="review-picture-evidence" aria-live="polite">
           {itemName && evidence ? (
             <>
-              <strong>{itemName}</strong> was read from: <q>{evidence}</q>
+              <strong>{itemName}</strong> 读取自： <q>{evidence}</q>
               {box && aspect && url && !failed ? <span className="soft"> (marked on the picture)</span> : null}
             </>
           ) : (
-            <span className="soft">Select a line to see the words Haven read it from.</span>
+            <span className="soft">选择一行以查看 MEDIKA 从中读取的文字。</span>
           )}
         </p>
       ) : null}
@@ -2117,7 +2132,7 @@ function WaitingFiles({ memberId }: { memberId: string | null }) {
     }
     if (started) {
       window.dispatchEvent(new Event("haven:imports-added"));
-      toast(started === 1 ? "Reading 1 file…" : `Reading ${started} files…`);
+      toast(started === 1 ? "正在读取 1 个文件…" : `正在读取 ${started} 个文件…`);
     }
     setPaths(Object.keys(left));
     setRefused(left);
@@ -2125,7 +2140,7 @@ function WaitingFiles({ memberId }: { memberId: string | null }) {
   };
   return (
     <section className="waiting">
-      <h2 className="group-title">Ready to add</h2>
+      <h2 className="group-title">可以添加了</h2>
       <ul>
         {paths.map((p) => (
           <li key={p}>
@@ -2136,9 +2151,9 @@ function WaitingFiles({ memberId }: { memberId: string | null }) {
         ))}
       </ul>
       <div className="waiting-actions">
-        <label htmlFor="waiting-who">For</label>
+        <label htmlFor="waiting-who">对象：</label>
         <Select id="waiting-who" value={who} onChange={(e) => setWho(e.target.value)}>
-          <option value="">Let Haven work it out from the file</option>
+          <option value="">让 MEDIKA 从文件中自动识别</option>
           {members.map((m) => (
             <option key={m.id} value={m.id}>
               {m.name}
@@ -2149,7 +2164,7 @@ function WaitingFiles({ memberId }: { memberId: string | null }) {
           Add {paths.length === 1 ? "it" : `all ${paths.length}`}
         </Button>
         <Button variant="quiet" onClick={() => { setPaths([]); setRefused({}); }}>
-          Not now
+          暂不
         </Button>
       </div>
     </section>
@@ -2165,10 +2180,10 @@ export function AddRecord({ route }: { route: Route }) {
 }
 
 const localSources = [
-  { id: "receiveHealth", icon: "iphone", title: "From Haven on iPhone", action: "Receive from iPhone",
-    info: "Scan a paper report or bring over Apple Health readings on the same Wi-Fi. Review them here before saving." },
-  { id: "reportFolder", icon: "records", title: "Incoming reports", action: "Check a folder",
-    info: "See new files as they arrive in a local folder. Choose which to add. Closing the window stops the checks." },
+  { id: "receiveHealth", icon: "iphone", title: "来自 iPhone 上的 MEDIKA", action: "从 iPhone 接收",
+    info: "扫描纸质报告，或通过同一 Wi-Fi 导入 Apple Health 的数据。请先在这里核对，再保存。" },
+  { id: "reportFolder", icon: "records", title: "收到的报告", action: "查看文件夹",
+    info: "监控本地文件夹中出现的新文件，由您选择要添加哪些。关闭窗口即停止检查。" },
 ] as const;
 
 function LocalConnections({ memberId }: { memberId: string | null }) {
@@ -2195,13 +2210,13 @@ function LocalConnections({ memberId }: { memberId: string | null }) {
     }
   };
   return (
-    <section className="local-connections" aria-label="Local connections">
+    <section className="local-connections" aria-label="本地连接">
       <div className="connection-head">
         <Icon name="lock" size={16} />
-        {locked ? <span>Unlock {member?.name}’s profile first.</span> :
-          member ? <span>Private connections for <strong>{member.name}</strong></span> :
+        {locked ? <span>请先解锁 {member?.name} 的档案。</span> :
+          member ? <span>私人连接，用于 <strong>{member.name}</strong></span> :
           <button type="button" onClick={() => document.getElementById("drop-who")?.focus()}>
-            Choose a person above to use a private connection
+            选择上方的一位联系人以使用私人连接
           </button>}
       </div>
       <div className="connection-options">
@@ -2223,8 +2238,8 @@ function AddRecordPage({ initial }: { initial: string | null }) {
   const [memberId, setMemberId] = useState<string | null>(initial);
   return (
     <div className="page add-record">
-      <PageHeader title="Add a record" actions={members.length ? <LabEntry memberId={memberId} label="Type or paste lab results" /> : null}>
-        Bring in a file or enter results by hand. Haven reads them on this Mac.
+      <PageHeader title="添加记录" actions={members.length ? <LabEntry memberId={memberId} label="输入或粘贴化验结果" /> : null}>
+        导入文件，或手动输入结果。MEDIKA 会在这台 Mac 上读取它们。
       </PageHeader>
       <WaitingFiles memberId={memberId} />
       <DropZone memberId={initial} onMemberChange={setMemberId} />

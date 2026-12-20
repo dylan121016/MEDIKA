@@ -19,8 +19,8 @@ export function Growth({ initialMemberId }: { initialMemberId?: string | null })
       emptyHint="添加家庭成员时填写出生日期，未满 18 岁的成员会自动出现在这个场景。"
     >
       {({ records, member }: { records: HealthRecord[]; member: Member }) => {
-        const heights = seriesFor(records, "Height");
-        const weights = seriesFor(records, "Weight");
+        const heights = seriesFor(records, "身高");
+        const weights = seriesFor(records, "体重");
         const vaccines = ofKind(records, member.id, "immunization");
         const age = ageParts(member.birth_date);
 

@@ -9,15 +9,15 @@ import { parseHash } from "../../lib/router";
 import { button, click, fakeServer, member, mount, settle, type } from "../../test/harness";
 import { AddRecord } from "../AddRecord";
 
-const anika = member("m_anika", "Anika Shah", "Daughter");
-const imp = { id: "ip", member_id: "m_anika", source: "image", label: "Photo", status: "needs_review", needs: "review", progress: 1, counts: {}, already_had: {}, file_id: "fp", created_at: "" } as unknown as Import;
+const anika = member("m_anika", "张悦", "女儿");
+const imp = { id: "ip", member_id: "m_anika", source: "image", label: "照片", status: "needs_review", needs: "review", progress: 1, counts: {}, already_had: {}, file_id: "fp", created_at: "" } as unknown as Import;
 const rec = (id: string, kind: string, title: string, over: Partial<HealthRecord>, detail: object) =>
   ({ id, member_id: "m_anika", kind, title, occurred_at: "2026-11-30", source: "image", reviewed: false, held: true, created_at: "", updated_at: "", ...over, detail: { read_from: "picture", ocr: true, ...detail } }) as unknown as HealthRecord;
 const items = [
-  rec("hb", "lab", "Hemoglobin", { value_num: 12.1, unit: "g/dL", ref_low: 11.5, ref_high: 15.5 }, { evidence: "HGB 12.1 g/dL 11.5-15.5", range_band: "Child 6-12 y" }),
-  rec("fe", "lab", "Ferritin", { value_num: 9, unit: "ng/mL", ref_low: 15, ref_high: 150 }, { review_reason: "Only one reader saw this line." }),
+  rec("hb", "lab", "血红蛋白", { value_num: 12.1, unit: "g/dL", ref_low: 11.5, ref_high: 15.5 }, { evidence: "HGB 12.1 g/dL 11.5-15.5", range_band: "儿童 6-12 岁" }),
+  rec("fe", "lab", "铁蛋白", { value_num: 9, unit: "ng/mL", ref_low: 15, ref_high: 150 }, { review_reason: "仅有一名读取器看到这一行。" }),
   rec("amx", "medication", "Amoxicillin 250 mg", { status: "stopped" }, {}),
-  rec("pen", "allergy", "Penicillin", { status: "active" }, { reaction: "Rash" }),
+  rec("pen", "allergy", "青霉素", { status: "active" }, { reaction: "Rash" }),
 ];
 
 afterEach(() => {
@@ -45,13 +45,13 @@ describe("reviewing a picture", () => {
   it("says it is a picture and shows what to compare for each line", async () => {
     server();
     const el = await open();
-    expect(el.textContent).toContain("Haven read this from a picture. Pictures are easy to misread");
+    expect(el.textContent).toContain("这是 MEDIKA 从图片中识别出来的。图片内容容易识别错误");
     const rows = [...el.querySelectorAll(".review-list > ul > li")];
-    expect(rows[0]!.textContent).toContain("Penicillin"); // allergies first
-    const hb = rows.find((r) => r.textContent?.includes("Hemoglobin"))!;
-    expect(hb.textContent).toContain("Filed underNovember 30, 2026");
-    expect(hb.textContent).toContain("11.5 to 15.5 g/dL, for child 6-12 y");
-    expect(rows.find((r) => r.textContent?.includes("Amoxicillin"))!.textContent).toContain("Taking it?Stopped");
+    expect(rows[0]!.textContent).toContain("青霉素"); // allergies first
+    const hb = rows.find((r) => r.textContent?.includes("血红蛋白"))!;
+    expect(hb.textContent).toContain("2026年11月30日");
+    expect(hb.textContent).toContain("11.5 至 15.5 g/dL，适用于 6-12 岁儿童");
+    expect(rows.find((r) => r.textContent?.includes("Amoxicillin"))!.textContent).toContain("正在服用？已停止");
     await click(hb as HTMLElement);
     expect(el.textContent).toContain("HGB 12.1 g/dL 11.5-15.5");
   });
@@ -60,10 +60,10 @@ describe("reviewing a picture", () => {
     const calls = server();
     const el = await open();
     expect([...el.querySelectorAll("button")].some((b) => /^Keep (all|the rest)/.test(b.textContent ?? ""))).toBe(false);
-    await click(button(el, "Tick all the unflagged ones"));
-    expect(el.textContent).toContain("Have you compared these with the picture?");
-    await click(button(el, "Yes, tick them"));
-    await click(button(el, "Keep the ones I ticked"));
+    await click(button(el, "勾选所有未标记的项目"));
+    expect(el.textContent).toContain("你已将这些与图片核对过了吗？");
+    await click(button(el, "是，勾选这些"));
+    await click(button(el, "保留勾选的项目"));
     const body = calls.find((c) => c.path === "/api/imports/ip/review")!.body as { accept: string[]; checked: string[] };
     expect(body.accept.sort()).toEqual(["amx", "hb", "pen"]);
     expect(body.checked).toEqual([]);
@@ -72,7 +72,7 @@ describe("reviewing a picture", () => {
   it("keeps just the picture, adding nothing", async () => {
     const calls = server();
     const el = await open();
-    await click(button(el, "Keep just the picture"));
+    await click(button(el, "仅保留图片"));
     const body = calls.find((c) => c.path === "/api/imports/ip/review")!.body as { accept: string[]; treat_as: string };
     expect(body.accept).toEqual([]);
     expect(body.treat_as).toBe("document");
@@ -81,11 +81,11 @@ describe("reviewing a picture", () => {
   it("Fix needs a number where the picture had one", async () => {
     const calls = server();
     const el = await open();
-    const hb = [...el.querySelectorAll(".review-list > ul > li")].find((r) => r.textContent?.includes("Hemoglobin"))!;
+    const hb = [...el.querySelectorAll(".review-list > ul > li")].find((r) => r.textContent?.includes("血红蛋白"))!;
     await click(button(hb, /Fix/));
     await type(hb.querySelector<HTMLInputElement>("input[inputmode=decimal]")!, "abc");
-    await click(button(hb, "Save"));
-    expect(hb.textContent).toContain("The value should be a number");
+    await click(button(hb, "保存"));
+    expect(hb.textContent).toContain("数值应为数字");
     expect(calls.some((c) => c.method === "PATCH")).toBe(false);
   });
 });
@@ -94,31 +94,31 @@ import { reactionWords, secondLookSays, takingWords } from "../AddRecord";
 import { documentNotes } from "../../components/Panel";
 describe("picture fields (importers)", () => {
   it("reads on hold before stopped, and the other medicine states", () => {
-    expect(takingWords(rec("a", "medication", "X", { status: "stopped" }, { on_hold: true }))).toBe("On hold");
-    expect(takingWords(rec("b", "medication", "X", { status: "stopped" }, {}))).toBe("Stopped");
-    expect(takingWords(rec("c", "medication", "X", { status: "active" }, { as_needed: true }))).toBe("As needed");
-    expect(takingWords(rec("d", "medication", "X", { status: "active" }, {}))).toBe("Being taken");
+    expect(takingWords(rec("a", "medication", "X", { status: "stopped" }, { on_hold: true }))).toBe("已暂停");
+    expect(takingWords(rec("b", "medication", "X", { status: "stopped" }, {}))).toBe("已停止");
+    expect(takingWords(rec("c", "medication", "X", { status: "active" }, { as_needed: true }))).toBe("按需");
+    expect(takingWords(rec("d", "medication", "X", { status: "active" }, {}))).toBe("正在服用");
   });
   it("shows what a second look says, reactions, and a document's other mentions", () => {
     expect(secondLookSays(rec("e", "lab", "X", {}, { second_look: { verdict: "no", page_says: "181 mg/dL" } }))).toBe("181 mg/dL");
     expect(secondLookSays(rec("f", "lab", "X", {}, { second_look: { verdict: "yes", page_says: "181" } }))).toBeNull();
     expect(reactionWords(rec("g", "allergy", "X", {}, { reactions: ["Hives", "Swelling"] }))).toBe("Hives, Swelling");
-    expect(documentNotes({ possible_conditions: ["Asthma"], family_history: ["Diabetes (mother)"], ruled_out: ["Pneumonia"] })).toEqual([
-      "The document mentions as possible: Asthma.",
-      "In the family: Diabetes (mother).",
-      "Ruled out: Pneumonia.",
+    expect(documentNotes({ possible_conditions: ["哮喘"], family_history: ["Diabetes (mother)"], ruled_out: ["Pneumonia"] })).toEqual([
+      "文档中可能提到：哮喘。",
+      "家人中：Diabetes (mother)。",
+      "已排除：Pneumonia。",
     ]);
   });
   it("never shows a date guess as fact; Fix offers it", async () => {
-    const undated = rec("u", "lab", "Glucose", { occurred_at: null, value_num: 101, unit: "mg/dL" }, { printed_date: "11/20", date_guess: "2026-11-20" });
+    const undated = rec("u", "lab", "血糖", { occurred_at: null, value_num: 101, unit: "mg/dL" }, { printed_date: "11/20", date_guess: "2026-11-20" });
     fakeServer([anika], (c) => {
       if (c.path === "/api/imports/ip" && c.method === "GET") return Response.json(imp);
       if (c.path.startsWith("/api/records?")) return Response.json({ items: [undated], next_cursor: null });
       return undefined;
     });
     const el = await open();
-    expect(el.textContent).toContain('the page says "11/20" with no year');
-    expect(el.textContent).not.toContain("November 20, 2026");
+    expect(el.textContent).toContain('页面写的是"11/20"，但未注明年份');
+    expect(el.textContent).not.toContain("2026年11月20日");
     await click(button(el, /Fix/));
     await click(button(el, /Did you mean/));
     expect(el.querySelector<HTMLInputElement>("input[type=date]")!.value).toBe("2026-11-20");
@@ -129,7 +129,7 @@ describe("Fix checks (QA pass 3)", () => {
   async function fixHb() {
     const calls = server();
     const el = await open();
-    const hb = [...el.querySelectorAll(".review-list > ul > li")].find((r) => r.textContent?.includes("Hemoglobin"))!;
+    const hb = [...el.querySelectorAll(".review-list > ul > li")].find((r) => r.textContent?.includes("血红蛋白"))!;
     await click(button(hb, /Fix/));
     const inputs = () => [...hb.querySelectorAll<HTMLInputElement>("input")];
     return { calls, hb, inputs, value: () => inputs()[1]!, date: () => hb.querySelector<HTMLInputElement>("input[type=date]")! };
@@ -145,30 +145,30 @@ describe("Fix checks (QA pass 3)", () => {
   it("refuses an empty value, a future date, a range upside down and a negative value", async () => {
     const f = await fixHb();
     await type(f.value(), "");
-    await click(button(f.hb, "Save"));
-    expect(f.hb.textContent).toContain("Add the value");
+    await click(button(f.hb, "保存"));
+    expect(f.hb.textContent).toContain("按页面上的数值填写");
     await type(f.value(), "-3");
-    await click(button(f.hb, "Save"));
-    expect(f.hb.textContent).toContain("cannot be below zero");
+    await click(button(f.hb, "保存"));
+    expect(f.hb.textContent).toContain("结果不能低于零，请与页面核对");
     await type(f.value(), "12.1");
     await type(f.date(), "2031-01-01");
-    await click(button(f.hb, "Save"));
-    expect(f.hb.textContent).toContain("in the future");
+    await click(button(f.hb, "保存"));
+    expect(f.hb.textContent).toContain("该日期在未来");
     await type(f.date(), "2026-11-30");
     const [lo, hi] = [...f.hb.querySelectorAll<HTMLInputElement>("input[inputmode=decimal]")].slice(1);
     await type(lo!, "5");
     await type(hi!, "1");
-    await click(button(f.hb, "Save"));
-    expect(f.hb.textContent).toContain("low end of the usual range should be below the high end");
+    await click(button(f.hb, "保存"));
+    expect(f.hb.textContent).toContain("通常范围的下限应低于上限");
     expect(f.calls.some((c) => c.method === "PATCH")).toBe(false);
   });
   it("asks once about an enormous value, then keeps it", async () => {
     const f = await fixHb();
     await type(f.value(), "9,999,999");
-    await click(button(f.hb, "Save"));
+    await click(button(f.hb, "保存"));
     expect(f.hb.textContent).toContain("is unusual");
     expect(f.calls.some((c) => c.method === "PATCH")).toBe(false);
-    await click(button(f.hb, "Save"));
+    await click(button(f.hb, "保存"));
     expect(f.calls.filter((c) => c.method === "PATCH")).toHaveLength(1);
   });
 });
@@ -192,7 +192,7 @@ describe("QA pass 4", () => {
   it("acts on the first click: Tick on a line that was not selected", async () => {
     const calls = server();
     const el = await open();
-    const hb = [...el.querySelectorAll(".review-list > ul > li")].find((r) => r.textContent?.includes("Hemoglobin"))!;
+    const hb = [...el.querySelectorAll(".review-list > ul > li")].find((r) => r.textContent?.includes("血红蛋白"))!;
     const before = hb.textContent;
     expect(before).toContain("HGB 12.1 g/dL 11.5-15.5"); // the words are there before selecting: nothing moves
     await click(button(hb, /Tick/));
@@ -209,48 +209,48 @@ describe("QA pass 4", () => {
       return undefined;
     });
     const el = await open();
-    expect(el.textContent).toContain("Dose1000 mg");
-    expect(el.textContent).toContain("How oftenTwice a day");
+    expect(el.textContent).toContain("剂量1000 mg");
+    expect(el.textContent).toContain("频次每日两次");
     await click(button(el, /Fix/));
     const dose = el.querySelector<HTMLInputElement>("input[placeholder='500 mg']")!;
     expect(dose.value).toBe("1000 mg");
     await type(dose, "500 mg");
-    await click(button(el, "Save"));
+    await click(button(el, "保存"));
     const patch = calls.find((c) => c.method === "PATCH")!.body as { detail: { dose: string; frequency: string } };
     expect(patch.detail.dose).toBe("500 mg");
     expect(patch.detail.frequency).toBe("2 time(s) every 1 d");
   });
 
   it("marks out-of-range values and words the unit the same way on value and range", async () => {
-    const wbc = rec("w", "lab", "White blood cells", { value_num: 12.9, unit: "x10E3/uL", display_unit: "thousand/µL", ref_low: 3.4, ref_high: 10.8, flag: "high" } as Partial<HealthRecord>, {});
+    const wbc = rec("w", "lab", "白细胞", { value_num: 12.9, unit: "x10E3/uL", display_unit: "thousand/µL", ref_low: 3.4, ref_high: 10.8, flag: "high" } as Partial<HealthRecord>, {});
     fakeServer([anika], (c) => {
       if (c.path === "/api/imports/ip" && c.method === "GET") return Response.json(imp);
       if (c.path.startsWith("/api/records?")) return Response.json({ items: [wbc], next_cursor: null });
       return undefined;
     });
     const el = await open();
-    expect(el.textContent).toContain("Above the usual range");
-    expect(el.textContent).toContain("12.9 thousand/µL");
-    expect(el.textContent).toContain("3.4 to 10.8 thousand/µL");
+    expect(el.textContent).toContain("高于通常范围");
+    expect(el.textContent).toContain("12.9 千/µL");
+    expect(el.textContent).toContain("3.4 至 10.8 千/µL");
   });
 
   it("while the careful read runs: first glance greyed and not keepable; then it loads by itself", async () => {
     let reading = true;
-    const draft = rec("d1", "lab", "Glucose", { value_num: 101, unit: "mg/dL" }, { draft: true });
-    const careful = rec("c1", "lab", "Glucose", { value_num: 110, unit: "mg/dL" }, {});
+    const draft = rec("d1", "lab", "血糖", { value_num: 101, unit: "mg/dL" }, { draft: true });
+    const careful = rec("c1", "lab", "血糖", { value_num: 110, unit: "mg/dL" }, {});
     fakeServer([anika], (c) => {
       if (c.path === "/api/imports/ip" && c.method === "GET") return Response.json(reading ? { ...imp, status: "reading", progress: 0.4 } : imp);
       if (c.path.startsWith("/api/records?")) return Response.json({ items: reading ? [draft] : [careful], next_cursor: null });
       return undefined;
     });
     const el = await open();
-    expect(el.textContent).toContain("Haven is still reading this carefully");
+    expect(el.textContent).toContain("MEDIKA 仍在仔细读取此页");
     expect(el.querySelector(".review-item.is-draft")).not.toBeNull();
     expect(el.querySelector(".review-item .review-actions")).toBeNull();
-    expect(button(el, "Keep the ones I ticked").disabled).toBe(true);
+    expect(button(el, "保留勾选的项目").disabled).toBe(true);
     reading = false;
     await settle(3400);
-    expect(el.textContent).toContain("Haven finished reading this page carefully");
+    expect(el.textContent).toContain("MEDIKA 已仔细阅读此页");
     expect(el.textContent).toContain("110");
     expect(el.querySelector(".review-item.is-draft")).toBeNull();
   }, 10_000);
@@ -264,9 +264,9 @@ describe("QA pass 4", () => {
       return undefined;
     });
     const el = await open();
-    const hb = [...el.querySelectorAll(".review-list > ul > li")].find((r) => r.textContent?.includes("Hemoglobin"))!;
+    const hb = [...el.querySelectorAll(".review-list > ul > li")].find((r) => r.textContent?.includes("血红蛋白"))!;
     await click(button(hb, /Tick/));
-    await click(button(el, "Keep the ones I ticked"));
+    await click(button(el, "保留勾选的项目"));
     await settle();
     // The server's own words about what changed (importers: show the error message).
     expect(el.textContent).toContain("Changed.");
@@ -292,12 +292,12 @@ describe("importers pass 4", () => {
       return Response.json(null);
     }));
     const el = await open();
-    await click(button(el, "Keep just the picture"));
+    await click(button(el, "仅保留图片"));
     expect(sentHeaders).toEqual(['"v7"']);
   });
 
   it("first-glance lines come back tickable when the careful read could not happen", async () => {
-    const fg = rec("g1", "lab", "Glucose", { value_num: 101, unit: "mg/dL" }, { first_glance: true, review_reason: "Read by the simple text reader only. Check every line." });
+    const fg = rec("g1", "lab", "血糖", { value_num: 101, unit: "mg/dL" }, { first_glance: true, review_reason: "Read by the simple text reader only. Check every line." });
     fakeServer([anika], (c) => {
       if (c.path === "/api/imports/ip" && c.method === "GET") return Response.json(imp);
       if (c.path.startsWith("/api/records?")) return Response.json({ items: [fg], next_cursor: null });
@@ -340,7 +340,7 @@ describe("where a line was read (detail.box)", () => {
     await (await import("react")).act(async () => { img.dispatchEvent(new Event("load")); });
     expect(img.style.transform).toBe("");
     expect(el.querySelector<HTMLElement>(".review-picture-page")!.style.aspectRatio).toMatch(/^0.75/); // the preview's own shape
-    const hb = [...el.querySelectorAll(".review-list > ul > li")].find((r) => r.textContent?.includes("Hemoglobin"))!;
+    const hb = [...el.querySelectorAll(".review-list > ul > li")].find((r) => r.textContent?.includes("血红蛋白"))!;
     await click(hb as HTMLElement);
     expect(el.querySelector<HTMLElement>(".review-picture-box")!.style.top).toBe("40%");
   });
@@ -358,7 +358,7 @@ describe("where a line was read (detail.box)", () => {
     Object.defineProperty(img, "naturalHeight", { value: 1600 });
     await (await import("react")).act(async () => { img.dispatchEvent(new Event("load")); });
     expect(el.querySelector(".review-picture-box")).toBeNull(); // nothing selected yet
-    const hb = [...el.querySelectorAll(".review-list > ul > li")].find((r) => r.textContent?.includes("Hemoglobin"))!;
+    const hb = [...el.querySelectorAll(".review-list > ul > li")].find((r) => r.textContent?.includes("血红蛋白"))!;
     await click(hb as HTMLElement);
     const box = el.querySelector<HTMLElement>(".review-picture-box")!;
     expect(box.style.left).toBe("10%");
@@ -370,8 +370,8 @@ describe("where a line was read (detail.box)", () => {
 import { rangeFromWords } from "../AddRecord";
 describe("turning and range sources (importers)", () => {
   it("says where the usual range came from", () => {
-    expect(rangeFromWords(rec("a", "lab", "X", {}, { range_from: "range column" }))).toBe("From the page's range column.");
-    expect(rangeFromWords(rec("b", "lab", "X", {}, { range_from: "band table", range_band: "Child 6-12 y" }))).toBe("From the page's table of ranges, the row for child 6-12 y.");
+    expect(rangeFromWords(rec("a", "lab", "X", {}, { range_from: "range column" }))).toBe("来自页面的范围栏。");
+    expect(rangeFromWords(rec("b", "lab", "X", {}, { range_from: "band table", range_band: "儿童 6-12 岁" }))).toBe("来自页面上的范围表，对应 6-12 岁儿童那一行。");
     expect(rangeFromWords(rec("c", "lab", "X", {}, {}))).toBeNull();
   });
 });

@@ -14,21 +14,21 @@ afterEach(() => {
 describe("⌘N", () => {
   it("opens the add menu from the keyboard, focused on its first item", async () => {
     fakeServer([member("m_maya", "Maya Rivera", "Me")], () => undefined);
-    const { el } = await mount(<Frame section="health"><p>Health</p></Frame>);
+    const { el } = await mount(<Frame section="health"><p>健康</p></Frame>);
     expect(el.querySelector("[role=menu]")).toBeNull();
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "n", metaKey: true, bubbles: true }));
     });
     await settle(50);
     const first = el.querySelector<HTMLElement>("[role=menuitem]");
-    expect(first?.textContent).toContain("Add files");
+    expect(first?.textContent).toContain("添加文件");
     expect(document.activeElement).toBe(first);
     expect(window.location.hash).not.toContain("/add");
   });
 
   it("opens it from the Mac app's menu command too", async () => {
     fakeServer([member("m_maya", "Maya Rivera", "Me")], () => undefined);
-    const { el } = await mount(<Frame section="today"><p>Today</p></Frame>);
+    const { el } = await mount(<Frame section="today"><p>今日</p></Frame>);
     await act(async () => {
       window.dispatchEvent(new CustomEvent("haven:command", { detail: { command: "add-record" }, cancelable: true }));
     });

@@ -13,9 +13,9 @@ function Reading({ point: p, ctx, dated }: { point: EvidencePoint; ctx: ChipCont
   const value = measured(p, p.unit);
   const range = reference(p, p.unit);
   const changed = p.original_value != null && p.value != null && p.value !== p.original_value;
-  const status = p.flag === "normal" && p.value == null ? "Marked normal" : flagLabel(p.flag);
-  const when = longDate(p.date) || "Date unknown";
-  return <button type="button" className="evidence-reading" title={"Open " + p.title + " · " + when}
+  const status = p.flag === "normal" && p.value == null ? "标记为正常" : flagLabel(p.flag);
+  const when = longDate(p.date) || "日期未知";
+  return <button type="button" className="evidence-reading" title={"打开" + p.title + " · " + when}
     onClick={() => ctx.onOpen("record", p.record_id, p.title)}>
     <span className="evidence-name">{p.title} <Icon name="arrowRight" size={14} /></span>
     {dated && <span>{when}</span>}
@@ -23,7 +23,7 @@ function Reading({ point: p, ctx, dated }: { point: EvidencePoint; ctx: ChipCont
       <strong>{value}</strong>
       {p.flag && <span className={isDiscuss(p.flag) ? "flagged" : "plain"}>{status}</span>}
     </span>
-    {range && <span>{p.range_source === "guide" ? "General range" : "Report range"} {range}</span>}
+    {range && <span>{p.range_source === "guide" ? "通用范围" : "报告范围"} {range}</span>}
     {changed && <span>As recorded {formatValue(p.original_value)} {p.original_unit}</span>}
     {p.revision && <span>{revisionLabel(p.revision)}</span>}
     <span className="sr-only">Open source for {longDate(p.date)}</span>
@@ -89,13 +89,13 @@ export function AnswerEvidence({ ctx }: { ctx: ChipContext }) {
     <div className="evidence-head">
       <strong>{plural(count, "reading")}{dates.length > 0 && !unplotted.length ? " · " + plural(dates.length, "date") : ""}</strong>
       {dates.length > 0 && <div className="evidence-controls">
-        <button type="button" aria-label="Earlier test date" disabled={!index} onClick={() => choose(dates[index - 1])}>
+        <button type="button" aria-label="较早的检测日期" disabled={!index} onClick={() => choose(dates[index - 1])}>
           <Icon name="chevronLeft" size={18} />
         </button>
-        <select aria-label="Test date to inspect" value={active} onChange={e => choose(e.target.value)}>
+        <select aria-label="待查看的检测日期" value={active} onChange={e => choose(e.target.value)}>
           {dates.map(d => <option key={d} value={d}>{longDate(d)}</option>)}
         </select>
-        <button type="button" aria-label="Later test date" disabled={index === dates.length - 1} onClick={() => choose(dates[index + 1])}>
+        <button type="button" aria-label="较晚的检测日期" disabled={index === dates.length - 1} onClick={() => choose(dates[index + 1])}>
           <Icon name="chevronRight" size={18} />
         </button>
       </div>}
@@ -105,7 +105,7 @@ export function AnswerEvidence({ ctx }: { ctx: ChipContext }) {
         const current = group.points.find(p => p.date === active);
         return <div key={group.key} className="evidence-row">
           {current ? <Reading point={current} ctx={ctx} /> : <div className="evidence-missing">
-            <strong>{group.title}</strong> No reading on this date
+            <strong>{group.title}</strong> 该日期没有读数
           </div>}
           <Plot group={group} dates={dates} active={active} choose={choose} labels={i === plots.length - 1} />
         </div>;
@@ -115,13 +115,13 @@ export function AnswerEvidence({ ctx }: { ctx: ChipContext }) {
       {unplotted.map(p => <Reading key={p.record_id} point={p} ctx={ctx} dated />)}
     </div>}
     <div className="evidence-foot">
-      {calculated && <span><Icon name="lock" size={14} /> Calculated on this Mac</span>}
-      {hasFlags && <span className="flagged"><i /> Flagged reading</span>}
-      {plots.length > 1 && <span>Each test has its own scale</span>}
+      {calculated && <span><Icon name="lock" size={14} /> 在本机计算</span>}
+      {hasFlags && <span className="flagged"><i /> 标记读数</span>}
+      {plots.length > 1 && <span>每项检验都有各自的量度</span>}
     </div>
   </div>;
   return <div className="answer-evidence">
-    {calculated ? body : <details><summary>Explore {plural(count, "linked reading")}</summary>{body}</details>}
+    {calculated ? body : <details><summary>查看{plural(count, "linked reading")}</summary>{body}</details>}
   </div>;
 }
 
@@ -131,13 +131,13 @@ export function ComparisonVisit({ ctx, memberId }: { ctx: ChipContext; memberId:
   const questions = ctx.sources.flatMap(s => s.reference_id && s.visit_question ? [s.visit_question] : []);
   if (!questions.length) return null;
   return <div className="evidence-visit">
-    {saved ? <span>Saved to a visit</span> : (
+    {saved ? <span>已保存到就诊</span> : (
       <Button size="sm" icon="calendarPlus" onClick={() => show(true)}>
-        {questions.length > 1 ? "Save these questions to a visit" : "Save this question to a visit"}
+        {questions.length > 1 ? "将这些问题保存到某次就诊" : "将此问题保存到就诊"}
       </Button>
     )}
-    {open && <Dialog open title="Save to a visit" onClose={() => show(false)}>
-      <VisitQuestions initial={questions} memberId={memberId} newTitle="Questions about my results"
+    {open && <Dialog open title="保存到就诊" onClose={() => show(false)}>
+      <VisitQuestions initial={questions} memberId={memberId} newTitle="关于我的结果的问题"
         close={added => { show(false); done(added); }} />
     </Dialog>}
   </div>;

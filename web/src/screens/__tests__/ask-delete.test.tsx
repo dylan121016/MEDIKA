@@ -10,7 +10,7 @@ import { Ask } from "../Ask";
 
 const convs = [
   { id: "c1", member_id: null, title: "Is my iron back to normal?", created_at: "2026-12-08T10:00:00Z", updated_at: "2026-12-08T10:00:00Z" },
-  { id: "c2", member_id: null, title: "What does eGFR mean?", created_at: "2026-12-07T10:00:00Z", updated_at: "2026-12-07T10:00:00Z" },
+  { id: "c2", member_id: null, title: "eGFR 是什么意思？", created_at: "2026-12-07T10:00:00Z", updated_at: "2026-12-07T10:00:00Z" },
 ];
 
 afterEach(() => {
@@ -34,9 +34,9 @@ describe("deleting a conversation", () => {
     expect(el.querySelectorAll(".conv-list li")).toHaveLength(2);
     await click(el.querySelector<HTMLElement>(".conv-list li .conv-delete")!);
     expect(el.querySelectorAll(".conv-list li")).toHaveLength(1);
-    expect(document.body.textContent).toContain("Conversation deleted");
+    expect(document.body.textContent).toContain("对话已删除");
     expect(calls.some((c) => c.method === "DELETE")).toBe(false);
-    await click(button(document.body, "Undo"));
+    await click(button(document.body, "撤销"));
     expect(el.querySelectorAll(".conv-list li")).toHaveLength(2);
     await new Promise((r) => setTimeout(r, 7300));
     expect(calls.some((c) => c.method === "DELETE")).toBe(false); // undone: never deleted

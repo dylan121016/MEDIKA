@@ -21,14 +21,14 @@ const EVERYTHING: RecordKind[] = [
   "lab", "medication", "condition", "allergy", "immunization", "procedure", "encounter", "document", "imaging", "note", "symptom",
 ];
 const FILTERS: { label: string; kinds: RecordKind[] }[] = [
-  { label: "Everything", kinds: EVERYTHING },
-  { label: "Results", kinds: ["lab"] },
-  { label: "Measurements", kinds: ["vital"] },
-  { label: "Medicines", kinds: ["medication"] },
-  { label: "Conditions", kinds: ["condition", "allergy"] },
-  { label: "Documents and scans", kinds: ["document", "imaging"] },
-  { label: "Vaccines", kinds: ["immunization"] },
-  { label: "Visits and notes", kinds: ["encounter", "procedure", "note", "symptom"] },
+  { label: "全部", kinds: EVERYTHING },
+  { label: "结果", kinds: ["lab"] },
+  { label: "测量", kinds: ["vital"] },
+  { label: "药品", kinds: ["medication"] },
+  { label: "病症", kinds: ["condition", "allergy"] },
+  { label: "文档与扫描", kinds: ["document", "imaging"] },
+  { label: "疫苗", kinds: ["immunization"] },
+  { label: "就诊与笔记", kinds: ["encounter", "procedure", "note", "symptom"] },
 ];
 
 /** Runs of results from one lab on one day become one group; everything else stays single. */
@@ -65,7 +65,7 @@ function LabDay({ rs, showWho, onOpenFile }: { rs: HealthRecord[]; showWho: bool
         </span>
         <span className="tl-main">
           <span className="tl-title">
-            Lab results
+            化验结果
             <span className="tl-value">{rs.length} results</span>
             {discuss ? <span className="tl-value is-discuss">{discuss} to discuss</span> : null}
           </span>
@@ -130,7 +130,7 @@ function RecordItem({ r, showWho, onOpenFile, quiet }: { r: HealthRecord; showWh
             </span>
           ) : null}
           {quiet ? null : <span className="tl-date">{shortDate(r.occurred_at)}</span>}
-          {r.confidence != null && r.confidence < 1 && !r.reviewed ? <span className="tag tag-discuss">To check</span> : quiet ? null : <span className="tl-source">{sourceWords(r.source)}</span>}
+          {r.confidence != null && r.confidence < 1 && !r.reviewed ? <span className="tag tag-discuss">待核对</span> : quiet ? null : <span className="tl-source">{sourceWords(r.source)}</span>}
         </span>
       </button>
     </li>
@@ -179,18 +179,18 @@ function RecordTimeline({ route }: { route: Route }) {
 
   return (
     <div className="page">
-      <PageHeader title="Records" actions={<WhoSwitcher members={members} value={memberId} onChange={(id) => setParam({ member: id })} allowFamily prefix="For" />}>
-        Everything Haven keeps, newest first. Open anything to see the details and the original.
+      <PageHeader title="记录" actions={<WhoSwitcher members={members} value={memberId} onChange={(id) => setParam({ member: id })} allowFamily prefix="对象：" />}>
+        MEDIKA 保存的所有内容，最新的排在前面。打开任意一项即可查看详细信息和原始文件。
       </PageHeader>
       <div className="records-tools">
         <div className="search">
           <Icon name="search" size={17} />
           <label htmlFor="rec-search" className="sr-only">
-            Search records
+            搜索记录
           </label>
-          <TextInput id="rec-search" type="search" placeholder="Search records, like “iron” or “Dr. Ruiz”" value={q} onChange={(e) => setQ(e.target.value)} />
+          <TextInput id="rec-search" type="search" placeholder="搜索记录，例如“铁”或“王医生”" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <div className="filter-chips" role="radiogroup" aria-label="Kind of record">
+        <div className="filter-chips" role="radiogroup" aria-label="记录类型">
           {FILTERS.map((f, i) => (
             <button key={f.label} type="button" role="radio" aria-checked={i === filterIdx} className={`filter-chip${i === filterIdx ? " on" : ""}`} onClick={() => setParam({ f: i ? String(i) : null })}>
               {f.label}
@@ -263,7 +263,7 @@ function RecordList({ memberId, filterIdx, dq, clear }: {
   const months = useMemo(() => {
     const map = new Map<string, HealthRecord[]>();
     for (const r of items) {
-      const k = (r.occurred_at ?? "").slice(0, 7) || "Undated";
+      const k = (r.occurred_at ?? "").slice(0, 7) || "无日期";
       map.set(k, [...(map.get(k) ?? []), r]);
     }
     return [...map.entries()];
@@ -274,29 +274,29 @@ function RecordList({ memberId, filterIdx, dq, clear }: {
   return (
     <>
       {loading && !items.length ? (
-        <Loading>Opening the records…</Loading>
+        <Loading>正在打开记录…</Loading>
       ) : error ? (
         <LoadError error={error} memberId={memberId} onRetry={() => setTick((t) => t + 1)} />
       ) : items.length === 0 ? (
         dq || filterIdx ? (
-          <EmptyState icon="search" title="Nothing matches" action={<Button onClick={clear}>Clear the search</Button>}>
-            <p>Try fewer words, or look in everything.</p>
+          <EmptyState icon="search" title="无匹配项" action={<Button onClick={clear}>清除搜索</Button>}>
+            <p>试着少输入几个词，或者在全部内容中查找。</p>
           </EmptyState>
         ) : (
-          <EmptyState icon="records" title={who ? `No records for ${firstName(who.name)} yet` : "No records yet"} action={<Button variant="primary" icon="plus" onClick={() => navigate("/add", { member: memberId })}>Add a record</Button>}>
-            <p>Lab reports, portal downloads, Apple Health exports and photos of paper all live here, in order, for life.</p>
+          <EmptyState icon="records" title={who ? `No 记录 for ${firstName(who.name)} yet` : "暂无记录"} action={<Button variant="primary" icon="plus" onClick={() => navigate("/add", { member: memberId })}>添加记录</Button>}>
+            <p>化验报告、门户下载文件、Apple Health 导出数据和纸质报告照片都按时间顺序保存在这里，长期留存。</p>
           </EmptyState>
         )
       ) : (
         <div className={`timeline${loading ? " is-refreshing" : ""}`}>
           {filterIdx === 0 ? (
             <p className="soft small tl-note">
-              Daily measurements, like steps and weight, are under <a href={`#/records?f=2${memberId ? `&member=${memberId}` : ""}`}>Measurements</a> and in <a href={`#/health?kind=vital${memberId ? `&member=${memberId}` : ""}`}>Health trends</a>.
+              每日测量数据（如步数和体重）位于 <a href={`#/records?f=2${memberId ? `&member=${memberId}` : ""}`}>测量</a> 并且 <a href={`#/health?kind=vital${memberId ? `&member=${memberId}` : ""}`}>健康趋势</a>.
             </p>
           ) : null}
           {months.map(([month, rs]) => (
             <section key={month} className="tl-month">
-              <h2>{month === "Undated" ? "Undated" : monthTitle(month)}</h2>
+              <h2>{month === "无日期" ? "无日期" : monthTitle(month)}</h2>
               <ul>
                 {groupLabDays(rs).map((g) =>
                   g.length >= 3 ? (
@@ -310,7 +310,7 @@ function RecordList({ memberId, filterIdx, dq, clear }: {
           ))}
           {hasMore ? (
             <div className="tl-more">
-              <Button onClick={more} disabled={loading}>{loading ? "Loading…" : "Show older records"}</Button>
+              <Button onClick={more} disabled={loading}>{loading ? "Loading…" : "显示更早的记录"}</Button>
             </div>
           ) : null}
         </div>

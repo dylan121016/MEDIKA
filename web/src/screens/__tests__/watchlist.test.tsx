@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 const maya = member("m_maya", "Maya Rivera", "Me");
-const chen = member("m_chen", "Chen Rivera", "Son");
+const chen = member("m_chen", "Chen Rivera", "儿子");
 
 function rec(id: string, memberId: string, title: string, flag: HealthRecord["flag"], value: number): HealthRecord {
   return {
@@ -28,8 +28,8 @@ describe("复查关注", () => {
     fakeServer([maya, chen], (c) => {
       if (c.path.startsWith("/api/records?"))
         return Response.json({ items: [
-          rec("r1", "m_maya", "Ferritin", "low", 8),
-          rec("r2", "m_maya", "Vitamin D", "normal", 30),
+          rec("r1", "m_maya", "铁蛋白", "low", 8),
+          rec("r2", "m_maya", "维生素 D", "normal", 30),
           rec("r3", "m_chen", "Lead", "high", 12),
         ], next_cursor: null });
       return undefined;
@@ -40,9 +40,9 @@ describe("复查关注", () => {
     expect(el.querySelector("h1")?.textContent).toBe("复查关注");
     expect(el.querySelectorAll(".wl-item")).toHaveLength(2);
     expect(el.querySelectorAll(".wl-group")).toHaveLength(2);
-    expect(el.textContent).toContain("Ferritin");
+    expect(el.textContent).toContain("铁蛋白");
     expect(el.textContent).toContain("Lead");
-    expect(el.textContent).not.toContain("Vitamin D");
+    expect(el.textContent).not.toContain("维生素 D");
     expect(el.textContent).toContain("低于通常范围");
     expect(el.textContent).toContain("高于通常范围");
     expect(el.querySelector(".wl-disclaimer")?.textContent).toContain("120");
@@ -50,7 +50,7 @@ describe("复查关注", () => {
 
   it("没有需留意结果时给出中文空状态", async () => {
     fakeServer([maya], (c) => {
-      if (c.path.startsWith("/api/records?")) return Response.json({ items: [rec("r", "m_maya", "Iron", "normal", 30)], next_cursor: null });
+      if (c.path.startsWith("/api/records?")) return Response.json({ items: [rec("r", "m_maya", "铁", "normal", 30)], next_cursor: null });
       return undefined;
     });
     const { el } = await mount(<Watchlist />);

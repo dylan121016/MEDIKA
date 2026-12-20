@@ -27,8 +27,8 @@ export function sizeWords(gb: number): string {
  *  "Standard", means nothing in the sidebar); the reader by the server's label. Never the
  *  model's own name outside Settings → Advanced. */
 export function extraName(m: Extra): string {
-  if (m.role === "clerk") return m.label || "A stronger document reader";
-  return "A lighter version for when memory is tight";
+  if (m.role === "clerk") return m.label || "更强的文档阅读器";
+  return "内存紧张时使用的精简版";
 }
 
 /** Settings → Advanced: the server's label, else the model's name. */

@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig } from "vitest/config";
+import type { Plugin } from "vite";
 import { labPreviewSvg, xrayPreviewSvg } from "./src/mocks/previews.ts";
 
 // With VITE_MOCK=1 the page's fetch is answered in the browser (src/mocks), but <img> loads
@@ -35,6 +36,9 @@ export default defineConfig({
     emptyOutDir: true, // outside the Vite root, so it must be explicit
     assetsInlineLimit: 0, // never inline fonts/images as data: URLs (CSP default-src 'self')
     sourcemap: false,
+  },
+  test: {
+    setupFiles: ["./src/test/setup.ts"],
   },
   server: {
     host: "127.0.0.1",

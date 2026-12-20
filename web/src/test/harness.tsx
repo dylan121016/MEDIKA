@@ -5,6 +5,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { onTestFinished, vi } from "vitest";
 import type { Member, Status } from "../api/types";
 import { AppProvider } from "../app/state";
+import { translate } from "../lib/i18n";
+import { zhRegExp } from "./zhRegex";
 
 export interface Call {
   method: string;
@@ -64,7 +66,13 @@ export async function mount(ui: ReactNode, status: Status = STATUS): Promise<{ e
 export const settle = (ms = 150) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
 
 export function button(root: ParentNode, text: string | RegExp): HTMLButtonElement {
-  const b = [...root.querySelectorAll<HTMLButtonElement>("button")].find((x) => (typeof text === "string" ? x.textContent?.trim() === text : text.test(x.textContent ?? "")));
+  const altRe = text instanceof RegExp ? zhRegExp(text) : null;
+  const altStr = typeof text === "string" ? translate(text) : null;
+  const b = [...root.querySelectorAll<HTMLButtonElement>("button")].find((x) => {
+    const t = x.textContent?.trim() ?? "";
+    if (typeof text === "string") return t === text || (altStr !== null && t === altStr);
+    return text.test(t) || (altRe !== null && altRe.test(t));
+  });
   if (!b) throw new Error(`No button "${text}" in: ${[...root.querySelectorAll("button")].map((x) => x.textContent?.trim()).join(" | ")}`);
   return b;
 }

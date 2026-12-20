@@ -48,8 +48,8 @@ export function ReadReportButton({ fileId, memberId, recordId, name }: Report & 
     <Button size="sm" icon="book" onClick={e => {
       opener.current = e.currentTarget;
       setOpen(true);
-    }}>Read report</Button>
-    {open && createPortal(<DocumentViewer fileId={fileId} name={name || "Lab report"} report={{ memberId, recordId }}
+    }}>阅读报告</Button>
+    {open && createPortal(<DocumentViewer fileId={fileId} name={name || "化验报告"} report={{ memberId, recordId }}
       onClose={() => setOpen(false)} />, document.body)}
   </>;
 }
@@ -195,37 +195,37 @@ function Viewer({ fileId, name, onClose, note, record, report }: Props) {
         <div className="viewer-title">
           <Icon name="document" size={18} />
           <span className="viewer-name">
-            <span>{read ? file?.original_name || "Lab report" : name}</span>
+            <span>{read ? file?.original_name || "化验报告" : name}</span>
             {about ? <span className="viewer-about">{about}</span> : null}
           </span>
           {note ? <span className="viewer-note">{note}</span> : null}
         </div>
         <div className="viewer-tools">
-          <IconButton icon="zoomOut" label="Zoom out" onClick={() => setZoom((z) => Math.max(0.5, z / 1.25))} />
+          <IconButton icon="zoomOut" label="缩小" onClick={() => setZoom((z) => Math.max(0.5, z / 1.25))} />
           <span className="viewer-zoom num">{Math.round(zoom * 100)}%</span>
-          <IconButton icon="zoomIn" label="Zoom in" onClick={() => setZoom((z) => Math.min(6, z * 1.25))} />
-          <IconButton icon="fit" label="Fit to window" onClick={() => { frame("page"); fit(); }} />
+          <IconButton icon="zoomIn" label="放大" onClick={() => setZoom((z) => Math.min(6, z * 1.25))} />
+          <IconButton icon="fit" label="适应窗口" onClick={() => { frame("page"); fit(); }} />
           <span className="viewer-sep" />
           <label className="viewer-slider">
             <Icon name="sun" size={16} />
-            <span className="sr-only">Brightness</span>
+            <span className="sr-only">亮度</span>
             <input type="range" min={40} max={200} value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} />
           </label>
           <label className="viewer-slider">
             <Icon name="contrast" size={16} />
-            <span className="sr-only">Contrast</span>
+            <span className="sr-only">对比度</span>
             <input type="range" min={40} max={250} value={contrast} onChange={(e) => setContrast(Number(e.target.value))} />
           </label>
           <button type="button" className={`viewer-toggle${invert ? " on" : ""}`} aria-pressed={invert} onClick={() => setInvert((v) => !v)}>
             <Icon name="invert" size={16} />
             Invert
           </button>
-          <Button size="sm" variant="quiet" onClick={reset}>Reset</Button>
+          <Button size="sm" variant="quiet" onClick={reset}>重置</Button>
           <span className="viewer-sep" />
           {canGuide && (
             <button type="button" className={`viewer-toggle${guide ? " on" : ""}`} aria-pressed={guide}
               onClick={() => { setRead(true); setMode(guide ? "none" : "guide"); }}>
-              <Icon name="book" size={16} /> Results
+              <Icon name="book" size={16} /> 结果
             </button>
           )}
           {text || evidence ? (
@@ -234,12 +234,12 @@ function Viewer({ fileId, name, onClose, note, record, report }: Props) {
               Text
             </button>
           ) : null}
-          <a className="btn btn-quiet btn-sm" href={fileUrl(fileId)} download={file?.original_name || name} aria-label="Save the original">
+          <a className="btn btn-quiet btn-sm" href={fileUrl(fileId)} download={file?.original_name || name} aria-label="保存原件">
             <Icon name="download" size={16} />
-            <span>Original</span>
+            <span>原件</span>
           </a>
         </div>
-        <IconButton icon="close" label="Close viewer" data-autofocus onClick={onClose} />
+        <IconButton icon="close" label="关闭查看器" data-autofocus onClick={onClose} />
       </header>
       <div className="viewer-body">
         <div className="viewer-paper">
@@ -261,16 +261,16 @@ function Viewer({ fileId, name, onClose, note, record, report }: Props) {
               <OpenPdf message={errorWords(error)} onOpen={(value) => value === password ? image.retry() : setPassword(value)} />
             ) : failed || error ? (
               <div className="viewer-missing">
-                <p role="alert">{error ? errorWords(error) : "There is no picture of this document to show yet."}</p>
-                {page !== 1 ? <button className="viewer-toggle" onClick={() => go(1)}>Go to the first page</button> : null}
+                <p role="alert">{error ? errorWords(error) : "暂无此文档的图片可显示。"}</p>
+                {page !== 1 ? <button className="viewer-toggle" onClick={() => go(1)}>转到第一页</button> : null}
                 <a className="btn btn-secondary btn-md" href={fileUrl(fileId)} download={file?.original_name || name}>
                   <Icon name="download" size={18} />
-                  <span>Save the original</span>
+                  <span>保存原件</span>
                 </a>
               </div>
-            ) : !url ? <span role="status">Opening page {page}…</span> : (
+            ) : !url ? <span role="status">正在打开第 {page} 页…</span> : (
               <PageImage
-                key={url} src={url} alt={pdf ? `Page ${page} from ${name}` : `Page from ${name}`}
+                key={url} src={url} alt={pdf ? `${name} 的第 ${page} 页` : `${name} 的页面`}
                 box={mark} onFailure={() => setFailed(true)} located={located} current={current} choose={choose}
                 space={space} near={near}
                 transform={`translate(${pan.x}px, ${pan.y}px) scale(${zoom})`}
@@ -279,32 +279,32 @@ function Viewer({ fileId, name, onClose, note, record, report }: Props) {
             )}
           </div>
           {count > 1 || (guide && marked) ? (
-            <nav className="viewer-pages" aria-label="Document pages">
+            <nav className="viewer-pages" aria-label="文档页面">
               {count > 1 && <>
-              <IconButton icon="chevronLeft" label="Previous page" disabled={page <= 1} onClick={() => go(page - 1)} />
+              <IconButton icon="chevronLeft" label="上一页" disabled={page <= 1} onClick={() => go(page - 1)} />
               <form key={page} onSubmit={(e) => {
                 e.preventDefault();
                 go(Number((e.currentTarget.elements.namedItem("page") as HTMLInputElement).value));
               }}>
-                <span aria-live="polite" className="sr-only">Page {page} of {count}</span>
-                <input name="page" aria-label="Go to page" className="num" min={1} max={count} step={1} type="number"
+                <span aria-live="polite" className="sr-only">第 {page} 页，共 {count} 页</span>
+                <input name="page" aria-label="转到页面" className="num" min={1} max={count} step={1} type="number"
                   defaultValue={page} onBlur={(e) => { e.currentTarget.value = String(page); }} />
-                <span aria-hidden="true">of {count}</span>
+                <span aria-hidden="true"> / {count} 页</span>
               </form>
-              <IconButton icon="chevronRight" label="Next page" disabled={page >= count} onClick={() => go(page + 1)} />
+              <IconButton icon="chevronRight" label="下一页" disabled={page >= count} onClick={() => go(page + 1)} />
               </>}
               {guide && marked && <button type="button" className="viewer-toggle report-frame" onClick={() => {
                 fit();
                 frame(near ? "page" : "table");
               }}>
-                <Icon name={near ? "fit" : "zoomIn"} size={16} />{near ? "Full page" : "Zoom to results"}
+                <Icon name={near ? "fit" : "zoomIn"} size={16} />{near ? "整页" : "缩放到结果"}
               </button>}
               {!guide && origin && origin <= count && page !== origin ?
-                <button type="button" className="viewer-toggle on" onClick={() => go(origin)}>Back to result</button> : null}
+                <button type="button" className="viewer-toggle on" onClick={() => go(origin)}>返回结果</button> : null}
             </nav>
           ) : null}
         </div>
-        {guide && memberId ? <Suspense fallback={<span role="status">Opening results…</span>}>
+        {guide && memberId ? <Suspense fallback={<span role="status">正在打开结果…</span>}>
           <ReportGuide memberId={memberId} rows={rows} current={current} series={labs.data ?? []}
             draft={current && drafts[current.id]}
             updateDraft={value => current && setDrafts(prev => ({ ...prev, [current.id]: value }))}
@@ -312,17 +312,17 @@ function Viewer({ fileId, name, onClose, note, record, report }: Props) {
             retry={labs.reload} marked={!!url && !failed && marked} />
         </Suspense> : null}
         {(text || evidence) && mode === "text" ? (
-          <aside key={page} className="viewer-text" aria-label="The text of the document">
+          <aside key={page} className="viewer-text" aria-label="文档正文">
             {evidence && (current ? !current.page || current.page === page : !origin || page === origin) ? (
               <section className="viewer-evidence">
-                <h2>Text Haven read{mark && url && !failed ? " · Highlighted" : ""}</h2>
+                <h2>MEDIKA 读取的文字{mark && url && !failed ? " · 已高亮" : ""}</h2>
                 <p>{evidence}</p>
-                <small>Check the reading against the original.</small>
+                <small>将读数与原件核对。</small>
               </section>
             ) : null}
             {text ? <>
-              <h2>{aligned && count > 1 ? `Text on page ${page}` : "Document text"}</h2>
-              <p className="viewer-text-body">{readable || "No text was read on this page."}</p>
+              <h2>{aligned && count > 1 ? `第 ${page} 页的文字` : "文档文字"}</h2>
+              <p className="viewer-text-body">{readable || "此页面未读取到文字。"}</p>
             </> : null}
           </aside>
         ) : null}
@@ -339,11 +339,11 @@ function OpenPdf({ message, onOpen }: { message: string; onOpen: (value: string)
       e.preventDefault();
       if (input.current?.value) onOpen(input.current.value);
     }}>
-      <strong>Open the original PDF</strong>
+      <strong>打开原始 PDF</strong>
       <span role="status">{message}</span>
-      <input ref={input} type="password" autoComplete="off" required maxLength={1024} aria-label="PDF password" />
-      <Button type="submit" variant="secondary">Open PDF</Button>
-      <small>Haven forgets this password when you close the viewer.</small>
+      <input ref={input} type="password" autoComplete="off" required maxLength={1024} aria-label="PDF 密码" />
+      <Button type="submit" variant="secondary">打开 PDF</Button>
+      <small>关闭查看器后，MEDIKA 会忘记此密码。</small>
     </form>
   );
 }

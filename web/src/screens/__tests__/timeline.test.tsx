@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 const maya = member("m_maya", "Maya Rivera", "Me");
-const chen = member("m_chen", "Chen Rivera", "Son");
+const chen = member("m_chen", "Chen Rivera", "儿子");
 
 function rec(id: string, memberId: string, kind: HealthRecord["kind"], title: string, date: string, extra: Partial<HealthRecord> = {}): HealthRecord {
   return {
@@ -26,10 +26,10 @@ function rec(id: string, memberId: string, kind: HealthRecord["kind"], title: st
 }
 
 const records = [
-  rec("r1", "m_maya", "lab", "Ferritin", "2026-12-12", { value_num: 8, unit: "ng/mL", flag: "low" }),
-  rec("r2", "m_chen", "vital", "Weight", "2026-12-10", { value_num: 32, unit: "kg", flag: "normal" }),
-  rec("r3", "m_maya", "encounter", "Annual check-up", "2026-11-03", { provider: "Dr. Ruiz" }),
-  rec("r4", "m_chen", "medication", "Ibuprofen", "2026-11-01"),
+  rec("r1", "m_maya", "lab", "铁蛋白", "2026-12-12", { value_num: 8, unit: "ng/mL", flag: "low" }),
+  rec("r2", "m_chen", "vital", "体重", "2026-12-10", { value_num: 32, unit: "kg", flag: "normal" }),
+  rec("r3", "m_maya", "encounter", "Annual check-up", "2026-11-03", { provider: "Dr. 王" }),
+  rec("r4", "m_chen", "medication", "布洛芬", "2026-11-01"),
 ];
 
 function serverWith(all = records) {
@@ -52,7 +52,7 @@ describe("家庭时间轴", () => {
     expect(el.textContent).toContain("2026 年 11 月");
     // 异常结果带"需留意"标记，且 Ferritin 的值被显示出来。
     expect(el.querySelector(".is-flagged .tlx-flag")?.textContent).toBe("需留意");
-    expect(el.textContent).toContain("Ferritin");
+    expect(el.textContent).toContain("铁蛋白");
     expect(el.textContent).toContain("8 ng/mL");
     // 家里两个成员都出现在时间轴上。
     expect(el.textContent).toContain("Maya");
@@ -66,9 +66,9 @@ describe("家庭时间轴", () => {
     await settle();
 
     expect(el.querySelectorAll(".tlx-entry")).toHaveLength(2);
-    expect(el.textContent).toContain("Weight");
-    expect(el.textContent).toContain("Ibuprofen");
-    expect(el.textContent).not.toContain("Ferritin");
+    expect(el.textContent).toContain("体重");
+    expect(el.textContent).toContain("布洛芬");
+    expect(el.textContent).not.toContain("铁蛋白");
   });
 
   it("没有记录时给出中文空状态", async () => {

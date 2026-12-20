@@ -18,17 +18,17 @@ export function ReadingGuide({ reading, memberId, list, compact = false }: {
     return (
       <div className="guide-short">
         {guide.insight}{" "}
-        <button type="button" className="trend-link" onClick={source}>Reading guide</button>
+        <button type="button" className="trend-link" onClick={source}>阅读指南</button>
       </div>
     );
   }
   return (
-    <section className="reading-guide" aria-label="Reading guide">
+    <section className="reading-guide" aria-label="阅读指南">
       <div>
         <span className="guide-heading">{guide.title}</span>
         <p>{guide.insight}</p>
         <button type="button" className="trend-link" onClick={source}>
-          <Icon name="info" size={16} /> Read the guide
+          <Icon name="info" size={16} /> 阅读指南
         </button>
       </div>
       {pairs.length > 0 && <div className="paired">
@@ -42,8 +42,8 @@ export function ReadingGuide({ reading, memberId, list, compact = false }: {
           </button>)}
         {status.ready && reading.point.record_id &&
           <button type="button" className="trend-link" onClick={() => askHaven(memberId,
-            "What do these results from the same day tell us together? What context is missing?", ids)}>
-            <Icon name="ask" size={16} /> Ask about these together
+            "同一天的这些结果综合起来说明了什么？还缺少哪些背景信息？", ids)}>
+            <Icon name="ask" size={16} /> 一并询问这些问题
           </button>}
       </div>}
     </section>

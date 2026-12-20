@@ -56,7 +56,7 @@ export function parseInline(src: string): Inline[] {
   return out;
 }
 
-/** Remove what must never be shown: the answer-card fence (server strips it, but a stream
+/** 移除 what must never be shown: the answer-card fence (server strips it, but a stream
  * can be cut mid-block) and, while streaming, a chip or fence that is still being written. */
 export function cleanStreaming(md: string, streaming: boolean): string {
   let s = md;

@@ -39,7 +39,7 @@ export default function RecordsStep({ finish, back }: { finish: () => Promise<vo
       <ImportNavContext.Provider value={nav}>
         <div className="welcome-records welcome-review">
           <Button variant="quiet" size="sm" icon="chevronLeft" onClick={closeReview}>
-            Back to adding records
+            返回添加记录
           </Button>
           <Review key={reviewing} id={reviewing} />
         </div>
@@ -48,9 +48,9 @@ export default function RecordsStep({ finish, back }: { finish: () => Promise<vo
   return (
     <ImportNavContext.Provider value={nav}>
     <div className="welcome-records">
-      <h1>Add your first records</h1>
+      <h1>添加你的第一批记录</h1>
       <p className="welcome-lede">
-        Add an Apple Health export, a portal download, a lab report or a prescription photo. Check the person and the results before you rely on them.
+        添加 Apple Health 导出文件、门户下载文件、化验报告或处方照片。在依赖这些结果前，请核对所属人员和结果内容。
       </p>
       <DropZone memberId={me?.id ?? null} compact onImported={(n) => setCount((c) => c + n)} />
       {/* Always: what was added earlier in setup (even before a restart) and still waits. */}
@@ -58,7 +58,7 @@ export default function RecordsStep({ finish, back }: { finish: () => Promise<vo
       <SourceGuides />
       <div className="welcome-actions">
         <Button variant="quiet" onClick={back}>
-          Back
+          返回
         </Button>
         <Button
           variant="primary"
@@ -69,10 +69,10 @@ export default function RecordsStep({ finish, back }: { finish: () => Promise<vo
             await finish();
           }}
         >
-          {count ? "Open Haven" : "Skip for now"}
+          {count ? "打开 MEDIKA" : "暂时跳过"}
         </Button>
       </div>
-      {me ? <p className="soft small welcome-who">Records you add here go to {firstName(me.name)}. You can change whose they are later.</p> : null}
+      {me ? <p className="soft small welcome-who">你在此添加的记录将归入{firstName(me.name)}。之后可以更改记录归属。</p> : null}
     </div>
     </ImportNavContext.Provider>
   );

@@ -16,8 +16,8 @@ afterEach(() => {
 
 const family: Member[] = [
   { ...({} as Member), id: "m_maya", name: "Maya Chen", relation: "Me", birth_date: "1988-04-12", color: "clay", locked: false, unlocked: false },
-  { ...({} as Member), id: "m_anika", name: "Anika Chen", relation: "Daughter", birth_date: "2017-06-21", color: "sage", locked: false, unlocked: false },
-  { ...({} as Member), id: "m_nani", name: "Nani", relation: "Mother", birth_date: "1954-02-17", color: "oat-deep", locked: false, unlocked: false },
+  { ...({} as Member), id: "m_anika", name: "Anika Chen", relation: "女儿", birth_date: "2017-06-21", color: "sage", locked: false, unlocked: false },
+  { ...({} as Member), id: "m_nani", name: "外婆", relation: "母亲", birth_date: "1954-02-17", color: "oat-deep", locked: false, unlocked: false },
 ];
 
 function rec(id: string, memberId: string, kind: HealthRecord["kind"], title: string, date: string, extra: Partial<HealthRecord> = {}): HealthRecord {
@@ -30,17 +30,17 @@ function rec(id: string, memberId: string, kind: HealthRecord["kind"], title: st
 
 const records: HealthRecord[] = [
   // Nani：糖尿病（慢病）+ 多次化验 + 用药 + 需留意
-  rec("c1", "m_nani", "condition", "Type 2 diabetes", "2019-05-20", { status: "active" }),
-  rec("h1", "m_nani", "lab", "Hemoglobin A1c", "2025-06-10", { value_num: 7.4, unit: "%", flag: "high", ref_high: 5.6 }),
-  rec("h2", "m_nani", "lab", "Hemoglobin A1c", "2026-11-10", { value_num: 6.6, unit: "%", flag: "high", ref_high: 5.6 }),
+  rec("c1", "m_nani", "condition", "2 型糖尿病", "2019-05-20", { status: "active" }),
+  rec("h1", "m_nani", "lab", "糖化血红蛋白 A1c", "2025-06-10", { value_num: 7.4, unit: "%", flag: "high", ref_high: 5.6 }),
+  rec("h2", "m_nani", "lab", "糖化血红蛋白 A1c", "2026-11-10", { value_num: 6.6, unit: "%", flag: "high", ref_high: 5.6 }),
   rec("m1", "m_nani", "medication", "Metformin", "2019-05-20"),
-  rec("v1", "m_nani", "encounter", "Diabetes check-in", "2026-06-09", { summary: "A1c improving." }),
+  rec("v1", "m_nani", "encounter", "糖尿病复查", "2026-06-09", { summary: "A1c improving." }),
   // Anika：身高体重多次记录 + 疫苗
-  rec("g1", "m_anika", "vital", "Height", "2025-06-01", { value_num: 128, unit: "cm" }),
-  rec("g2", "m_anika", "vital", "Height", "2026-12-01", { value_num: 134, unit: "cm" }),
-  rec("w1", "m_anika", "vital", "Weight", "2025-06-01", { value_num: 26, unit: "kg" }),
-  rec("w2", "m_anika", "vital", "Weight", "2026-12-01", { value_num: 29, unit: "kg" }),
-  rec("im1", "m_anika", "immunization", "Flu vaccine", "2026-10-10"),
+  rec("g1", "m_anika", "vital", "身高", "2025-06-01", { value_num: 128, unit: "cm" }),
+  rec("g2", "m_anika", "vital", "身高", "2026-12-01", { value_num: 134, unit: "cm" }),
+  rec("w1", "m_anika", "vital", "体重", "2025-06-01", { value_num: 26, unit: "kg" }),
+  rec("w2", "m_anika", "vital", "体重", "2026-12-01", { value_num: 29, unit: "kg" }),
+  rec("im1", "m_anika", "immunization", "流感疫苗", "2026-10-10"),
 ];
 
 function serve(all = records) {
@@ -75,7 +75,7 @@ describe("慢病随访", () => {
     expect(el.querySelector("h1")?.textContent).toBe("慢病随访");
     const chips = [...el.querySelectorAll(".scn-chip")].map((c) => c.textContent);
     expect(chips).toHaveLength(1);
-    expect(chips[0]).toContain("Nani");
+    expect(chips[0]).toContain("外婆");
     const text = el.textContent ?? "";
     expect(text).toContain("2 型糖尿病");
     expect(text).toContain("糖化血红蛋白");

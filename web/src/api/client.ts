@@ -89,7 +89,7 @@ async function toError(res: Response): Promise<ApiError> {
   } catch {
     // not JSON
   }
-  return new ApiError(res.status, "http_" + res.status, "Haven could not do that just now.");
+  return new ApiError(res.status, "http_" + res.status, "MEDIKA 暂时无法执行此操作。");
 }
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -207,7 +207,7 @@ async function* answerStream(path: string, opts: { method: "POST"; body?: unknow
     yield event;
   }
   if (!complete && !opts.signal?.aborted) {
-    yield { event: "error", data: { code: "incomplete", message: "Haven was interrupted before finishing. Please try again." } };
+    yield { event: "error", data: { code: "incomplete", message: "MEDIKA 在完成前被中断，请重试。" } };
   }
 }
 
@@ -349,7 +349,7 @@ export const api = {
     if (!response.ok) throw await toError(response);
     const count = Number(response.headers.get("X-Haven-Pages"));
     if (!Number.isSafeInteger(count) || count < page || response.headers.get("content-type") !== "image/png") {
-      throw new ApiError(0, "page", "Haven could not display this page.");
+      throw new ApiError(0, "page", "MEDIKA 无法显示此页面。");
     }
     const mark = response.headers.get("X-Haven-Mark")?.split(",").map(Number);
     let marks: unknown[] = [];

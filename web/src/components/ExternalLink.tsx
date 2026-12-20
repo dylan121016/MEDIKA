@@ -24,13 +24,13 @@ export function ExternalLink({ url, label }: { url: string; label?: string }) {
         className="link-quiet small external-link"
         onClick={async () => {
           explained = true;
-          if (!(await openExternal(url))) toast(`Haven could not open that page. The address is ${url}`);
+          if (!(await openExternal(url))) toast(`MEDIKA 无法打开该页面。地址是 ${url}`);
         }}
       >
-        {label ?? `Open on ${host}`}
+        {label ?? `在 ${host} 上打开`}
         <Icon name="arrowRight" size={13} />
       </button>
-      {showNote ? <span className="external-note">This opens your web browser. The page you open can see which topic you looked at.</span> : null}
+      {showNote ? <span className="external-note">这会打开你的网页浏览器。打开的页面可以看到你查看的主题。</span> : null}
     </span>
   );
 }

@@ -1,5 +1,5 @@
 import type { LabEvidence, SourceRef } from "../api/types";
-import { longDate } from "./format";
+import { longDateEn } from "./format";
 
 export type EvidencePoint = LabEvidence & { date: string; record_id: string };
 export type EvidenceGroup = { key: string; title: string; points: EvidencePoint[]; plot: boolean };
@@ -33,6 +33,6 @@ export function groupEvidence(sources: SourceRef[]) {
 
 /** Some legacy citations include the long date in the label. */
 export function sourceLabel(source: SourceRef): string {
-  const suffix = ", " + longDate(source.date);
+  const suffix = ", " + longDateEn(source.date);
   return source.date && source.label.endsWith(suffix) ? source.label.slice(0, -suffix.length) : source.label;
 }

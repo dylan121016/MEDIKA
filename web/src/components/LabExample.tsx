@@ -11,19 +11,19 @@ import { IconButton } from "./ui";
 const dates = ["2024-03-29", "2024-07-02", "2024-11-05", "2025-03-12", "2025-06-17", "2025-10-09"];
 const examples = [
   {
-    key: "Ferritin", name: "Ferritin", what: "A measure of the body’s iron stores.",
+    key: "铁蛋白", name: "铁蛋白", what: "衡量体内铁储备的指标。",
     unit: "ng/mL", values: [28, 23, 19, 12, 24, 38], low: 15, high: 150,
-    question: "How do my other iron tests and blood count affect what this result means?",
+    question: "我的其他铁检验和血常规会如何影响这个结果的含义？",
   },
   {
-    key: "A1c", name: "Hemoglobin A1c", what: "Average blood sugar over the past two to three months.",
+    key: "A1c", name: "糖化血红蛋白 A1c", what: "过去两到三个月内的平均血糖水平。",
     unit: "%", values: [5.3, 5.5, 5.6, 5.9, 5.8, 5.7], low: 4.8, high: 5.6,
-    question: "How does my A1c fit with my daily glucose readings?",
+    question: "我的 A1c 与每日血糖读数有什么关系？",
   },
   {
-    key: "LDL", name: "LDL cholesterol", what: "A form of cholesterol that can build up in artery walls.",
+    key: "LDL", name: "低密度脂蛋白胆固醇", what: "一种可能在动脉壁上堆积的胆固醇。",
     unit: "mg/dL", values: [122, 136, 128, 117, 102, 96], low: 0, high: 99,
-    question: "What cholesterol goal makes sense for me and my family history?",
+    question: "结合我的家族病史，什么样的胆固醇目标才适合我？",
   },
 ];
 
@@ -36,10 +36,10 @@ export function LabExample() {
   }));
   const current = points[index]!;
   return (
-    <section className="lab-example" aria-label="Fictional lab results">
+    <section className="lab-example" aria-label="虚构的化验结果">
       <div className="example-choices">
-        <span>Try a sample</span>
-        <div className="review-options" role="group" aria-label="Sample test">
+        <span>试用示例</span>
+        <div className="review-options" role="group" aria-label="样本检验">
           {examples.map(t => <button type="button" key={t.key} aria-pressed={t === test}
             onClick={() => { setTest(t); setIndex(dates.length - 1); }}>{t.key}</button>)}
         </div>
@@ -60,13 +60,13 @@ export function LabExample() {
       <div className="example-history">
         <span>Sample range {test.low}–{test.high}{test.unit === "%" ? "" : " "}{test.unit}</span>
         <div>
-          <IconButton icon="chevronLeft" label="Previous sample reading" onClick={() => setIndex(index - 1)} disabled={!index} />
+          <IconButton icon="chevronLeft" label="上一条示例读数" onClick={() => setIndex(index - 1)} disabled={!index} />
           <span className="num">{index + 1} / {dates.length}</span>
           <IconButton icon="chevronRight" label="Next sample reading" onClick={() => setIndex(index + 1)} disabled={index === dates.length - 1} />
         </div>
       </div>
       <div className="example-question">
-        <strong>For your next visit</strong>
+        <strong>为你的下次就诊做准备</strong>
         <p>{test.question}</p>
       </div>
     </section>

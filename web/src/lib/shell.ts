@@ -62,11 +62,11 @@ type VisitSelection = {
 };
 
 export async function sendVisit(selection: VisitSelection): Promise<{ message?: string; error?: string }> {
-  if (!supportsSource("sendVisit")) return { error: "Open the report in the latest Haven Mac app." };
+  if (!supportsSource("sendVisit")) return { error: "在最新版 MEDIKA Mac 应用中打开报告。" };
   const result = await post({ type: "sendVisit", ...selection });
   return result && typeof result === "object"
     ? result as { message?: string; error?: string }
-    : { error: "Haven couldn’t open the transfer. Please try again." };
+    : { error: "MEDIKA 无法打开传输内容，请重试。" };
 }
 
 export function clearTransfers() {
@@ -90,12 +90,12 @@ export function supportsSource(source: Capability): boolean {
 }
 
 export async function chooseSource(type: LocalSource, memberId: string): Promise<{ message?: string; error?: string }> {
-  if (!supportsSource(type)) return { error: "Open Add a record in the latest Haven Mac app." };
+  if (!supportsSource(type)) return { error: "在最新版 MEDIKA Mac 应用中打开“添加记录”。" };
   const reply = await post({ type, member_id: memberId });
   if (reply === null) return {}; // canceled the folder picker
   return reply && typeof reply === "object"
     ? reply as { message?: string; error?: string }
-    : { error: "Haven couldn’t open that source. Please try again." };
+    : { error: "MEDIKA 无法打开该来源，请重试。" };
 }
 
 /** Files opened with Haven (Open With, the Dock, folders dropped on the window) waiting for

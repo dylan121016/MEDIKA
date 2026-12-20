@@ -106,7 +106,7 @@ export function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, n
   return [ref, w];
 }
 
-const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS_SHORT = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
 
 /** Blood pressure's bottom number: usual 60 to 79 mmHg (vault D50 flags high from 80, low under 60). */
 export const BP_DIASTOLIC = { low: 60, high: 79 };
@@ -188,7 +188,7 @@ export function TrendChart({
   if (data.length === 0) {
     return (
       <div className="chart chart-empty" ref={wrapRef}>
-        <p>No values in this period.</p>
+        <p>此时间段没有数值。</p>
       </div>
     );
   }
