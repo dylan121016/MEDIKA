@@ -47,8 +47,8 @@ describe("rounding (QA)", () => {
 
 describe("percentiles (QA)", () => {
   it("read as ranks", () => {
-    expect(recordValue({ value_num: 64.2, value_text: null, unit: "percentile" })).toBe("64th percentile");
-    expect(pairValue(92.6, null, "percentile")).toBe("93rd");
+    expect(recordValue({ value_num: 64.2, value_text: null, unit: "percentile" })).toBe("64 百分位");
+    expect(pairValue(92.6, null, "percentile")).toBe("93");
   });
 });
 

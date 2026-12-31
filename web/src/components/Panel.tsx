@@ -23,13 +23,13 @@ const SOURCE_WORDS: { [k: string]: string } = {
   ccda: "患者门户",
   pdf: "PDF",
   image: "照片",
-  dicom: "Scan",
+  dicom: "影像",
   text: "笔记",
   manual: "在 MEDIKA 中输入",
 };
 
 export function sourceWords(source: string): string {
-  return SOURCE_WORDS[source] ?? "File";
+  return SOURCE_WORDS[source] ?? "文件";
 }
 
 // Internal working fields, shown elsewhere in plain words or not at all.
@@ -195,7 +195,7 @@ function RecordActions({ record }: { record: HealthRecord }) {
   const [error, setError] = useState<string | null>(null);
   const whose = (id: string) => {
     const m = memberById(id);
-    return m ? (m.relation?.toLowerCase() === "me" ? "your" : possessive(firstName(m.name))) : "their";
+    return m ? (m.relation?.toLowerCase() === "me" ? "你的" : possessive(firstName(m.name))) : "某位成员的";
   };
   const run = async (f: () => Promise<void>) => {
     setBusy(true);
@@ -214,7 +214,7 @@ function RecordActions({ record }: { record: HealthRecord }) {
       await api.updateRecord(record.id, { member_id: to });
       dataChanged();
       openPanel(null);
-      toast(`已移至${whose(to)}的记录`, {
+      toast(`已移至${whose(to)}记录`, {
         label: "撤销",
         run: () => void api.updateRecord(record.id, { member_id: from }).then(dataChanged, () => toast("MEDIKA 无法将其移回。")),
       });
@@ -235,7 +235,7 @@ function RecordActions({ record }: { record: HealthRecord }) {
             }
           : null;
       toast(
-        "Deleted",
+        "已删除",
         again ? { label: "撤销", run: () => void api.createRecord(again).then(dataChanged, () => toast("MEDIKA 无法将其恢复。")) } : undefined,
       );
     });
@@ -270,7 +270,7 @@ function RecordActions({ record }: { record: HealthRecord }) {
       ) : (
         <div className="record-manage-confirm" role="group" aria-label="删除这条记录">
           <span>
-            Delete this record from {whose(record.member_id)} records?
+            要从{whose(record.member_id)}记录中删除吗？
             {record.source === "manual" ? "" : "原始文件仍保留在 MEDIKA 中。"}
           </span>
           <Button size="sm" variant="danger" busy={busy} onClick={() => void remove()}>删除</Button>
@@ -301,7 +301,7 @@ export function SidePanel() {
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, [panel, openPanel]);
-  const title = panel?.kind === "ref" ? panel.label ?? "Reference" : rec.data ? labTitle(rec.data) : panel?.label ?? "Record";
+  const title = panel?.kind === "ref" ? panel.label ?? "参考资料" : rec.data ? labTitle(rec.data) : panel?.label ?? "记录";
   return (
     <>
       <Sheet open={!!panel && !file} onClose={close} title={title}>

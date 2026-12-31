@@ -283,7 +283,7 @@ function RecordList({ memberId, filterIdx, dq, clear }: {
             <p>试着少输入几个词，或者在全部内容中查找。</p>
           </EmptyState>
         ) : (
-          <EmptyState icon="records" title={who ? `No 记录 for ${firstName(who.name)} yet` : "暂无记录"} action={<Button variant="primary" icon="plus" onClick={() => navigate("/add", { member: memberId })}>添加记录</Button>}>
+          <EmptyState icon="records" title={who ? `${firstName(who.name)} 还没有记录` : "暂无记录"} action={<Button variant="primary" icon="plus" onClick={() => navigate("/add", { member: memberId })}>添加记录</Button>}>
             <p>化验报告、门户下载文件、Apple Health 导出数据和纸质报告照片都按时间顺序保存在这里，长期留存。</p>
           </EmptyState>
         )

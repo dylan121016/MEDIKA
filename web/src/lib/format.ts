@@ -76,8 +76,6 @@ const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
-const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** Parse a server date or time into a local Date. "2026-03-04" is midnight local time. */
 export function parseDate(value: string | null | undefined): Date | null {
@@ -133,28 +131,28 @@ export function zhShortDate(value: string | null | undefined): string {
   return d.getFullYear() === today().getFullYear() ? base : `${d.getFullYear()}年${base}`;
 }
 
-/** "Mar 2026" */
+/** "2026年3月" */
 export function monthYearShort(value: string | null | undefined): string {
   const d = parseDate(value);
-  return d ? `${MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}` : "";
+  return d ? `${d.getFullYear()}年${d.getMonth() + 1}月` : "";
 }
 
-/** "July 2023" */
+/** "2023年7月" */
 export function monthYearLong(value: string | null | undefined): string {
   const d = parseDate(value);
-  return d ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : "";
+  return d ? `${d.getFullYear()}年${d.getMonth() + 1}月` : "";
 }
 
-/** "2026-03" → "March 2026" */
+/** "2026-03" → "2026年3月" */
 export function monthTitle(month: string): string {
   const [y, m] = month.split("-").map(Number);
   if (!y || !m) return month;
-  return `${MONTHS[m - 1]} ${y}`;
+  return `${y}年${m}月`;
 }
 
-/** "MONDAY, DECEMBER 7" is styled in CSS; this returns "Monday, December 7". */
+/** "12月7日 星期一" */
 export function dayLine(d: Date = today()): string {
-  return `${DAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+  return `${d.getMonth() + 1}月${d.getDate()}日 星期${"日一二三四五六"[d.getDay()]}`;
 }
 
 /** Whole days from today to the date (negative = past). */
@@ -167,15 +165,15 @@ export function daysFrom(value: string | null | undefined): number | null {
   return Math.round((b - a) / 86_400_000);
 }
 
-/** "Today", "Tomorrow", "In 11 days", "Yesterday", "3 days ago", else a short date. */
+/** "今天"、"明天"、"11 天后"、"昨天"、"3 天前"，否则返回短日期。 */
 export function relativeDay(value: string | null | undefined): string {
   const n = daysFrom(value);
   if (n === null) return "";
-  if (n === 0) return "Today";
-  if (n === 1) return "Tomorrow";
-  if (n === -1) return "Yesterday";
-  if (n > 1 && n <= 21) return `In ${n} days`;
-  if (n < -1 && n >= -6) return `${-n} days ago`;
+  if (n === 0) return "今天";
+  if (n === 1) return "明天";
+  if (n === -1) return "昨天";
+  if (n > 1 && n <= 21) return `${n} 天后`;
+  if (n < -1 && n >= -6) return `${-n} 天前`;
   return shortDate(value);
 }
 
@@ -190,21 +188,20 @@ export function ageParts(birth: string | null | undefined): { years: number; mon
   return { years: Math.floor(months / 12), months };
 }
 
-/** "38", "9", "7 months", "3 weeks": how families say a child's age. */
+/** "38 岁", "7 个月", "3 周": 年龄的文字写法。 */
 export function ageLabel(birth: string | null | undefined): string {
   const a = ageParts(birth);
   if (!a) return "";
-  if (a.months >= 24) return String(a.years);
-  if (a.months >= 1) return `${a.months} month${a.months === 1 ? "" : "s"}`;
+  if (a.months >= 24) return `${a.years} 岁`;
+  if (a.months >= 1) return `${a.months} 个月`;
   const days = -(daysFrom(birth) ?? 0);
   const weeks = Math.floor(days / 7);
-  return weeks >= 1 ? `${weeks} week${weeks === 1 ? "" : "s"}` : `${days} day${days === 1 ? "" : "s"}`;
+  return weeks >= 1 ? `${weeks} 周` : `${days} 天`;
 }
 
-/** relativeDay for the middle of a sentence: "in 19 days", "today", but "Jan 9, 2027". */
+/** relativeDay for the middle of a sentence (Chinese needs no case change). */
 export function relativeDayInline(value: string | null | undefined): string {
-  const r = relativeDay(value);
-  return /^(In|Today|Tomorrow|Yesterday)\b/.test(r) || /days ago$/.test(r) ? r.charAt(0).toLowerCase() + r.slice(1) : r;
+  return relativeDay(value);
 }
 
 /** "" before %, °F and °C (written straight after the number), else a space. */
@@ -217,7 +214,7 @@ export function whenShort(iso: string): string {
   const n = daysFrom(iso);
   if (n === 0) {
     const d = new Date(iso);
-    return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    return d.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
   }
   return relativeDay(iso);
 }
@@ -258,18 +255,16 @@ export function formatValue(v: number | null | undefined, unit?: string | null):
 }
 
 /** The value of a record as text: "131 mg/dL", "Positive", "10 mg". */
-/** "64th" */
+/** "64"（中文序数不加后缀） */
 export function ordinal(n: number): string {
-  const v = Math.round(n);
-  const s = v % 100 >= 11 && v % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as { [k: number]: string })[v % 10] ?? "th";
-  return `${v}${s}`;
+  return String(Math.round(n));
 }
 
 export function recordValue(r: Pick<HealthRecord, "value_num" | "value_text" | "unit"> & { detail?: { [k: string]: unknown }; display_unit?: string | null; title?: string; display_name?: string | null }): string {
   if (r.value_num !== null && r.value_num !== undefined) {
     // A growth-chart percentile is a rank, not a share: "64th percentile", not "64.2%".
     if (r.unit === "percentile" || (/percentile|centile/i.test(`${r.title ?? ""} ${r.display_name ?? ""}`) && (!r.unit || r.unit === "%")))
-      return `${ordinal(r.value_num)} percentile`;
+      return `${ordinal(r.value_num)} 百分位`;
     const d2 = r.detail?.diastolic ?? r.detail?.value2;
     if (typeof d2 === "number") return withUnit(pairValue(r.value_num, d2), r.display_unit || r.unit);
     const shown = toDisplay(r.value_num, r.unit);
@@ -308,35 +303,35 @@ export function isDiscuss(flag: Flag | null | undefined): boolean {
 export function flagWords(flag: Flag | null | undefined): string {
   switch (flag) {
     case "high":
-      return "Above the usual range";
+      return "高于通常范围";
     case "low":
-      return "Below the usual range";
+      return "低于通常范围";
     case "critical_high":
-      return "Well above the usual range";
+      return "明显高于通常范围";
     case "critical_low":
-      return "Well below the usual range";
+      return "明显低于通常范围";
     case "abnormal":
-      return "Different from usual";
+      return "与通常不同";
     case "normal":
-      return "In the usual range";
+      return "在正常范围内";
     default:
       return "";
   }
 }
 
 export const KIND_WORDS: { [K in RecordKind]: { one: string; many: string } } = {
-  lab: { one: "Result", many: "Results" },
-  vital: { one: "Measurement", many: "Measurements" },
-  medication: { one: "Medicine", many: "Medicines" },
-  condition: { one: "Condition", many: "Conditions" },
-  allergy: { one: "Allergy", many: "Allergies" },
-  immunization: { one: "Vaccine", many: "Vaccines" },
-  procedure: { one: "Procedure", many: "Procedures" },
-  encounter: { one: "Visit", many: "Visits" },
-  document: { one: "Document", many: "Documents" },
-  imaging: { one: "Scan", many: "Scans" },
-  note: { one: "Note", many: "Notes" },
-  symptom: { one: "Symptom", many: "Symptoms" },
+  lab: { one: "结果", many: "结果" },
+  vital: { one: "测量", many: "测量" },
+  medication: { one: "药物", many: "药物" },
+  condition: { one: "病症", many: "病症" },
+  allergy: { one: "过敏", many: "过敏" },
+  immunization: { one: "疫苗", many: "疫苗" },
+  procedure: { one: "检查", many: "检查" },
+  encounter: { one: "就诊", many: "就诊" },
+  document: { one: "文档", many: "文档" },
+  imaging: { one: "影像", many: "影像" },
+  note: { one: "笔记", many: "笔记" },
+  symptom: { one: "症状", many: "症状" },
 };
 
 export function bytesLabel(bytes: number | null | undefined): string {
@@ -346,24 +341,24 @@ export function bytesLabel(bytes: number | null | undefined): string {
   return `${Math.max(1, Math.round(bytes / 1e3))} KB`;
 }
 
-/** "About 6 minutes", "Under a minute", "About 1 hour 10 minutes". */
+/** "约 6 分钟"、"不到一分钟"、"约 1 小时 10 分钟"。 */
 export function durationLabel(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return "";
-  if (seconds < 60) return "Under a minute";
+  if (seconds < 60) return "不到一分钟";
   const mins = Math.round(seconds / 60);
-  if (mins < 60) return `About ${mins} minute${mins === 1 ? "" : "s"}`;
+  if (mins < 60) return `约 ${mins} 分钟`;
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  return `About ${h} hour${h === 1 ? "" : "s"}${m ? ` ${m} minutes` : ""}`;
+  return `约 ${h} 小时${m ? ` ${m} 分钟` : ""}`;
 }
 
 export function firstName(name: string | null | undefined): string {
   return (name ?? "").trim().split(/\s+/)[0] ?? "";
 }
 
-/** "Maya's" / "James'" */
+/** Chinese possessive: "林静的" */
 export function possessive(name: string): string {
-  return /s$/i.test(name) ? `${name}'` : `${name}'s`;
+  return `${name}的`;
 }
 
 /** A profile with a passcode that has not been opened in this launch (L5, D43). */
@@ -416,12 +411,16 @@ export function doseLine(detail: { [k: string]: unknown }): string {
   return parts.map((p, i) => (i === 0 ? p : p.charAt(0).toLowerCase() + p.slice(1))).join(", ");
 }
 
-/** "You" for the person at the keyboard, else the relation with a capital: "Partner". */
+/** Chinese relation label: "你" for the person at the keyboard, else the relation name. */
+const RELATION_ZH: Record<string, string> = {
+  me: "你", partner: "伴侣", spouse: "配偶", mother: "母亲", father: "父亲",
+  daughter: "女儿", son: "儿子", brother: "兄弟", sister: "姐妹",
+  grandmother: "祖母", grandfather: "祖父", other: "其他",
+};
 export function relationLabel(relation: string | null | undefined): string {
   const r = (relation ?? "").trim();
   if (!r) return "";
-  if (r.toLowerCase() === "me") return "You";
-  return r.charAt(0).toUpperCase() + r.slice(1);
+  return RELATION_ZH[r.toLowerCase()] ?? r;
 }
 
 /** A series key for a title, the way the vault makes them ("Resting heart rate" -> resting_heart_rate). */

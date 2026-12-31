@@ -178,8 +178,8 @@ it("keeps equal results on separate dates independent and labels a partial revie
   await click(button(el, "保留此组"));
   expect(calls.find((c) => c.path === "/api/imports/i_dup/review")!.body)
     .toMatchObject({ accept: ["lab-3"], reject: ["lab-4"] });
-  expect(el.textContent).toContain("Row 2");
-  expect(el.textContent).not.toContain("Row 3");
+  expect(el.textContent).toContain("第 2 行");
+  expect(el.textContent).not.toContain("第 3 行");
   expect(button(el, "全部保留")).toBeDefined();
 });
 

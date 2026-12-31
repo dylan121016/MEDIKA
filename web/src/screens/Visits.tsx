@@ -82,7 +82,7 @@ function VisitDialog({
         <>
           {visit && onDelete ? (
             <Button variant="quiet" icon="trash" onClick={onDelete}>
-              Delete visit
+              删除就诊
             </Button>
           ) : null}
           <span className="grow" />
@@ -417,9 +417,9 @@ function VisitDetail({ id, route }: { id: string; route: Route }) {
         <DateBlock date={visit.visit_date} />
         <div className="visit-head-text">
           <h1>{visit.title}</h1>
-          {visit.clinician ? <p className="visit-line">With {visit.clinician}</p> : null}
+          {visit.clinician ? <p className="visit-line">医生：{visit.clinician}</p> : null}
           <p className="soft visit-line">
-            {[m ? `For ${m.relation?.toLowerCase() === "me" ? "you" : m.name}` : null, visit.visit_date ? (((d) => d !== null && d >= -6 && d <= 21 ? `${longDate(visit.visit_date)}, ${relativeDay(visit.visit_date).toLowerCase()}` : longDate(visit.visit_date))(daysFrom(visit.visit_date))) : "暂无日期"].filter(Boolean).join(", ")}
+            {[m ? `就诊人：${m.relation?.toLowerCase() === "me" ? "你" : m.name}` : null, visit.visit_date ? (((d) => d !== null && d >= -6 && d <= 21 ? `${longDate(visit.visit_date)}，${relativeDay(visit.visit_date)}` : longDate(visit.visit_date))(daysFrom(visit.visit_date))) : "暂无日期"].filter(Boolean).join(" · ")}
           </p>
           {visit.reason ? <p className="visit-reason">{visit.reason}</p> : null}
         </div>
@@ -466,7 +466,7 @@ function VisitDetail({ id, route }: { id: string; route: Route }) {
           ) : null}
           {briefStatus?.previous_md && !briefStatus.edited && brief && !streaming && !editing ? (
             <p className="soft small brief-previous">
-              Your edited version is kept.{" "}
+              你的修改版本已保留。{" "}
               <button
                 type="button"
                 className="link-quiet"
@@ -475,7 +475,7 @@ function VisitDetail({ id, route }: { id: string; route: Route }) {
                   setVisit({ ...visit, ...v });
                 }}
               >
-                Restore my version
+                恢复我的版本
               </button>
             </p>
           ) : null}
@@ -568,7 +568,7 @@ function VisitDetail({ id, route }: { id: string; route: Route }) {
         footer={
           <>
             <Button variant="quiet" onClick={() => setDeleting(false)}>
-              Keep it
+              保留
             </Button>
             <Button variant="danger" onClick={async () => { await api.deleteVisit(visit.id).catch(() => {}); navigate("/visits"); }}>
               删除

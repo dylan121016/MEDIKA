@@ -58,11 +58,11 @@ export function LabExample() {
       <TrendChart key={test.key} points={points.slice(0, index + 1)} unit={test.unit}
         title={test.name} height={158} />
       <div className="example-history">
-        <span>Sample range {test.low}–{test.high}{test.unit === "%" ? "" : " "}{test.unit}</span>
+        <span>示例范围 {test.low}–{test.high}{test.unit === "%" ? "" : " "}{test.unit}</span>
         <div>
           <IconButton icon="chevronLeft" label="上一条示例读数" onClick={() => setIndex(index - 1)} disabled={!index} />
           <span className="num">{index + 1} / {dates.length}</span>
-          <IconButton icon="chevronRight" label="Next sample reading" onClick={() => setIndex(index + 1)} disabled={index === dates.length - 1} />
+          <IconButton icon="chevronRight" label="下一条示例读数" onClick={() => setIndex(index + 1)} disabled={index === dates.length - 1} />
         </div>
       </div>
       <div className="example-question">

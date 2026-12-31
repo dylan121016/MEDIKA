@@ -34,11 +34,11 @@ describe("side-by-side results", () => {
     const list = [series([a, b, c])];
     const rows = reviewRows(list, b.date, a.date);
     expect(readingIds(rows)).toEqual(["a", "b"]);
-    expect(change(rows[0]!)).toMatchObject({ compact: "−1 pp", words: "1 percentage point lower" });
-    expect(readiness(rows[0]!)).toBe("Back in range");
-    expect(visitQuestion(rows[0]!)).toContain("from 6.6% on January 1, 2023 to 5.6% on January 1, 2024");
+    expect(change(rows[0]!)).toMatchObject({ compact: "−1 个百分点", words: "降低 1 个百分点" });
+    expect(readiness(rows[0]!)).toBe("回到正常范围");
+    expect(visitQuestion(rows[0]!)).toContain("从 2023年1月1日 的 6.6% 变为 2024年1月1日 的 5.6%");
     expect(readingIds(reviewRows(list))).toEqual(["b", "c"]);
-    expect(change(reviewRows(list)[0]!)?.compact).toBe("−0.1 pp");
+    expect(change(reviewRows(list)[0]!)?.compact).toBe("−0.1 个百分点");
   });
 
   it("leaves a gap for a test not run on a chosen date", () => {
@@ -55,7 +55,7 @@ describe("side-by-side results", () => {
     const s = series([a, b, repeated, c]);
     expect(reviewRows([s], b.date)).toHaveLength(2);
     expect(readingIds(reviewRows([s]))).toEqual(["c"]);
-    expect(historyCaution(s.points)).toMatch(/multiple/);
+    expect(historyCaution(s.points)).toMatch(/同一天/);
     expect(change(reviewRows([s])[0]!)).toBeNull();
   });
 
@@ -77,7 +77,7 @@ describe("side-by-side results", () => {
     expect(measured({ ...p, text: "<5 mmol/L" }, "mg/dL")).toBe("<5 mmol/L");
     expect(measured({ ...p, text: "Not detected" }, "mg/dL")).toBe("Not detected");
     expect(change(reviewRows([series([p, b])])[0]!)).toBeNull();
-    expect(historyCaution([p, b])).toMatch(/limits/);
+    expect(historyCaution([p, b])).toMatch(/限值/);
   });
 
   it("distinguishes the lab's range from general guidance and keeps small decimals", () => {
@@ -86,7 +86,7 @@ describe("side-by-side results", () => {
     const previous = { ...p, range_source: "record" as const };
     const next = { ...p, date: b.date, value: 0.0000012, range_source: "guide" as const };
     expect(varyingRanges([previous, next])).toBe(true);
-    expect(change(reviewRows([series([previous, next], "mg/L")])[0]!)?.words).toBe("0.0000006 mg/L lower");
+    expect(change(reviewRows([series([previous, next], "mg/L")])[0]!)?.words).toBe("降低 0.0000006 mg/L");
     expect(reference({ ...b, ref_text: "See the original page" })).toBe("See the original page");
   });
 
@@ -109,8 +109,8 @@ it("keeps a corrected result visible without assuming which earlier result it re
   const corrected = { ...c, revision: "corrected" as const };
   const readings = [b, corrected];
   const row = reviewRows([series(readings)])[0]!;
-  expect(row.caution).toBe("Check source status");
-  expect(historyCaution(readings)).toContain("older versions");
+  expect(row.caution).toBe("请核对来源状态");
+  expect(historyCaution(readings)).toContain("更早的版本");
   expect(change(row)).toBeNull();
   expect(readingIds([row])).toEqual(["b", "c"]);
 });

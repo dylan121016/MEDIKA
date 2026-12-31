@@ -219,7 +219,7 @@ export function LabHistory({ list, memberId }: { list: LabSeries[]; memberId: st
     </div> : <div className="matrix-empty">没有匹配的检验。请尝试其他名称或筛选条件。</div>}
     <div className="matrix-legend">
       <p>每项读数都有各自的范围。破折号表示未记录结果。不同实验室的检验可能采用不同方法。</p>
-      {all && <span>8 selected · Limit reached</span>}
+      {all && <span>已选 8 项 · 已达上限</span>}
     </div>
     {selected.length > 0 && <Selection memberId={memberId} items={selected} clear={() => setPicked([])} remove={remove} />}
   </div>;

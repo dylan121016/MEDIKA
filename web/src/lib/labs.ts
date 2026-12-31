@@ -16,34 +16,34 @@ export function labDates(series: LabSeries[]) {
 }
 
 export function revisionLabel(revision: LabPoint["revision"]) {
-  if (revision === "unknown") return "Final status unknown";
-  if (revision === "amended") return "Amended result";
-  if (revision === "corrected") return "Corrected result";
+  if (revision === "unknown") return "最终状态未知";
+  if (revision === "amended") return "修订结果";
+  if (revision === "corrected") return "更正结果";
   return "";
 }
 
 export function flagLabel(flag?: Flag | null): string {
   switch (flag) {
-    case "high": return "High";
-    case "low": return "Low";
-    case "critical_high": return "Critically high";
-    case "critical_low": return "Critically low";
-    case "abnormal": return "Flagged";
-    case "normal": return "In range";
-    default: return "No flag";
+    case "high": return "偏高";
+    case "low": return "偏低";
+    case "critical_high": return "危急偏高";
+    case "critical_low": return "危急偏低";
+    case "abnormal": return "已标记";
+    case "normal": return "在范围内";
+    default: return "无标记";
   }
 }
 
 export function readiness(r: Reading): string {
-  if (isDiscuss(r.point.flag) && r.prior?.flag === "normal" && !r.caution) return "New flag";
-  if (r.point.flag === "normal" && isDiscuss(r.prior?.flag) && !r.caution) return "Back in range";
+  if (isDiscuss(r.point.flag) && r.prior?.flag === "normal" && !r.caution) return "新出现异常";
+  if (r.point.flag === "normal" && isDiscuss(r.prior?.flag) && !r.caution) return "回到正常范围";
   return flagLabel(r.point.flag);
 }
 
 export function differentSources(a: LabPoint, b: LabPoint) {
   const provider = (p: LabPoint) => p.provider?.trim().toLowerCase();
-  if (a.provider && b.provider && provider(a) !== provider(b)) return "Different providers";
-  if (a.test_code && b.test_code && a.test_code !== b.test_code) return "Different test codes";
+  if (a.provider && b.provider && provider(a) !== provider(b)) return "不同机构";
+  if (a.test_code && b.test_code && a.test_code !== b.test_code) return "不同检验代码";
   return undefined;
 }
 
@@ -56,12 +56,12 @@ export function mixedHistory(points: LabPoint[]) {
 /** A line through undated, same-day or qualitative observations can imply
  * an ordering, precision or continuity the reports don’t establish. */
 export function historyCaution(points: LabPoint[]): string | null {
-  if (points.some(p => p.revision === "unknown")) return "Check the final report before comparing results.";
-  if (points.some(p => p.revision)) return "Some results changed after the first report. Check for older versions.";
-  if (mixedHistory(points)) return "Providers or test codes differ.";
-  if (points.some((p) => !p.date)) return "Some test dates are missing.";
-  if (new Set(points.map((p) => p.date)).size < points.length) return "There are multiple readings on one day.";
-  if (points.some((p) => p.value == null) && points.some((p) => p.value != null)) return "This history includes words or limits.";
+  if (points.some(p => p.revision === "unknown")) return "比较结果前，请核对最终报告。";
+  if (points.some(p => p.revision)) return "部分结果在首次报告后有改动，请核对是否有更早的版本。";
+  if (mixedHistory(points)) return "医疗机构或检验代码不同。";
+  if (points.some((p) => !p.date)) return "部分检验缺少日期。";
+  if (new Set(points.map((p) => p.date)).size < points.length) return "同一天有多项读数。";
+  if (points.some((p) => p.value == null) && points.some((p) => p.value != null)) return "此历史包含文字描述或限值。";
   return null;
 }
 
@@ -73,7 +73,7 @@ export function varyingRanges(points: LabPoint[]) {
 const rank = (r: Reading) =>
   r.point.flag?.startsWith("critical") ? 0 :
   isDiscuss(r.point.flag) ? 1 :
-  readiness(r) === "Back in range" ? 2 :
+  readiness(r) === "回到正常范围" ? 2 :
   r.prior && !r.caution && r.series.points.some((p) => p.date < r.point.date && isDiscuss(p.flag)) ? 3 : 4;
 
 /** The same rules apply to a day in Health and to a line on the original report. */
@@ -81,9 +81,9 @@ export function readingsOnDay(series: LabSeries, today: LabPoint[], before: LabP
   const prior = before.length === 1 ? before[0] : undefined;
   return today.map((point) => {
     const repeated = today.length > 1;
-    const caution = !point.date ? "Date unknown" :
-      repeated || before.length > 1 ? "Multiple readings" :
-      point.revision || prior?.revision ? "Check source status" :
+    const caution = !point.date ? "日期未知" :
+      repeated || before.length > 1 ? "多项读数" :
+      point.revision || prior?.revision ? "请核对来源状态" :
       prior ? differentSources(prior, point) : undefined;
     return { series, point, prior, caution, repeated };
   });
@@ -127,11 +127,11 @@ export function change(r: Reading) {
   const diff = Number((r.point.value - r.prior.value).toPrecision(12));
   const delta = Math.abs(diff);
   const u = r.series.unit;
-  const amount = u === "%" ? fmt(delta) + (delta === 1 ? " percentage point" : " percentage points")
+  const amount = u === "%" ? fmt(delta) + " 个百分点"
     : fmt(delta) + (u ? unitGap(u) + u : "");
   return {
-    compact: diff === 0 ? "Same" : (diff > 0 ? "+" : "−") + fmt(delta) + (u === "%" ? " pp" : ""),
-    words: diff === 0 ? "Unchanged" : amount + (diff > 0 ? " higher" : " lower"),
+    compact: diff === 0 ? "相同" : (diff > 0 ? "+" : "−") + fmt(delta) + (u === "%" ? " 个百分点" : ""),
+    words: diff === 0 ? "没有变化" : (diff > 0 ? "升高 " : "降低 ") + amount,
     same: diff === 0,
   };
 }
@@ -142,18 +142,17 @@ export function readingIds(rows: Reading[]) {
 }
 
 export function when(p: LabPoint, short = false) {
-  return (short ? shortDate(p.date) : longDate(p.date)) || "Date unknown";
+  return (short ? shortDate(p.date) : longDate(p.date)) || "日期未知";
 }
 
 export function visitQuestion(r: Reading) {
   const subject = r.series.title;
-  const date = r.point.date ? " on " + when(r.point) : "";
-  if (r.caution) return `Can we check the source and timing of the ${subject} results before comparing them?`;
+  if (r.caution) return `在比较之前，能否核对 ${subject} 结果的来源和时间？`;
   const delta = change(r);
   if (r.prior && delta && !delta.same) {
-    return `What does the change in ${subject} from ${measured(r.prior, r.series.unit)} on ${when(r.prior)} to ${measured(r.point, r.series.unit)}${date} mean for me?`;
+    return `我的${subject}从 ${when(r.prior)} 的 ${measured(r.prior, r.series.unit)} 变为 ${r.point.date ? when(r.point) + " 的 " : ""}${measured(r.point, r.series.unit)}，这一变化对我意味着什么？`;
   }
-  return `What does the ${subject} result of ${measured(r.point, r.series.unit)}${date} mean for me?`;
+  return `${r.point.date ? when(r.point) + " 的" : ""}${subject}结果为 ${measured(r.point, r.series.unit)}，这对我意味着什么？`;
 }
 
 /** Only dated, unambiguous companions from this person's displayed list.

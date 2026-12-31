@@ -82,7 +82,7 @@ export function useChatAttachments(member: Member | undefined | null) {
       return {
         key: `a${++seq}`,
         kind: image ? "image" : "record",
-        name: f.name || (image ? "照片" : "File"),
+        name: f.name || (image ? "照片" : "文件"),
         url: null, draft: f, file_id: null, import_id: null,
         state: "ready", member: forWhom,
       };

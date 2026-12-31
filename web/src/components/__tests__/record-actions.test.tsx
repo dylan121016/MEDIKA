@@ -61,7 +61,7 @@ describe("the record panel", () => {
     const { el } = await mount(<RecordView record={bp} onOpenFile={() => {}} />);
     await click(button(el, "删除"));
     expect(calls.some((c) => c.method === "DELETE")).toBe(false);
-    expect(el.textContent).toContain("Delete this record from your records?");
+    expect(el.textContent).toContain("要从你的记录中删除吗？");
     await click(button(el, "删除"));
     expect(calls.filter((c) => c.method === "DELETE").map((c) => c.path)).toEqual(["/api/records/r1"]);
   });

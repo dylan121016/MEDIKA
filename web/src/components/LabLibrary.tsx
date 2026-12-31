@@ -89,7 +89,7 @@ function Library({ memberId, labs, close }: Props & { close: () => void }) {
                   {memberId && byKey.get(key)?.map((s) =>
                     <a className="trend-link" key={s.key}
                       href={href(`/health/${encodeURIComponent(s.key)}`, { member: memberId })} onClick={close}>
-                      See results{byKey.get(key)!.length > 1 && s.unit ? " in " + s.unit : ""} <Icon name="chevronRight" size={14} />
+                      查看结果{byKey.get(key)!.length > 1 && s.unit ? "（" + s.unit + "）" : ""} <Icon name="chevronRight" size={14} />
                     </a>)}
                 </div>
               </article>

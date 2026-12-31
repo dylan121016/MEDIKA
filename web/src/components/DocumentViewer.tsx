@@ -218,7 +218,7 @@ function Viewer({ fileId, name, onClose, note, record, report }: Props) {
           </label>
           <button type="button" className={`viewer-toggle${invert ? " on" : ""}`} aria-pressed={invert} onClick={() => setInvert((v) => !v)}>
             <Icon name="invert" size={16} />
-            Invert
+            反色
           </button>
           <Button size="sm" variant="quiet" onClick={reset}>重置</Button>
           <span className="viewer-sep" />
@@ -231,7 +231,7 @@ function Viewer({ fileId, name, onClose, note, record, report }: Props) {
           {text || evidence ? (
             <button type="button" className={`viewer-toggle${mode === "text" ? " on" : ""}`} aria-pressed={mode === "text"} onClick={() => setMode(mode === "text" ? "none" : "text")}>
               <Icon name="document" size={16} />
-              Text
+              文字
             </button>
           ) : null}
           <a className="btn btn-quiet btn-sm" href={fileUrl(fileId)} download={file?.original_name || name} aria-label="保存原件">
@@ -365,7 +365,7 @@ function PageImage({ src, alt, transform, filter, box, onFailure, located, curre
       {aspect && located.map(({ row, box: [x, y, w, h] }) => (
         <button type="button" key={row.id} aria-pressed={current?.id === row.id} onClick={() => choose(row)}
           className={`report-pin${isDiscuss(row.point.flag) ? " is-flagged" : ""}`}
-          aria-label={`On the page, ${row.series.title}, ${measured(row.point, row.series.unit)}`}
+          aria-label={`页面上：${row.series.title}，${measured(row.point, row.series.unit)}`}
           style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }} />
       ))}
       {box && aspect ? <span className="viewer-mark" aria-hidden="true"

@@ -127,7 +127,7 @@ function Explanation({ row, rows, series, memberId, choose, marked, draft, updat
   return (
     <>
       <section className="report-fact">
-        <p className="report-kicker">{when(p)} {row.page && <> · Page {row.page}</>}</p>
+        <p className="report-kicker">{when(p)} {row.page && <> · 第 {row.page} 页</>}</p>
         <h2 tabIndex={-1} aria-live="polite">{s.title}</h2>
         {s.what && <p>{s.what}</p>}
         <div className="report-measure">
@@ -135,14 +135,14 @@ function Explanation({ row, rows, series, memberId, choose, marked, draft, updat
           <FlagMark point={p} />
         </div>
         {p.flag?.startsWith("critical") && <Notice>已标记为危急值。请核对报告日期。如果是新出现的结果，请及时联系您的医护团队。</Notice>}
-        {p.revision && <Notice>{revisionLabel(p.revision)}. Verify the final report.</Notice>}
+        {p.revision && <Notice>{revisionLabel(p.revision)}。请核对最终报告。</Notice>}
         {interval && p.value != null && (p.ref_low != null || p.ref_high != null) &&
           <RangeBar value={p.value} low={p.ref_low} high={p.ref_high} unit={s.unit} flag={p.flag} />}
         {interval && <p className="report-range">
           {p.range_source === "guide" ? "通用参考" : "报告范围"} <strong>{interval}</strong>
         </p>}
         {p.original_unit && p.original_value != null && p.original_value !== p.value &&
-          <p className="small">Recorded as {p.original_value} {p.original_unit} before conversion.</p>}
+          <p className="small">换算前记录为 {p.original_value} {p.original_unit}。</p>}
         {p.note && <p className="small">{p.note}</p>}
         {!marked && <p className="soft small">{row.page ? "请核对原件，MEDIKA 无法定位到唯一对应行。" : "请核对原件，页码未知。"}</p>}
         {row.line && <details className="report-exact">
@@ -150,11 +150,11 @@ function Explanation({ row, rows, series, memberId, choose, marked, draft, updat
           <p>{row.line}</p><small>将这些文字与原件核对。</small>
         </details>}
       </section>
-      {row.caution ? <Notice>{row.caution}. Check the source before comparing these results.</Notice> : prior && (
+      {row.caution ? <Notice>{row.caution}请在比较前核对来源。</Notice> : prior && (
         <section className="report-change">
           <div>
-            <h3>Since {when(prior)}</h3>
-            {delta ? <p><strong>{delta.words}</strong> {delta.same ? "from" : "than"} {measured(prior, s.unit)}.</p> :
+            <h3>自 {when(prior)} 起</h3>
+            {delta ? <p>{delta.same ? `与 ${measured(prior, s.unit)} 相同。` : `比 ${measured(prior, s.unit)} ${delta.words}。`}</p> :
               <p>比较这些读数前，请核对每份报告的确切措辞。</p>}
           </div>
           {delta && !historyCaution(history) && <Sparkline points={history} width={96} height={38}

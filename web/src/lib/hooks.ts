@@ -37,7 +37,7 @@ export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, deps: 
 
 export function toApiError(err: unknown): ApiError {
   if (err instanceof ApiError) return err;
-  if (err instanceof DOMException && err.name === "AbortError") return new ApiError(0, "aborted", "Stopped.");
+  if (err instanceof DOMException && err.name === "AbortError") return new ApiError(0, "aborted", "已停止。");
   return new ApiError(0, "offline", "MEDIKA 暂时无响应，可能仍在启动中。");
 }
 

@@ -205,7 +205,7 @@ export function Working({ children, progress }: { children: ReactNode; progress?
         {secs >= 8 ? <span className="working-time">{secs < 60 ? ` ${secs} s` : ` ${Math.floor(secs / 60)} min ${secs % 60} s`}</span> : null}
       </p>
       {secs >= 15 ? <p className="working-note">暂停后的第一个答案需要更长时间，因为 MEDIKA 的辅助程序需要启动。</p> : null}
-      {progress != null ? <Progress value={progress} label="Progress" /> : null}
+      {progress != null ? <Progress value={progress} label="进度" /> : null}
     </div>
   );
 }

@@ -23,24 +23,24 @@ describe("reading an original document", () => {
     const rows = group([now, other, later, before]);
     expect(rows.map(r => r.id)).toEqual(["current"]);
     expect(rows[0].prior).toBe(before);
-    expect(change(rows[0])?.words).toBe("13 ng/mL higher");
+    expect(change(rows[0])?.words).toBe("升高 13 ng/mL");
     expect(group([other, before]).length).toBe(0);
   });
 
   it("keeps a repeat even if it is in another report, without claiming a direction", () => {
     const [current] = group([before, now, { ...now, file_id: "other" }]);
-    expect(current.caution).toBe("Multiple readings");
+    expect(current.caution).toBe("多项读数");
     expect(change(current)).toBeNull();
     const [duplicatePrior] = group([before, { ...before }, now]);
     expect(duplicatePrior.prior).toBeUndefined();
-    expect(duplicatePrior.caution).toBe("Multiple readings");
+    expect(duplicatePrior.caution).toBe("多项读数");
   });
 
   it.each([
-    [before, { ...now, date: "" }, "Date unknown"],
-    [before, { ...now, revision: "corrected" as const }, "Check source status"],
-    [{ ...before, provider: "Earlier" }, { ...now, provider: "New" }, "Different providers"],
-    [{ ...before, test_code: "abc" }, { ...now, test_code: "xyz" }, "Different test codes"],
+    [before, { ...now, date: "" }, "日期未知"],
+    [before, { ...now, revision: "corrected" as const }, "请核对来源状态"],
+    [{ ...before, provider: "Earlier" }, { ...now, provider: "New" }, "不同机构"],
+    [{ ...before, test_code: "abc" }, { ...now, test_code: "xyz" }, "不同检验代码"],
   ] as const)("respects missing dates, report changes and provider differences", (a, b, caution) => {
     const [current] = group([a, b]);
     expect(current.caution).toBe(caution);

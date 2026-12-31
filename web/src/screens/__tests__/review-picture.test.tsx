@@ -120,7 +120,7 @@ describe("picture fields (importers)", () => {
     expect(el.textContent).toContain('页面写的是"11/20"，但未注明年份');
     expect(el.textContent).not.toContain("2026年11月20日");
     await click(button(el, /Fix/));
-    await click(button(el, /Did you mean/));
+    await click(button(el, /你是指/));
     expect(el.querySelector<HTMLInputElement>("input[type=date]")!.value).toBe("2026-11-20");
   });
 });
@@ -166,7 +166,7 @@ describe("Fix checks (QA pass 3)", () => {
     const f = await fixHb();
     await type(f.value(), "9,999,999");
     await click(button(f.hb, "保存"));
-    expect(f.hb.textContent).toContain("is unusual");
+    expect(f.hb.textContent).toContain("看起来不太常见");
     expect(f.calls.some((c) => c.method === "PATCH")).toBe(false);
     await click(button(f.hb, "保存"));
     expect(f.calls.filter((c) => c.method === "PATCH")).toHaveLength(1);

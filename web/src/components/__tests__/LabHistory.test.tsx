@@ -31,7 +31,7 @@ it("keeps repeated results separate and preserves their own source ranges", asyn
   ])]);
   const buttons = el.querySelectorAll<HTMLButtonElement>(".matrix-value");
   expect(buttons).toHaveLength(2);
-  expect(buttons[0]!.textContent).toContain("Critically low");
+  expect(buttons[0]!.textContent).toContain("危急偏低");
   await click(buttons[1]!);
   expect(el.querySelector(".matrix-chosen")?.textContent).toContain("South");
   expect(el.querySelector(".matrix-chosen")?.textContent).not.toContain("North");

@@ -92,7 +92,7 @@ describe("imports during setup", () => {
     setter.call(pw, "Haven123");
     pw.dispatchEvent(new Event("input", { bubbles: true }));
     await settle(50);
-    await click(button(locked, "Open it"));
+    await click(button(locked, "打开"));
     expect(posted("/api/imports/locked/password")).toBe(true);
     // Try again, Stop
     await click(button(row(el, "scan.pdf"), "重试"));

@@ -14,7 +14,7 @@ function save(data: string, format: "fhir" | "csv") {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = fhir ? "Haven-results.fhir.json" : "Haven-results.csv";
+  a.download = fhir ? "MEDIKA-results.fhir.json" : "MEDIKA-results.csv";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }

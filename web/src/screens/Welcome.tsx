@@ -287,8 +287,7 @@ function ReadyStep({ next, back }: { next: () => void; back: () => void }) {
   const leftGb = d ? Math.max(0, d.totalGb - d.doneGb) : 0;
   // Runtime messages read like "12.3 of 51.7 GB · about 13 minutes left"; the card already
   // shows the totals, so keep only the time.
-  const fromServer = /about (.+? left)/i.exec(d?.message ?? "")?.[1];
-  const eta = fromServer ? `About ${fromServer}` : rate ? durationLabel(leftGb / rate) + " left" : null;
+  const eta = rate && leftGb > 0 ? durationLabel(leftGb / rate) : null;
 
   return (
     <div className="welcome-ready">
@@ -304,7 +303,7 @@ function ReadyStep({ next, back }: { next: () => void; back: () => void }) {
         <div className="ready-card">
           {smaller && download && main && small ? (
             <fieldset className="ready-models" disabled={starting}>
-              <legend>Choose a download for this {status.memory_gb.toFixed(0)} GB Mac</legend>
+              <legend>为这台 {status.memory_gb.toFixed(0)} GB 的 Mac 选择下载版本</legend>
               <div>
                 {[{ model: main, plan: download, label: "自动" }, { model: small, plan: smaller, label: "紧凑" }].map(({ model, plan, label }) => (
                   <label key={model.id} className={chosen?.id === model.id ? "chosen" : ""}>
@@ -322,8 +321,8 @@ function ReadyStep({ next, back }: { next: () => void; back: () => void }) {
             <span className="ready-pct num">{d.state === "done" ? "完成" : `${pct}%`}</span>
             <span className="soft">
               {d.state === "done"
-                ? `${d.totalGb.toFixed(1)} GB, all on this Mac`
-                : `${d.doneGb.toFixed(1)} of ${d.totalGb.toFixed(1)} GB`}
+                ? `共 ${d.totalGb.toFixed(1)} GB，全部保存在这台 Mac 上`
+                : `已下载 ${d.doneGb.toFixed(1)} / ${d.totalGb.toFixed(1)} GB`}
             </span>
           </div>
           <Progress value={d.progress} label="下载进度" />
@@ -338,7 +337,7 @@ function ReadyStep({ next, back }: { next: () => void; back: () => void }) {
                     ? d.message ?? "下载已停止，请检查网络连接后重试。"
                     : d.state === "done"
                       ? "之后无需再次操作。"
-                      : `${leftGb.toFixed(1)} GB${d.ids.length > 1 ? " including specialist models" : ""}. ${durationLabel((leftGb * 1e9) / 12.5e6)} at 100 Mbps.`}
+                      : `共 ${leftGb.toFixed(1)} GB${d.ids.length > 1 ? "（含专科模型）" : ""}，按 100 Mbps 估计${durationLabel((leftGb * 1e9) / 12.5e6)}。`}
             </span>
             {d.state === "downloading" ? (
               <Button size="sm" variant="quiet" icon="pause" onClick={pause}>

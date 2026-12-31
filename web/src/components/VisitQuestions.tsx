@@ -36,7 +36,7 @@ export function VisitQuestions({ initial, memberId, close, newTitle, draft, onEd
     try {
       const v = id ? await api.updateVisit(id, { add_questions: clean }) :
         await api.createVisit({ member_id: person.id, title: newTitle, questions: clean });
-      toast(`${clean.length === 1 ? "Question" : "Questions"} saved for ${v.title}`, {
+      toast(`已为「${v.title}」保存 ${clean.length} 个问题`, {
         label: "打开就诊", run: () => navigate(`/visits/${v.id}`),
       });
       close(true);
@@ -57,7 +57,7 @@ export function VisitQuestions({ initial, memberId, close, newTitle, draft, onEd
         </label>
       )}
       {questions.map((text, i) => (
-        <label key={i}>{questions.length === 1 ? "给医生的问题" : `Question ${i + 1}`}
+        <label key={i}>{questions.length === 1 ? "给医生的问题" : `问题 ${i + 1}`}
           <textarea rows={questions.length === 1 ? 3 : 2} value={text} disabled={busy} onChange={(e) => {
             const next = [...questions];
             next[i] = e.target.value;
@@ -76,14 +76,14 @@ export function VisitQuestions({ initial, memberId, close, newTitle, draft, onEd
               {visits.loading ? "正在加载就诊…" : "选择其他就诊"}
             </option>}
             {candidates.map((v) => <option key={v.id} value={v.id}>{v.title}{v.visit_date ? ", " + shortDate(v.visit_date) : ""}</option>)}
-            <option value="">Create “{newTitle}” without a date</option>
+            <option value="">创建「{newTitle}」（暂不填日期）</option>
           </select>
         </label>
       ) : null}
       {error && <Notice>{error}</Notice>}
       <div className="reading-actions">
         <Button size="sm" variant="primary" onClick={save} disabled={!person || visits.loading || !!visits.error || !clean.length || missingVisit} busy={busy}>
-          {id ? clean.length === 1 ? "Save question" : "保存问题" : "创建就诊并保存"}
+          {id ? "保存问题" : "创建就诊并保存"}
         </Button>
         <Button size="sm" variant="quiet" onClick={() => close(false)} disabled={busy}>取消</Button>
       </div>

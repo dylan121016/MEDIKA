@@ -160,13 +160,13 @@ function HealthList({ route }: { route: Route }) {
       ) : isLockedNow(member) ? (
         <UnlockCard member={member!} onUnlocked={() => void refreshMembers()} />
       ) : res.loading && !res.data ? (
-        <Loading>Opening {name === "you" ? "your" : possessive(name)} {kind === "lab" ? "results" : "trends"}…</Loading>
+        <Loading>正在打开{name === "you" ? "你的" : possessive(name)}{kind === "lab" ? "检查结果" : "趋势"}…</Loading>
       ) : res.error ? (
         <ErrorNote message={errorWords(res.error)} onRetry={res.reload} />
       ) : (res.data ?? []).length === 0 ? (
         <EmptyState
           icon={kind === "lab" ? "flask" : "trend"}
-          title={kind === "lab" ? `No 结果 yet for ${name}` : `No trends yet for ${name}`}
+          title={kind === "lab" ? `${name === "you" ? "你" : name}还没有结果` : `${name === "you" ? "你" : name}还没有趋势`}
           action={
             <div className="empty-actions">
               <Button variant="primary" icon="plus" onClick={() => navigate("/add", { member: memberId })}>
@@ -410,7 +410,7 @@ function HealthDetail({ route }: { route: Route }) {
             {member ? `，属于${member.relation?.toLowerCase() === "me" ? "你" : firstName(member.name)}` : ""}{first?.date ? `，自 ${monthYearLong(first.date)} 起` : ""}
           </p>
         </div>
-        <div className={`hd-最近${discuss ? " is-discuss" : ""}`}>
+        <div className={`hd-latest${discuss ? " is-discuss" : ""}`}>
           <span className="hd-value">
             {s.latest.value != null ? pointValue(s.latest, s.unit) : measured(s.latest, s.unit)}
             {s.unit && s.latest.value != null ? <span className="hd-unit">{unitGap(s.unit)}{s.unit}</span> : null}
@@ -458,7 +458,7 @@ function HealthDetail({ route }: { route: Route }) {
         ) : null}
         {visible.some((p) => p.value == null && p.text) ? (
           // Results in words have nothing to chart: each reading as a dot with its words.
-          <ul className="word-points" aria-label={`${s.title} in words`}>
+          <ul className="word-points" aria-label={`${s.title}的文字结果`}>
             {visible
               .filter((p) => p.value == null && p.text)
               .map((p, i) => (

@@ -100,25 +100,25 @@ function Entry({ initial, close }: { initial: string | null; close: () => void }
         </div>
       </div>}>
       {preview ? <section className="entry-review">
-        <h3 tabIndex={-1} ref={heading}>For {person?.name}</h3>
+        <h3 tabIndex={-1} ref={heading}>为 {person?.name}</h3>
         <p className="soft">将每一行与原件核对。只有勾选的读数会被保存。</p>
         {preview.results.map((r, i) => (
           <label className="entry-check" key={i}>
             <input type="checkbox" checked={keep.includes(i)} disabled={busy || r.duplicate}
-              aria-label={`Keep ${r.title}, row ${i + 1}`} onChange={(e) => {
+              aria-label={`保留 ${r.title}，第 ${i + 1} 行`} onChange={(e) => {
                 const selected = e.target.checked;
                 setKeep((prev) => selected ? [...prev, i] : prev.filter((v) => v !== i));
               }} />
             <span>
               <strong>{r.title}</strong>
-              {r.display_name !== r.title && <span>Shown as {r.display_name}</span>}
+              {r.display_name !== r.title && <span>显示为 {r.display_name}</span>}
               <span>{[r.date ? longDate(r.date) : "日期未知", r.provider, r.loinc && "LOINC " + r.loinc].filter(Boolean).join(" · ")}</span>
               {r.duplicate ? <span className="entry-note">找到匹配条目。此行将被跳过。</span>
                 : r.note && <span className="entry-note">{r.note}</span>}
             </span>
             <span className="num"><strong>{r.value} {r.unit}</strong>
-              {r.reference && <span>Report range {r.reference}</span>}
-              {r.flag && <span>Report flag · {flagLabel(r.flag)}</span>}
+              {r.reference && <span>报告范围 {r.reference}</span>}
+              {r.flag && <span>报告标记 · {flagLabel(r.flag)}</span>}
             </span>
           </label>
         ))}
@@ -133,7 +133,7 @@ function Entry({ initial, close }: { initial: string | null; close: () => void }
             <Select value={memberId} onChange={(e) => setMemberId(e.target.value)}>
               <option value="">选择一个人</option>
               {members.map((m) => <option key={m.id} value={m.id} disabled={isLockedNow(m)}>
-                {m.name}{isLockedNow(m) ? " (locked)" : ""}
+                {m.name}{isLockedNow(m) ? "（已锁定）" : ""}
               </option>)}
             </Select>
           </label>
@@ -145,19 +145,19 @@ function Entry({ initial, close }: { initial: string | null; close: () => void }
           </label>
         </div>
         {mode === "type" ? <>
-          <p className="soft small">Copy the units and ranges as printed. Keep signs like &lt; or &gt;. Leave missing fields blank.</p>
+          <p className="soft small">请按原样填写单位和参考范围，保留 &lt; 或 &gt; 等符号，没有的项留空。</p>
           <datalist id={list}>{library.data?.map((t) => <option key={t.key} value={t.title} />)}</datalist>
           <div className="entry-rows">
             {rows.map(({ cells, id }, i) => <div key={id} className="entry-row">
               {cells.map((value, j) => (
                 <label key={j}><span>{columns[j]}</span>
                   <TextInput autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder={i ? undefined : examples[j]}
-                    aria-label={`${columns[j]}, row ${i + 1}`} value={value} list={j === 0 ? list : undefined}
+                    aria-label={`${columns[j]}，第 ${i + 1} 行`} value={value} list={j === 0 ? list : undefined}
                     data-autofocus={i === 0 && j === 0 || undefined}
                     onChange={(e) => changeCell(id, j, e.target.value)} />
                 </label>
               ))}
-              {rows.length > 1 && <IconButton icon="close" label={`移除 row ${i + 1}`} onClick={() => setRows(rows.filter((r) => r.id !== id))} />}
+              {rows.length > 1 && <IconButton icon="close" label={`移除第 ${i + 1} 行`} onClick={() => setRows(rows.filter((r) => r.id !== id))} />}
             </div>)}
           </div>
           {rows.length < 100 && <Button size="sm" variant="quiet" icon="plus" onClick={() => {
@@ -169,7 +169,7 @@ function Entry({ initial, close }: { initial: string | null; close: () => void }
             <TextArea value={paste} rows={6} spellCheck={false} autoComplete="off" autoCapitalize="off"
               onChange={(e) => setPaste(e.target.value)} placeholder={"Test\tResult\tUnit\tRange\nFerritin\t24\tng/mL\t15–150"} />
           </label>
-          <p className="soft small">Paste up to 100 rows with Test and Result. You can also include Unit, Range, Date (YYYY-MM-DD), Flag, LOINC and Lab. If a column has the date or lab, leave that field above blank.</p>
+          <p className="soft small">最多可粘贴 100 行，至少包含「检测」和「结果」两列；也可以包含「单位」「参考范围」「日期（YYYY-MM-DD）」「标记」「LOINC」和「实验室」。如果表格中已有日期或实验室列，请将上方对应字段留空。</p>
           <p className="soft small">使用制表符、逗号或分号分隔。请勿包含患者身份信息。MEDIKA 只保留您选择的结果。</p>
         </>}
       </fieldset>}

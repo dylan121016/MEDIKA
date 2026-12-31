@@ -32,7 +32,7 @@ export function RangeBar({
     <span
       className={`rangebar${discuss ? " is-discuss" : ""}`}
       role="img"
-      aria-label={`${formatValue(value, unit)}${unit ? " " + unit : ""}${words ? `, usual range ${words}` : ""}`}
+      aria-label={`${formatValue(value, unit)}${unit ? " " + unit : ""}${words ? `，通常范围 ${words}` : ""}`}
     >
       <span className="rangebar-track">
         {b ? <span className="rangebar-band" style={{ left: `${b.start * 100}%`, width: `${(b.end - b.start) * 100}%` }} /> : null}
@@ -234,7 +234,7 @@ export function TrendChart({
       ref={wrapRef}
       tabIndex={0}
       role="group"
-      aria-label={`${title} chart. Use the left and right arrow keys to hear each value.`}
+      aria-label={`${title} 图表。按左右方向键可逐项听取数值。`}
       onKeyDown={onKey}
       onBlur={() => setActive(null)}
     >
@@ -283,8 +283,8 @@ export function TrendChart({
       </svg>
       {pair ? (
         <div className="chart-legend" aria-hidden="true">
-          <span><i className="key key-1" />Systolic (top number)</span>
-          <span><i className="key key-2" />Diastolic (bottom number)</span>
+          <span><i className="key key-1" />收缩压（上压）</span>
+          <span><i className="key key-2" />舒张压（下压）</span>
         </div>
       ) : null}
       {act ? (

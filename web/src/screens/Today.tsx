@@ -134,7 +134,7 @@ function AskBox({ memberId, labs }: { memberId: string | null; labs: LabSeries[]
         </div>
         <span className="today-ask-hint">
           <Icon name="lock" size={14} /> {quick ? "在本机运行 · 不读取记录或聊天历史" :
-            isLockedNow(focus) ? "档案已锁定" : `Uses ${whoseRecords(focus)} 记录 · On this Mac`}
+            isLockedNow(focus) ? "档案已锁定" : `使用${whoseRecords(focus)}记录 · 在这台 Mac 上`}
         </span>
       </div>
       <textarea
@@ -160,7 +160,7 @@ function AskBox({ memberId, labs }: { memberId: string | null; labs: LabSeries[]
             else void att.add(files);
           }
         }}
-        placeholder={quick ? "查询健康主题、症状或化验项目…" : `询问 ${who === "you" ? "your" : possessive(who)} 结果, medicines or symptoms…`}
+        placeholder={quick ? "查询健康主题、症状或化验项目…" : `询问${who === "you" ? "你的" : possessive(who)}检查结果、药品或症状…`}
       />
       {dropHint && <p className="soft small" role="status">此视图仅支持文字，未添加文件。</p>}
       {quick ? <>
@@ -257,7 +257,7 @@ function VisitCard({ v, showWho }: { v: Visit; showWho?: boolean }) {
         {who ? (
           <span className="visit-card-who">
             <Avatar member={who} size={18} />
-            For {who.relation?.toLowerCase() === "me" ? "you" : firstName(who.name)}
+            为{who.relation?.toLowerCase() === "me" ? "你" : firstName(who.name)}
           </span>
         ) : null}
         <span className="soft">
@@ -308,7 +308,7 @@ function Below({ memberId, series }: { memberId: string; series: LabSeries[] }) 
   if (isLockedNow(member)) {
     return (
       <div className="today-below">
-        <EmptyState icon="lock" title={`${possessive(firstName(member!.name))}的档案已锁定`} action={<Button onClick={() => navigate(`/family/${member!.id}`)}>解锁</Button>}>
+        <EmptyState icon="lock" title={`${possessive(firstName(member!.name))}档案已锁定`} action={<Button onClick={() => navigate(`/family/${member!.id}`)}>解锁</Button>}>
           <p>解锁后即可在此查看结果、药品和就诊。</p>
         </EmptyState>
       </div>
@@ -340,7 +340,7 @@ function Below({ memberId, series }: { memberId: string; series: LabSeries[] }) 
     return (
       <div className="today-below">
         <section className="first-record">
-          <h2>{name === "you" ? "开始建立你的健康记录" : `Start ${possessive(name)} health record`}</h2>
+          <h2>{name === "you" ? "开始建立你的健康记录" : `开始建立${possessive(name)}健康记录`}</h2>
           <div>
             <button type="button" onClick={() => navigate("/add", { member: memberId })}>
               <Icon name="records" size={22} />
@@ -480,7 +480,7 @@ export function Today() {
   const d = today();
   const greeting = d.getHours() < 12 ? "早上好" : d.getHours() < 18 ? "下午好" : "晚上好";
   const title = !focus ? "今日" : focus.relation?.toLowerCase() === "me"
-    ? `${greeting}, ${firstName(focus.name)}` : `${possessive(firstName(focus.name))} health`;
+    ? `${greeting}，${firstName(focus.name)}` : `${possessive(firstName(focus.name))}健康`;
 
   return (
     <div

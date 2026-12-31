@@ -261,7 +261,7 @@ function AnswerView({
             ) : undefined
           }
         >
-          {a.errorCode === "locked" && a.emergency ? `${a.error} The steps above do not need it.` : a.error}
+          {a.errorCode === "locked" && a.emergency ? `${a.error} 上面的步骤不需要它。` : a.error}
         </Notice>
       ) : null}
       {a.done && !streaming && !a.error && !a.stopped && a.text ? (
@@ -310,12 +310,12 @@ function EmptyAsk({ memberId, onAsk }: { memberId: string | null; onAsk: (q: str
     { text: "这种咳嗽需要担心吗？", kind: "general" },
   ];
   const list = sug.data?.length ? sug.data : fallback;
-  const who = m ? (m.relation?.toLowerCase() === "me" ? "you" : firstName(m.name)) : "your family";
+  const who = m ? (m.relation?.toLowerCase() === "me" ? "你" : firstName(m.name)) : "你的家人";
   return (
     <div className="ask-empty">
       <h2>你想了解什么？</h2>
       <p className="soft">
-        Ask a health question for {who}, even without records. When records help, you can open the sources behind the answer.
+        向{who}提出健康问题，即使没有记录也可以。当记录有助于回答时，你可以打开答案背后的来源。
       </p>
       <ul className="suggestions">
         {list.slice(0, 4).map((s, i) => (

@@ -120,7 +120,7 @@ function Privacy() {
             <div>
               <dt>你的记录</dt>
               <dd className="num">
-                {`${u.records.toLocaleString("en-US")} 记录 and ${u.files.toLocaleString("en-US")} ${u.files === 1 ? "file" : "files"}, ${bytesLabel(recordsBytes)}`}
+                {`${u.records.toLocaleString("zh-CN")} 条记录、${u.files.toLocaleString("zh-CN")} 个文件，${bytesLabel(recordsBytes)}`}
               </dd>
             </div>
             <div>
@@ -228,7 +228,7 @@ function Backup() {
   const [error, setError] = useState<string | null>(null);
 
   const backup = async () => {
-    if (pass.length < 8) return setPassError("Use at least 8 characters.");
+    if (pass.length < 8) return setPassError("至少需要 8 个字符。");
     if (pass !== pass2) return setPassError("两次输入的密码短语不一致。");
     setBusy(true);
     setPassError(null);
@@ -237,7 +237,7 @@ function Backup() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = name || `Haven-backup-${isoDate(new Date())}.havenbackup`;
+      a.download = name || `MEDIKA-backup-${isoDate(new Date())}.havenbackup`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       setMaking(false);
@@ -285,7 +285,7 @@ function Backup() {
         }
       >
         <div className="stack">
-          <Field label="Passphrase" hint="至少 8 个字符，几个不相关的词组合效果较好。">
+          <Field label="密码短语" hint="至少 8 个字符，几个不相关的词组合效果较好。">
             {(id, d) => <TextInput id={id} aria-describedby={d} type="password" value={pass} onChange={(e) => setPass(e.target.value)} data-autofocus />}
           </Field>
           <Field label="再次输入">{(id) => <TextInput id={id} type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} />}</Field>
@@ -307,7 +307,7 @@ function Backup() {
             </Button>
             <Button
               variant="danger"
-              disabled={typed.trim().toLowerCase() !== "erase"}
+              disabled={!["erase", "删除"].includes(typed.trim().toLowerCase())}
               onClick={async () => {
                 try {
                   await api.eraseVault(eraseModels);
@@ -331,7 +331,7 @@ function Backup() {
             <input type="checkbox" checked={eraseModels} onChange={(e) => setEraseModels(e.target.checked)} />
             <span>同时删除 MEDIKA 的下载文件。再次使用 MEDIKA 时需要重新下载。</span>
           </label>
-          <Field label="确认请输入 erase">{(id) => <TextInput id={id} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" data-autofocus />}</Field>
+          <Field label="请输入「删除」确认">{(id) => <TextInput id={id} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" data-autofocus />}</Field>
         </div>
       </Dialog>
     </>
@@ -382,7 +382,7 @@ function Emergency() {
       // Somewhere else is saved as country null, so no country's crisis line is assumed.
       await saveSettings(other ? { country: null, emergency_number: number.trim() } : { emergency_number: number.trim() });
       setChoice(null);
-      toast(`紧急电话号码 saved: ${number.trim()}`);
+      toast(`紧急电话号码已保存：${number.trim()}`);
     } catch (e) {
       setNumberError(errorWords(toApiError(e)));
     } finally {
@@ -587,14 +587,14 @@ function Passcodes() {
 }
 
 const LICENCES: [string, string][] = [
-  ["Haven", "MIT 许可"],
-  ["Fraunces 与 Inter 字体", "SIL Open Font License 1.1"],
+  ["Haven（上游项目）", "MIT 许可"],
+  ["Fraunces 与 Inter 字体", "SIL 开放字体许可 1.1"],
   ["React", "MIT 许可"],
-  ["Python 库", "Permissive licences (MIT, BSD, Apache 2.0); listed in docs/dependencies.md"],
-  ["健康主题摘要", "MedlinePlus, National Library of Medicine (public domain)"],
-  ["药品说明书", "openFDA drug labels (public domain)"],
-  ["药品名称", "RxNorm, National Library of Medicine (public domain)"],
-  ["儿童生长曲线", "CDC growth charts (public domain)"],
+  ["Python 库", "宽松许可证（MIT、BSD、Apache 2.0）；清单见 docs/dependencies.md"],
+  ["健康主题摘要", "MedlinePlus，美国国家医学图书馆（公有领域）"],
+  ["药品说明书", "openFDA 药品说明书（公有领域）"],
+  ["药品名称", "RxNorm，美国国家医学图书馆（公有领域）"],
+  ["儿童生长曲线", "CDC 生长曲线（公有领域）"],
   ["中国儿童生长标准（参考）", "WS/T 423—2022《7 岁以下儿童生长标准》，国家卫生健康委员会发布（公开标准，2023 年 3 月 1 日起施行）。"],
   ["中国药品名称（参考）", "《中国药典》，国家药典委员会编纂（国家药品监督管理局颁布）。"],
 ];
@@ -872,7 +872,7 @@ function Advanced() {
       await api.downloadModel(m.id);
       setConfirm(null);
       await refreshModels();
-      toast(`正在下载 ${levelName(m)}. Choose it again once it has finished.`);
+      toast(`正在下载${levelName(m)}。下载完成后请重新选择。`);
     } catch (e) {
       setQError(errorWords(toApiError(e)));
     } finally {
@@ -923,7 +923,7 @@ function Advanced() {
         {confirm ? (
           <div className="quality-confirm" role="group" aria-label={`下载 ${levelName(confirm)}`}>
             <p>
-              This downloads {leftGb(confirm).toFixed(1)} GB.
+              这将下载 {leftGb(confirm).toFixed(1)} GB。
             </p>
             <div className="quality-confirm-actions">
               <Button size="sm" variant="primary" icon="download" busy={starting} onClick={() => void startLevel(confirm)}>

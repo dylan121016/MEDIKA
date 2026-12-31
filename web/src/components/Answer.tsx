@@ -22,7 +22,7 @@ export interface ChipContext {
 function chipLabel(ctx: ChipContext, source: "record" | "ref", id: string): { label: string; kind: string; date?: string | null } {
   const s = ctx.sources.find((x) => (source === "record" ? x.record_id === id : x.reference_id === id));
   if (s) return { label: sourceLabel(s), kind: s.kind ?? (source === "ref" ? "reference" : "record"), date: s.date };
-  return { label: source === "ref" ? "Reference" : "记录", kind: source === "ref" ? "reference" : "document" };
+  return { label: source === "ref" ? "参考资料" : "记录", kind: source === "ref" ? "reference" : "document" };
 }
 
 export function SourceChip({ source, id, ctx }: { source: "record" | "ref"; id: string; ctx: ChipContext }) {
@@ -33,7 +33,7 @@ export function SourceChip({ source, id, ctx }: { source: "record" | "ref"; id: 
       type="button"
       className={`chip-source${source === "ref" ? " is-ref" : ""}`}
       onClick={() => ctx.onOpen(source, id, c.label)}
-      title={source === "ref" ? `Open the reference: ${c.label}` : `Open the record: ${c.label}`}
+      title={source === "ref" ? `打开参考资料：${c.label}` : `打开记录：${c.label}`}
     >
       <Icon name={KIND_ICON[c.kind] ?? "document"} size={13} strokeWidth={1.8} />
       <span className="chip-source-label">{c.label}</span>
@@ -256,11 +256,11 @@ export function CopyNumber({ number, large }: { number: string; large?: boolean 
     setTimeout(() => setCopied("idle"), 2400);
   };
   return (
-    <button type="button" className={`call-number${large ? " is-large" : ""}`} onClick={copy} aria-label={`Call ${number}. Press to copy the number.`}>
+    <button type="button" className={`call-number${large ? " is-large" : ""}`} onClick={copy} aria-label={`拨打电话 ${number}。可复制号码。`}>
       <Icon name="phone" size={large ? 22 : 18} />
       <span className="call-number-digits num">{number}</span>
       <span className="call-number-hint" aria-live="polite">
-        {copied === "yes" ? "Copied" : copied === "no" ? "在你的手机上拨打" : "复制编号"}
+        {copied === "yes" ? "已复制" : copied === "no" ? "在你的手机上拨打" : "复制编号"}
       </span>
     </button>
   );
@@ -297,7 +297,7 @@ export const CARE: { [K in Care]: { title: string; tone: "urgent" | "discuss" | 
   now: { title: "立即就医", tone: "urgent", step: 4 },
 };
 
-const CARE_SCALE = ["在家", "下次就诊", "本周", "今日", "Now"];
+const CARE_SCALE = ["在家", "下次就诊", "本周", "今日", "立即"];
 
 function routineResult(card: AnswerCard): boolean {
   return card.kind === "result" && (card.care === "self_care" || card.care === "routine");
@@ -321,7 +321,7 @@ export function CareLevel({ card }: { card: AnswerCard }) {
     return (
       <div className="care care-discuss">
         <div className="care-head">
-          <span className="care-kicker">{missed ? "Missed dose" : "服用此药前"}</span>
+          <span className="care-kicker">{missed ? "漏服" : "服用此药前"}</span>
           <strong className="care-title">{missed ? "立即致电药师或开方医生" : "咨询药师或医生"}</strong>
           <p className="care-reason">{card.care_reason}</p>
         </div>
@@ -439,7 +439,7 @@ export function AnswerCardView({
                 {visitFor !== undefined ? (
                   added.has(q) ? (
                     <span className="added">
-                      <Icon name="check" size={14} /> Added
+                      <Icon name="check" size={14} /> 已添加
                     </span>
                   ) : (
                     <Button size="sm" variant="quiet" onClick={() => add([q])}>

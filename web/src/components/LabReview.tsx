@@ -17,10 +17,8 @@ function toTrend(r: Reading, memberId: string) {
   return href(`/health/${encodeURIComponent(r.series.key)}`, { member: memberId });
 }
 
-// Kept as one string so the localisation layer can translate the whole clause
-// instead of the stray words ("than", "on") that break Chinese word order.
 function tCompare(same: boolean, reading: string, whenText: string): string {
-  return `${same ? "from" : "than"} 读数 ${reading} on ${whenText}.`;
+  return same ? `，与 ${whenText} 的读数 ${reading} 相同。` : `，此前 ${whenText} 的读数为 ${reading}。`;
 }
 
 export function QuestionForVisit({ reading, memberId }: { reading: Reading; memberId: string }) {
@@ -39,10 +37,10 @@ function SourceButton({ point: p, series }: { point: LabPoint; series: LabSeries
     <button className="reading-source" type="button" disabled={!p.record_id} onClick={() => p.record_id && openPanel({ kind: "record", id: p.record_id, label: series.title })}>
       <Icon name="document" size={18} />
       <span>
-        <strong>{measured(p, series.unit)}</strong> on {when(p)}
+        <strong>{measured(p, series.unit)}</strong>，测量于 {when(p)}
         <span>{[revisionLabel(p.revision), p.provider || (p.source === "manual" ? "手动录入" : "查看记录"),
           interval && (p.range_source === "guide" ? "通用参考" : "记录范围") + interval].filter(Boolean).join(" · ")}</span>
-        {p.original_unit && p.original_value != null && p.original_value !== p.value && <span>Originally {p.original_value} {p.original_unit}</span>}
+        {p.original_unit && p.original_value != null && p.original_value !== p.value && <span>原值 {p.original_value} {p.original_unit}</span>}
       </span>
       <Icon name="chevronRight" size={16} />
     </button>
@@ -65,7 +63,7 @@ export function ReadingDetails({ reading: r, memberId, compact = false, list }: 
         <div><strong className="num">{measured(p, s.unit)}</strong><FlagMark point={p} /></div>
       </div>}
       {p.flag?.startsWith("critical") && <Notice>已标记为危急值。请核对日期和原始报告。如果是新出现的结果，请及时联系您的医护团队。</Notice>}
-      {p.revision && <Notice>{revisionLabel(p.revision)}. Check against the latest report before comparing results.</Notice>}
+      {p.revision && <Notice>{revisionLabel(p.revision)}。比较结果前，请核对最新报告。</Notice>}
       {s.what && <p>{s.what}</p>}
       {compact && (history.filter((t) => t.value != null).length > 1 && !multiple ? (
         <TrendChart points={history} low={varied ? null : p.ref_low} high={varied ? null : p.ref_high}
@@ -77,10 +75,10 @@ export function ReadingDetails({ reading: r, memberId, compact = false, list }: 
         {!varied && !multiple && <i className="band-swatch" aria-hidden="true" />}
         {p.range_source === "guide" ? "通用参考" : "报告范围"} {interval}
       </p>}
-      {r.caution ? <p className="reading-caution">{r.caution}. Check the source records before comparing.</p> :
+      {r.caution ? <p className="reading-caution">{r.caution}请在比较前核对来源记录。</p> :
         step && prior ? <p><strong>{step.words}</strong> {tCompare(step.same, measured(prior, s.unit), when(prior))}</p> :
           prior && <p>这些结果包含文字描述或限制。请核对每份报告的措辞。</p>}
-      {compact && multiple && !r.caution && <p className="soft small">{multiple} Open the full history to see each report.</p>}
+      {compact && multiple && !r.caution && <p className="soft small">{multiple}打开完整历史可查看每份报告。</p>}
       {varied && prior && <p className="soft small">此历史记录中的参考范围各不相同。每个结果保留各自的范围。</p>}
       {!compact && <div className="reading-sources">
         {prior && <SourceButton point={prior} series={s} />}
@@ -157,7 +155,7 @@ function LabRow({ r, list, memberId, chosen, disabled, onToggle, open, expand }:
   return (
     <li className={open ? "lab-review-item expanded" : "lab-review-item"}>
       <div className="review-cols">
-        <input type="checkbox" checked={chosen} disabled={disabled} onChange={onToggle} aria-label={`Select ${s.title} on ${when(p)}`} />
+        <input type="checkbox" checked={chosen} disabled={disabled} onChange={onToggle} aria-label={`选择 ${s.title}，${when(p)}`} />
         <button type="button" className="review-tap" onClick={expand} aria-expanded={open}>
           <span className="review-name">
             <strong>{s.title}</strong><span className="soft small">{when(p, true)}</span>
@@ -246,7 +244,7 @@ export function LabReview({ list, memberId }: { list: LabSeries[]; memberId: str
           </form>}
           <div className="report-action">
             {ids.length > 1 && <Button size="sm" icon="health" onClick={() => askHaven(memberId, COMPARE_READINGS, ids)}>
-              Compare readings
+              对比读数
             </Button>}
             <Button size="sm" icon="print" onClick={() => setReport(true)}>准备报告</Button>
             <span>打印、PDF、CSV 或 FHIR</span>

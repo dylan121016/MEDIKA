@@ -227,11 +227,11 @@ function PasswordForm({ imp, onDone }: { imp: Import; onDone: () => void }) {
       }}
     >
       <label htmlFor={`pw-${imp.id}`} className="sr-only">
-        Password for {imp.label}
+        {imp.label} 的密码
       </label>
       <TextInput id={`pw-${imp.id}`} type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="PDF 的密码" />
       <Button type="submit" size="sm" variant="primary" busy={busy} disabled={!pw}>
-        Open it
+        打开
       </Button>
       {error ? <p className="field-hint field-hint-error" role="alert">{error}</p> : <p className="soft small">患者门户通常会在下载项旁边显示它，例如 MyChart 中的 Requested Records（已申请的记录）。MEDIKA 只是用它来打开这个文件。</p>}
     </form>
@@ -285,7 +285,7 @@ function WhoseForm({ imp, onDone, defaultMember }: { imp: Import; onDone: () => 
       ) : p?.name ? (
         <p className="soft small">
           {/* The server's caution already says whose it looks like; only say it when it did not. */}
-          {!imp.message ? <>This looks like {possessive(p.name)} record{p.birth_date ? ` (born ${longDate(p.birth_date)})` : ""}. </> : null}
+          {!imp.message ? <>这看起来像是{possessive(p.name)}记录{p.birth_date ? `（出生于 ${longDate(p.birth_date)}）` : ""}。 </> : null}
           {!imp.suggested_member_id && !members.some((m) => m.name.toLowerCase() === p.name!.toLowerCase()) ? (
             <button
               type="button"
@@ -401,7 +401,7 @@ function ImportManage({ imp, caution, onDone }: { imp: Import; caution: boolean;
           onClick={() =>
             void run(async () => {
               await api.deleteImport(imp.id);
-              toast(`Removed ${imp.label ?? "the file"}`);
+              toast(`已移除「${imp.label ?? "此文件"}」`);
             })
           }
         >
@@ -446,8 +446,8 @@ function ImportRow({ i, defaultMember, reload, inBatch }: { i: Import; defaultMe
       <div className="import-main">
         <div className="import-top">
           <span className="import-names">
-            <strong className="import-label">{i.label ?? "A file"}</strong>
-            {i.origin ? <span className="import-origin">From {i.origin}</span> : null}
+            <strong className="import-label">{i.label ?? "此文件"}</strong>
+            {i.origin ? <span className="import-origin">来自 {i.origin}</span> : null}
           </span>
           {m ? (
             <span className="import-who">
@@ -477,7 +477,7 @@ function ImportRow({ i, defaultMember, reload, inBatch }: { i: Import; defaultMe
               onClick={() =>
                 void api.deleteImport(i.id).then(
                   () => {
-                    toast(`Removed ${i.label ?? "the file"}`);
+                    toast(`已移除「${i.label ?? "此文件"}」`);
                     reload();
                   },
                   (e) => toast(errorWords(toApiError(e))),
@@ -999,8 +999,8 @@ export function SourceGuides({ compact }: { compact?: boolean }) {
 type Decision = "accept" | "reject" | null;
 
 const FIELD_WORDS: { [k: string]: string } = {
-  title: "Name", value_num: "数值", value_text: "数值", unit: "Unit", occurred_at: "Date", ended_at: "结束日期", status: "状态",
-  ref_low: "正常范围下限", ref_high: "正常范围上限", ref_text: "通常范围", provider: "From",
+  title: "姓名", value_num: "数值", value_text: "数值", unit: "单位", occurred_at: "日期", ended_at: "结束日期", status: "状态",
+  ref_low: "正常范围下限", ref_high: "正常范围上限", ref_text: "通常范围", provider: "来源",
   "detail.dose": "剂量", "detail.frequency": "频次", "detail.reaction": "反应", "detail.severity": "严重程度", "detail.on_hold": "已暂停", "detail.as_needed": "按需",
 };
 
@@ -1170,7 +1170,7 @@ function ReviewItem({
     if (lo !== null && hi !== null && lo >= hi) return setError("通常范围的下限应低于上限。");
     if (numeric && n !== null && unusualValue(n, unit) && okOdd !== `${n}${unit}`) {
       setOkOdd(`${n}${unit}`);
-      return setError(`${n.toLocaleString()} ${unit} is unusual. Check it against the page, or press Save again to keep it.`);
+      return setError(`${n.toLocaleString()} ${unit} 看起来不太常见。请与页面对照，或再次点击「保存」以保留。`);
     }
     try {
       const patch: RecordPatch = {
@@ -1264,9 +1264,9 @@ function ReviewItem({
           </label>
           {!date && present(r.detail?.date_guess) ? (
             <p className="review-guess">
-              The page says "{present(r.detail?.printed_date)}".{" "}
+              页面显示为「{present(r.detail?.printed_date)}」。{" "}
               <button type="button" className="link-quiet" onClick={() => setDate(String(r.detail.date_guess).slice(0, 10))}>
-                Did you mean {longDate(String(r.detail.date_guess))}?
+                你是指 {longDate(String(r.detail.date_guess))} 吗？
               </button>
             </p>
           ) : null}
@@ -1422,14 +1422,14 @@ function ReviewItem({
               </span>
             )}
             {onOpenLine && <button type="button" className="trend-link" onClick={onOpenLine}>
-              Compare with page {sourcePage(r)} <Icon name="zoomIn" size={15} />
+              与第 {sourcePage(r)} 页对比 <Icon name="zoomIn" size={15} />
             </button>}
             {(r.detail?.csv_row != null || r.detail?.hl7_line != null) && (
               <span className="csv-source small">
                 <Icon name="document" size={15} />
-                {[r.detail.hl7_line ? `HL7 line ${r.detail.hl7_line}` : `Row ${r.detail.csv_row}`, r.provider,
+                {[r.detail.hl7_line ? `HL7 第 ${r.detail.hl7_line} 行` : `第 ${r.detail.csv_row} 行`, r.provider,
                   `结果 “${r.detail.printed_result}”`,
-                  r.detail.printed_flag && `Flag “${r.detail.printed_flag}”`, r.ref_text && `Range “${r.ref_text}”`,
+                  r.detail.printed_flag && `标记 “${r.detail.printed_flag}”`, r.ref_text && `范围 “${r.ref_text}”`,
                   r.code && `LOINC ${r.code}`].filter(Boolean).join(" · ")}
               </span>
             )}
@@ -1452,7 +1452,7 @@ function ReviewItem({
           </div>
           )}
           {draft ? null : (
-          <div className="review-actions" role="group" aria-label={`${r.title}: ${flagged ? "fix or leave out" : "keep, fix or leave out"}`} onClick={(e) => e.stopPropagation()}>
+          <div className="review-actions" role="group" aria-label={`${r.title}：${flagged ? "修正或排除" : "保留、修正或排除"}`} onClick={(e) => e.stopPropagation()}>
             {!flagged ? (
               <button type="button" className={`review-choice${decision === "accept" ? " on" : ""}`} aria-pressed={decision === "accept"} onClick={() => onDecide(decision === "accept" ? null : "accept")}>
                 <Icon name="check" size={15} /> {picture ? "勾选" : "保留"}
@@ -1796,11 +1796,11 @@ export function Review({ id }: { id: string }) {
                   </Button>
                 </div>
                 <p className="soft small review-safe">
-                  "仅保留图片" saves the picture with {who ? "their" : "the"} records and adds nothing to Health.
+                  "仅保留图片"会把图片保存在{who ? "他们的" : "这位成员的"}记录里，不会向健康档案添加任何内容。
                   {i.source === "image" ? (
                     <>
                       {" "}
-                      Is it an X-ray or scan?{" "}
+                      这是 X 光或影像检查吗？{" "}
                       <button type="button" className="link-quiet" onClick={() => void keepAs("imaging")}>
                         将其保留为医学影像
                       </button>
@@ -1811,13 +1811,13 @@ export function Review({ id }: { id: string }) {
             ) : (
               <>
                 <p className="review-not">
-                  Not results at all?{" "}
+                  完全不是检查结果？{" "}
                   <button type="button" className="link-quiet" onClick={() => void keepAs("document")}>
                     改为将文件保存为文档
                   </button>
                 </p>
                 <div className="review-foot">
-                  <span className="soft small">{decided ? `${decided} of ${items.length} decided` : "Nothing is added until you say so."}</span>
+                  <span className="soft small">{decided ? `已决定 ${decided} / ${items.length} 项` : "在你确认之前不会添加任何内容。"}</span>
                   {!ticked && <Button variant="quiet" onClick={() => finish("reject")} disabled={careful} busy={busy}>
                     {more ? "排除此组" : "全部排除"}
                   </Button>}
@@ -1838,7 +1838,7 @@ export function Review({ id }: { id: string }) {
           </div>
         </div>
       )}
-      {viewer && i.file_id ? <DocumentViewer fileId={i.file_id} record={linked} name={i.label ?? "Document"} onClose={() => setViewer(false)} /> : null}
+      {viewer && i.file_id ? <DocumentViewer fileId={i.file_id} record={linked} name={i.label ?? "文档"} onClose={() => setViewer(false)} /> : null}
     </div>
   );
 }
@@ -2089,7 +2089,7 @@ function ReviewPicture({
           {itemName && evidence ? (
             <>
               <strong>{itemName}</strong> 读取自： <q>{evidence}</q>
-              {box && aspect && url && !failed ? <span className="soft"> (marked on the picture)</span> : null}
+              {box && aspect && url && !failed ? <span className="soft">（已在图片上标出）</span> : null}
             </>
           ) : (
             <span className="soft">选择一行以查看 MEDIKA 从中读取的文字。</span>

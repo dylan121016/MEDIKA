@@ -88,14 +88,14 @@ function LabelCheck({ member, count }: { member: Member; count: number }) {
                 {d.passages.map((p, i) => (
                   <li key={i} className={p.says_no_change ? "is-no-change" : ""}>
                     <p className="passage-head">
-                      <strong>{p.between.join(" and ")}</strong>
+                      <strong>{p.between.join(" 和 ")}</strong>
                       <span className="soft small">
                         {p.says_no_change ? "说明书显示无需调整。" : ""}
                         {[p.section, p.heading && !/^\s*[\d.]+\s/.test(p.heading) ? p.heading : null].filter(Boolean).join(", ")}
                       </span>
                     </p>
                     {looksLikeTable(p.text) ? (
-                      <p className="soft small">This part of the label is a table of measurements; the full label shows it as printed.</p>
+                      <p className="soft small">说明书的这一部分是测量数值表；完整说明书会按原样显示。</p>
                     ) : (
                       <blockquote>{labelText(p.text)}</blockquote>
                     )}
@@ -105,13 +105,13 @@ function LabelCheck({ member, count }: { member: Member; count: number }) {
               </ul>
             ) : (
               <p className="passages-none">
-                The labels we have do not mention these together. That is not the same as safe; your pharmacist can check.
+                我们现有的说明书没有同时提到这些药物。这不等于安全；请让药师核对。
               </p>
             )
           ) : null}
           {d.available && d.medicines.some((m) => !m.found) ? (
             <p className="soft small">
-              No label on this Mac for {d.medicines.filter((m) => !m.found).map((m) => m.name).join(", ")}.
+              这台 Mac 上没有以下药物的说明书：{d.medicines.filter((m) => !m.found).map((m) => m.name).join("、")}。
             </p>
           ) : null}
           <p className="label-note">
@@ -128,7 +128,7 @@ function MedCard({ r, member, onLabel, same, onChanged }: { r: HealthRecord; mem
   const { openPanel } = useApp();
   const raw = r.detail as { dose?: string; frequency?: string; reason?: string; prescriber?: string };
   const d = { dose: present(raw.dose), frequency: present(raw.frequency), reason: present(raw.reason), prescriber: present(raw.prescriber) };
-  const who = member.relation?.toLowerCase() === "me" ? "我在服用" : `${firstName(member.name)} is`;
+  const who = member.relation?.toLowerCase() === "me" ? "我" : firstName(member.name);
   return (
     <li className="med-card">
       <div className="med-card-head">
@@ -211,9 +211,9 @@ function PersonMeds({ member, solo }: { member: Member; solo: boolean }) {
         </header>
       ) : null}
       {isLockedNow(member) ? (
-        solo ? <UnlockCard member={member} onUnlocked={() => void refreshMembers()} /> : <p className="soft small"><Icon name="lock" size={13} /> 已锁定。 <a href={`#/family/${member.id}`}>Open {possessive(firstName(member.name))} profile</a> 以解锁它。</p>
+        solo ? <UnlockCard member={member} onUnlocked={() => void refreshMembers()} /> : <p className="soft small"><Icon name="lock" size={13} /> 已锁定。 <a href={`#/family/${member.id}`}>打开{possessive(firstName(member.name))}档案</a>以解锁它。</p>
       ) : res.loading && !res.data ? (
-        <Loading>Opening {possessive(name.toLowerCase() === "you" ? "your" : name)} medicines…</Loading>
+        <Loading>正在打开{name === "你" ? "你的" : possessive(name)}药品…</Loading>
       ) : res.error ? (
         <ErrorNote message={errorWords(res.error)} onRetry={res.reload} />
       ) : (

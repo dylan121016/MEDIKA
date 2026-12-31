@@ -28,10 +28,10 @@ export async function avatarFile(source: File) {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = Math.min(384, size);
     const ctx = canvas.getContext("2d");
-    if (!ctx || size <= 0) throw new Error("Photo unavailable");
+    if (!ctx || size <= 0) throw new Error("照片不可用");
     ctx.drawImage(image, (w - size) / 2, (h - size) / 2, size, size, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
-    if (!blob) throw new Error("Photo unavailable");
+    if (!blob) throw new Error("照片不可用");
     return new File([blob], "Profile.png", { type: blob.type });
   } finally {
     URL.revokeObjectURL(url);

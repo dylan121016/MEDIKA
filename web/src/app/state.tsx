@@ -71,7 +71,7 @@ const Ctx = createContext<AppState | null>(null);
 
 /** The one reminder line Haven shows under every screen. */
 export function footerLine(emergencyNumber: string | null | undefined): string {
-  return `仅供参考，不构成医疗诊断。紧急情况请拨打 ${emergencyNumber || "your local emergency number"}.`;
+  return `仅供参考，不构成医疗诊断。紧急情况请拨打 ${emergencyNumber || "当地急救电话"}。`;
 }
 
 export function useApp(): AppState {

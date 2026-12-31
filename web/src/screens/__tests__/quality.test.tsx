@@ -63,7 +63,7 @@ describe("Quality chooser", () => {
     expect(el.textContent).toContain(NOTE);
     const level = [...el.querySelectorAll<HTMLButtonElement>("button[role=radio]")].find((b) => b.textContent?.includes("最大版本"))!;
     await act(async () => level.click());
-    expect(el.textContent).toContain("This downloads 51.7 GB.");
+    expect(el.textContent).toContain("这将下载 51.7 GB。");
     const isDownload = (c: { method: string; url: string }) => c.method === "POST" && /\/download|followups\/start/.test(c.url);
     expect(calls.filter(isDownload)).toEqual([]);
 

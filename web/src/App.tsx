@@ -172,7 +172,7 @@ function Gate() {
     return (
       <div className="boot boot-error">
         <span className="boot-mark">MEDIKA<span className="wordmark-dot">.</span></span>
-        <p>{boot.message} If you just opened Haven, give it a moment.</p>
+        <p>{boot.message} 如果你刚打开 MEDIKA，请稍等片刻。</p>
         <Button variant="primary" onClick={() => { setBoot({ kind: "loading" }); setTries(0); }}>
           重试
         </Button>

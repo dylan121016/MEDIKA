@@ -60,7 +60,7 @@ export const GUIDES: Guide[] = [
     title: "纸质文件",
     short: "信函、检验结果、疫苗卡、处方标签",
     icon: "photo",
-    gets: "A photo (JPG, PNG, HEIC) or a scanned PDF.",
+    gets: "一张照片（JPG、PNG、HEIC）或扫描成 PDF 的文件。",
     steps: [
       "将页面平铺在深色、无花纹的表面上，并确保光线充足均匀。",
       "将手机正对上方拍摄，确保四个角都在画面内，并检查文字是否清晰。",
@@ -154,7 +154,7 @@ export const GUIDES: Guide[] = [
     steps: [
       "在 Mac 的网页浏览器中登录你医院的 MyChart。手机应用反正也会跳转到网站。",
       "打开 Menu 并找到 Document Center。您的医院可能把它放在 Health 下，或者改用 Sharing Hub。",
-      "Choose Visit Records. In Sharing Hub it may read Download health and visit summary.",
+      "选择 Visit Records。在 Sharing Hub 中，它可能显示为 Download health and visit summary。",
       "选择 All Visits 获取全部记录（或选择 Date Range，或 Single Visit），然后点击 Download。如果它要求，点击 Request。",
       "等待 MyChart 准备文件。打开“Requested Records”并刷新页面，直到显示下载已就绪。",
       "点击 Download，如果它提示就再点一次。如果它提供设置密码的选项，选哪个都可以：如果设置了密码，MEDIKA 只会询问一次。",
@@ -163,7 +163,7 @@ export const GUIDES: Guide[] = [
     pitfall: "第一次点「下载」通常只是发起申请。如果没有收到文件，请返回「已申请的记录」，等它准备好后再从那里下载。",
     notes: [
       "各家医院的叫法略有不同。请查找 Download my record、Visit Records、Sharing Hub 或 Health Summary。简短的摘要可能叫张悦。",
-      "A formal copy of your whole record (Sharing Hub, then Request formal copy of health record) is prepared by the records office and can take about a week. It appears under Requested Records, often for about 30 days.",
+      "完整病历的正式副本（在 Sharing Hub 中选择 Request formal copy of health record）由病案室准备，大约需要一周。它会在 Requested Records 下出现，通常保留约 30 天。",
       "如果下载文件设有密码保护，Requested Records 会显示密码（Show Password）。",
       "如果下载文件里也包含他人的记录（例如你照看的孩子），MEDIKA 会分别读取每个人的部分，并询问各部分分别属于谁。",
       "如果 Safari 已经把下载内容解压到一个文件夹中，请直接拖入该文件夹：MEDIKA 会以同样的方式读取。",
@@ -178,7 +178,7 @@ export const GUIDES: Guide[] = [
     steps: [
       "在 Mac 的网页浏览器中登录您就诊机构的患者门户。",
       "点击左侧的 My health，然后打开 Health Records 标签页。",
-      "Choose All time (or a date range).",
+      "选择 All time（或某个日期范围）。",
       "选中 Download 标签后，点击“下载”。",
       "直接将 .zip 文件拖到这里。请勿先解压。",
     ],
@@ -194,7 +194,7 @@ export const GUIDES: Guide[] = [
     steps: [
       "在 Mac 的网页浏览器中登录医院门户。如果您管理着多个人的记录，请先切换到对应的人。",
       "选择「共享记录」，然后点「下载」。",
-      "Choose Entire record, or Single visit (Select Visit) for one visit.",
+      "选择 Entire record；如果只需要一次就诊，选择 Single visit（Select Visit）。",
       "选择 Download，然后把 XML 和 PDF 一起拖到这里（或只拖 XML）。",
     ],
     pitfall: "你自己输入到门户中的内容，以及某些受限的详细信息，不会包含在下载中。这是医院的选择，不是文件的问题。",
@@ -209,7 +209,7 @@ export const GUIDES: Guide[] = [
     steps: [
       "在 Mac 上的诊所患者门户中，查找 Medical Records，然后是 Personal Health Record。你的门户可能用类似的名称。",
       "选择 Download PHR (CCD) 获取 MEDIKA 可读取的文件。Download PHR (Readable) 提供的是供阅读的页面。",
-      "In the healow app you can get one visit at a time: Access your Health Records, Appointments, a past visit, Visit Summary, then Download XML or Download PDF.",
+      "在 healow 应用中一次只能获取一次就诊的记录：依次打开 Access your Health Records、Appointments，选择过去的某次就诊、Visit Summary，然后选择 Download XML 或 Download PDF。",
       "把 XML 和 PDF 一起拖到这里（或只拖 XML）。",
     ],
     pitfall: "就诊摘要只有在医生完成记录后才会出现，这可能在就诊后几天才能看到。",
@@ -264,20 +264,20 @@ export const GUIDES: Guide[] = [
   {
     id: "va",
     title: "VA 健康档案",
-    short: "Medical records on VA.gov (My HealtheVet)",
+    short: "VA.gov 上的病历（My HealtheVet）",
     icon: "portal",
-    gets: "A Continuity of Care Document: an XML file whose name starts with VA-Continuity-of-care-document. If you like, also a Blue Button report (PDF or text file).",
+    gets: "一份 Continuity of Care Document：文件名以 VA-Continuity-of-care-document 开头的 XML 文件。也可以再下载一份 Blue Button 报告（PDF 或文本文件）。",
     steps: [
-      "Sign in to VA.gov on your Mac and open My HealtheVet, then Medical records.",
+      "在 Mac 上登录 VA.gov，打开 My HealtheVet，然后进入 Medical records。",
       "选择 Go 以下载你的病历报告。",
-      "Under Download your Continuity of Care Document, choose the XML download. This is the file Haven reads best.",
+      "在 Download your Continuity of Care Document 下，选择 XML 下载。这是 MEDIKA 读取效果最好的文件。",
       "要查看更详细的信息，还可以获取 Blue Button 报告：在「下载你的 VA Blue Button 报告」下，点击「选择记录并下载报告」。选择「所有时间」和「所有 VA 记录」，然后选 PDF 或文本文件，最后点「下载报告」。",
       "将文件拖到这里。",
     ],
-    pitfall: "If you see Some of your records aren't available in this report, those records come from a facility on VA's newer record system. Download the Continuity of Care Document for those facilities too; the page lists them.",
+    pitfall: "如果看到 Some of your records aren't available in this report，说明这些记录来自 VA 较新记录系统的机构。请同时下载这些机构的 Continuity of Care Document；该页面会列出这些机构。",
     notes: [
       "Continuity of Care Document 包含 Blue Button 报告未涵盖的会诊记录和诊疗操作。两者都不包含扫描影像。",
-      "VA has no public help page showing these screens, so the wording here comes from VA.gov itself and may differ slightly from what you see.",
+      "VA 没有公开的帮助页面展示这些界面，因此这里的措辞来自 VA.gov 本身，可能与你看到的略有不同。",
     ],
   },
   {
@@ -285,13 +285,13 @@ export const GUIDES: Guide[] = [
     title: "Quest Diagnostics",
     short: "来自 MyQuest 的化验结果",
     icon: "flask",
-    gets: "One PDF per lab result.",
+    gets: "每项检验结果一个 PDF。",
     steps: [
       "在 Mac 上登录 MyQuest，然后打开你的检查结果。",
       "点击某个结果旁边的三个点（…），然后选择 Download PDF。",
       "将 PDF 拖到这里。对想要导入的每项结果重复此操作。",
     ],
-    pitfall: "Older results are not shown at first. Click Find my historical Quest results (back to 2010); they take a day or two to appear.",
+    pitfall: "较早的结果一开始不会显示。点击 Find my historical Quest results（可追溯至 2010 年）；它们需要一两天才会出现。",
     notes: ["某些结果（例如入职前药物筛查）不在 MyQuest 中，有些旧结果只有纸质版。你可以把纸质结果拍下来。"],
   },
   {
@@ -322,7 +322,7 @@ export const GUIDES: Guide[] = [
     ],
     pitfall: "文件名只有日期，所以不同家人的下载文件看起来一样。每下载一个就立即添加，并注明是谁的。",
     notes: [
-      "It covers allergies, vaccines, conditions, procedures, test results and prescriptions. For one visit or hospital stay, use Past visit information; for your full record, use Request records, forms & certifications.",
+      "它涵盖过敏、疫苗、病症、诊疗操作、检验结果和处方。如果只需要一次就诊或住院的信息，请用 Past visit information；如果需要完整病历，请用 Request records, forms & certifications。",
       "它每次都会重新生成，因此包含你的最新信息。",
       "请使用 kp.org 网站：Kaiser 应用可能不提供下载功能。",
       "如果下载文件里也包含他人的记录（例如你照看的孩子），MEDIKA 会分别读取每个人的部分，并询问各部分分别属于谁。",

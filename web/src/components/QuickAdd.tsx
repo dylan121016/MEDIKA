@@ -146,7 +146,7 @@ export function QuickAddSheet() {
 
   const close = () => openQuickAdd(null);
   const who = members.find((m) => m.id === memberId);
-  const whose = who ? (who.relation?.toLowerCase() === "me" ? "your" : possessive(firstName(who.name))) : "";
+  const whose = who ? (who.relation?.toLowerCase() === "me" ? "你的" : possessive(firstName(who.name))) : "";
 
   // Editing keeps the unit the reading was saved in.
   const editUnit = editing && measureOf(editing) ? editing.unit : null;
@@ -177,7 +177,7 @@ export function QuickAddSheet() {
         }
         const v = num(a);
         const unit = measure === "weight" ? weightUnit : measure === "temperature" ? tempUnit : "mg/dL";
-        if (!inRange(v, unit)) return `${measure === "glucose" ? "血糖" : measure}的数值为 ${v} ${unit}，看起来不太合理，请核对。`;
+        if (!inRange(v, unit)) return `${measure === "glucose" ? "血糖" : measure === "weight" ? "体重" : "体温"}的数值为 ${v} ${unit}，看起来不太合理，请核对。`;
         if (measure === "weight" && oddAdultWeight(v!, unit, ageParts(who?.birth_date)?.years ?? null) && okOdd !== `${v}${unit}`) {
           setOkOdd(`${v}${unit}`);
           return `${v} ${unit} 对成年人来说不常见。请核对数值，或再次点击"保存"以保留。`;
@@ -354,13 +354,13 @@ export function QuickAddSheet() {
       case "other":
         return (
           <>
-            <Field label="姓名">{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} data-autofocus />}</Field>
+            <Field label="名称">{(id) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} data-autofocus />}</Field>
             {editing && (editing.value_num != null || editing.value_text) ? (
-              <Field label={editing.unit ? `Value in ${editing.display_unit || editing.unit}` : "数值"}>
+              <Field label={editing.unit ? `数值（${editing.display_unit || editing.unit}）` : "数值"}>
                 {(id) => <TextInput id={id} value={a} onChange={(e) => setA(e.target.value)} className={editing.value_num != null ? "input-short num" : undefined} inputMode={editing.value_num != null ? "decimal" : undefined} />}
               </Field>
             ) : null}
-            <Field label="Notes" hint="可选">{(id, d) => <TextArea id={id} aria-describedby={d} rows={3} value={c} onChange={(e) => setC(e.target.value)} />}</Field>
+            <Field label="备注" hint="可选">{(id, d) => <TextArea id={id} aria-describedby={d} rows={3} value={c} onChange={(e) => setC(e.target.value)} />}</Field>
           </>
         );
     }
