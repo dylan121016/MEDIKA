@@ -224,7 +224,7 @@ def test_thinking_never_reaches_the_screen(family) -> None:
     _, events = _answer(v, FakeModelManager(doctor=doctor), people["Elena"], "I feel dizzy")
     dumped = json.dumps([e.data.model_dump() for e in events])
     assert "SECRET-REASONING" not in dumped
-    assert any(e.event == "status" and e.data.text == "Thinking it through…" for e in events)
+    assert any(e.event == "status" and e.data.text == "正在本机为你整理回答…" for e in events)
 
 
 def test_tools_are_scoped_to_the_member(family) -> None:
@@ -451,7 +451,7 @@ def test_cold_model_status_names_the_emergency_number(family) -> None:
     v, people = family
     _, events = _answer(v, FakeModelManager(), people["Elena"], "I have a sore throat")
     statuses = [e.data.text for e in events if e.event == "status"]
-    assert any("If this is an emergency, call 120 now." in s for s in statuses)
+    assert any("如果是紧急情况，请立即拨打 120。" in s for s in statuses)
 
 
 def test_http_emergency_numbers(api) -> None:
@@ -718,7 +718,7 @@ def test_failed_report_never_falls_back_to_an_older_result(family) -> None:
     doctor = FakeModelClient()
     events = _collect(build_brain(v, FakeModelManager(doctor=doctor)).answer(
         conv.id, "How is my cholesterol on this report?", (), member.id))
-    assert events[-1].event == "error" and "reports" in events[-1].data.message
+    assert events[-1].event == "error" and "报告" in events[-1].data.message
     assert not doctor.calls and not any(e.event in ("token", "summary") for e in events)
 
 
@@ -749,7 +749,7 @@ def test_named_family_member_is_who_the_answer_is_about(family) -> None:
         conv.id, "Can Rosa take ibuprofen for her knee?", (), elena.id))
     ctx = [e.data for e in events if e.event == "context"]
     assert ctx[0].member.id == rosa.id
-    assert any(e.event == "status" and e.data.text == "Answering about Rosa" for e in events)
+    assert any(e.event == "status" and "正在回答关于" in e.data.text and "Rosa" in e.data.text for e in events)
     events = _collect(build_brain(v, FakeModelManager()).answer(
         conv.id, "my mum has swollen ankles", (), elena.id))
     assert [e.data for e in events if e.event == "context"][0].member.id == rosa.id
@@ -959,7 +959,7 @@ def test_page_for_another_family_member_answers_about_them(family) -> None:
     _, events, _ = _ask_with_page(v, elena, imp, "What does this report say about the cholesterol?")
     ctx = [e.data for e in events if e.event == "context"]
     assert ctx[-1].member.id == daniel.id
-    assert any(e.event == "status" and e.data.text == "Answering about Daniel" for e in events)
+    assert any(e.event == "status" and "正在回答关于" in e.data.text and "Daniel" in e.data.text for e in events)
     first = next(e.data.text for e in events if e.event == "token")
     assert first.startswith("## What your records show")
     assert f"The page names {daniel.name}, so the results below are Daniel's earlier ones" in first
@@ -1256,7 +1256,7 @@ def test_picture_name_found_only_by_the_model_is_a_family_member(family, model_c
         v, people["Elena"], _text_no_name(), "What does this say about the cholesterol?",
         doctor=_model_says(daniel.name, daniel.birth_date))
     assert [e.data for e in events if e.event == "context"][-1].member.id == daniel.id
-    assert any(e.event == "status" and e.data.text == "Answering about Daniel" for e in events)
+    assert any(e.event == "status" and "正在回答关于" in e.data.text and "Daniel" in e.data.text for e in events)
 
 
 def test_picture_name_found_only_by_the_model_is_the_asker(family, model_can_see) -> None:
@@ -1315,7 +1315,7 @@ def test_picture_naming_a_family_member_answers_about_them(family) -> None:
     read = PageRead(hint=PatientHint(name=daniel.name, birth_date=daniel.birth_date), has_text=True, text="x")
     events, _, _, _, _, _ = _ask_with_picture(v, elena, read, "What does this say about the cholesterol?")
     assert [e.data for e in events if e.event == "context"][-1].member.id == daniel.id
-    assert any(e.event == "status" and e.data.text == "Answering about Daniel" for e in events)
+    assert any(e.event == "status" and "正在回答关于" in e.data.text and "Daniel" in e.data.text for e in events)
 
 
 def test_picture_with_no_document_text_goes_on_as_before(family) -> None:
@@ -1386,7 +1386,7 @@ def test_photo_with_text_only_model_never_attempts_visual_advice(family) -> None
     v, people = family
     events, doctor, *_ = _ask_with_picture(
         v, people["Elena"], PageRead(), "Is this rash normal?", doctor=FakeModelClient(vision=False))
-    assert events[-1].event == "error" and "see photos" in events[-1].data.message
+    assert events[-1].event == "error" and "照片" in events[-1].data.message
     assert not any(c["method"] == "stream" for c in doctor.calls)
 
 

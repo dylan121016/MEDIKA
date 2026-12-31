@@ -372,7 +372,7 @@ async def test_mixed_people_on_multiple_attached_pages_stop_before_comparison(ho
             v.update_import(imp.id, ImportUpdate(status="done", patient=PatientHint(name=who.name)))
         v.stage_message_imports(conv.id, ids)
     events = [e async for e in brain.answer(conv.id, "Compare these results", attachments, a.id)]
-    assert any(e.event == "error" and "separately" in e.data.message for e in events)
+    assert any(e.event == "error" and "分别" in e.data.message for e in events)
     assert not any(e.event == "token" for e in events)
     assert not doctor.calls
     assert set(v.get_conversation(conv.id).messages[-1].scope_member_ids) == {a.id, b.id}
