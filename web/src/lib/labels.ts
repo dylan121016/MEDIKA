@@ -36,9 +36,14 @@ const UNIT_WORDS: { [raw: string]: string } = {
   degf: "°F",
   "[lb_av]": "lb",
   "[in_i]": "in",
-  "/min": "bpm",
-  "{beats}/min": "bpm",
+  "/min": "次/分",
+  "{beats}/min": "次/分",
   "mm[hg]": "mmHg",
+  "bpm": "次/分",
+  hours: "小时",
+  hour: "小时",
+  steps: "步",
+  step: "步",
 };
 
 /** FDA label text as people read it: no section numbers ("1 INDICATIONS AND USAGE"),

@@ -587,7 +587,7 @@ function Passcodes() {
 }
 
 const LICENCES: [string, string][] = [
-  ["Haven（上游项目）", "MIT 许可"],
+  ["Haven 开源项目", "MIT 许可"],
   ["Fraunces 与 Inter 字体", "SIL 开放字体许可 1.1"],
   ["React", "MIT 许可"],
   ["Python 库", "宽松许可证（MIT、BSD、Apache 2.0）；清单见 docs/dependencies.md"],
@@ -610,7 +610,7 @@ function About() {
         <span className="about-mark">
           MEDIKA<span className="wordmark-dot">.</span>
         </span>
-        <p className="soft">Version {status.version}. Care begins at home.</p>
+        <p className="soft">版本 {status.version}。关爱，从家开始。</p>
       </div>
       <Row title="免费开源">
         <p>MEDIKA 永久免费，没有广告、没有订阅，也不需要账号。任何人都可以查看它的工作原理。</p>

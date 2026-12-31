@@ -18,7 +18,7 @@ function toTrend(r: Reading, memberId: string) {
 }
 
 function tCompare(same: boolean, reading: string, whenText: string): string {
-  return same ? `，与 ${whenText} 的读数 ${reading} 相同。` : `，此前 ${whenText} 的读数为 ${reading}。`;
+  return same ? `，与 ${whenText}的读数 ${reading} 相同。` : `，此前 ${whenText}的读数为 ${reading}。`;
 }
 
 export function QuestionForVisit({ reading, memberId }: { reading: Reading; memberId: string }) {

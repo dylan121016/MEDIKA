@@ -36,7 +36,7 @@ describe("side-by-side results", () => {
     expect(readingIds(rows)).toEqual(["a", "b"]);
     expect(change(rows[0]!)).toMatchObject({ compact: "−1 个百分点", words: "降低 1 个百分点" });
     expect(readiness(rows[0]!)).toBe("回到正常范围");
-    expect(visitQuestion(rows[0]!)).toContain("从 2023年1月1日 的 6.6% 变为 2024年1月1日 的 5.6%");
+    expect(visitQuestion(rows[0]!)).toContain("从 2023年1月1日的 6.6% 变为 2024年1月1日的 5.6%");
     expect(readingIds(reviewRows(list))).toEqual(["b", "c"]);
     expect(change(reviewRows(list)[0]!)?.compact).toBe("−0.1 个百分点");
   });

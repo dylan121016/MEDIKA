@@ -126,7 +126,7 @@ export function WhoSwitcher({
 
   const shared = current && members.some(m => m.id !== current.id && firstName(m.name).toLowerCase() === firstName(current.name).toLowerCase());
   const name = current ? (shared ? current.name : firstName(current.name)) : "全家";
-  const label = current?.relation?.toLowerCase() === "me" ? `${name} (you)` : name;
+  const label = current?.relation?.toLowerCase() === "me" ? `${name}（你）` : name;
 
   return (
     <div className="who" ref={ref}>

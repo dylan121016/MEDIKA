@@ -52,7 +52,7 @@ function WarningRow({ record }: { record: HealthRecord }) {
 export function Watchlist() {
   const { memberById } = useApp();
   const res = useResource<HealthRecord[]>((signal) =>
-    api.records({ limit: 500 }, signal).then((page) => page.items), []);
+    api.allRecords({}, signal), []);
 
   // 只保留需要留意的记录，按成员分组，每组内按日期倒序。
   const byMember = useMemo(() => {

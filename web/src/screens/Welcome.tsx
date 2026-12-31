@@ -184,7 +184,7 @@ function FamilyStep({ next, back }: { next: () => void; back: () => void }) {
               <Avatar member={m} size={44} />
               <span>
                 <strong>{m.name}</strong>
-                <span className="soft small">{[relationLabel(m.relation), ageLabel(m.birth_date)].filter(Boolean).join(", ")}</span>
+                <span className="soft small">{[relationLabel(m.relation), ageLabel(m.birth_date)].filter(Boolean).join("、")}</span>
               </span>
               <Icon name="check" size={18} className="welcome-people-check" />
             </li>

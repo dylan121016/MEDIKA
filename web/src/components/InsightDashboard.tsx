@@ -3,6 +3,7 @@
 
 import type { LabPoint, LabSeries } from "../api/types";
 import { formatValue, pointValue, unitGap } from "../lib/format";
+import { unitLabel } from "../lib/labels";
 import { readingHeatmap, seriesDelta, statusCounts, visualOrder } from "../lib/insights";
 import { href } from "../lib/router";
 import { Icon } from "./Icon";
@@ -20,8 +21,10 @@ function deltaWords(s: LabSeries): string {
   const delta = seriesDelta(s);
   if (delta === null) return "只有一个读数";
   if (Math.abs(delta) < Math.max(Math.abs(s.points[0]?.value ?? 0) * 0.01, 1e-9)) return "基本稳定";
-  const amount = formatValue(Math.abs(delta), s.unit);
-  return `${delta > 0 ? "上升" : "下降"} ${amount}${s.unit ? unitGap(s.unit) + s.unit : ""}`;
+  const unit = unitLabel(s.unit);
+  // 浮点相减会留下 0.7999999999999997 这类尾数，先收敛到 6 位有效数字。
+  const amount = formatValue(Number(Math.abs(delta).toPrecision(6)), unit);
+  return `${delta > 0 ? "上升" : "下降"} ${amount}${unit ? unitGap(unit) + unit : ""}`;
 }
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
@@ -49,7 +52,7 @@ function TrendCard({ s, memberId }: { s: VisualSeries; memberId: string | null }
       <strong className="insight-card-title">{s.title}</strong>
       <span className="insight-card-value num">
         {pointValue(s.latest as LabPoint, s.unit)}
-        {s.unit && s.latest.value != null ? <small>{unitGap(s.unit)}{s.unit}</small> : null}
+        {s.unit && s.latest.value != null ? <small>{unitGap(unitLabel(s.unit))}{unitLabel(s.unit)}</small> : null}
       </span>
       <Sparkline points={points} low={s.ref_low} high={s.ref_high} width={132} height={38} />
       {s.latest.value != null && (s.ref_low != null || s.ref_high != null) ? (

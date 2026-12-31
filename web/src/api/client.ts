@@ -333,6 +333,18 @@ export const api = {
         reviewed: f.reviewed ?? undefined,
       },
     }),
+  /** 取回符合筛选条件的全部记录：沿 next_cursor 翻页直到结束，避免固定 500 条把更早的记录截掉。 */
+  allRecords: async (f: Omit<RecordFilter, "cursor" | "limit"> = {}, signal?: AbortSignal): Promise<HealthRecord[]> => {
+    const out: HealthRecord[] = [];
+    let cursor: string | undefined;
+    for (let i = 0; i < 400; i++) {
+      const page = await api.records({ ...f, limit: 500, cursor }, signal);
+      out.push(...page.items);
+      if (!page.next_cursor || page.next_cursor === cursor) break;
+      cursor = page.next_cursor;
+    }
+    return out;
+  },
   record: (id: string, signal?: AbortSignal) =>
     request<HealthRecord>("GET", `/api/records/${enc(id)}`, undefined, { signal }),
   createRecord: (body: RecordCreate) => request<HealthRecord>("POST", "/api/records", body),

@@ -192,7 +192,7 @@ function PersonMeds({ member, solo }: { member: Member; solo: boolean }) {
   const { refreshMembers, openQuickAdd } = useApp();
   const [label, setLabel] = useState<string | null>(null);
   const res = useResource<HealthRecord[]>(
-    async (s) => (isLockedNow(member) ? [] : (await api.records({ member_id: member.id, kind: ["medication", "allergy"], limit: 200 }, s)).items),
+    async (s) => (isLockedNow(member) ? [] : await api.allRecords({ member_id: member.id, kind: ["medication", "allergy"] }, s)),
     [member.id, member.unlocked],
   );
   const folded = foldSameAs((res.data ?? []).filter((r) => r.kind === "medication"));

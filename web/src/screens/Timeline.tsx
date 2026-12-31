@@ -95,7 +95,7 @@ export function Timeline({ route }: { route: Route }) {
 
   // 一次取全家的记录（最多 500 条），在前端按成员与类别筛选、按月分组。
   const res = useResource<HealthRecord[]>((signal) =>
-    api.records({ limit: 500 }, signal).then((page) => page.items), []);
+    api.allRecords({}, signal), []);
 
   const groups = useMemo(() => {
     const kinds = bucket === "all" ? null : KINDS[bucket];

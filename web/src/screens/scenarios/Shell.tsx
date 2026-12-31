@@ -41,7 +41,7 @@ export function ScenarioShell({
   const { members } = useApp();
   const [pickedId, setPickedId] = useState<string | null>(initialMemberId ?? null);
   const res = useResource<HealthRecord[]>((signal) =>
-    api.records({ limit: 500 }, signal).then((page) => page.items), []);
+    api.allRecords({}, signal), []);
 
   const allRecords = res.data ?? [];
   const applicable = memberFilter ? members.filter((m) => memberFilter(m, allRecords)) : members;

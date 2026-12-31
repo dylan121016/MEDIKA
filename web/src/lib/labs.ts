@@ -150,9 +150,9 @@ export function visitQuestion(r: Reading) {
   if (r.caution) return `在比较之前，能否核对 ${subject} 结果的来源和时间？`;
   const delta = change(r);
   if (r.prior && delta && !delta.same) {
-    return `我的${subject}从 ${when(r.prior)} 的 ${measured(r.prior, r.series.unit)} 变为 ${r.point.date ? when(r.point) + " 的 " : ""}${measured(r.point, r.series.unit)}，这一变化对我意味着什么？`;
+    return `我的${subject}从 ${when(r.prior)}的 ${measured(r.prior, r.series.unit)} 变为 ${r.point.date ? when(r.point) + "的 " : ""}${measured(r.point, r.series.unit)}，这一变化对我意味着什么？`;
   }
-  return `${r.point.date ? when(r.point) + " 的" : ""}${subject}结果为 ${measured(r.point, r.series.unit)}，这对我意味着什么？`;
+  return `${r.point.date ? when(r.point) + "的" : ""}${subject}结果为 ${measured(r.point, r.series.unit)}，这对我意味着什么？`;
 }
 
 /** Only dated, unambiguous companions from this person's displayed list.

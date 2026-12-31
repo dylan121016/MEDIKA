@@ -17,9 +17,11 @@ export function SampleNotice() {
 /** Each stop opens the real screen for a record in this temporary vault. */
 export function Sample() {
   const { members, membersLoaded, status } = useApp();
-  const elena = members.find(m => m.name === "林静");
-  const daniel = members.find(m => m.name === "张伟");
-  const rosa = members.find(m => m.name === "王秀兰");
+  // 示例家庭在服务端使用英文原名，界面通过中文名显示；按关系而不是中文名匹配，避免两套数据对不上。
+  const me = members.find(m => m.relation?.toLowerCase() === "me");
+  const partner = members.find(m => m.relation?.toLowerCase() === "partner") ?? members.find(m => m.relation?.toLowerCase() === "spouse");
+  const mother = members.find(m => m.relation?.toLowerCase() === "mother") ?? members.find(m => m.relation?.toLowerCase() === "father");
+  const elena = me, daniel = partner, rosa = mother;
   const stops = [
     { member: elena, title: "查看林静的铁水平", path: "/health/ferritin",
       hint: "查看五次铁蛋白读数，将每一次与当天的参考范围对比。" },
@@ -50,7 +52,7 @@ export function Sample() {
     </div>
     <div className="sample-foot">
       <a href="#/today" className="btn btn-primary btn-md">查看家庭概览 <Icon name="arrowRight" /></a>
-      <p className="soft">Keep personal information out of this tour. {status.ready ? "" : "本次导览包含图表问题。你可在自己的窗口中设置模型以进行开放式问答。"}
+      <p className="soft">请勿在本次体验中输入个人信息。{status.ready ? "" : "本次导览包含图表问题。你可在自己的窗口中设置模型，以进行开放式问答。"}
         {!supportsSource("closeSample") && "完成后在终端中按 Control-C 停止示例服务器。"}</p>
     </div>
   </div>;
