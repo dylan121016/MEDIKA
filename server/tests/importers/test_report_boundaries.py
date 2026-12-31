@@ -7,11 +7,11 @@ import pytest
 from imp_helpers import records, run
 from pypdf import PdfReader, PdfWriter
 
-from haven.contracts import ReviewRequest
-from haven.db.demo import _pdf_bytes
-from haven.errors import NotFound
-from haven.importers import labtext
-from haven.importers.base import ImportProblem
+from medika.contracts import ReviewRequest
+from medika.db.demo import _pdf_bytes
+from medika.errors import NotFound
+from medika.importers import labtext
+from medika.importers.base import ImportProblem
 
 NAME = "Jordan Kendall"
 DOB = "1985-09-25"

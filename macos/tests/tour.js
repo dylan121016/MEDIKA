@@ -1,7 +1,7 @@
 // Debug-only tour of the interface in the real app (macos/tests/tour.sh): visits each screen
 // and asks the shell for a named window picture. Runs as the body of an async function.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const bridge = window.webkit.messageHandlers.haven;
+const bridge = window.webkit.messageHandlers.medika;
 const mode = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 // A hidden window (screen locked, window covered) freezes CSS animations at their first frame;
 // finish them so the picture shows the settled state.

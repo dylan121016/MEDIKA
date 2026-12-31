@@ -26,7 +26,7 @@ try {
       errors.push("Off-device request to " + url.origin);
       return route.abort();
     }
-    const apiPath = url.pathname.replace(/^\/_haven\/[^/]+/, "");
+    const apiPath = url.pathname.replace(/^\/_medika\/[^/]+/, "");
     if (req.method() === "POST" && ["/api/upload", "/api/imports"].includes(apiPath)) fileRequests.push(apiPath);
     if (req.method() === "POST" && url.pathname.endsWith("/messages")) messages.push(req.postDataJSON());
     if (req.method() === "POST" && url.pathname.endsWith("/lab-report")) previews.push(req.postDataJSON());
@@ -34,7 +34,7 @@ try {
   });
   await p.goto(origin + "/?token=" + REVIEW_TOKEN + "#/today");
   const root = new URL(p.url()).pathname;
-  assert.match(root, /^\/_haven\/[a-zA-Z0-9_-]{32}\/$/);
+  assert.match(root, /^\/_medika\/[a-zA-Z0-9_-]{32}\/$/);
   assert(!p.url().includes(REVIEW_TOKEN));
   assert.deepEqual(await context.cookies(origin + "/"), [], "The root must not receive browser credentials");
   const $ = selector => p.locator(selector);
@@ -220,9 +220,9 @@ try {
   // authorized IDs and options, never a copy of the rendered results.
   await p.evaluate(() => {
     window.visitSelections = [];
-    window.havenShell = { sendVisit: true };
+    window.medikaShell = { sendVisit: true };
     Object.defineProperty(window, "webkit", { configurable: true, value: { messageHandlers: {
-      haven: { postMessage: msg => {
+      medika: { postMessage: msg => {
         if (msg.type === "sendVisit") window.visitSelections.push(msg);
         return Promise.resolve({});
       } },
@@ -255,7 +255,7 @@ try {
   await p.evaluate(() => {
     delete window.visitSelections;
     delete window.webkit;
-    delete window.havenShell;
+    delete window.medikaShell;
   });
   await report.getByLabel("Visit questions").check();
   await questionField.fill(question + "\n" + note);
@@ -519,7 +519,7 @@ try {
     await p.getByText(/profile is locked/i).first().waitFor({ timeout: 40_000 });
   } else {
     // Same signal as a screen going to sleep in the native application.
-    await p.evaluate(() => window.dispatchEvent(new Event("haven:screen-sleep")));
+    await p.evaluate(() => window.dispatchEvent(new Event("medika:screen-sleep")));
     await p.getByText(/profile is locked/i).first().waitFor();
   }
   assert.equal(await p.locator(".answer-body").count(), 0);

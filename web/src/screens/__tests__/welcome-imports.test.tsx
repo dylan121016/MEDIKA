@@ -89,7 +89,7 @@ describe("imports during setup", () => {
     const locked = row(el, "records.zip");
     const pw = locked.querySelector<HTMLInputElement>("input[type=password]")!;
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-    setter.call(pw, "Haven123");
+    setter.call(pw, "MEDIKA123");
     pw.dispatchEvent(new Event("input", { bubbles: true }));
     await settle(50);
     await click(button(locked, "打开"));

@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from haven.contracts import Specialist, SpecialistInput
-from haven.errors import BadRequest, ModelUnavailable
-from haven.specialists import ADDONS, catalogue, describe, find, load_specialists
+from medika.contracts import Specialist, SpecialistInput
+from medika.errors import BadRequest, ModelUnavailable
+from medika.specialists import ADDONS, catalogue, describe, find, load_specialists
 
 HEAVY = ("mlx", "openmed", "tokenizers", "transformers", "torch", "huggingface_hub")
 
@@ -18,20 +18,20 @@ def test_loading_imports_nothing_heavy_and_reads_no_weights(tmp_path):
     code = (
         "import sys, json\n"
         "from pathlib import Path\n"
-        "import haven.app\n"
-        "from haven.specialists import load_specialists\n"
+        "import medika.app\n"
+        "from medika.specialists import load_specialists\n"
         "s = load_specialists(Path(sys.argv[1]))\n"
         "ok = [x.available() for x in s]\n"
         f"print(json.dumps([m for m in {HEAVY!r} if m in sys.modules]))\n"
     )
     out = subprocess.run([sys.executable, "-c", code, str(tmp_path)], capture_output=True, text=True,
-                         check=True, env={"HAVEN_HOME": str(tmp_path), "HAVEN_MODELS_DIR": str(tmp_path / "m"),
+                         check=True, env={"MEDIKA_HOME": str(tmp_path), "MEDIKA_MODELS_DIR": str(tmp_path / "m"),
                                           "PATH": "/usr/bin:/bin"})
     assert json.loads(out.stdout.strip().splitlines()[-1]) == []
 
 
-def test_specialists_follow_the_protocol_and_are_unavailable_without_files(haven_home):
-    specs = load_specialists(haven_home)
+def test_specialists_follow_the_protocol_and_are_unavailable_without_files(medika_home):
+    specs = load_specialists(medika_home)
     assert [s.name for s in specs] == ["openmed-tagger", "openmed-deid", "openfda-medicine-labels"]
     for s in specs:
         assert isinstance(s, Specialist)
@@ -39,8 +39,8 @@ def test_specialists_follow_the_protocol_and_are_unavailable_without_files(haven
     assert find(specs, "ner") is None
 
 
-async def test_run_refuses_politely_when_not_installed(haven_home):
-    tagger, deid, _ = load_specialists(haven_home)
+async def test_run_refuses_politely_when_not_installed(medika_home):
+    tagger, deid, _ = load_specialists(medika_home)
     with pytest.raises(ModelUnavailable):
         await tagger.run("ner", SpecialistInput(text="asthma"))
     with pytest.raises(ModelUnavailable):
@@ -51,13 +51,13 @@ async def test_run_refuses_politely_when_not_installed(haven_home):
     assert empty.entities == []
 
 
-def test_partial_download_is_not_ready(haven_home):
+def test_partial_download_is_not_ready(medika_home):
     repo = catalogue.PII_REPO
-    d = catalogue.repo_dir(repo, haven_home)
+    d = catalogue.repo_dir(repo, medika_home)
     d.mkdir(parents=True)
     for f in repo.files:
         (d / f.name).write_bytes(b"x" * (f.bytes if f.bytes < 10_000 else 10))  # weights truncated
-    assert catalogue.repo_installed(repo, haven_home) is False
+    assert catalogue.repo_installed(repo, medika_home) is False
 
 
 def test_catalogue_is_complete_and_plain():

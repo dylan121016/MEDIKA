@@ -2,7 +2,7 @@
 
 import pytest
 
-from haven.specialists import medicines
+from medika.specialists import medicines
 
 
 @pytest.mark.parametrize(

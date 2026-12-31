@@ -9,9 +9,9 @@ import zipfile
 import pytest
 from imp_helpers import GEN, run
 
-from haven.importers import safety
-from haven.importers.base import ImportProblem
-from haven.importers.registry import plan
+from medika.importers import safety
+from medika.importers.base import ImportProblem
+from medika.importers.registry import plan
 
 
 def _zip(path, entries):
@@ -157,7 +157,7 @@ def test_imaging_cd_folder_skips_the_viewer(tmp_path):
 
 def test_family_folder_with_an_imaging_cd_inside_keeps_everything_else(tmp_path):
     """Found by dropping a mixed folder on the installed app: one imaging disc in a
-    subfolder made Haven skip every other record in the folder."""
+    subfolder made MEDIKA skip every other record in the folder."""
     root = tmp_path / "Family records"
     cd = root / "Mum knee scan"
     with zipfile.ZipFile(GEN / "dicom" / "imaging_cd_dicomdir.zip") as zf:

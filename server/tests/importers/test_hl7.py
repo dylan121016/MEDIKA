@@ -2,11 +2,11 @@
 import pytest
 from imp_helpers import run
 
-from haven.brain.context import build_context
-from haven.contracts import RecordQuery, ReviewRequest
-from haven.importers import hl7
-from haven.importers.base import ImportProblem
-from haven.importers.registry import pick
+from medika.brain.context import build_context
+from medika.contracts import RecordQuery, ReviewRequest
+from medika.importers import hl7
+from medika.importers.base import ImportProblem
+from medika.importers.registry import pick
 
 MSH = r"MSH|^~\&|Example|Lab|||202510251200||ORU^R01^ORU_R01|001|P|2.5.1"
 PID = "PID|1||12345^^^ID||Doe^Jane||19840309|F"
@@ -105,7 +105,7 @@ async def test_import_waits_for_review_and_never_indexes_unapproved_rows(queue, 
     assert done.status == "done"
 
     # A deferred model pass gets only a display title, not a path.
-    from haven.testing import FakeModelClient
+    from medika.testing import FakeModelClient
     client = FakeModelClient()
     ctx = queue._ctx(done, tmp_path / "untrusted display label")
     assert not await pick(path)[0].read_with_model(ctx, client)

@@ -4,7 +4,7 @@ import pytest
 from heldout_assertion import CASES
 from synthetic_notes import DOCS, resolve
 
-from haven.specialists.assertion import assertion_for
+from medika.specialists.assertion import assertion_for
 
 SELF = {"present", "historical"}
 

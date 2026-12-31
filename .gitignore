@@ -26,7 +26,7 @@ web/dist/
 # macOS
 .DS_Store
 
-# NOTE: server/haven/webdist/ is the built interface and MUST stay committed (design §3).
+# NOTE: server/medika/webdist/ is the built interface and MUST stay committed (design §3).
 macos/build/
 
 # iPhone build products and personal Xcode state

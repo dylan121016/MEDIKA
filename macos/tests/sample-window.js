@@ -7,18 +7,18 @@ const until = async (selector) => {
   }
   throw Error("Missing " + selector);
 };
-const call = (type) => window.webkit.messageHandlers.haven.postMessage({type});
+const call = (type) => window.webkit.messageHandlers.medika.postMessage({type});
 const status = await fetch("./api/status").then(r => r.json());
 if (!status.sample) {
   const intro = await until(".welcome-intro");
   const start = [...intro.querySelectorAll("button")].find(b => b.textContent.includes("Explore a sample family"));
-  if (!start || !window.havenShell.openSample || window.havenShell.closeSample) throw Error("No sample launcher");
+  if (!start || !window.medikaShell.openSample || window.medikaShell.closeSample) throw Error("No sample launcher");
   start.click();
   await call("openSample"); // re-focus instead of starting a second sample process
   return { window: "main", firstRun: !status.consent_accepted, port: location.port };
 }
-if (!window.havenShell.closeSample || window.havenShell.openSample || window.havenShell.receiveHealth ||
-    window.havenShell.reportFolder || window.havenShell.sendVisit) throw Error("Wrong capabilities");
+if (!window.medikaShell.closeSample || window.medikaShell.openSample || window.medikaShell.receiveHealth ||
+    window.medikaShell.reportFolder || window.medikaShell.sendVisit) throw Error("Wrong capabilities");
 for (const type of ["openFiles", "receiveHealth", "reportFolder", "sendVisit", "openSample"]) {
   const rejected = await call(type).then(() => false, () => true);
   if (!rejected) throw Error("Unexpected permission " + type);

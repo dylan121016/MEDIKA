@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// QA pass 5: the document viewer says whose it is, when, and what it says, with the text Haven
+// QA pass 5: the document viewer says whose it is, when, and what it says, with the text MEDIKA
 // read beside the picture.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

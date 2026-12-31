@@ -1,5 +1,5 @@
 // Requests the shell makes to the server itself, with the per-launch token:
-//  - importing files chosen in the open panel or opened with Haven (POST /api/imports/path);
+//  - importing files chosen in the open panel or opened with MEDIKA (POST /api/imports/path);
 //  - the passcode reset (design §13 L5, D28/D29/D51). After Touch ID or the Mac password, the
 //    shell gets a one-time nonce (only the shell can: the request carries the launch secret)
 //    and removes the passcode with it. Neither the secret nor the nonce reaches page JS.
@@ -15,8 +15,8 @@ private final class LoopbackSession: NSObject, URLSessionTaskDelegate {
 }
 
 public enum NonceClient {
-    public static let shellHeader = "X-Haven-Shell"
-    public static let tokenHeader = "X-Haven-Token"
+    public static let shellHeader = "X-MEDIKA-Shell"
+    public static let tokenHeader = "X-MEDIKA-Token"
 
     private static func request(_ method: String, _ path: String, origin: ServerOrigin, token: String,
                                 json: [String: Any]?) -> URLRequest? {
@@ -92,7 +92,7 @@ public enum NonceClient {
         guard isPlausibleId(memberId), ReportFolder.supported(filename),
               !file.isEmpty, file.count <= ReportFolder.maxBytes,
               var req = request("POST", "api/imports", origin: origin, token: token, json: nil) else { return nil }
-        let boundary = "haven-" + UUID().uuidString
+        let boundary = "medika-" + UUID().uuidString
         var body = Data()
         body.append(contentsOf: "--\(boundary)\r\nContent-Disposition: form-data; name=\"member_id\"\r\n\r\n\(memberId)\r\n".utf8)
         body.append(contentsOf: "--\(boundary)\r\nContent-Disposition: form-data; name=\"files[]\"; filename=\"\(filename)\"\r\n".utf8)
@@ -172,17 +172,17 @@ public enum NonceClient {
         var refused: [(path: String, message: String)] = []
         for path in paths {
             guard let req = importPathRequest(origin: origin, token: token, path: path, memberId: memberId) else {
-                refused.append((path, "Haven can’t add this file."))
+                refused.append((path, "MEDIKA can’t add this file."))
                 continue
             }
             guard let (status, data) = await send(req) else {
-                refused.append((path, "Haven isn’t answering. Please try again."))
+                refused.append((path, "MEDIKA isn’t answering. Please try again."))
                 continue
             }
             if (200..<300).contains(status) {
                 accepted += 1
             } else {
-                refused.append((path, errorMessage(data) ?? "Haven couldn’t add this file."))
+                refused.append((path, errorMessage(data) ?? "MEDIKA couldn’t add this file."))
             }
         }
         return (accepted, refused)

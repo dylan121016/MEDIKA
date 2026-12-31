@@ -5,10 +5,10 @@ from __future__ import annotations
 import pytest
 from imp_helpers import GEN, needs_vision, records
 
-from haven.contracts import MemberCreate, ReviewRequest
-from haven.importers import build_import_queue, labtext
-from haven.importers.common import choose_range, latin_lookalikes, value_and_flag
-from haven.testing import FakeModelClient, FakeModelManager
+from medika.contracts import MemberCreate, ReviewRequest
+from medika.importers import build_import_queue, labtext
+from medika.importers.common import choose_range, latin_lookalikes, value_and_flag
+from medika.testing import FakeModelClient, FakeModelManager
 
 
 def test_ranges_by_sex_and_age():
@@ -133,14 +133,14 @@ async def test_sideways_photo_is_read_as_a_document(queue, vault, jane, tmp_path
 
 @pytest.mark.parametrize("hedge", ["consistent with", "suggests", "rule out", "possible"])
 def test_hedged_sentences(hedge):
-    from haven.importers.clerk import _hedged_in_text
+    from medika.importers.clerk import _hedged_in_text
 
     assert _hedged_in_text("diabetes", f"Comment: result {hedge} diabetes. Repeat.")
     assert not _hedged_in_text("diabetes", "Diagnosis: type 2 diabetes, on metformin.")
 
 
 def test_only_the_medicines_own_line_can_stop_it():
-    from haven.importers.clerk import _stopped_in_text
+    from medika.importers.clerk import _stopped_in_text
 
     t = ("Glipizide   5 mg   once daily   STOP - low sugars\n"
          "Naproxen   500 mg   twice daily   STOP - do not take with apixaban\n"
@@ -151,7 +151,7 @@ def test_only_the_medicines_own_line_can_stop_it():
 
 
 def test_a_diagnosis_under_its_heading_is_not_possible():
-    from haven.importers.clerk import _hedged_in_text
+    from medika.importers.clerk import _hedged_in_text
 
     t = ("Diagnóstico / Diagnosis:\nOtitis media aguda / Acute otitis media (oído derecho / right ear)\n"
          "Comment: HbA1c consistent with diabetes range; repeat to confirm.\n")
@@ -166,7 +166,7 @@ def test_a_diagnosis_under_its_heading_is_not_possible():
     ("Naproxen 500 mg STOP - do not take with apixaban\nGlipizide 5 mg daily", False),
 ])
 def test_stop_wording(text, want):
-    from haven.importers.clerk import _stopped_in_text
+    from medika.importers.clerk import _stopped_in_text
 
     assert _stopped_in_text("Glipizide", text) is want
 
@@ -179,7 +179,7 @@ def test_stop_wording(text, want):
     ("asthma", "Asthma? On inhaler.", True),
 ])
 def test_hedges_only_before_the_name(name, text, want):
-    from haven.importers.clerk import _hedged_in_text
+    from medika.importers.clerk import _hedged_in_text
 
     assert _hedged_in_text(name, text) is want
 
@@ -210,7 +210,7 @@ async def test_model_stop_the_print_does_not_show_is_held(vault):
 def test_ocr_rows_are_not_dropped_on_number_alone():
     from types import SimpleNamespace as NS
 
-    from haven.importers.clerk import _said_by_model
+    from medika.importers.clerk import _said_by_model
 
     model = [NS(value_num=100.0, unit="mg/dL", title="Glucose"), NS(value_num=6.1, unit="%", title="HbA1c")]
     assert _said_by_model(NS(name="HbAic", value_num=6.1, unit=None), model)

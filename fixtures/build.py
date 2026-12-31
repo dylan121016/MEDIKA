@@ -1,4 +1,4 @@
-"""Regenerate Haven's generated test fixtures (synthetic data only).
+"""Regenerate MEDIKA's generated test fixtures (synthetic data only).
 
     cd server && uv run --all-extras python ../fixtures/build.py          # everything small
     cd server && uv run --all-extras python ../fixtures/build.py --big PATH [--mb 520]
@@ -62,12 +62,12 @@ def _put(zf: zipfile.ZipFile, name: str, data: "bytes | str | Path") -> None:
 # ================================================================ Apple Health
 
 # Our own DOCTYPE block, shaped like the one Apple writes at the top of export.xml (an internal
-# subset with ELEMENT/ATTLIST declarations and a version comment). Haven never reads it; it
+# subset with ELEMENT/ATTLIST declarations and a version comment). MEDIKA never reads it; it
 # is here so the parser meets the same structure as a real export. Apple's own text is not
 # copied (no licence). The "broken" one imitates the iOS 16.0 defects (an ATTLIST without its
 # closing ">", a stray attribute line) that make strict XML parsers stop.
 HEALTH_DOCTYPE = """<!DOCTYPE HealthData [
-<!-- HealthKit Export Version: 17 (synthetic declaration written for Haven's tests) -->
+<!-- HealthKit Export Version: 17 (synthetic declaration written for MEDIKA's tests) -->
 <!ELEMENT HealthData (ExportDate,Me,(Record|Correlation|Workout|ActivitySummary|ClinicalRecord)*)>
 <!ATTLIST HealthData locale CDATA #REQUIRED>
 <!ELEMENT ExportDate EMPTY>
@@ -218,7 +218,7 @@ def _day_records(d: date, rnd: random.Random, *, hr_every_min: int, rich: bool) 
             t = e
             if t >= base + timedelta(hours=6, minutes=50):
                 break
-    # types Haven ignores
+    # types MEDIKA ignores
     out.append(_rec(Q + "DietaryWater", PHONE, "mL", "500", base + timedelta(hours=10), base + timedelta(hours=10)))
     out.append(_rec(Q + "EnvironmentalAudioExposure", WATCH, "dBASPL", "62.1", base + timedelta(hours=11), base + timedelta(hours=11, minutes=30), WATCH_DEV, "11.1"))
     return out
@@ -818,7 +818,7 @@ def ct_series(folder: Path, slices: int = 24, seed: int = 9) -> list[Path]:
 
     rnd = np.random.default_rng(seed)
     folder.mkdir(parents=True, exist_ok=True)
-    study, series, frame = (generate_uid(entropy_srcs=[f"haven-ct-{k}"]) for k in ("study", "series", "frame"))
+    study, series, frame = (generate_uid(entropy_srcs=[f"medika-ct-{k}"]) for k in ("study", "series", "frame"))
     out = []
     n = 128
     yy, xx = np.mgrid[0:n, 0:n]
@@ -834,7 +834,7 @@ def ct_series(folder: Path, slices: int = 24, seed: int = 9) -> list[Path]:
         img = (img + rnd.normal(0, 6, img.shape)).astype(np.int16)
         meta = FileMetaDataset()
         meta.MediaStorageSOPClassUID = CTImageStorage
-        sop = generate_uid(entropy_srcs=[f"haven-ct-slice-{i}"])
+        sop = generate_uid(entropy_srcs=[f"medika-ct-slice-{i}"])
         meta.MediaStorageSOPInstanceUID = sop
         meta.TransferSyntaxUID = ExplicitVRLittleEndian
         ds = Dataset()
@@ -1034,14 +1034,14 @@ def dicom_cd(folder: Path, series: list[Path]) -> Path:
     fs = FileSet()
     for p in series:
         fs.add(dcmread(p))
-    study, ser = generate_uid(entropy_srcs=["haven-cr-study"]), generate_uid(entropy_srcs=["haven-cr-series"])
+    study, ser = generate_uid(entropy_srcs=["medika-cr-study"]), generate_uid(entropy_srcs=["medika-cr-series"])
     yy, xx = np.mgrid[0:256, 0:200]
     for i, view in enumerate(("PA", "LATERAL")):
         img = (3000 - 1500 * np.exp(-(((xx - 60) / 30) ** 2 + ((yy - 130) / 70) ** 2))
                - 1500 * np.exp(-(((xx - 140) / 30) ** 2 + ((yy - 130) / 70) ** 2))).astype(np.uint16)
         meta = FileMetaDataset()
         meta.MediaStorageSOPClassUID = ComputedRadiographyImageStorage
-        sop = generate_uid(entropy_srcs=[f"haven-cr-{i}"])
+        sop = generate_uid(entropy_srcs=[f"medika-cr-{i}"])
         meta.MediaStorageSOPInstanceUID = sop
         meta.TransferSyntaxUID = ExplicitVRLittleEndian
         ds = Dataset()
@@ -1170,8 +1170,8 @@ def build_all(out: Path = OUT) -> dict[str, str]:
                     (dc, "Hospital discharge summary")):
         note(p, what)
     enc = pdfdir / "protected_lab_report.pdf"
-    encrypt_pdf(q, enc, "Haven123")
-    note(enc, "Password-protected (AES-256) copy of the Quest-style report; password Haven123")
+    encrypt_pdf(q, enc, "MEDIKA123")
+    note(enc, "Password-protected (AES-256) copy of the Quest-style report; password MEDIKA123")
     sc = pdfdir / "scanned_lab_report.pdf"
     scanned_pdf(lc, sc)
     note(sc, "Image-only scan of the Labcorp-style report (no text layer)")
@@ -1245,8 +1245,8 @@ def build_all(out: Path = OUT) -> dict[str, str]:
         for name, data in files.items():
             _put(zf, name, data)
     note(ccdadir / "mychart_style_xdm.zip", "A MyChart / kp.org style IHE XDM download: INDEX.HTM, README.TXT, METADATA.XML, a summary PDF and the C-CDA")
-    encrypted_zip(ccdadir / "mychart_xdm_password.zip", files, "Haven123")
-    note(ccdadir / "mychart_xdm_password.zip", "The same download encrypted with AES-256 (password Haven123)")
+    encrypted_zip(ccdadir / "mychart_xdm_password.zip", files, "MEDIKA123")
+    note(ccdadir / "mychart_xdm_password.zip", "The same download encrypted with AES-256 (password MEDIKA123)")
     with zipfile.ZipFile(ccdadir / "athena_style_ccd.zip", "w", compression=zipfile.ZIP_DEFLATED) as zf:
         _put(zf, "HealthRecord/CCD.xml", PUBLIC / "ccda" / "hl7_CCD_2.xml")
         _put(zf, "HealthRecord/CDA.xsl", "<xsl:stylesheet version='1.0' xmlns:xsl='http://www.w3.org/1999/XSL/Transform'/>")

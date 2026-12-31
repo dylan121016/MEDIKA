@@ -5,8 +5,8 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from haven.errors import ModelUnavailable
-from haven.runtime.client import stream_completion
+from medika.errors import ModelUnavailable
+from medika.runtime.client import stream_completion
 
 
 @pytest.mark.parametrize("model,mode,expected", [

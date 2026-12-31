@@ -1,4 +1,4 @@
-// Entry point. One Haven at a time: a second launch brings the first to the front and leaves.
+// Entry point. One MEDIKA at a time: a second launch brings the first to the front and leaves.
 // (Files opened through Finder or the Dock reach the running app through Launch Services.)
 
 import AppKit

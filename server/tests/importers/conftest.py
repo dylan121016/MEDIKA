@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from haven.contracts import MemberCreate
-from haven.db.testing import temp_vault
-from haven.importers import build_import_queue
-from haven.testing import FakeModelManager
+from medika.contracts import MemberCreate
+from medika.db.testing import temp_vault
+from medika.importers import build_import_queue
+from medika.testing import FakeModelManager
 
 @pytest.fixture
 def vault(tmp_path):

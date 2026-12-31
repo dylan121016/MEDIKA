@@ -1,9 +1,9 @@
 """Elapsed time and sleep are independent of background work in a live vault."""
 import pytest
 
-from haven.contracts import MemberCreate, SettingsPatch, SSEEvent
-from haven.db import profile_session
-from haven.sse import sse_response
+from medika.contracts import MemberCreate, SettingsPatch, SSEEvent
+from medika.db import profile_session
+from medika.sse import sse_response
 
 
 @pytest.fixture
@@ -83,7 +83,7 @@ def test_lock_all_includes_removed_profiles(client, app, clocks):
 
 
 def test_close_during_passcode_verification_wins(vault, monkeypatch):
-    from haven.errors import MemberLocked
+    from medika.errors import MemberLocked
     mid = vault.create_member(MemberCreate(name="A")).id
     vault.set_lock(mid, "hint")
     verify = vault._verify_passcode

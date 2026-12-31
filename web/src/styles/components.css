@@ -1709,7 +1709,7 @@
   font-size: 13.5px;
 }
 
-.read-by-haven {
+.read-by-medika {
   display: flex;
   gap: 8px;
   padding: 10px 12px;
@@ -1719,7 +1719,7 @@
   font-size: 13.5px;
 }
 
-.read-by-haven svg {
+.read-by-medika svg {
   flex: none;
   margin-top: 2px;
 }

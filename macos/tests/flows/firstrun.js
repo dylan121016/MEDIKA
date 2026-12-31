@@ -1,9 +1,9 @@
-// Phase "firstrun": a fresh vault. A file opened with Haven before the agreement must wait,
+// Phase "firstrun": a fresh vault. A file opened with MEDIKA before the agreement must wait,
 // then reach Add a record once the person has agreed.
 let waiting = 0;
-window.addEventListener("haven:files-waiting", () => waiting++);
+window.addEventListener("medika:files-waiting", () => waiting++);
 out.welcomeShown = !document.querySelector("#main");
-await snap("firstrun-ready"); // flows.sh waits for this picture, then runs `open -a Haven.app FILE`
+await snap("firstrun-ready"); // flows.sh waits for this picture, then runs `open -a MEDIKA.app FILE`
 await waitFor(() => waiting > 0, 30000);
 await sleep(1500);
 out.filesWaitingAtWelcome = waiting;

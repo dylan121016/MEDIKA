@@ -234,11 +234,11 @@ try {
   }, { times: 1 });
   await stale.goto(origin + new URL(p.url()).pathname + "#/sample");
   await stale.locator(".sample-stops a").first().click();
-  const warning = stale.getByRole("alert").filter({ hasText: "Haven couldn’t open this screen" });
+  const warning = stale.getByRole("alert").filter({ hasText: "MEDIKA couldn’t open this screen" });
   await warning.waitFor();
   assert.equal(blocked, 1);
-  assert.doesNotMatch(await warning.innerText(), /_haven|http|Rivera|Ferritin/i);
-  await warning.getByRole("button", { name: "Reload Haven" }).click();
+  assert.doesNotMatch(await warning.innerText(), /_medika|http|Rivera|Ferritin/i);
+  await warning.getByRole("button", { name: "Reload MEDIKA" }).click();
   await stale.locator(".hd-history .link-cell").first().waitFor();
   await stale.close();
   console.log("Passed the offline tour, chart and reload, source lookup, visit questions, history and interactive report reading.");

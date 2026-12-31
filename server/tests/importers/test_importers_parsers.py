@@ -8,8 +8,8 @@ from collections import Counter
 import pytest
 from imp_helpers import GEN, PUB
 
-from haven.importers import apple_health, ccda, fhir, labtext
-from haven.importers.common import parse_range, parse_when, short_title, tidy_name
+from medika.importers import apple_health, ccda, fhir, labtext
+from medika.importers.common import parse_range, parse_when, short_title, tidy_name
 
 # ---------------------------------------------------------------- common
 
@@ -116,7 +116,7 @@ def test_fhir_lab_flags_and_ranges():
 def test_fhir_damaged_file(tmp_path):
     p = tmp_path / "bad.json"
     p.write_text('{"resourceType": "Bundle", "entry": [')
-    from haven.importers.base import ImportProblem
+    from medika.importers.base import ImportProblem
 
     with pytest.raises(ImportProblem):
         list(fhir.iter_path_resources(p))
@@ -167,7 +167,7 @@ def test_ccda_synthea_and_bp():
 
 
 def test_ccda_rejects_entities():
-    from haven.importers.base import ImportProblem
+    from medika.importers.base import ImportProblem
 
     evil = b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;&a;">]><ClinicalDocument xmlns="urn:hl7-org:v3">&b;</ClinicalDocument>'
     with pytest.raises(ImportProblem):
@@ -178,7 +178,7 @@ def test_ccda_rejects_entities():
 
 
 def _pdf_text(name):
-    from haven.importers import pdf
+    from medika.importers import pdf
 
     return "\n\f\n".join(pdf.page_texts(pdf.open_reader(GEN / "pdf" / name)))
 
@@ -289,7 +289,7 @@ def test_apple_health_ios16_bug_and_localised_name():
 
 
 def test_apple_health_sniff_ignores_export_cda(tmp_path):
-    from haven.importers.registry import pick
+    from medika.importers.registry import pick
 
     imp, score = pick(GEN / "apple_health" / "export.zip")
     assert imp.source == "apple_health" and score > 0.9

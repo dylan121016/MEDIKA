@@ -9,8 +9,8 @@ import shutil
 import pytest
 from imp_helpers import GEN, needs_vision, records, run
 
-from haven.contracts import MemberCreate, RecordIn, ReviewRequest
-from haven.importers import labtext, pdf, tagging
+from medika.contracts import MemberCreate, RecordIn, ReviewRequest
+from medika.importers import labtext, pdf, tagging
 
 
 async def test_one_slice_never_shrinks_a_study(queue, vault, jane, tmp_path):
@@ -21,14 +21,14 @@ async def test_one_slice_never_shrinks_a_study(queue, vault, jane, tmp_path):
     [row] = await run(queue, one, jane.id)
     [img] = records(vault, jane.id, kinds=["imaging"])
     assert img.detail["images"] == 24 and img.summary.startswith("CT scan, 24 images")
-    assert "already in Haven" in row.message and row.counts == {}
+    assert "already in MEDIKA" in row.message and row.counts == {}
 
 
 async def test_full_duplicate_import_counts_only_what_was_added(queue, vault, jane):
     """QA: a second import of the same export said 680 while adding nothing."""
     await run(queue, GEN / "apple_health" / "export.zip", jane.id)
     [row] = await run(queue, GEN / "apple_health" / "export.zip", jane.id)
-    assert row.counts == {} and "already in Haven" in row.message
+    assert row.counts == {} and "already in MEDIKA" in row.message
     if hasattr(row, "already_had"):
         assert row.already_had.get("vitals", 0) > 500
     if hasattr(row, "matched_ids"):  # what the vault's move takes along for a duplicate
@@ -37,7 +37,7 @@ async def test_full_duplicate_import_counts_only_what_was_added(queue, vault, ja
 
 def test_letter_summary_uses_the_same_flags_as_health():
     """QA 102: '2 results, all within the usual range' while Ferritin 18 (30-400) is low."""
-    from haven.importers.text import docx_text
+    from medika.importers.text import docx_text
 
     parsed = labtext.parse_report(docx_text(GEN / "text" / "clinic_letter.docx"))
     drafts = labtext.drafts_from(parsed, confidence=0.9)
@@ -95,7 +95,7 @@ async def test_unsupported_and_empty_files_fail_plainly(queue, vault, jane, tmp_
 
 
 def test_medicine_text_is_readable():
-    from haven.importers.common import Draft, split_strength, tidy_med_name
+    from medika.importers.common import Draft, split_strength, tidy_med_name
 
     assert tidy_med_name("NDA020983 200 ACTUAT albuterol 0.09 MG/ACTUAT Metered Dose Inhaler") == \
         "Albuterol 0.09 mg per puff Metered Dose Inhaler (200 puffs)"
@@ -119,10 +119,10 @@ async def test_medicines_never_show_none_and_say_how_often(queue, vault, jane):
 
 
 async def test_a_stalled_identify_never_leaves_getting_ready(queue, vault, monkeypatch):
-    """QA: "Let Haven work it out" stuck at "Getting ready…". A reader that stalls while
+    """QA: "Let MEDIKA work it out" stuck at "Getting ready…". A reader that stalls while
     checking who the file names is cut off, and the screen hears about every step."""
-    from haven.importers import queue as qmod
-    from haven.importers.registry import BY_SOURCE
+    from medika.importers import queue as qmod
+    from medika.importers.registry import BY_SOURCE
 
     vault.create_member(MemberCreate(name="Jane Doe"))
     vault.create_member(MemberCreate(name="Sam Doe"))
@@ -159,12 +159,12 @@ def test_tagger_drafts_are_held():
             return True
 
         async def run(self, cap, data):
-            from haven.contracts import Entity, SpecialistResult
+            from medika.contracts import Entity, SpecialistResult
 
             return SpecialistResult(specialist="t", entities=[Entity(
                 text="asthma", label="condition", start=0, end=6, score=0.97, normalized="asthma", assertion="present")])
 
-    from haven.importers.base import JobContext
+    from medika.importers.base import JobContext
 
     ctx = JobContext(import_id="i", path=GEN, member_id=None, source="text", vault=None, specialists=[T()])
     out = asyncio.run(tagging.propose(ctx, "asthma", when=None, file_id=None))
@@ -214,7 +214,7 @@ async def test_caution_writes_the_birth_date_out_and_finds_the_family_member(que
     """'Jane Doe' on the file, 'Jane Q Doe' in the family, same birth date: suggest her; and
     the caution says 'March 9, 1984', not '1984-03-09'."""
     maya = vault.create_member(MemberCreate(name="Maya Okafor", birth_date="2012-04-01"))
-    vault.update_member(jane.id, __import__("haven.contracts", fromlist=["MemberPatch"]).MemberPatch(name="Jane Q Doe"))
+    vault.update_member(jane.id, __import__("medika.contracts", fromlist=["MemberPatch"]).MemberPatch(name="Jane Q Doe"))
     [row] = await run(queue, GEN / "pdf" / "quest_like_lab_report.pdf", maya.id, confirm=False)
     assert row.needs == "member" and "March 9, 1984" in row.message and "1984-03-09" not in row.message
     assert row.suggested_member_id == jane.id

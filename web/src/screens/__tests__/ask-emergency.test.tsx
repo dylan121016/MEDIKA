@@ -42,7 +42,7 @@ describe("saved conversations", () => {
 });
 
 const status: Status = {
-  app: "haven", version: "test", consent_accepted: true, onboarding_done: true,
+  app: "medika", version: "test", consent_accepted: true, onboarding_done: true,
   vault: { members: 1, records: 0 } as unknown as Status["vault"], ready: false, memory_gb: 16,
 };
 const leo: Member = { id: "m_leo", name: "Leo Rivera", relation: "儿子", birth_date: null, sex: null, color: "sage", locked: true, unlocked: false } as unknown as Member;

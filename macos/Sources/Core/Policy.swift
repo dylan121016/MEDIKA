@@ -10,7 +10,7 @@ public enum Brand {
     public static let wordmark = "medika."
     public static let tagline = "Care begins at home."
     /// Internal handshake token, kept stable so a new shell still talks to an older server.
-    public static let readyPrefix = "HAVEN_READY "
+    public static let readyPrefix = "MEDIKA_READY "
 }
 
 // MARK: - The server's origin
@@ -47,14 +47,14 @@ public struct ServerOrigin: Equatable, Sendable {
     }
 }
 
-/// What `haven serve` printed once it was listening (design D17).
+/// What `medika serve` printed once it was listening (design D17).
 public struct ReadyInfo: Equatable, Sendable {
     public let url: URL
     public let origin: ServerOrigin
     public let token: String
 }
 
-/// Parse `HAVEN_READY http://127.0.0.1:PORT/?token=T`. Anything else, including a non-loopback
+/// Parse `MEDIKA_READY http://127.0.0.1:PORT/?token=T`. Anything else, including a non-loopback
 /// host, is rejected.
 public func parseReadyLine(_ line: String) -> ReadyInfo? {
     let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)

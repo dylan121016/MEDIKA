@@ -1,7 +1,7 @@
 #!/bin/bash
-# End-to-end test of Haven.app against a stub server (no real server, no models).
+# End-to-end test of MEDIKA.app against a stub server (no real server, no models).
 #
-#   macos/tests/selftest.sh [--app PATH/Haven.app] [--keep]
+#   macos/tests/selftest.sh [--app PATH/MEDIKA.app] [--keep]
 #
 # Builds a debug app into a temporary folder unless --app is given, then checks:
 #   1. the bridge and navigation rules (selftest.js inside the app, debug-only hook)
@@ -23,7 +23,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/haven-selftest.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/medika-selftest.XXXXXX")"
 cleanup() {
   [ -n "${APP_PID:-}" ] && kill -KILL "$APP_PID" 2>/dev/null
   [ -f "$WORK/stub.log" ] && for p in $(grep -o '"pid": [0-9]*' "$WORK/stub.log" | cut -d' ' -f2); do kill -KILL "$p" 2>/dev/null; done
@@ -34,7 +34,7 @@ trap cleanup EXIT
 if [ -z "$APP" ]; then
   APP="$("$HERE/../build.sh" --debug --out "$WORK/build" | tail -1)" || { echo "build failed"; exit 1; }
 fi
-BIN="$APP/Contents/MacOS/Haven"
+BIN="$APP/Contents/MacOS/MEDIKA"
 PY="$(command -v python3)"
 FAILS=0
 pass() { echo "ok    $1"; }
@@ -49,8 +49,8 @@ wait_for() { # seconds, command...
 }
 
 launch() { # extra env assignments...
-  env HAVEN_DEBUG=1 HAVEN_HOME="$WORK/home" \
-    HAVEN_DEV_SERVER_CMD="$PY -I $HERE/stub_server.py --log $WORK/stub.log" \
+  env MEDIKA_DEBUG=1 MEDIKA_HOME="$WORK/home" \
+    MEDIKA_DEV_SERVER_CMD="$PY -I $HERE/stub_server.py --log $WORK/stub.log" \
     "$@" "$BIN" >>"$WORK/app.log" 2>&1 &
   APP_PID=$!
   disown "$APP_PID" 2>/dev/null
@@ -58,9 +58,9 @@ launch() { # extra env assignments...
 
 # ---------------------------------------------------------------- 1 + 2: bridge, print, download
 mkdir -p "$WORK/downloads"
-launch HAVEN_SELFTEST_JS="$HERE/selftest.js" HAVEN_SELFTEST_OUT="$WORK/out.json" \
-  HAVEN_PRINT_TO_PDF="$WORK/print.pdf" HAVEN_SELFTEST_DOWNLOADS="$WORK/downloads"
-printf '%%PDF-1.4\n%% Haven self-test sample\n' >"$WORK/sample-lab.pdf"
+launch MEDIKA_SELFTEST_JS="$HERE/selftest.js" MEDIKA_SELFTEST_OUT="$WORK/out.json" \
+  MEDIKA_PRINT_TO_PDF="$WORK/print.pdf" MEDIKA_SELFTEST_DOWNLOADS="$WORK/downloads"
+printf '%%PDF-1.4\n%% MEDIKA self-test sample\n' >"$WORK/sample-lab.pdf"
 if wait_for 40 grep -q '"path": "/download"' "$WORK/stub.log"; then
   sleep 2  # past the blob download
   open -a "$APP" "$WORK/sample-lab.pdf"
@@ -72,7 +72,7 @@ r = json.load(open(sys.argv[1]))
 p = r.get("page", {})
 checks = {
     "bridge present": p.get("hasBridge") is True,
-    "window.havenShell injected": p.get("havenShell", {}).get("platform") == "macos" and p.get("havenShell", {}).get("version"),
+    "window.medikaShell injected": p.get("medikaShell", {}).get("platform") == "macos" and p.get("medikaShell", {}).get("version"),
     "<html data-shell=macos>": p.get("dataShell") == "macos",
     "openExternal refuses unlisted https": p.get("extNotListed") is False,
     "openExternal refuses http": p.get("extHttp") is False,
@@ -96,11 +96,11 @@ checks = {
     "print refuses another port": p.get("printOtherPort") is False,
     "resetPasscode refuses odd member id": str(p.get("resetBadId", "")).startswith("rejected"),
     "openFiles refuses odd member id": str(p.get("openFilesBadMember", "")).startswith("rejected"),
-    "report folder available": p.get("havenShell", {}).get("reportFolder") is True,
+    "report folder available": p.get("medikaShell", {}).get("reportFolder") is True,
     "report folder refuses odd member id": bool(p.get("folderBadMember", {}).get("error")),
-    "one-time iPhone transfer available": p.get("havenShell", {}).get("receiveHealth") is True,
+    "one-time iPhone transfer available": p.get("medikaShell", {}).get("receiveHealth") is True,
     "receiveHealth refuses odd member id": bool(p.get("receiveBadMember", {}).get("error")),
-    "one-time visit transfer available": p.get("havenShell", {}).get("sendVisit") is True,
+    "one-time visit transfer available": p.get("medikaShell", {}).get("sendVisit") is True,
     "visit refuses invalid selections": all(isinstance(p.get(key), dict) and p[key].get("error")
         for key in ("visitBadMember", "visitBadRecord", "visitNoRecord", "visitDuplicate",
                     "visitLongQuestion", "visitBadQuestion", "visitTooMany")),
@@ -111,9 +111,9 @@ checks = {
     "window.open returns null": p.get("windowOpenIsNull") is True,
     "target=_blank link stays in app": p.get("stillHereAfterBlankLink") is True,
     "file: navigation blocked": p.get("navFileBlocked") is True,
-    "file opened with Haven: no add-record command (that opens the add menu)": p.get("commandsSeen") == [],
+    "file opened with MEDIKA: no add-record command (that opens the add menu)": p.get("commandsSeen") == [],
     "  ...page not taking files-waiting: shell opens #/add": p.get("hashAfterOpen") == "#/add",
-    "  ...haven:files-waiting fired": p.get("filesWaitingEvents", 0) >= 1,
+    "  ...medika:files-waiting fired": p.get("filesWaitingEvents", 0) >= 1,
     "  ...takeOpenedFiles returns its path": [x.rsplit("/", 1)[-1] for x in p.get("takeOpenedAfterOpen", {}).get("paths", [])] == ["sample-lab.pdf"],
     "  ...queue empties once taken": p.get("takeOpenedEmptyAgain") == {"paths": []},
     "blob download leaves page in place": p.get("stillHereAfterBlobDownload") is True,
@@ -134,18 +134,18 @@ EOF
 if [ -s "$WORK/print.pdf" ] && head -c 5 "$WORK/print.pdf" | grep -q "%PDF"; then
   if strings "$WORK/print.pdf" | grep -qi "font"; then pass "printed PDF has text ($(wc -c <"$WORK/print.pdf" | tr -d ' ') bytes)"; else fail "printed PDF looks blank"; fi
 else fail "no printed PDF"; fi
-if [ -f "$WORK/downloads/haven-export-test.zip" ]; then pass "attachment download saved with its suggested name"; else fail "attachment download not saved"; fi
-if [ "$(cat "$WORK/downloads/Haven backup test.zip" 2>/dev/null)" = "synthetic backup" ]; then pass "blob download (backup) saved"; else fail "blob download not saved"; fi
+if [ -f "$WORK/downloads/medika-export-test.zip" ]; then pass "attachment download saved with its suggested name"; else fail "attachment download not saved"; fi
+if [ "$(cat "$WORK/downloads/MEDIKA backup test.zip" 2>/dev/null)" = "synthetic backup" ]; then pass "blob download (backup) saved"; else fail "blob download not saved"; fi
 
 if grep -q '"shell_header_ok"' "$WORK/stub.log"; then :; fi
 
-# ---------------------------------------------------------------- haven-docread helper
-DOCREAD="$APP/Contents/Helpers/haven-docread"
+# ---------------------------------------------------------------- medika-docread helper
+DOCREAD="$APP/Contents/Helpers/medika-docread"
 FIXIMG="$HERE/../../fixtures/generated/images/phone_photo_lab_report.jpg"
 if [ -x "$DOCREAD" ]; then
-  pass "haven-docread bundled in Contents/Helpers"
+  pass "medika-docread bundled in Contents/Helpers"
   codesign --verify --strict "$DOCREAD" 2>/dev/null && pass "  ...signed (ad hoc, with the app)" || fail "  ...not signed"
-  grep -q "\"docread\": \"$DOCREAD\"" "$WORK/stub.log" && pass "  ...server got HAVEN_DOCREAD=<bundle path>" || fail "  ...HAVEN_DOCREAD not passed to the server"
+  grep -q "\"docread\": \"$DOCREAD\"" "$WORK/stub.log" && pass "  ...server got MEDIKA_DOCREAD=<bundle path>" || fail "  ...MEDIKA_DOCREAD not passed to the server"
   if [ -f "$FIXIMG" ]; then
     # Offline: the same read with every network operation denied by the sandbox.
     if command -v sandbox-exec >/dev/null 2>&1; then
@@ -164,7 +164,7 @@ if [ -x "$DOCREAD" ]; then
   if nm -u "$DOCREAD" 2>/dev/null | grep -qiE "_connect$|_socket$|URLSession|NSURLConnection|CFNetwork|_getaddrinfo"; then
     fail "  ...links network symbols"; else pass "  ...links no network symbols"; fi
 else
-  pass "haven-docread not bundled (no macOS 26 SDK here): the server uses its plain reader"
+  pass "medika-docread not bundled (no macOS 26 SDK here): the server uses its plain reader"
 fi
 
 STUB1="$(stub_pids | tail -1)"
@@ -174,7 +174,7 @@ alive "$STUB1" && pass "server running while app runs (pid $STUB1)" || fail "ser
 kill -TERM "$APP_PID"
 if wait_for 10 sh -c "! kill -0 $APP_PID 2>/dev/null"; then pass "app quit on SIGTERM"; else fail "app did not quit"; fi
 if wait_for 5 sh -c "! kill -0 $STUB1 2>/dev/null"; then pass "quit stopped the server"; else fail "server outlived quit"; fi
-if pgrep -f "haven-watchdog $HERE" >/dev/null || pgrep -f "stub_server.py --log $WORK" >/dev/null; then
+if pgrep -f "medika-watchdog $HERE" >/dev/null || pgrep -f "stub_server.py --log $WORK" >/dev/null; then
   fail "leftover processes after quit"; else pass "nothing left after quit"; fi
 
 # ---------------------------------------------------------------- 4: crash still stops the server

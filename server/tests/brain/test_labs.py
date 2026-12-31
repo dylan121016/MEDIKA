@@ -6,8 +6,8 @@ import re
 
 import pytest
 
-from haven.knowledge import labs
-from haven.knowledge.labs import (
+from medika.knowledge import labs
+from medika.knowledge.labs import (
     LABS,
     canonical,
     convert,
@@ -532,7 +532,7 @@ def test_children_have_a_band_at_every_age(key: str) -> None:
 
 
 def test_children_bands_do_not_overlap() -> None:
-    from haven.knowledge.labs import get
+    from medika.knowledge.labs import get
 
     for d in labs.LABS:
         for sex in ("female", "male"):
@@ -553,7 +553,7 @@ def test_children_wording_and_display() -> None:
 
 def test_unitless_tests_show_no_unit() -> None:
     # QA pass 5: "Urine pH 6 pH" and "1.025 ratio".
-    from haven.brain.context import with_unit
+    from medika.brain.context import with_unit
 
     assert labs.display("Urine pH", None, "pH").unit == ""
     assert labs.display("Specific gravity", None, "ratio").unit == ""

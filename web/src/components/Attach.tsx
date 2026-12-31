@@ -1,4 +1,4 @@
-// Adding a photo or file to a question, on Today and in Ask Haven. Photos go with the
+// Adding a photo or file to a question, on Today and in Ask MEDIKA. Photos go with the
 // question (POST /api/upload, sent as attachments). Any other file is imported into the chosen
 // person's records (POST /api/imports) so the answer can use it, and shows as a chip:
 // "Added lab_report.pdf to Elena's records".
@@ -24,7 +24,7 @@ export interface ChatAttachment {
   reason?: string | null;
   /** Handed to the importer, still being read (it can be sent with the question meanwhile). */
   reading?: boolean;
-  /** Read, but nobody has checked what Haven read yet: the chip opens the review. */
+  /** Read, but nobody has checked what MEDIKA read yet: the chip opens the review. */
   unchecked?: boolean;
 }
 
@@ -40,7 +40,7 @@ export function whoseRecords(m: Member | undefined | null): string {
 }
 
 /** A record chip's state from its import, as the server sees it (QA: chips said "Added"
- *  while Haven was still reading, or before anyone had checked what it read). */
+ *  while MEDIKA was still reading, or before anyone had checked what it read). */
 export function chipFromImport(imp: Import): Partial<ChatAttachment> {
   if (imp.status === "failed") return { state: "failed", reading: false, unchecked: false, reason: imp.message ?? null };
   if (imp.status === "queued" || imp.status === "reading") return { state: "ready", reading: true, unchecked: false, reason: null };

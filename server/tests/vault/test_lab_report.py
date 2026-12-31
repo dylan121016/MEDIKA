@@ -7,8 +7,8 @@ from uuid import UUID
 
 import pytest
 
-from haven.contracts import MemberCreate, RecordIn
-from haven.importers import labcsv
+from medika.contracts import MemberCreate, RecordIn
+from medika.importers import labcsv
 
 
 @pytest.fixture

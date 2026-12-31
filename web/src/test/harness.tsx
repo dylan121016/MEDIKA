@@ -15,7 +15,7 @@ export interface Call {
 }
 
 export const STATUS: Status = {
-  app: "haven", version: "test", consent_accepted: true, onboarding_done: true,
+  app: "medika", version: "test", consent_accepted: true, onboarding_done: true,
   vault: { encrypted: true, key_store: "keychain", filevault: null }, ready: true, memory_gb: 64,
 };
 
@@ -31,7 +31,7 @@ export function fakeServer(members: Member[], routes: Handler): Call[] {
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-      const u = new URL(url, "http://haven.test");
+      const u = new URL(url, "http://medika.test");
       const c: Call = { method: (init?.method ?? "GET").toUpperCase(), path: u.pathname + u.search, body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined };
       calls.push(c);
       const r = routes(c);

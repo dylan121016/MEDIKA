@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "org.haven.phone"
+    namespace = "com.medika.phone"
     compileSdk = 36
     compileSdkExtension = 18
     defaultConfig {
-        applicationId = "org.haven.phone"
+        applicationId = "com.medika.phone"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -21,16 +21,16 @@ android {
 }
 
 def shared = tasks.register("sharedResources", Sync) {
-    from("../../companion/Haven/LabGlossary.json") { into "assets" }
+    from("../../companion/MEDIKA/LabGlossary.json") { into "assets" }
     from("../../macos/Resources/Fonts/OFL.txt") { into "assets" }
-    from("../../companion/Haven/Assets.xcassets/AppIcon.appiconset/Haven.png") {
+    from("../../companion/MEDIKA/Assets.xcassets/AppIcon.appiconset/MEDIKA.png") {
         into "res/drawable-nodpi"
-        rename { "haven_icon.png" }
+        rename { "medika_icon.png" }
     }
-    into layout.buildDirectory.dir("generated/haven")
+    into layout.buildDirectory.dir("generated/medika")
 }
-android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir("generated/haven/assets"))
-android.sourceSets.main.res.srcDir(layout.buildDirectory.dir("generated/haven/res"))
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir("generated/medika/assets"))
+android.sourceSets.main.res.srcDir(layout.buildDirectory.dir("generated/medika/res"))
 tasks.named("preBuild") { dependsOn shared }
 
 apply from: "../dependencies.gradle"
@@ -41,9 +41,9 @@ dependencies {
     testImplementation robolectricLibrary
 }
 
-android.sourceSets.test.resources.srcDir(layout.buildDirectory.dir("generated/haven/assets"))
+android.sourceSets.test.resources.srcDir(layout.buildDirectory.dir("generated/medika/assets"))
 tasks.withType(Test).configureEach {
-    if (project.hasProperty("havenExchange")) {
-        systemProperty "haven.exchange", project.property("havenExchange")
+    if (project.hasProperty("medikaExchange")) {
+        systemProperty "medika.exchange", project.property("medikaExchange")
     }
 }

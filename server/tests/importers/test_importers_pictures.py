@@ -10,9 +10,9 @@ from pathlib import Path
 import pytest
 from imp_helpers import needs_vision, records
 
-from haven.contracts import MemberCreate
-from haven.importers import build_import_queue
-from haven.testing import FakeModelClient, FakeModelManager
+from medika.contracts import MemberCreate
+from medika.importers import build_import_queue
+from medika.testing import FakeModelClient, FakeModelManager
 
 MAKE = Path(__file__).resolve().parents[1] / "specialists" / "document_reader" / "make_docs.py"
 
@@ -113,8 +113,8 @@ async def test_text_documents_refile_medicines_and_vaccines(vault, tmp_path):
 def test_a_string_results_count_never_crashes():
     import asyncio
 
-    from haven.contracts import RecordQuery
-    from haven.importers import clerk
+    from medika.contracts import RecordQuery
+    from medika.importers import clerk
 
     class V:
         def list_records(self, q: RecordQuery):
@@ -128,7 +128,7 @@ def test_a_string_results_count_never_crashes():
         def update_record(self, *a):
             return None
 
-    from haven.importers.base import JobContext
+    from medika.importers.base import JobContext
 
     ctx = JobContext(import_id="i", path=Path("."), member_id=None, source="text", vault=V())
     assert asyncio.run(clerk.read_document(ctx, FakeModelClient())) is False

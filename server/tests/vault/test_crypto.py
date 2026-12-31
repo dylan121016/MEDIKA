@@ -10,13 +10,13 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from haven import db
-from haven.app import create_app
-from haven.contracts import MemberCreate, RecordIn
-from haven.db import crypto
-from haven.db.keys import FileKeyStore, KeychainKeyStore, default_key_store
-from haven.db.vault import VaultKeyMissing, open_vault
-from haven.testing import TEST_TOKEN
+from medika import db
+from medika.app import create_app
+from medika.contracts import MemberCreate, RecordIn
+from medika.db import crypto
+from medika.db.keys import FileKeyStore, KeychainKeyStore, default_key_store
+from medika.db.vault import VaultKeyMissing, open_vault
+from medika.testing import TEST_TOKEN
 
 
 @pytest.fixture(autouse=True)
@@ -50,8 +50,8 @@ def test_database_and_files_are_encrypted(tmp_path: Path) -> None:
     v = open_vault(home, test=True)
     assert v.encrypted and v.info().encrypted
     m, f = _fill(v)
-    assert not db.is_plain_sqlite(home / "haven.db")
-    on_disk = _all_bytes(home / "files") + _all_bytes(home / "previews") + (home / "haven.db").read_bytes()
+    assert not db.is_plain_sqlite(home / "medika.db")
+    on_disk = _all_bytes(home / "files") + _all_bytes(home / "previews") + (home / "medika.db").read_bytes()
     assert b"CONFIDENTIAL" not in on_disk and b"Hemoglobin" not in on_disk
     assert not any(f.sha256 in p.name for p in (home / "files").rglob("*"))  # names are keyed
     # reading works, and file_path gives a short-lived plain copy under run/plain
@@ -71,7 +71,7 @@ def test_wrong_or_missing_key(tmp_path: Path) -> None:
     _fill(v)
     v.close()
     with pytest.raises(db.WrongKey):
-        db.connect(home / "haven.db", os.urandom(32))
+        db.connect(home / "medika.db", os.urandom(32))
     (home / "vault.key").unlink()
     with pytest.raises(VaultKeyMissing):
         open_vault(home, test=True)
@@ -83,10 +83,10 @@ def test_plain_vault_is_encrypted_on_open(tmp_path: Path) -> None:
     assert not v.encrypted
     m, f = _fill(v)
     v.close()
-    assert db.is_plain_sqlite(home / "haven.db")
+    assert db.is_plain_sqlite(home / "medika.db")
     assert b"CONFIDENTIAL" in _all_bytes(home / "files")
     v = open_vault(home, test=True)
-    assert v.encrypted and not db.is_plain_sqlite(home / "haven.db")
+    assert v.encrypted and not db.is_plain_sqlite(home / "medika.db")
     assert b"CONFIDENTIAL" not in _all_bytes(home / "files") + _all_bytes(home / "previews")
     assert v.read_file(f.id).startswith(b"%PDF-1.4 CONFIDENTIAL")
     assert v.preview_path(f.id).read_bytes() == b"\x89PNG CONFIDENTIAL preview"
@@ -95,33 +95,33 @@ def test_plain_vault_is_encrypted_on_open(tmp_path: Path) -> None:
 
 
 def test_encryption_can_be_turned_off(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HAVEN_ENCRYPT", "0")
+    monkeypatch.setenv("MEDIKA_ENCRYPT", "0")
     v = open_vault(tmp_path / "v", test=True)
     assert not v.encrypted and v.info().encrypted is False
     v.close()
 
 
-def test_default_key_store_never_keychain_in_tests(haven_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    assert isinstance(default_key_store(haven_home), FileKeyStore)
-    from haven import config
+def test_default_key_store_never_keychain_in_tests(medika_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert isinstance(default_key_store(medika_home), FileKeyStore)
+    from medika import config
 
     assert isinstance(default_key_store(config.DEFAULT_HOME.expanduser()), FileKeyStore)  # pytest
-    monkeypatch.setenv("HAVEN_KEYSTORE", "keychain")
-    assert isinstance(default_key_store(haven_home), KeychainKeyStore)
-    monkeypatch.setenv("HAVEN_KEYSTORE", "file")
+    monkeypatch.setenv("MEDIKA_KEYSTORE", "keychain")
+    assert isinstance(default_key_store(medika_home), KeychainKeyStore)
+    monkeypatch.setenv("MEDIKA_KEYSTORE", "file")
     monkeypatch.delenv("PYTEST_CURRENT_TEST")
     assert isinstance(default_key_store(config.DEFAULT_HOME.expanduser()), FileKeyStore)
-    monkeypatch.delenv("HAVEN_KEYSTORE")
-    assert isinstance(default_key_store(haven_home), FileKeyStore)  # not the default home
+    monkeypatch.delenv("MEDIKA_KEYSTORE")
+    assert isinstance(default_key_store(medika_home), FileKeyStore)  # not the default home
     assert isinstance(default_key_store(config.DEFAULT_HOME.expanduser()), KeychainKeyStore)
 
 
-def test_app_opens_encrypted_vault_without_keychain(haven_home: Path) -> None:
+def test_app_opens_encrypted_vault_without_keychain(medika_home: Path) -> None:
     app = create_app(token=TEST_TOKEN)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         assert c.get("/api/status").json()["vault"]["encrypted"] is True
-    assert (haven_home / "vault.key").exists()
-    assert oct((haven_home / "vault.key").stat().st_mode & 0o777) == "0o600"
+    assert (medika_home / "vault.key").exists()
+    assert oct((medika_home / "vault.key").stat().st_mode & 0o777) == "0o600"
     app.state.services.vault.close()
 
 
@@ -172,7 +172,7 @@ def test_passphrase_backup_stream() -> None:
 
 
 def test_interrupted_encryption_finishes_on_next_open(tmp_path: Path) -> None:
-    from haven.db.vault import _MARKER, _encrypt_plain_database
+    from medika.db.vault import _MARKER, _encrypt_plain_database
 
     home = tmp_path / "v"
     v = open_vault(home, test=True, encrypted=False)
@@ -181,7 +181,7 @@ def test_interrupted_encryption_finishes_on_next_open(tmp_path: Path) -> None:
     key = crypto.new_key()
     FileKeyStore(home / "vault.key").set(key)
     _MARKER(home).touch()
-    _encrypt_plain_database(home / "haven.db", key)  # ...and the process died here
+    _encrypt_plain_database(home / "medika.db", key)  # ...and the process died here
     assert b"CONFIDENTIAL" in _all_bytes(home / "files")
     v = open_vault(home, test=True)
     assert not _MARKER(home).exists()
@@ -197,7 +197,7 @@ def test_v2_encrypted_vault_gains_origin_without_data_loss(tmp_path: Path) -> No
     home.mkdir(mode=0o700)
     key = crypto.new_key()
     FileKeyStore(home / "vault.key").set(key)
-    conn = db.connect(home / "haven.db", key)
+    conn = db.connect(home / "medika.db", key)
     db._apply(conn, db._split_sql(db.schema_sql()), 1)
     db._apply(conn, db.MIGRATION_2, 2)
     now = "2026-12-01T00:00:00Z"
@@ -224,7 +224,7 @@ def test_v3_encrypted_vault_gains_message_imports(tmp_path: Path) -> None:
     home.mkdir(mode=0o700)
     key = crypto.new_key()
     FileKeyStore(home / "vault.key").set(key)
-    conn = db.connect(home / "haven.db", key)
+    conn = db.connect(home / "medika.db", key)
     db._apply(conn, db._split_sql(db.schema_sql()), 1)
     db._apply(conn, db.MIGRATION_2, 2)
     db._apply(conn, db.MIGRATION_3, 3)
@@ -247,10 +247,10 @@ def test_v3_encrypted_vault_gains_message_imports(tmp_path: Path) -> None:
 @pytest.mark.parametrize("existing", [False, True])
 @pytest.mark.parametrize("operation", ["get", "set"])
 def test_key_store_failure_never_opens_or_creates_plaintext(tmp_path, existing, operation):
-    from haven.db.keys import KeyStoreError
+    from medika.db.keys import KeyStoreError
 
     home = tmp_path / "vault"
-    path = home / "haven.db"
+    path = home / "medika.db"
     if existing:
         plain = open_vault(home, encrypted=False, test=True)
         _fill(plain)
@@ -280,25 +280,25 @@ def test_key_store_failure_never_opens_or_creates_plaintext(tmp_path, existing, 
 
 
 def test_encryption_is_required_before_a_key_or_records_are_written(tmp_path, monkeypatch):
-    from haven.db import vault as module
+    from medika.db import vault as module
 
     monkeypatch.setattr(module, "encryption_available", lambda: False)
     home = tmp_path / "vault"
     with pytest.raises(module.EncryptionUnavailable):
         open_vault(home, test=True)
-    assert not (home / "vault.key").exists() and not (home / "haven.db").exists()
+    assert not (home / "vault.key").exists() and not (home / "medika.db").exists()
 
 
 def test_development_environment_cannot_disable_encryption_in_default_home(tmp_path, monkeypatch):
-    from haven import config
+    from medika import config
 
     home = tmp_path / "personal"
     monkeypatch.setattr(config, "DEFAULT_HOME", home)
-    monkeypatch.setenv("HAVEN_ENCRYPT", "0")
+    monkeypatch.setenv("MEDIKA_ENCRYPT", "0")
     v = open_vault(home, key_store=FileKeyStore(home / "qa.key"))
     try:
         assert v.encrypted and v.info().key_store == "file"
-        assert not db.is_plain_sqlite(home / "haven.db")
+        assert not db.is_plain_sqlite(home / "medika.db")
     finally:
         v.close()
 
@@ -307,9 +307,9 @@ def test_development_environment_cannot_disable_encryption_in_default_home(tmp_p
     ("keychain", 81), ("libraries", 82), ("missing", 83), ("wrong", 83),
 ])
 def test_startup_returns_recovery_code_and_no_raw_keychain_log(monkeypatch, capsys, failure, code):
-    from haven import app, cli
-    from haven.db.keys import KeyStoreError
-    from haven.db.vault import EncryptionUnavailable
+    from medika import app, cli
+    from medika.db.keys import KeyStoreError
+    from medika.db.vault import EncryptionUnavailable
 
     error = {"keychain": KeyStoreError, "libraries": EncryptionUnavailable,
              "missing": VaultKeyMissing, "wrong": db.WrongKey}[failure]
@@ -320,5 +320,5 @@ def test_startup_returns_recovery_code_and_no_raw_keychain_log(monkeypatch, caps
     monkeypatch.setattr(app, "create_app", fail)
     assert cli.serve(0, "token-sentinel", None, "warning") == code
     captured = capsys.readouterr()
-    assert not captured.out and "Haven" in captured.err
+    assert not captured.out and "MEDIKA" in captured.err
     assert "sentinel" not in captured.err and "Traceback" not in captured.err

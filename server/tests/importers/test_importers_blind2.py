@@ -5,12 +5,12 @@ from __future__ import annotations
 import pytest
 from imp_helpers import records
 
-from haven.contracts import MemberCreate
-from haven.importers import build_import_queue, labtext
-from haven.importers.clerk import _hedged_in_text, _printed_date, _stopped_in_text
-from haven.importers.common import choose_range
-from haven.importers.image import _readable
-from haven.testing import FakeModelClient, FakeModelManager
+from medika.contracts import MemberCreate
+from medika.importers import build_import_queue, labtext
+from medika.importers.clerk import _hedged_in_text, _printed_date, _stopped_in_text
+from medika.importers.common import choose_range
+from medika.importers.image import _readable
+from medika.testing import FakeModelClient, FakeModelManager
 
 
 def test_age_bands_as_labels():
@@ -148,7 +148,7 @@ class LookingClient(FakeModelClient):
     """Extraction answers as given; the second look says no to one row."""
 
     async def chat(self, messages, **kw):
-        from haven.importers.clerk import LOOK_SCHEMA
+        from medika.importers.clerk import LOOK_SCHEMA
 
         if kw.get("json_schema") is LOOK_SCHEMA:
             rows = [ln for ln in messages[-1].content.splitlines() if ln[:1].isdigit() and ". " in ln]
@@ -156,7 +156,7 @@ class LookingClient(FakeModelClient):
             for o, ln in zip(out, rows):
                 if "LDL" in ln:
                     o.update(verdict="no", page_says="LDL cholesterol 193 mg/dL", why="the value is 193")
-            from haven.contracts import ChatResult, Usage
+            from medika.contracts import ChatResult, Usage
 
             import json
 
@@ -183,7 +183,7 @@ def test_allergy_lists_keep_reactions_apart():
 
 
 def test_comma_separated_bands_and_thousands():
-    from haven.importers.common import parse_range
+    from medika.importers.common import parse_range
 
     r = choose_range("1-2 y: 10.5-13.5, 2-6 y: 11.5-13.5, 6-12 y: 11.5-15.5", age=5.5)
     assert (r.low, r.high) == (11.5, 13.5)
@@ -191,7 +191,7 @@ def test_comma_separated_bands_and_thousands():
 
 
 def test_vaccine_cards_and_negatives():
-    from haven.importers.clerk import Cleaner
+    from medika.importers.clerk import Cleaner
 
     c = Cleaner(["Ana Lee"])
     r, m, cond, v = c.sort({
@@ -285,12 +285,12 @@ async def test_from_a_picture_high_stakes_kinds_need_their_own_tick(vault, jane,
     assert "condition Jane had" in reason("condition", "asthma")
     assert "paused for now" in reason("medication", "Warfarin")
     assert "operation or procedure" in reason("procedure", "Colonoscopy")
-    assert "Haven thinks" not in reason("medication", "Metformin")  # plainly taking: no extra tick
+    assert "MEDIKA thinks" not in reason("medication", "Metformin")  # plainly taking: no extra tick
 
 
 def test_two_column_name_blocks_are_labelled_names():
     """Web on the real model: "Patient   Elena Rivera" (a label, a wide gap, the name) was
-    missed, so Haven asked "This page gives a birth date … Is it Elena Rivera's?"."""
+    missed, so MEDIKA asked "This page gives a birth date … Is it Elena Rivera's?"."""
     h = labtext.parse_header("Northside Clinical Laboratory\nPatient   Elena Rivera\nDate of birth   05/02/1988\n")
     assert h.patient == "Elena Rivera" and h.birth_date == "1988-05-02"
     assert labtext.parse_header("PATIENT MEDICATION PROFILE\nPrinted 11/02/2026\n").patient is None

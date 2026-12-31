@@ -15,7 +15,7 @@ window.fetch = async (...args) => {
 out.welcomeShown = !document.querySelector("#main");
 const label = await waitFor(() => [...document.querySelectorAll("label")].find((l) => /Restore from a backup/.test(l.textContent || "")));
 out.restoreButton = !!label;
-if (label) { out.click = await call({ type: "debugGestureClick", selector: 'input[accept=".havenbackup,.zip"]' }); await sleep(2000); }
+if (label) { out.click = await call({ type: "debugGestureClick", selector: 'input[accept=".medikabackup,.zip"]' }); await sleep(2000); }
 const pass = await waitFor(() => document.querySelector("#restore-form input"), 8000);
 out.passphraseAsked = !!pass;
 await snap("restore-dialog");

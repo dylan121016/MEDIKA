@@ -12,7 +12,7 @@ import { parseHash } from "../../lib/router";
 import { SettingsScreen } from "../Settings";
 
 const status: Status = {
-  app: "haven",
+  app: "medika",
   version: "test",
   consent_accepted: true,
   onboarding_done: true,

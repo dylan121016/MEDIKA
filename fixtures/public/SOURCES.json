@@ -4,7 +4,7 @@
     "source_url": "(compiled; see SOURCE INDEX inside the file)",
     "licence": "Written for this project from public sources; short quotes attributed inline",
     "licence_url": "",
-    "author_or_origin": "Compiled 2026-12-07 for Haven fixtures",
+    "author_or_origin": "Compiled 2026-12-07 for MEDIKA fixtures",
     "notes": "Research notes, each claim tagged VERIFIED / CORROBORATED / UNVERIFIED / RECONSTRUCTED. The Apple DTD text it refers to is no longer kept in the repo (no licence); fixtures/build.py writes its own DOCTYPE block."
   },
   {

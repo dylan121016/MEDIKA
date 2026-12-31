@@ -41,7 +41,7 @@ export function toApiError(err: unknown): ApiError {
   return new ApiError(0, "offline", "MEDIKA 暂时无响应，可能仍在启动中。");
 }
 
-/** Plain words for an error, never raw. 501 means that part of Haven is not built yet. */
+/** Plain words for an error, never raw. 501 means that part of MEDIKA is not built yet. */
 export function errorWords(err: ApiError | null | undefined): string {
   if (!err) return "";
   if (err.status === 501) return "MEDIKA 的这部分仍在完善中。";

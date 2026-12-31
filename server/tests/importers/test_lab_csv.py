@@ -2,10 +2,10 @@
 import pytest
 from imp_helpers import records, run
 
-from haven.brain.context import build_context
-from haven.contracts import RecordQuery, ReviewRequest
-from haven.importers.base import ImportProblem
-from haven.importers.labcsv import parse
+from medika.brain.context import build_context
+from medika.contracts import RecordQuery, ReviewRequest
+from medika.importers.base import ImportProblem
+from medika.importers.labcsv import parse
 
 
 SHEET = """Test,Result,Units,Collected,Range,Flag,LOINC,Lab,Patient,Date of Birth

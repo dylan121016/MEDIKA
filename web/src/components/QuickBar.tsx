@@ -32,7 +32,7 @@ const TESTS: { label: string; keys: string }[] = [
   { label: "体重", keys: "weight 体重" },
 ];
 
-const OPEN_EVENT = "haven:open-quickbar";
+const OPEN_EVENT = "medika:open-quickbar";
 
 export function openQuickBar(): void {
   window.dispatchEvent(new Event(OPEN_EVENT));

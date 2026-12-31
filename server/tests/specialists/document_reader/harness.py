@@ -1,9 +1,9 @@
-"""Run the nine documents through Haven's real import pipeline (OCR, layout readers, then the
+"""Run the nine documents through MEDIKA's real import pipeline (OCR, layout readers, then the
 model step in clerk.py) with one model served by a llama-server we start ourselves.
 
 usage: <installed venv python> harness.py RUN_NAME [MODEL_KEY]
 MODEL_KEY: qwen (the optional document reader) | medgemma-q8 (the main helper) | none
-Code is imported read-only from the installed snapshot. HAVEN_HOME is a fresh temp folder.
+Code is imported read-only from the installed snapshot. MEDIKA_HOME is a fresh temp folder.
 """
 import asyncio, contextlib, json, os, secrets, shutil, socket, subprocess, sys, tempfile, threading, time
 from pathlib import Path
@@ -16,15 +16,15 @@ MODELS = Path.home() / "Library/Application Support/MEDIKA/models"
 HERE = Path(__file__).parent
 sys.path.insert(0, str(APP))
 run_name, model_key = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "none")
-home = Path(tempfile.mkdtemp(prefix="haven-clerk-eval-"))
-os.environ["HAVEN_HOME"] = str(home)
-os.environ["HAVEN_KEYSTORE"] = "file"
-os.environ["HAVEN_MODELS_DIR"] = str(home / "models")  # nothing of the real vault is touched
+home = Path(tempfile.mkdtemp(prefix="medika-clerk-eval-"))
+os.environ["MEDIKA_HOME"] = str(home)
+os.environ["MEDIKA_KEYSTORE"] = "file"
+os.environ["MEDIKA_MODELS_DIR"] = str(home / "models")  # nothing of the real vault is touched
 
-from haven.contracts import MemberCreate, RecordQuery  # noqa: E402
-from haven.db.vault import open_vault  # noqa: E402
-from haven.importers import build_import_queue, clerk  # noqa: E402
-from haven.runtime.client import LlamaClient  # noqa: E402
+from medika.contracts import MemberCreate, RecordQuery  # noqa: E402
+from medika.db.vault import open_vault  # noqa: E402
+from medika.importers import build_import_queue, clerk  # noqa: E402
+from medika.runtime.client import LlamaClient  # noqa: E402
 
 SPECS = {
     "qwen": dict(id="qwen4-35b-a3b-q4_k_m", main=MODELS / "qwen4-35b-a3b/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
@@ -218,7 +218,7 @@ async def main():
         if mgr is not None:
             # Not the importer path: the same instructions and schema, but the model is given
             # the picture itself instead of the OCR text (both models have a vision projector).
-            from haven.contracts import ChatMessage
+            from medika.contracts import ChatMessage
             client = await mgr.ensure_loaded("clerk")
             for p in docs:
                 png = image_of(p)

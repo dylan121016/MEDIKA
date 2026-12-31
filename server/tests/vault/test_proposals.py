@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from haven.contracts import ImportCreate, ImportUpdate, RecordIn
+from medika.contracts import ImportCreate, ImportUpdate, RecordIn
 
 
 @pytest.fixture
@@ -110,7 +110,7 @@ def test_a_typed_record_is_protected_from_a_review_import(client: TestClient, sv
 def test_importer_wording_kept_and_a_moved_proposal_never_patches_someone_else(client: TestClient, svc) -> None:
     v, rosa, rid, before = _setup(client, svc)
     sheet = v.create_import(ImportCreate(source="pdf", member_id=rosa))
-    reason = "Haven already has Metformin as on hold, 500 mg. This page says 1000 mg twice daily. Update it?"
+    reason = "MEDIKA already has Metformin as on hold, 500 mg. This page says 1000 mg twice daily. Update it?"
     prop = v.upsert_record(_metformin(rosa, sheet.id, dose="1000 mg", status="active", held=True,
                                       )).record
     assert prop.detail["review_reason"] == "This would change a record you already have."

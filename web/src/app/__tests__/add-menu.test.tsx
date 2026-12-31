@@ -30,7 +30,7 @@ describe("⌘N", () => {
     fakeServer([member("m_maya", "Maya Rivera", "Me")], () => undefined);
     const { el } = await mount(<Frame section="today"><p>今日</p></Frame>);
     await act(async () => {
-      window.dispatchEvent(new CustomEvent("haven:command", { detail: { command: "add-record" }, cancelable: true }));
+      window.dispatchEvent(new CustomEvent("medika:command", { detail: { command: "add-record" }, cancelable: true }));
     });
     await settle(50);
     expect(document.activeElement).toBe(el.querySelector("[role=menuitem]"));

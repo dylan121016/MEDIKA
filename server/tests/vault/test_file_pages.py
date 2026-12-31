@@ -6,10 +6,10 @@ import pytest
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
 
-from haven.api import records
-from haven.contracts import MemberCreate, RecordIn
-from haven.db.demo import _pdf_bytes
-from haven.importers import labtext, pdf, pdf_pages
+from medika.api import records
+from medika.contracts import MemberCreate, RecordIn
+from medika.db.demo import _pdf_bytes
+from medika.importers import labtext, pdf, pdf_pages
 
 LINE = "Ferritin   38   ng/mL   15 - 150"
 KEY = "private Ω test"
@@ -50,19 +50,19 @@ def test_numbered_render_can_only_mark_the_matching_line(client, saved, rotated)
     _, _, add = saved
     url = add(make_pdf(rotated=rotated))
     first = client.post(url, json={"page": 1, "line": LINE})
-    assert first.status_code == 200 and first.headers["X-Haven-Pages"] == "2"
-    assert "X-Haven-Mark" not in first.headers
+    assert first.status_code == 200 and first.headers["X-MEDIKA-Pages"] == "2"
+    assert "X-MEDIKA-Mark" not in first.headers
     second = client.post(url, json={"page": 2, "line": LINE})
     assert second.status_code == 200 and second.content != first.content
     assert second.headers["Content-Type"] == "image/png" and "no-store" in second.headers["Cache-Control"]
     image = Image.open(io.BytesIO(second.content))
     assert (image.width > image.height) == rotated
-    x, y, w, h = map(float, second.headers["X-Haven-Mark"].split(","))
+    x, y, w, h = map(float, second.headers["X-MEDIKA-Mark"].split(","))
     assert 0 <= x < x + w <= 1 and 0 <= y < y + h <= 1 and (h > w) == rotated
     hit = image.crop((x * image.width, y * image.height, (x + w) * image.width, (y + h) * image.height))
     assert hit.getextrema()[0][0] < 50  # the marked area actually contains ink
     duplicate = client.post(add(make_pdf(repeat=True)), json={"page": 2, "line": LINE})
-    assert duplicate.status_code == 200 and "X-Haven-Mark" not in duplicate.headers
+    assert duplicate.status_code == 200 and "X-MEDIKA-Mark" not in duplicate.headers
 
 
 def test_password_is_request_scoped_and_never_echoed(saved, client):
@@ -168,7 +168,7 @@ def test_sample_report_every_line_round_trips_and_highlights_on_its_own_page(lea
     import sys
     from datetime import date
 
-    from haven.db import demo_report
+    from medika.db import demo_report
 
     if lean:
         monkeypatch.setitem(sys.modules, "reportlab.pdfgen.canvas", None)

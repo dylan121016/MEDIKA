@@ -16,14 +16,14 @@ import pytest
 from fastapi.testclient import TestClient
 from rt_helpers import StubVault, await_for
 
-from haven import config
-from haven.app import create_app
-from haven.db.testing import accept_consent
-from haven.config import ModelFile, ModelSpec
-from haven.runtime import download as dl
-from haven.runtime.download import Downloader, DownloadError, NotEnoughSpace
-from haven.runtime.manager import LlamaModelManager
-from haven.testing import TEST_TOKEN
+from medika import config
+from medika.app import create_app
+from medika.db.testing import accept_consent
+from medika.config import ModelFile, ModelSpec
+from medika.runtime import download as dl
+from medika.runtime.download import Downloader, DownloadError, NotEnoughSpace
+from medika.runtime.manager import LlamaModelManager
+from medika.testing import TEST_TOKEN
 
 CHUNK = 64 * 1024
 
@@ -147,7 +147,7 @@ SPEC = ModelSpec(
 @pytest.fixture
 def hf(monkeypatch):
     server = FakeHF({"dl.gguf": WEIGHTS, "mmproj-dl.gguf": MMPROJ})
-    monkeypatch.setenv("HAVEN_HF_ENDPOINT", server.url)
+    monkeypatch.setenv("MEDIKA_HF_ENDPOINT", server.url)
     monkeypatch.setattr(dl, "RETRIES", 4)
     yield server
     server.close()
@@ -157,7 +157,7 @@ def final(name: str) -> Path:
     return config.models_dir() / "dl" / name
 
 
-async def test_download_verifies_and_renames(hf, haven_home):
+async def test_download_verifies_and_renames(hf, medika_home):
     seen = []
     d = Downloader(SPEC, chunk=CHUNK, connections=4, on_progress=lambda p: seen.append(p.fraction))
     await d.run()
@@ -173,7 +173,7 @@ async def test_download_verifies_and_renames(hf, haven_home):
     assert hf.ranges == []
 
 
-async def test_cancel_and_resume_fetches_only_what_is_missing(hf, haven_home):
+async def test_cancel_and_resume_fetches_only_what_is_missing(hf, medika_home):
     # Deterministic under load: the server serves 4 ranges, then holds every other request
     # at a gate, so the cancel always lands with the file part-done (however slow the Mac).
     hf.allow = 4
@@ -207,7 +207,7 @@ async def test_cancel_and_resume_fetches_only_what_is_missing(hf, haven_home):
     assert final("dl.gguf").read_bytes() == WEIGHTS
 
 
-async def test_resumes_the_leads_pdl_state_format(hf, haven_home):
+async def test_resumes_the_leads_pdl_state_format(hf, medika_home):
     d = config.models_dir() / "dl"
     d.mkdir(parents=True)
     part = d / "dl.gguf.part"
@@ -221,7 +221,7 @@ async def test_resumes_the_leads_pdl_state_format(hf, haven_home):
     assert final("dl.gguf").read_bytes() == WEIGHTS
 
 
-async def test_damaged_download_is_thrown_away(hf, haven_home):
+async def test_damaged_download_is_thrown_away(hf, medika_home):
     hf.sha["dl.gguf"] = "0" * 64
     with pytest.raises(DownloadError, match="damaged"):
         await Downloader(SPEC, chunk=CHUNK).run()
@@ -229,7 +229,7 @@ async def test_damaged_download_is_thrown_away(hf, haven_home):
     assert not final("dl.gguf.part").exists() and not final("dl.gguf.state").exists()
 
 
-async def test_retries_errors_and_short_reads(hf, haven_home, monkeypatch):
+async def test_retries_errors_and_short_reads(hf, medika_home, monkeypatch):
     monkeypatch.setattr(asyncio, "sleep", _fast_sleep)
     hf.fail_next = 2
     hf.cut_next = 1
@@ -244,13 +244,13 @@ async def _fast_sleep(delay, result=None):
     return await _real_sleep(0, result)
 
 
-async def test_sha_from_tree_api_when_header_missing(hf, haven_home):
+async def test_sha_from_tree_api_when_header_missing(hf, medika_home):
     hf.no_etag = True
     await Downloader(SPEC, chunk=CHUNK).run()
     assert final("dl.gguf").read_bytes() == WEIGHTS
 
 
-async def test_checks_disk_space_first(hf, haven_home, monkeypatch):
+async def test_checks_disk_space_first(hf, medika_home, monkeypatch):
     class Usage:
         free = 1000
 
@@ -260,15 +260,15 @@ async def test_checks_disk_space_first(hf, haven_home, monkeypatch):
     assert hf.ranges == []
 
 
-async def test_size_change_on_server_is_refused(hf, haven_home):
+async def test_size_change_on_server_is_refused(hf, medika_home):
     hf.files["dl.gguf"] = WEIGHTS + b"x"
     hf.sha["dl.gguf"] = hashlib.sha256(hf.files["dl.gguf"]).hexdigest()
     with pytest.raises(DownloadError, match="changed"):
         await Downloader(SPEC, chunk=CHUNK).run()
 
 
-async def test_plain_files_pinned_revision_and_outbound_count(hf, haven_home):
-    from haven.events import network
+async def test_plain_files_pinned_revision_and_outbound_count(hf, medika_home):
+    from medika.events import network
 
     hf.plain = {"mmproj-dl.gguf"}  # stands in for a specialist's small JSON file
     pinned = ModelSpec(**{**SPEC.__dict__, "revision": "abc123"})
@@ -280,7 +280,7 @@ async def test_plain_files_pinned_revision_and_outbound_count(hf, haven_home):
     assert network.outbound_since_launch - before == 2 + 2 * (11 + 3)
 
 
-async def test_plain_file_digest_from_tree_api_and_damage(hf, haven_home):
+async def test_plain_file_digest_from_tree_api_and_damage(hf, medika_home):
     hf.plain = {"mmproj-dl.gguf"}
     hf.no_etag = True
     await Downloader(SPEC, chunk=CHUNK).run()
@@ -314,18 +314,18 @@ SMALL = ModelSpec(
 
 
 @pytest.fixture
-def api(hf, haven_home, monkeypatch):
-    from haven.config import MemoryTier
+def api(hf, medika_home, monkeypatch):
+    from medika.config import MemoryTier
 
     monkeypatch.setattr(config, "MODEL_CATALOGUE", (SMALL,))
     monkeypatch.setattr(config, "MEMORY_TIERS", (
         MemoryTier("all", 0, None, doctor="dl-small", fallback=None, clerk=None,
                    clerk_policy="none", clerk_by_default=False, resident_gb=1),
     ))
-    manager = LlamaModelManager(haven_home, StubVault(), memory_gb=16)
+    manager = LlamaModelManager(medika_home, StubVault(), memory_gb=16)
     app = create_app(token=TEST_TOKEN, model_manager=manager)
     accept_consent(app)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         yield c
 
 

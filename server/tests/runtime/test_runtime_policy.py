@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from haven import config
-from haven.runtime import catalog
-from haven.runtime.memory import GIB, MemorySample, PressurePolicy, parse_free_pct, parse_swapusage
+from medika import config
+from medika.runtime import catalog
+from medika.runtime.memory import GIB, MemorySample, PressurePolicy, parse_free_pct, parse_swapusage
 
 from rt_helpers import install
 
@@ -176,27 +176,27 @@ def test_qwen_dir_env_is_honoured_at_run_time(catalogue, models_dir, tmp_path, m
     for f in spec.files:
         (src / f.name).write_bytes(b"x" * f.bytes)
     assert not catalog.is_installed(spec)
-    monkeypatch.setenv("HAVEN_QWEN_DIR", str(src))
+    monkeypatch.setenv("MEDIKA_QWEN_DIR", str(src))
     assert catalog.is_installed(spec)
     assert catalog.file_path(spec, spec.main_file) == src / spec.main_file
 
 
-def test_installer_flags_are_remembered(catalogue, models_dir, haven_home, vault):
+def test_installer_flags_are_remembered(catalogue, models_dir, medika_home, vault):
     from rt_helpers import StubVault
 
-    from haven.runtime.manager import LlamaModelManager
+    from medika.runtime.manager import LlamaModelManager
 
-    m = LlamaModelManager(haven_home, StubVault(), memory_gb=64)
+    m = LlamaModelManager(medika_home, StubVault(), memory_gb=64)
     assert {s.id for s in m.status() if s.recommended} == {"fam-bf16", "helper-x", "helper-y"}
     assert m.followups() == ["fam-q8_0"]
-    catalog.write_install_choice(haven_home, catalog.InstallChoice(small=True))
+    catalog.write_install_choice(medika_home, catalog.InstallChoice(small=True))
     assert {s.id for s in m.status() if s.recommended} == {"small-q4_k_m", "helper-x", "helper-y"}
-    catalog.write_install_choice(haven_home, catalog.InstallChoice(lite=True, quality="q4"))
+    catalog.write_install_choice(medika_home, catalog.InstallChoice(lite=True, quality="q4"))
     assert {s.id for s in m.status() if s.recommended} == {"fam-q4_k_m", "helper-x", "helper-y"}
     assert m.followups() == []  # --lite: main model and helpers only, ever
     install("fam-q4_k_m")
     install("fam-bf16")
     assert m.choice().doctor == "fam-q4_k_m"  # what the person installed, not the biggest
     assert m.tier().fallback is None
-    (haven_home / catalog.INSTALL_FILE).write_text("not json")
-    assert catalog.read_install_choice(haven_home) == catalog.InstallChoice()
+    (medika_home / catalog.INSTALL_FILE).write_text("not json")
+    assert catalog.read_install_choice(medika_home) == catalog.InstallChoice()

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// L9: Haven never starts a download by itself. Opening the app (mounting the frame, with
-// optional extras missing and Haven ready) must not POST to any download endpoint.
+// L9: MEDIKA never starts a download by itself. Opening the app (mounting the frame, with
+// optional extras missing and MEDIKA ready) must not POST to any download endpoint.
 
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -10,7 +10,7 @@ import { Frame } from "../Frame";
 import { AppProvider } from "../state";
 
 const status: Status = {
-  app: "haven",
+  app: "medika",
   version: "test",
   consent_accepted: true,
   onboarding_done: true,

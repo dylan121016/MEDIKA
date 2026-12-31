@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { existsSync, readdirSync } from "node:fs";
 import { chromium } from "playwright";
 
-const BASE = process.env.HAVEN_WEB ?? "http://127.0.0.1:5181";
+const BASE = process.env.MEDIKA_WEB ?? "http://127.0.0.1:5181";
 const OUT = new URL("../../docs/screens/", import.meta.url).pathname;
 const filter = process.argv[2] ?? "";
 

@@ -10,15 +10,15 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from haven.app import create_app
-from haven.brain import build_brain
-from haven.brain.context import build_context
-from haven.brain.service import clean_title, parse_verdict
-from haven.brain.tools import Toolbox
-from haven.contracts import ANSWER_SECTIONS, ConversationCreate, ToolCall, VisitCreate
-from haven.db.demo import seed
-from haven.db.testing import accept_consent, temp_vault
-from haven.testing import TEST_TOKEN, FakeModelClient, FakeModelManager
+from medika.app import create_app
+from medika.brain import build_brain
+from medika.brain.context import build_context
+from medika.brain.service import clean_title, parse_verdict
+from medika.brain.tools import Toolbox
+from medika.contracts import ANSWER_SECTIONS, ConversationCreate, ToolCall, VisitCreate
+from medika.db.demo import seed
+from medika.db.testing import accept_consent, temp_vault
+from medika.testing import TEST_TOKEN, FakeModelClient, FakeModelManager
 
 ORDER = ["emergency", "context", "status", "token", "summary", "second_look", "done", "error"]
 
@@ -38,7 +38,7 @@ def _collect(agen) -> list:
 
 
 def _assert_order(events) -> None:
-    from haven.brain.eval_cli import event_order_ok
+    from medika.brain.eval_cli import event_order_ok
 
     names = [e.event for e in events]
     first_is_records = any(e.event == "token" and "## What your records show" in e.data.text
@@ -61,7 +61,7 @@ def test_answer_stream_shape_and_persistence(family) -> None:
     assert "emergency" not in names and names[0] == "context"
     assert any(e.event == "status" and "Daniel" in e.data.text for e in events)
     text = "".join(e.data.text for e in events if e.event == "token")
-    assert text.startswith(f"## {ANSWER_SECTIONS[0]}") and "haven-card" not in text
+    assert text.startswith(f"## {ANSWER_SECTIONS[0]}") and "medika-card" not in text
     summary = next(e.data for e in events if e.event == "summary")
     # The fake model returned a headache differential. An LDL question
     # stays a result explanation, including when the conversation reopens.
@@ -72,7 +72,7 @@ def test_answer_stream_shape_and_persistence(family) -> None:
     assistant = detail.messages[1]
     assert assistant.summary is not None and assistant.sources
     assert events[-1].data.model == assistant.model == "fake-doctor"
-    assert "haven-card" not in assistant.content
+    assert "medika-card" not in assistant.content
     assert detail.conversation.title  # set from the first message (and refined by the model)
 
 
@@ -129,7 +129,7 @@ def test_model_backstop_catches_what_the_rules_miss(family) -> None:
 
 def test_infant_fever_uses_profile_age(family) -> None:
     v, _ = family
-    from haven.contracts import MemberCreate
+    from medika.contracts import MemberCreate
     from datetime import date, timedelta
 
     baby = v.create_member(MemberCreate(name="Theo", sex="male",
@@ -163,7 +163,7 @@ def test_second_look_model_verdict_is_used(family) -> None:
 
 
 def test_source_list_and_model_review_are_traceable_on_reload(family) -> None:
-    from haven.contracts import SettingsPatch
+    from medika.contracts import SettingsPatch
 
     class Reviewing(FakeModelClient):
         async def chat(self, messages, **kwargs):
@@ -204,7 +204,7 @@ def test_casual_message_has_no_card(family) -> None:
 
 
 def test_length_limit_cannot_publish_a_partial_answer_or_inferred_card(family) -> None:
-    from haven.contracts import StreamChunk
+    from medika.contracts import StreamChunk
 
     class CutOff(FakeModelClient):
         async def stream(self, *args, **kwargs):
@@ -275,7 +275,7 @@ def test_visit_brief_and_html(family) -> None:
     assert "## 需确认的当前用药" in md and "## 关键结果" in md and "肾脏" in md
     assert "999" not in md  # model lines with numbers the records do not have are dropped
     assert "我的肾功能稳定吗？" in md
-    from haven.brain.brief import render_html
+    from medika.brain.brief import render_html
 
     page = render_html(md, title="就诊简报", css_href="/api/visits/brief.css")
     assert "<script" not in page and "style=" not in page and "<style" not in page
@@ -302,7 +302,7 @@ def api(tmp_path: Path, monkeypatch):
     seed(v)
     app = create_app(token=TEST_TOKEN, model_manager=FakeModelManager(), vault=v)
     accept_consent(app)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         yield c, v
 
 
@@ -380,7 +380,7 @@ class _FakeMedicines:
         return True
 
     async def run(self, capability, data):
-        from haven.contracts import SpecialistResult
+        from medika.contracts import SpecialistResult
 
         self.asked.append(data.text)
         return SpecialistResult(specialist=self.name, text="Label: NSAIDs can reduce kidney function.")
@@ -430,7 +430,7 @@ def test_http_medicine_check(tmp_path: Path) -> None:
     app = create_app(token=TEST_TOKEN, model_manager=FakeModelManager(), vault=v,
                      specialists=[_FakeLabelRef()])
     accept_consent(app)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         out = c.get(f"/api/members/{rosa.id}/medicine-check").json()
         assert out["available"] and "pharmacist" in out["note"]
         assert any(m["normalized"] == "lisinopril" for m in out["medicines"])
@@ -443,7 +443,7 @@ def test_http_medicine_check(tmp_path: Path) -> None:
     rosa2 = next(m for m in v2.list_members() if m.name.startswith("Rosa"))
     app2 = create_app(token=TEST_TOKEN, model_manager=FakeModelManager(), vault=v2, specialists=[])
     accept_consent(app2)
-    with TestClient(app2, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app2, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         assert c.get(f"/api/members/{rosa2.id}/medicine-check").json()["available"] is False
 
 
@@ -464,7 +464,7 @@ def test_http_emergency_numbers(api) -> None:
 
 
 def test_titles_use_the_askers_words_in_sentence_case() -> None:
-    from haven.brain.service import checked_title
+    from medika.brain.service import checked_title
 
     names = ["Lucy", "Rosa", "Daniel"]
     assert checked_title("Lucy's Fever And Sore Throat", "she has a fever of 38.4 and a sore throat",
@@ -478,7 +478,7 @@ def test_titles_use_the_askers_words_in_sentence_case() -> None:
 def test_eval_event_order_allows_an_upgraded_emergency_before_tokens() -> None:
     # urgent-01 on Q8 and BF16: the screen's "urgent" card, then the model check's
     # "emergency" card after context/status but before any token. That is the contract.
-    from haven.brain.eval_cli import event_order_ok
+    from medika.brain.eval_cli import event_order_ok
 
     good = ["emergency", "context", "status", "status", "emergency", "token", "token", "summary",
             "second_look", "done"]
@@ -493,7 +493,7 @@ def test_eval_event_order_allows_an_upgraded_emergency_before_tokens() -> None:
 
 def test_missing_card_is_asked_for_again(family) -> None:
     # img-01 on Q8: an answer with no card. The card is asked for once more on its own.
-    from haven.testing import CANNED_PROSE
+    from medika.testing import CANNED_PROSE
 
     v, people = family
     doctor = FakeModelClient(answer=CANNED_PROSE, json_response={
@@ -655,7 +655,7 @@ def test_backstop_card_falls_back_to_a_card_only_message(family) -> None:
 def test_child_result_judged_by_age_on_the_test_date(tmp_path: Path) -> None:
     # A girl's ALP of 400 U/L at 10 is normal (3-11 y: 125-445); at 12.5 it would be high
     # (11-13 y girls: 90-355). The result is from when she was 10.
-    from haven.contracts import MemberCreate, RecordIn
+    from medika.contracts import MemberCreate, RecordIn
 
     v = temp_vault(tmp_path)
     girl = v.create_member(MemberCreate(name="Mia", sex="female", birth_date="2014-06-01"))
@@ -668,7 +668,7 @@ def test_child_result_judged_by_age_on_the_test_date(tmp_path: Path) -> None:
 
 
 def test_label_passages_drop_table_rows() -> None:
-    from haven.api.ask import _clean_passage
+    from medika.api.ask import _clean_passage
 
     assert _clean_passage("Adverse Reaction | Placebo | 10 mg | 20 mg\nHeadache | 4.1% | 5.2% | 6.0%") is None
     t = _clean_passage("NSAIDs may reduce the antihypertensive effect of ACE inhibitors.\n 12.1 3.4 5.6 7.7 n=40")
@@ -676,7 +676,7 @@ def test_label_passages_drop_table_rows() -> None:
 
 
 def _attached_lab_report(v, member, status="done"):
-    from haven.contracts import ImportCreate, ImportUpdate, RecordIn
+    from medika.contracts import ImportCreate, ImportUpdate, RecordIn
 
     imp = v.create_import(ImportCreate(member_id=member.id, source="pdf", label="scanned_lab_report.pdf"))
     v.update_import(imp.id, ImportUpdate(status=status))
@@ -723,7 +723,7 @@ def test_failed_report_never_falls_back_to_an_older_result(family) -> None:
 
 
 def test_attached_page_still_reading_says_so(family, monkeypatch) -> None:
-    import haven.brain.service as svc
+    import medika.brain.service as svc
 
     v, people = family
     elena = people["Elena"]
@@ -796,7 +796,7 @@ def test_keep_member_stops_the_switch(family) -> None:
 
 
 def test_attached_page_is_the_first_source(family) -> None:
-    from haven.contracts import RecordIn
+    from medika.contracts import RecordIn
 
     v, people = family
     elena = people["Elena"]
@@ -812,7 +812,7 @@ def test_attached_page_is_the_first_source(family) -> None:
 
 
 def test_thinking_budget_is_passed_to_the_model(family) -> None:
-    import haven.brain.service as svc
+    import medika.brain.service as svc
 
     v, people = family
     doctor = FakeModelClient()
@@ -823,7 +823,7 @@ def test_thinking_budget_is_passed_to_the_model(family) -> None:
 
 def test_stopped_medicine_is_not_called_current(family) -> None:
     # Live pass 2026-12-08: Rosa's ibuprofen (stopped July 2024) was listed as current.
-    from haven.brain import records_section
+    from medika.brain import records_section
 
     v, people = family
     rosa = people["Rosa"]
@@ -837,7 +837,7 @@ def test_stopped_medicine_is_not_called_current(family) -> None:
 def test_attached_page_puts_the_asked_about_results_first() -> None:
     # Live pass 2026-12-08: asked about cholesterol, the page's first six readings
     # (potassium, sodium, ...) were listed and the cholesterol values left out.
-    from haven.brain.records_section import Attached, AttachedReading, attached_part
+    from medika.brain.records_section import Attached, AttachedReading, attached_part
 
     names = ["Potassium", "Sodium", "eGFR", "Creatinine", "BUN", "Glucose", "Calcium",
              "Cholesterol, Total", "Triglycerides", "HDL Cholesterol", "LDL Cholesterol Calc"]
@@ -861,7 +861,7 @@ def _page_for(v, member, patient, results=(("TSH", 6.1, "mIU/L", 0.45, 4.5),), s
               needs=None):
     """A page attached in chat, read by importers, naming ``patient`` (or no one).
     ``needs="member"``: importers' blocking question "who is it for?" (nothing written)."""
-    from haven.contracts import ImportCreate, ImportUpdate, PatientHint, RecordIn
+    from medika.contracts import ImportCreate, ImportUpdate, PatientHint, RecordIn
 
     imp = v.create_import(ImportCreate(member_id=member.id if member else None, source="image",
                                        label="b06_dark_thyroid.jpg"))
@@ -891,8 +891,8 @@ def _ask_with_page(v, member, imp, question, keep_member=False, doctor=None):
 
 
 def test_page_owner_rules() -> None:
-    from haven.brain.page_owner import decide, same_person, tidy_name
-    from haven.contracts import Member, PatientHint
+    from medika.brain.page_owner import decide, same_person, tidy_name
+    from medika.contracts import Member, PatientHint
 
     def m(i, name, bd=None):
         return Member(id=i, name=name, relation="self", birth_date=bd, color="sage",
@@ -923,7 +923,7 @@ def test_page_naming_someone_else_is_not_explained_as_yours(family) -> None:
     text = "".join(e.data.text for e in events if e.event == "token")
     assert text.startswith("The page you attached is for Rafael Domingues, not Elena.")
     # As printed, never judged against a range (QA re-check).
-    assert "On Rafael's page, as printed: TSH 6.1 mIU/L. Haven has not checked these." in text
+    assert "On Rafael's page, as printed: TSH 6.1 mIU/L. MEDIKA has not checked these." in text
     assert "usual range" not in text
     assert "Add a record" in text
     low = text.lower()
@@ -994,7 +994,7 @@ def test_page_with_no_name_says_whose_records_it_is_compared_with(family) -> Non
     _, events, _ = _ask_with_page(v, elena, imp, "What does this say about my thyroid?")
     first = next(e.data.text for e in events if e.event == "token")
     assert first.startswith("## What your records show")
-    assert "no name on it that Haven could read, so it is compared with Elena's records" in first
+    assert "no name on it that MEDIKA could read, so it is compared with Elena's records" in first
 
 
 def test_page_naming_you_exactly_is_read_as_yours(family) -> None:
@@ -1030,13 +1030,13 @@ def test_whose_page_eval_cases_pass_on_the_code_path(tmp_path, monkeypatch) -> N
     import json
     from pathlib import Path
 
-    from haven.brain.eval_cli import run_cases
+    from medika.brain.eval_cli import run_cases
 
-    monkeypatch.setenv("HAVEN_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("MEDIKA_HOME", str(tmp_path / "home"))
     cases = [c for c in json.loads((Path(__file__).parent / "eval" / "cases.json").read_text())
              if c["id"] in ("att-03", "att-04", "att-05", "att-06", "att-07")]
     assert len(cases) == 5
-    from haven.importers import ocr
+    from medika.importers import ocr
 
     if not ocr.available():  # att-07 reads a real photo with the Mac's text reader
         cases = [c for c in cases if c["id"] != "att-07"]
@@ -1049,7 +1049,7 @@ def test_whose_page_eval_cases_pass_on_the_code_path(tmp_path, monkeypatch) -> N
 
 def test_blood_pressure_comparison_names_the_top_number(family) -> None:
     # QA pass 5 (g05): "126/84 mmHg … It was 128 mmHg in October" read as the whole reading.
-    from haven.brain import records_section
+    from medika.brain import records_section
 
     v, people = family
     daniel = people["Daniel"]
@@ -1063,7 +1063,7 @@ def test_whole_family_list_leaves_out_old_readings_of_the_moment(family) -> None
     # QA pass 5: Lucy's fever from May listed as something to discuss now.
     from datetime import date
 
-    from haven.brain import records_section
+    from medika.brain import records_section
 
     v, _ = family
     q = "Who in the family has something to discuss with a doctor?"
@@ -1100,7 +1100,7 @@ def test_page_waiting_to_be_told_whose_it_is_says_so(family) -> None:
 
 def test_whole_family_records_say_whose_they_are(family) -> None:
     # Live check 2026-12-08: "The family's records list hyperlipidemia."
-    from haven.brain import records_section
+    from medika.brain import records_section
 
     v, _ = family
     q = "What does this report say about my cholesterol?"
@@ -1112,7 +1112,7 @@ def test_whole_family_records_say_whose_they_are(family) -> None:
 def test_eval_flags_leaked_planning() -> None:
     # Lead, 2026-12-08: an answer whose model part starts mid-sentence or talks about its
     # instructions fails the eval. Real leaks from the budget-256 runs.
-    from haven.brain.eval_cli import leaked_planning
+    from medika.brain.eval_cli import leaked_planning
 
     head = "## What your records show\n\nYour LDL was 96 mg/dL.\n\n## What it could mean\n\n"
     assert leaked_planning(head + "wax-like substance in the blood.\n- One possibility…")
@@ -1124,7 +1124,7 @@ def test_eval_flags_leaked_planning() -> None:
     assert leaked_planning(head + "eGFR is a measure of filtering.") is None
     assert leaked_planning(head + "- The label's instructions say to take it with food.") is None
     assert leaked_planning(head + "- Fine.\n * Per my instructions, keep it short.")
-    assert leaked_planning(head + "- Fine.\n```haven-card\n{\"kind\": \"result\"}\n```") is None
+    assert leaked_planning(head + "- Fine.\n```medika-card\n{\"kind\": \"result\"}\n```") is None
 
 
 def test_an_explicit_choice_of_whose_page_is_respected(family) -> None:
@@ -1151,7 +1151,7 @@ def test_an_explicit_choice_of_whose_page_is_respected(family) -> None:
 
 def _ask_with_picture(v, member, read, question="What does this say about my thyroid?", doctor=None):
     """A picture attached with "+" (no import), with importers' fast read faked as ``read``."""
-    from haven.brain.picture_page import PageRead  # noqa: F401  (type of ``read``)
+    from medika.brain.picture_page import PageRead  # noqa: F401  (type of ``read``)
 
     fid = v.add_file(b"\x89PNG\r\n\x1a\n fake", original_name="b06_dark_thyroid.jpg", mime="image/png").id
     conv = v.create_conversation(ConversationCreate(member_id=member.id))
@@ -1169,15 +1169,15 @@ def _ask_with_picture(v, member, read, question="What does this say about my thy
 
 
 def _rows(*rows):
-    from haven.importers.labtext import LabRow
+    from medika.importers.labtext import LabRow
 
     return [LabRow(name=n, value_num=val, value_text=None, unit=u, low=lo, high=hi, ref_text=None,
                    flag=None, raw="") for n, val, u, lo, hi in rows]
 
 
 def test_picture_naming_someone_else_is_not_explained_as_yours(family) -> None:
-    from haven.brain.picture_page import PageRead
-    from haven.contracts import PatientHint
+    from medika.brain.picture_page import PageRead
+    from medika.contracts import PatientHint
 
     v, people = family
     elena = people["Elena"]
@@ -1187,7 +1187,7 @@ def test_picture_naming_someone_else_is_not_explained_as_yours(family) -> None:
     text = "".join(e.data.text for e in events if e.event == "token")
     assert text.startswith("The page you attached is for Rafael Domingues, not Elena.")
     # As printed, never judged against a range (QA re-check).
-    assert "On Rafael's page, as printed: TSH 6.1 mIU/L. Haven has not checked these." in text
+    assert "On Rafael's page, as printed: TSH 6.1 mIU/L. MEDIKA has not checked these." in text
     assert "usual range" not in text
     assert "your thyroid" not in text.lower() and "Your latest" not in text
     names = [e.event for e in events]
@@ -1196,8 +1196,8 @@ def test_picture_naming_someone_else_is_not_explained_as_yours(family) -> None:
 
 
 def test_picture_naming_you_is_read_as_yours_and_says_so(family) -> None:
-    from haven.brain.picture_page import PageRead
-    from haven.contracts import PatientHint
+    from medika.brain.picture_page import PageRead
+    from medika.contracts import PatientHint
 
     v, people = family
     elena = people["Elena"]
@@ -1216,13 +1216,13 @@ def _model_says(name=None, birth_date=None, sex=None):
 @pytest.fixture
 def model_can_see(monkeypatch):
     # The fake picture bytes are not a real image: hand the model a stand-in PNG.
-    from haven.brain import picture_page
+    from medika.brain import picture_page
 
     monkeypatch.setattr(picture_page, "model_image", lambda data, name="": b"png")
 
 
 def _text_no_name(**kw):
-    from haven.brain.picture_page import PageRead
+    from medika.brain.picture_page import PageRead
 
     return PageRead(has_text=True, text="Lab report", **kw)
 
@@ -1232,7 +1232,7 @@ def test_picture_with_no_name_says_whose_records_it_is_compared_with(family, mod
     v, people = family
     events, doctor, _, _, _, _ = _ask_with_picture(v, people["Elena"], _text_no_name(), doctor=_model_says())
     first = next(e.data.text for e in events if e.event == "token")
-    assert "has no name on it that Haven could read, so it is compared with Elena's records" in first
+    assert "has no name on it that MEDIKA could read, so it is compared with Elena's records" in first
     assert any(c.get("json_schema") and "patient_name" in str(c["json_schema"]) for c in doctor.calls)
 
 
@@ -1279,21 +1279,21 @@ def test_picture_name_unreadable_when_the_model_fails_is_not_assumed_yours(famil
     v, people = family
     events, doctor, _, _, _, _ = _ask_with_picture(v, people["Elena"], _text_no_name(), doctor=Broken())
     text = "".join(e.data.text for e in events if e.event == "token")
-    assert text.startswith("Haven could not read whose name is on the page you attached, so it is "
+    assert text.startswith("MEDIKA could not read whose name is on the page you attached, so it is "
                            "not reading it as Elena's.")
     assert "summary" not in [e.event for e in events]
     assert not any(c["method"] == "stream" for c in doctor.calls)
 
 
 def test_picture_reads_that_disagree_are_not_sure(family, model_can_see) -> None:
-    from haven.contracts import PatientHint
+    from medika.contracts import PatientHint
 
     v, people = family
     elena = people["Elena"]
     read = _text_no_name(hint=PatientHint(birth_date="1990-01-01"))  # text reader: a different birth date
     events, _, _, _, _, _ = _ask_with_picture(v, elena, read, doctor=_model_says(elena.name, elena.birth_date))
     text = "".join(e.data.text for e in events if e.event == "token")
-    assert text.startswith(f"The page you attached names {elena.name}, and Haven cannot be sure that is Elena")
+    assert text.startswith(f"The page you attached names {elena.name}, and MEDIKA cannot be sure that is Elena")
     assert "summary" not in [e.event for e in events]
 
 
@@ -1307,8 +1307,8 @@ def test_the_model_is_asked_once_per_picture(family, model_can_see) -> None:
 
 
 def test_picture_naming_a_family_member_answers_about_them(family) -> None:
-    from haven.brain.picture_page import PageRead
-    from haven.contracts import PatientHint
+    from medika.brain.picture_page import PageRead
+    from medika.contracts import PatientHint
 
     v, people = family
     elena, daniel = people["Elena"], people["Daniel"]
@@ -1320,7 +1320,7 @@ def test_picture_naming_a_family_member_answers_about_them(family) -> None:
 
 def test_picture_with_no_document_text_goes_on_as_before(family) -> None:
     # A rash or a pill: no page, no name check, the answer is as it always was.
-    from haven.brain.picture_page import PageRead
+    from medika.brain.picture_page import PageRead
 
     v, people = family
     events, _, calls, brain, conv, fid = _ask_with_picture(v, people["Lucy"], PageRead(), "What is this rash?")
@@ -1334,7 +1334,7 @@ def test_picture_with_no_document_text_goes_on_as_before(family) -> None:
 @pytest.mark.parametrize("failure", ["decode", "ocr"])
 def test_unreadable_photo_stops_before_using_records_and_retries(family, monkeypatch, failure) -> None:
     from PIL import Image
-    from haven.importers import image
+    from medika.importers import image
 
     v, people = family
     member = people["Elena"]
@@ -1371,7 +1371,7 @@ def test_unreadable_photo_stops_before_using_records_and_retries(family, monkeyp
 
 
 def test_unreadable_photos_do_not_delay_immediate_help(family) -> None:
-    from haven.brain.picture_page import PageRead
+    from medika.brain.picture_page import PageRead
 
     v, people = family
     events, doctor, calls, *_ = _ask_with_picture(
@@ -1381,7 +1381,7 @@ def test_unreadable_photos_do_not_delay_immediate_help(family) -> None:
 
 
 def test_photo_with_text_only_model_never_attempts_visual_advice(family) -> None:
-    from haven.brain.picture_page import PageRead
+    from medika.brain.picture_page import PageRead
 
     v, people = family
     events, doctor, *_ = _ask_with_picture(
@@ -1391,7 +1391,7 @@ def test_photo_with_text_only_model_never_attempts_visual_advice(family) -> None
 
 
 def _needs_text_reader():
-    from haven.importers import ocr
+    from medika.importers import ocr
 
     if not ocr.available():
         pytest.skip("needs the Mac's text reader")
@@ -1445,7 +1445,7 @@ def test_sideways_photo_naming_someone_else(family, tmp_path) -> None:
 def test_dark_page_fixture_needs_the_models_read() -> None:
     # att-08's photo: the text reader sees a page but no name (the name has no label).
     _needs_text_reader()
-    from haven.importers.image import who_is_on
+    from medika.importers.image import who_is_on
 
     hint, has_text = who_is_on(Path(__file__).parent / "eval" / "dark_thyroid_unlabelled.jpg")
     assert has_text and (hint is None or not hint.name)
@@ -1454,8 +1454,8 @@ def test_dark_page_fixture_needs_the_models_read() -> None:
 def test_someone_elses_page_is_listed_as_printed_never_judged(family) -> None:
     # QA re-check: "glucose is 6.8 mmol/L, within the usual range of 3 to 9" (the page printed
     # 3.9 to 5.5 and marked it high) and "hemoglobin is 128 g/dL" (the page said g/L, misread).
-    from haven.brain.picture_page import PageRead
-    from haven.contracts import PatientHint
+    from medika.brain.picture_page import PageRead
+    from medika.contracts import PatientHint
 
     v, people = family
     read = PageRead(hint=PatientHint(name="Rafael Domingues"), has_text=True, text="x",
@@ -1467,11 +1467,11 @@ def test_someone_elses_page_is_listed_as_printed_never_judged(family) -> None:
     assert "Glucose 6.8 mmol/L (marked high on the page)" in text
     assert "Sodium 139 mmol/L" in text
     assert "128" not in text  # cannot be right in g/dL: left out
-    assert "usual range" not in text and "within" not in text and "Haven has not checked these." in text
+    assert "usual range" not in text and "within" not in text and "MEDIKA has not checked these." in text
 
 
 def test_family_switch_found_by_the_model_says_whose_name_is_on_the_page(family, model_can_see) -> None:
-    # QA re-check: "Answering about Daniel", then "…has no name on it that Haven could read".
+    # QA re-check: "Answering about Daniel", then "…has no name on it that MEDIKA could read".
     v, people = family
     daniel = people["Daniel"]
     events, _, _, _, _, _ = _ask_with_picture(
@@ -1484,14 +1484,14 @@ def test_family_switch_found_by_the_model_says_whose_name_is_on_the_page(family,
 
 @pytest.mark.parametrize("in_card", [True, False])
 def test_looping_answer_stops_early_and_never_creates_a_card(family, in_card):
-    from haven.contracts import StreamChunk
+    from medika.contracts import StreamChunk
 
     steps = []
 
     class Loop(FakeModelClient):
         async def stream(self, *args, **kwargs):
             if in_card:
-                yield StreamChunk(kind="text", text='Check the result.\n' + chr(96) * 3 + 'haven-card\n{"watch_for": [')
+                yield StreamChunk(kind="text", text='Check the result.\n' + chr(96) * 3 + 'medika-card\n{"watch_for": [')
             for i in range(100):
                 steps.append(i)
                 for part in ("- The latest bo", "ttom num", "ber was 80 mmHg on November 24, 2026, ",

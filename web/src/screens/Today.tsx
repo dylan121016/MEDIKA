@@ -31,12 +31,12 @@ import {
 } from "../lib/format";
 import { dedupeMedicines, foldSameAs } from "../lib/merge";
 import { errorWords, useResource } from "../lib/hooks";
-import { askHaven, href, navigate } from "../lib/router";
+import { askMedika, href, navigate } from "../lib/router";
 import { QuickLookup } from "../components/QuickLookup";
 import { LabSpotlight } from "../components/LabReview";
 import { measured, readingIds, reviewRows, when } from "../lib/labs";
 
-const TODAY_DROP = "haven:today-drop";
+const TODAY_DROP = "medika:today-drop";
 
 function AskBox({ memberId, labs }: { memberId: string | null; labs: LabSeries[] }) {
   const [text, setText] = useState("");
@@ -83,7 +83,7 @@ function AskBox({ memberId, labs }: { memberId: string | null; labs: LabSeries[]
       return;
     }
     // The photos and files go with the question into the conversation it opens.
-    askHaven(memberId, q, [], true, ready);
+    askMedika(memberId, q, [], true, ready);
   };
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -188,7 +188,7 @@ function AskBox({ memberId, labs }: { memberId: string | null; labs: LabSeries[]
             <button type="button" onClick={() => starter("可能是什么原因引起的？什么时候需要就医？\n我的症状：")}>描述症状</button>
             <button type="button" onClick={() => starter("我应该向药师咨询什么")}>核对药品</button>
           </>}
-          {!text && !att.items.length && first && status.ready ? <button type="button" onClick={() => askHaven(memberId,
+          {!text && !att.items.length && first && status.ready ? <button type="button" onClick={() => askMedika(memberId,
             `请用通俗的话解释选中的${first.series.title}结果？下次就诊我应该问什么？`, readingIds([first]))}>
             解释{first.series.title}
           </button> : null}
@@ -434,7 +434,7 @@ function Below({ memberId, series }: { memberId: string; series: LabSeries[] }) 
                   <span className="soft small">{d.sub}</span>
                 </span>
                 {d.ask && status.ready ? (
-                  <Button size="sm" variant="quiet" onClick={() => askHaven(memberId, d.ask!, d.ids)}>
+                  <Button size="sm" variant="quiet" onClick={() => askMedika(memberId, d.ask!, d.ids)}>
                     询问此事
                   </Button>
                 ) : null}

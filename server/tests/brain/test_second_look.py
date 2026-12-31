@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from haven.brain.second_look import parse_review
-from haven.contracts import Emergency
+from medika.brain.second_look import parse_review
+from medika.contracts import Emergency
 
 CARD = Emergency(level="emergency", headline="Get help now", steps=["Call 911 now."], call="911")
 

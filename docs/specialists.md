@@ -1,10 +1,10 @@
-# Specialist add-ons: which open medical models Haven uses, and under what terms
+# Specialist add-ons: which open medical models MEDIKA uses, and under what terms
 
-Haven's main models are MedGemma 2 (the "doctor") and, on large Macs, Qwen4 (the "clerk");
+MEDIKA's main models are MedGemma 2 (the "doctor") and, on large Macs, Qwen4 (the "clerk");
 see `docs/architecture.md` §3. This page covers everything else we considered: the smaller open
 medical models and data that could run beside them on a Mac. Each one was either run here
 and measured, or ruled out on its licence or its access terms before running. Nothing on
-this page is bundled with Haven. Add-ons are downloaded only when the user turns them on in
+this page is bundled with MEDIKA. Add-ons are downloaded only when the user turns them on in
 Settings → Advanced, each under its own licence.
 
 Evaluated 2026-12-07 on an Apple M5 Pro with 64 GB, macOS 27.2, by the specialists builder.
@@ -146,7 +146,7 @@ spans; they are not probabilities.
 
 **What runs:** `OpenMed/OpenMed-PII-ClinicalE5-Small-33M-v1-mlx-q8` (38 MB, 8-bit, MLX;
 fine-tuned from `intfloat/e5-small-v2` on NVIDIA's Nemotron-PII, CC-BY-4.0), plus rules
-(`server/haven/specialists/deid.py`): phone, email, URL, SSN and labelled record numbers
+(`server/medika/specialists/deid.py`): phone, email, URL, SSN and labelled record numbers
 ("MRN:", "Member ID", "Rx#", "NPI"); a date next to "DOB" or "born" is a birth date; pieces
 of one name are joined ("GUTIERREZ, ELENA M"); every other mention of a found name is
 removed too ("Mrs. Okafor", capitalised mentions only, so a person called Will does not
@@ -210,7 +210,7 @@ clinical usage".
 found is **StanfordAIMI/CheXagent-2-3b** (<https://huggingface.co/StanfordAIMI/CheXagent-2-3b>):
 the card says `license: mit`, not gated. Against it: 12.6 GB of float32 weights, it needs
 PyTorch with `trust_remote_code=True` (custom code from the repository runs on the Mac) and
-pins `transformers==4.40.0`, so it cannot live in Haven's MLX-only environment; and its
+pins `transformers==4.40.0`, so it cannot live in MEDIKA's MLX-only environment; and its
 training data (MIMIC-CXR, CheXpert and others) carries research-only data agreements, which
 the MIT weight licence does not settle. It would need its own scratch environment and a
 download over our 15 GB budget to measure; that is the lead's call. `microsoft/rad-dino` (MIT)
@@ -223,7 +223,7 @@ gap, and today there is no clean, Mac-native one.
 
 MedASR (speech), MedSigLIP (image-text encoder), Derm Foundation, CXR Foundation and
 TxGemma are all **gated** on Hugging Face (`gated: auto`): downloading needs a Hugging Face
-account and an access token after accepting the terms. Haven promises no account, so these
+account and an access token after accepting the terms. MEDIKA promises no account, so these
 are out unless Google publishes ungated copies (as `ggml-org` did for MedGemma 2 GGUF).
 Separately: Derm and CXR Foundation produce embeddings that need a classifier trained on
 top, so they do nothing for a family on their own; TxGemma predicts drug properties for
@@ -243,7 +243,7 @@ libraries), and the Homebrew `whisper-cli` on this Mac is broken (missing `libgg
 neither is a clean dependency yet. Recording also needs microphone permission in the shell
 and a recording screen in the web interface. For short dictation the Mac already has
 on-device Dictation in every text field (Fn twice, or the microphone key), which already
-works in Haven's text boxes, so dictating symptoms gains nothing from Whisper. The case where
+works in MEDIKA's text boxes, so dictating symptoms gains nothing from Whisper. The case where
 it would earn its place is recording a whole visit. Proposal for the lead: for "record a visit and
 summarise it", the shell transcribes on device with Apple's speech framework or a bundled
 whisper.cpp, and posts the text to the server, which the doctor model summarises. If wanted,
@@ -253,7 +253,7 @@ a `transcribe` capability (`SpecialistInput.audio`) can be added to this plug-in
 
 - **RxNorm (in).** The RxNorm Current Prescribable Content needs no licence and is public
   domain (NLM, "no license required"). We ship a 0.7 MB table built from the 2026-12-07
-  release (`server/haven/specialists/data/build_rxnorm.py`): 12,985 ingredient, salt and
+  release (`server/medika/specialists/data/build_rxnorm.py`): 12,985 ingredient, salt and
   brand names mapped to ingredients and RxCUIs. It is plain data: no download, no model.
 - **Drug interactions.** NLM discontinued the RxNav drug interaction API on 2 January 2024.
   DDInter is non-commercial; DrugBank's interaction data is commercial. We built the free
@@ -272,7 +272,7 @@ openFDA is public domain and made available with a Creative Commons CC0 1.0 Univ
 dedication", <https://open.fda.gov/license/>). We picked one prescription label and, where
 there is one, one OTC label for each of 339 common medicines: the commonly prescribed US
 medicines, frequent OTC ones and some combinations, each keyed by its RxNorm ingredient
-(`server/haven/specialists/data/medicine_labels.tsv`, 506 labels for 327 ingredients; 12
+(`server/medika/specialists/data/medicine_labels.tsv`, 506 labels for 327 ingredients; 12
 listed ingredients have no single-ingredient label, for example conjugated estrogens and
 vitamin B12). The choice was made from the full openFDA export (1.8 GB, scanned on the
 development Mac by `data/select_labels.py`): homeopathic and empty labels excluded; then the
@@ -295,8 +295,8 @@ inhaler, nebuliser solution, nasal spray, eye drops, ear drops, patch, cream or 
 injection, oral liquid, chewable, capsule, tablet; one label can cover several, e.g.
 amoxicillin capsules, tablets and suspension). A record that names a form ("auto-injector",
 "HFA inhaler", "nasal spray", "cream", or a brand that implies one: EpiPen, Ventolin, Flonase,
-Lantus SoloStar) only ever gets a label for that form; when the reference has none, Haven says
-"Haven has no label for this form of epinephrine (auto-injector)" with a DailyMed search link,
+Lantus SoloStar) only ever gets a label for that form; when the reference has none, MEDIKA says
+"MEDIKA has no label for this form of epinephrine (auto-injector)" with a DailyMed search link,
 and the check of several medicines lists it as not in the reference rather than reading another
 form's label. The list keeps one extra label per form families commonly use where the export has
 at least 3 of them (oral forms: 5 and 10%): 129 extra labels, 506 in all, 8.8 MB.
@@ -307,7 +307,7 @@ for that form comes first. With no form, or a tablet or capsule, the default tab
 label is used, never a liquid's or an injection's label (acetaminophen's prescription label is
 the IV one, so a plain "Tylenol" gets the OTC tablet Drug Facts).
 
-At install, `haven medicines build` downloads just those 405 labels (21 API requests, about
+At install, `medika medicines build` downloads just those 405 labels (21 API requests, about
 11 s here; openFDA allows 1,000 requests a day without a key), keeps the sections a family
 needs (what it is for, boxed warning, who should not take it, warnings, interactions, the
 start of side effects, pregnancy, children; OTC: uses, warnings, do not use, ask a doctor or
@@ -319,7 +319,7 @@ Intervention: …") stay. Nothing goes on
 the network afterwards, and the requests carry no family data (only the fixed list of label
 ids).
 
-**What it answers** (`server/haven/specialists/medicine_labels.py`):
+**What it answers** (`server/medika/specialists/medicine_labels.py`):
 
 - `lookup_medicine("Lipitor")`: the label sections, after mapping the name to its RxNorm
   ingredient, with the label version, the labeller and a DailyMed link. About 4 ms.
@@ -415,7 +415,7 @@ schema, and the row under the glare is not counted.
 Each model ran alone in `llama-server` 1.1.1 (build 12977) with runtime's flags (`-c 32768
 -ngl 999 -np 1 --jinja --reasoning-format deepseek`, projector loaded, 127.0.0.1, random port,
 API key), through runtime's own `LlamaClient` and the real import queue, in a temporary
-HAVEN_HOME, one model at a time, memory 91-92% free before each. Code: a frozen copy of the
+MEDIKA_HOME, one model at a time, memory 91-92% free before each. Code: a frozen copy of the
 repository taken at the start (see the note on the installed snapshot below). Scripts, truth
 and result summary: `server/tests/specialists/document_reader/`.
 
@@ -733,7 +733,7 @@ need their own kind of record, and age-banded ranges in a separate sub-table sti
 | openFDA drug labels (506, fetched at install) | public domain, CC0 (FDA asks for credit: "Source: FDA drug labels via openFDA") | https://open.fda.gov/license/ |
 | CVX vaccine codes (22 used) | public domain (CDC) | https://www2.cdc.gov/vaccines/iis/iisstandards/vaccines.asp?rpt=cvx |
 
-Revisions are pinned in `server/haven/specialists/catalogue.py`, so what runs is what we
+Revisions are pinned in `server/medika/specialists/catalogue.py`, so what runs is what we
 measured. This product uses publicly available data from the U.S. National Library of
 Medicine (NLM), National Institutes of Health; NLM is not responsible for the product and
 does not endorse it.

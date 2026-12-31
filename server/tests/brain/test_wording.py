@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from haven.brain.checks import diagnosis_phrases
-from haven.brain.context import build_context
-from haven.brain.service import _filter_for
-from haven.brain.wording import plain, plain_name, soften_certainty
-from haven.db.demo import seed
-from haven.db.testing import temp_vault
+from medika.brain.checks import diagnosis_phrases
+from medika.brain.context import build_context
+from medika.brain.service import _filter_for
+from medika.brain.wording import plain, plain_name, soften_certainty
+from medika.db.demo import seed
+from medika.db.testing import temp_vault
 
 
 @pytest.fixture(scope="module")
@@ -146,7 +146,7 @@ def test_bracket_tokens_never_reach_the_screen(family) -> None:
 
 def test_emergency_staff_is_not_turned_into_your_doctor() -> None:
     # README shots 2026-12-08: "immediate evaluation by emergency your doctor."
-    from haven.brain.wording import plain
+    from medika.brain.wording import plain
 
     out = plain("She needs immediate evaluation by emergency medical professionals.")
     assert out == "She needs immediate evaluation by emergency staff."
@@ -155,7 +155,7 @@ def test_emergency_staff_is_not_turned_into_your_doctor() -> None:
 
 
 def test_no_em_dashes_in_answer_text() -> None:
-    from haven.brain.wording import plain
+    from medika.brain.wording import plain
 
     out = plain("The symptoms you are describing—crushing chest pain and sweating—are signs of a heart attack.")
     assert "—" not in out

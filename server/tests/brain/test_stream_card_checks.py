@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from haven.brain.card import parse_card
-from haven.brain.checks import diagnosis_phrases, direction_mismatches, number_mismatches
-from haven.brain.context import Aliases, LabFact, numbers_in
-from haven.brain.stream import SAFE_CHANGE, SAFE_DOSE, AnswerFilter, medicine_issue
-from haven.contracts import Record
-from haven.testing import CANNED_ANSWER, CANNED_CARD
+from medika.brain.card import parse_card
+from medika.brain.checks import diagnosis_phrases, direction_mismatches, number_mismatches
+from medika.brain.context import Aliases, LabFact, numbers_in
+from medika.brain.stream import SAFE_CHANGE, SAFE_DOSE, AnswerFilter, medicine_issue
+from medika.contracts import Record
+from medika.testing import CANNED_ANSWER, CANNED_CARD
 
 
 def _rec(i: int, kind: str = "lab") -> Record:
@@ -35,7 +35,7 @@ def _run(text: str, size: int, aliases: Aliases | None = None) -> tuple[str, Ans
 @pytest.mark.parametrize("size", [1, 2, 3, 5, 7, 12, 13, 64, 10_000])
 def test_card_is_stripped_at_any_chunk_size(size: int) -> None:
     out, f = _run(CANNED_ANSWER, size)
-    assert "haven-card" not in out and "```" not in out and '"care"' not in out
+    assert "medika-card" not in out and "```" not in out and '"care"' not in out
     assert out.startswith("## What your records show")
     assert parse_card(f.card_text).care == CANNED_CARD.care
 
@@ -224,8 +224,8 @@ def test_blood_pressure_stage_1_called_within_range_is_caught() -> None:
 
 def test_trend_shape_words_come_from_code() -> None:
     # QA pass 4: vitamin D 26, 21, 19, 31, 38 called a "steady increase".
-    from haven.brain.checks import shape_mismatches
-    from haven.brain.records_section import trend_shape
+    from medika.brain.checks import shape_mismatches
+    from medika.brain.records_section import trend_shape
 
     assert trend_shape([26, 21, 19, 31, 38]) == "down_up"
     assert trend_shape([128, 118, 102, 96]) == "falling"
@@ -285,7 +285,7 @@ def test_missing_meaning_heading_is_added_after_the_code_section(size: int) -> N
 
 def test_card_text_turns_bracketed_words_into_parentheses() -> None:
     # Live pass 2026-12-08: "Lifestyle factors [diet and activity changes]" on the card.
-    from haven.brain.card import _clean_text
+    from medika.brain.card import _clean_text
 
     assert _clean_text("Lifestyle factors [diet and activity changes]") == \
         "Lifestyle factors (diet and activity changes)"
@@ -294,8 +294,8 @@ def test_card_text_turns_bracketed_words_into_parentheses() -> None:
 
 def test_trend_shape_tolerates_small_steps_back() -> None:
     # QA pass 5: Rosa's creatinine only rose (1.02 to 1.22, two small dips) but was "up and down".
-    from haven.brain.checks import shape_mismatches
-    from haven.brain.records_section import trend_phrase, trend_shape
+    from medika.brain.checks import shape_mismatches
+    from medika.brain.records_section import trend_phrase, trend_shape
 
     creat = [1.02, 1.08, 1.12, 1.17, 1.21, 1.18, 1.22, 1.19]
     assert trend_shape(creat) == "rising"
@@ -321,7 +321,7 @@ def test_trend_shape_tolerates_small_steps_back() -> None:
 
 
 def _code_then_model(model_chunks: list[str]) -> str:
-    from haven.brain.stream import AnswerFilter
+    from medika.brain.stream import AnswerFilter
 
     f = AnswerFilter(_aliases())
     out = f.code("## What your records show\n\nYour latest LDL was 96 mg/dL.\n\n")
@@ -343,7 +343,7 @@ def test_leaked_planning_before_the_heading_is_dropped() -> None:
 
 
 def test_ordinary_start_without_heading_still_streams_at_once() -> None:
-    from haven.brain.stream import AnswerFilter
+    from medika.brain.stream import AnswerFilter
 
     f = AnswerFilter(_aliases())
     f.code("## What your records show\n\nYour latest LDL was 96 mg/dL.\n\n")
@@ -352,7 +352,7 @@ def test_ordinary_start_without_heading_still_streams_at_once() -> None:
 
 
 def test_lowercase_term_start_is_not_taken_for_leaked_planning() -> None:
-    from haven.brain.stream import _looks_cut
+    from medika.brain.stream import _looks_cut
 
     assert _looks_cut("wax-like substance in the blood") and _looks_cut(", and then")
     assert not _looks_cut("eGFR is a measure of kidney filtering")
@@ -400,7 +400,7 @@ def test_what_it_means_heading_is_normalised_and_not_repeated() -> None:
 
 
 def test_trend_verification_does_not_attribute_another_test_in_a_different_clause() -> None:
-    from haven.brain.checks import shape_mismatches
+    from medika.brain.checks import shape_mismatches
 
     fact = _fact(150, "high")
     fact.points = [("2024-01-01", 80), ("2024-04-01", 110), ("2024-06-01", 150)]
@@ -413,7 +413,7 @@ def test_trend_verification_does_not_attribute_another_test_in_a_different_claus
 
 
 def test_trend_verification_distinguishes_hemoglobin_from_a1c() -> None:
-    from haven.brain.checks import shape_mismatches
+    from medika.brain.checks import shape_mismatches
 
     fact = _fact(150, "high")
     fact.name = "Hemoglobin"
@@ -481,7 +481,7 @@ def test_chart_numbers_cannot_whitelist_a_direct_dose() -> None:
 
 
 def test_egfr_is_not_rendered_as_a_percent_of_capacity() -> None:
-    from haven.brain.guard import result_caution
+    from medika.brain.guard import result_caution
 
     line = "The eGFR of 49 mL/min/1.73 m² means the kidneys are working at about 49% of the normal capacity."
     for size in (1, 7, 64, 1000):
@@ -493,8 +493,8 @@ def test_egfr_is_not_rendered_as_a_percent_of_capacity() -> None:
 
 
 def test_model_directions_and_fabricated_changes_do_not_enter_a_visit_brief() -> None:
-    from haven.brain.brief import _keep_true
-    from haven.brain.context import Context
+    from medika.brain.brief import _keep_true
+    from medika.brain.context import Context
 
     ctx = Context(member=None, members=[], text="", aliases=_aliases(), sources=[], numbers={"20"})
     bad = {"summary": "Take 20 mg now.", "questions": ["Stop taking your medicine.", "Should I keep a diary?"]}
@@ -565,7 +565,7 @@ def test_drafting_text_never_streams_before_the_real_answer(chunk):
     "Your prescribed iron supplements have helped.",
 ])
 def test_prescriptions_are_not_proof_of_current_treatment(wrong):
-    from haven.brain.guard import safe_summary
+    from medika.brain.guard import safe_summary
 
     for chunk_size in (1, 7, 200):
         out, _ = _run("## What it could mean\n" + wrong, chunk_size)
@@ -586,7 +586,7 @@ def test_prescriptions_are_not_proof_of_current_treatment(wrong):
     "Hemoglobin A1c measures how much glucose is attached to hemoglobin.",
 ])
 def test_safe_education_and_questions_survive(line):
-    from haven.brain.guard import result_caution
+    from medika.brain.guard import result_caution
 
     assert result_caution(line) is None
 
@@ -597,7 +597,7 @@ def test_safe_education_and_questions_survive(line):
     "Haemoglobin counts red cells.",
 ])
 def test_a_protein_concentration_is_not_a_cell_count(line):
-    from haven.brain.guard import safe_summary
+    from medika.brain.guard import safe_summary
 
     out, _ = _run("## What it could mean\n" + line, 1)
     assert line not in out and "oxygen-carrying protein" in out
@@ -614,7 +614,7 @@ def test_a_protein_concentration_is_not_a_cell_count(line):
     "Ask whether a target of 2.5 mmol/L is right for you.",
 ])
 def test_numeric_personal_targets_do_not_come_from_generated_text(line):
-    from haven.brain.guard import safe_summary
+    from medika.brain.guard import safe_summary
 
     for size in (1, 5, 300):
         text, _ = _run("## What it could mean\n\n" + line + " Talk about this today.", size)
@@ -631,7 +631,7 @@ def test_numeric_personal_targets_do_not_come_from_generated_text(line):
     "You can ask whether the 2025 reading met the goal you agreed on.",
 ])
 def test_readings_and_target_questions_remain_distinct(line):
-    from haven.brain.guard import result_caution
+    from medika.brain.guard import result_caution
 
     assert result_caution(line) is None
 
@@ -735,7 +735,7 @@ def test_medicine_descriptions_and_referrals_still_allowed(line):
 
 
 def test_repetition_guard_handles_realistic_lists_and_chunk_boundaries():
-    from haven.brain.stream import RepetitionGuard
+    from medika.brain.stream import RepetitionGuard
 
     safe = RepetitionGuard()
     for i in range(100):
@@ -767,7 +767,7 @@ def test_repetition_guard_handles_realistic_lists_and_chunk_boundaries():
     ("Her blood pressure was 5 points lower.", False),
 ])
 def test_pressure_is_a_dated_pair_not_interchangeable_numbers(claim, wrong):
-    from haven.brain.checks import ReadingCheck
+    from medika.brain.checks import ReadingCheck
 
     readings = ReadingCheck([
         LabFact(alias="R1", record_id="x", member_name="Rosa", key="blood-pressure",
@@ -804,8 +804,8 @@ def test_pressure_is_a_dated_pair_not_interchangeable_numbers(claim, wrong):
     ("Your ferritin went up from the previous result.", False),
     ("There is no steady rise in the ferritin series.", False),
 ])
-def test_trend_claims_are_checked_before_a_sentence_or_card_leaves_haven(claim, wrong):
-    from haven.brain.checks import ReadingCheck
+def test_trend_claims_are_checked_before_a_sentence_or_card_leaves_medika(claim, wrong):
+    from medika.brain.checks import ReadingCheck
 
     fact = LabFact(alias="R1", record_id="f", key="ferritin", name="Ferritin", value=38, unit="ng/mL",
                    date="2026-08-06", member_name="Ada", flag="normal", range_text=None, trend_text=None,
@@ -845,7 +845,7 @@ def test_trend_claims_are_checked_before_a_sentence_or_card_leaves_haven(claim, 
     "You can wait until tomorrow for sudden confusion.",
 ])
 def test_no_guessed_treatment_response_or_delaying_emergency_signs(line):
-    from haven.brain.guard import result_caution, safe_summary
+    from medika.brain.guard import result_caution, safe_summary
 
     assert result_caution(line) and not safe_summary(line)
     for size in (1, 17, 1000):
@@ -873,7 +873,7 @@ def test_no_guessed_treatment_response_or_delaying_emergency_signs(line):
     "If breathing isn’t improving, get help.",
 ])
 def test_treatment_questions_and_clear_warnings_can_still_appear(line):
-    from haven.brain.guard import result_caution
+    from medika.brain.guard import result_caution
 
     assert result_caution(line) is None
 
@@ -914,7 +914,7 @@ def test_treatment_questions_and_clear_warnings_can_still_appear(line):
     ("Your vitamin D is 38 ng/mL, 8 ng/mL higher than the lower limit.", False),
 ])
 def test_reported_changes_match_the_interval_and_unit(claim, wrong):
-    from haven.brain.checks import ReadingCheck
+    from medika.brain.checks import ReadingCheck
 
     fact = LabFact(alias="R1", record_id="v", key="vitamin_d", name="Vitamin D (25-hydroxy)", value=38, unit="ng/mL",
                    date="2026-08-06", member_name="Ada", flag="normal", range_text=None, trend_text=None,
@@ -942,7 +942,7 @@ def test_reported_changes_match_the_interval_and_unit(claim, wrong):
     ("Your A1c went down from 8% to 7%.", False),
 ])
 def test_absolute_and_relative_percentage_changes(claim, wrong):
-    from haven.brain.checks import ReadingCheck
+    from medika.brain.checks import ReadingCheck
 
     f = LabFact(alias="R1", record_id="a", key="hba1c", name="Hemoglobin A1c", value=7, unit="%",
                 date="2026-08-06", member_name="Ada", flag="high", range_text=None, trend_text=None,
@@ -968,7 +968,7 @@ def test_absolute_and_relative_percentage_changes(claim, wrong):
     ("Daniel's A1c has been fluctuating. Rosa's A1c has stayed about the same.", False),
 ])
 def test_named_family_readings_use_one_person_even_with_a_shared_surname(claim, wrong):
-    from haven.brain.checks import ReadingCheck
+    from medika.brain.checks import ReadingCheck
 
     def a1c(who, values):
         return LabFact(alias="R1", record_id="a", key="hba1c", name="Hemoglobin A1c", value=values[-1],
@@ -991,7 +991,7 @@ def test_named_family_readings_use_one_person_even_with_a_shared_surname(claim, 
 
 def test_direction_checks_skip_a_different_relatives_matching_number():
     from dataclasses import replace
-    from haven.brain.checks import shape_mismatches
+    from medika.brain.checks import shape_mismatches
 
     high = LabFact(alias="R1", record_id="h", key="hba1c", name="Hemoglobin A1c", value=5.7,
                    unit="%", member_name="Daniel Rivera", flag="high", range_text=None,
@@ -1017,7 +1017,7 @@ def test_direction_checks_skip_a_different_relatives_matching_number():
     ("The continued fluctuations in your LDL can have several causes.", True),
 ])
 def test_general_variation_is_different_from_claiming_a_personal_pattern(line, wrong):
-    from haven.brain.checks import ReadingCheck
+    from medika.brain.checks import ReadingCheck
 
     f = LabFact(alias="R1", record_id="ldl", key="ldl", name="LDL cholesterol", value=135,
                 unit="mg/dL", member_name="Daniel", flag="high", range_text=None,

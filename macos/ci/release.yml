@@ -1,4 +1,4 @@
-# Haven release: builds the web interface and the Mac app, attaches both to a GitHub release.
+# MEDIKA release: builds the web interface and the Mac app, attaches both to a GitHub release.
 # Belongs at .github/workflows/release.yml (kept here by the shell builder; the lead places it).
 # Runs on a version tag (v0.1.0) or by hand. The app is ad-hoc signed, not notarised: people
 # open it the first time with right-click > Open, or use the one-line installer, which builds
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    # macOS 26 image: haven-docread uses Vision's RecognizeDocumentsRequest from the macOS 26
+    # macOS 26 image: medika-docread uses Vision's RecognizeDocumentsRequest from the macOS 26
     # SDK. (build.sh still builds the app on an older SDK, without the helper.)
     runs-on: macos-26
     timeout-minutes: 30
@@ -37,7 +37,7 @@ jobs:
           cd web
           pnpm install --frozen-lockfile
           pnpm build
-          git diff --stat -- ../server/haven/webdist || true
+          git diff --stat -- ../server/medika/webdist || true
 
       - name: Server tests
         run: cd server && uv sync --all-extras && uv run --all-extras pytest -q
@@ -50,18 +50,18 @@ jobs:
           mkdir -p dist
           app="$(macos/build.sh --out dist | tail -1)"
           codesign --verify --strict --deep "$app"
-          test -x "$app/Contents/Helpers/haven-docread" || { echo "haven-docread missing from the app"; exit 1; }
-          "$app/Contents/Helpers/haven-docread" fixtures/generated/images/phone_photo_lab_report.jpg | head -c 120; echo
-          ditto -c -k --keepParent "$app" dist/Haven-macOS.zip
+          test -x "$app/Contents/Helpers/medika-docread" || { echo "medika-docread missing from the app"; exit 1; }
+          "$app/Contents/Helpers/medika-docread" fixtures/generated/images/phone_photo_lab_report.jpg | head -c 120; echo
+          ditto -c -k --keepParent "$app" dist/MEDIKA-macOS.zip
           fallback="$(macos/make-fallback-app.sh --out dist/fallback | tail -1)"
-          ditto -c -k --keepParent "$fallback" dist/Haven-macOS-browser.zip
-          (cd server/haven && zip -qr ../../dist/haven-webdist.zip webdist)
+          ditto -c -k --keepParent "$fallback" dist/MEDIKA-macOS-browser.zip
+          (cd server/medika && zip -qr ../../dist/medika-webdist.zip webdist)
           shasum -a 256 dist/*.zip > dist/SHA256SUMS.txt
           cat dist/SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v4
         with:
-          name: haven-macos
+          name: medika-macos
           path: dist/*.zip
 
       - name: Attach to the release
@@ -70,5 +70,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --title "Haven $GITHUB_REF_NAME" --generate-notes
+            || gh release create "$GITHUB_REF_NAME" --title "MEDIKA $GITHUB_REF_NAME" --generate-notes
           gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS.txt --clobber

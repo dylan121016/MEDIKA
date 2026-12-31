@@ -2,15 +2,15 @@
 // so no server schema change is needed; applied to <html> as data attributes
 // that zh-theme.css consumes.
 
-export type ZhTheme = "notion" | "haven" | "clay" | "indigo" | "plum";
+export type ZhTheme = "notion" | "medika" | "clay" | "indigo" | "plum";
 
-const THEME_KEY = "haven.zhTheme";
-const FONT_KEY = "haven.cjkFont";
+const THEME_KEY = "medika.zhTheme";
+const FONT_KEY = "medika.cjkFont";
 
 export function readZhTheme(): ZhTheme {
   try {
     const v = localStorage.getItem(THEME_KEY);
-    if (v === "notion" || v === "clay" || v === "indigo" || v === "plum" || v === "haven") return v;
+    if (v === "notion" || v === "clay" || v === "indigo" || v === "plum" || v === "medika") return v;
   } catch { /* storage disabled */ }
   return "notion";
 }
@@ -26,7 +26,7 @@ export function readCjkFont(): boolean {
 export function applyZhPreferences(): void {
   const root = document.documentElement;
   const theme = readZhTheme();
-  if (theme === "haven") root.removeAttribute("data-zh-theme");
+  if (theme === "medika") root.removeAttribute("data-zh-theme");
   else root.setAttribute("data-zh-theme", theme);
   if (readCjkFont()) root.setAttribute("data-font", "cjk");
   else root.removeAttribute("data-font");
@@ -44,7 +44,7 @@ export function setCjkFont(on: boolean): void {
 
 export const ZH_THEMES: { value: ZhTheme; label: string }[] = [
   { value: "notion", label: "默认" },
-  { value: "haven", label: "潮汐绿" },
+  { value: "medika", label: "潮汐绿" },
   { value: "clay", label: "暖陶土" },
   { value: "indigo", label: "靛蓝" },
   { value: "plum", label: "梅紫" },

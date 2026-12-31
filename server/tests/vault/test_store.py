@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from haven.contracts import (
+from medika.contracts import (
     ConversationCreate,
     ImportCreate,
     ImportUpdate,
@@ -26,8 +26,8 @@ from haven.contracts import (
     VisitCreate,
     VisitPatch,
 )
-from haven.db.testing import temp_vault
-from haven.errors import BadRequest, Conflict, Forbidden, MemberLocked, NotFound
+from medika.db.testing import temp_vault
+from medika.errors import BadRequest, Conflict, Forbidden, MemberLocked, NotFound
 
 
 @pytest.fixture
@@ -57,7 +57,7 @@ def test_vault_layout_is_private(vault) -> None:
     home = vault.home
     assert stat.S_IMODE(home.stat().st_mode) == 0o700
     assert (home / ".metadata_never_index").exists()
-    assert stat.S_IMODE((home / "haven.db").stat().st_mode) == 0o600
+    assert stat.S_IMODE((home / "medika.db").stat().st_mode) == 0o600
     assert stat.S_IMODE((home / "files").stat().st_mode) == 0o700
 
 
@@ -294,7 +294,7 @@ def test_flags_and_ranges_use_the_age_on_the_test_date(vault) -> None:
     assert vault.get_record(at_10.id).flag == "normal"  # read back with the age on that day too
     s = vault.lab_series(girl.id)[0]
     assert [p.flag for p in s.points] == ["normal", "high"]
-    from haven.knowledge import labs as K
+    from medika.knowledge import labs as K
 
     band = K.reference_range("alp", 12.5, "female")
     assert (s.ref_low, s.ref_high) == (band.low, band.high)  # the latest result's band
@@ -541,7 +541,7 @@ def test_title_patch_keeps_flag(vault, ada) -> None:
 
 
 def test_erase_spares_the_install(vault, ada, monkeypatch) -> None:
-    monkeypatch.delenv("HAVEN_MODELS_DIR", raising=False)
+    monkeypatch.delenv("MEDIKA_MODELS_DIR", raising=False)
     home = vault.home
     for d in ("app", "venv", "bin", "runtime", "tools", "cache", "models"):
         (home / d).mkdir(exist_ok=True)
@@ -554,7 +554,7 @@ def test_erase_spares_the_install(vault, ada, monkeypatch) -> None:
 
 
 def test_series_key_rule_and_unit_disambiguation(vault, ada) -> None:
-    from haven.db.labcatalog import series_key
+    from medika.db.labcatalog import series_key
 
     assert series_key("LDL Chol Calc (NIH)", None) == "ldl"
     assert series_key("Some odd test", "12345-6") == "12345-6"
@@ -686,7 +686,7 @@ def test_active_pulse_note_replaces_the_low_flag(vault, ada) -> None:
 
 
 def test_update_message_sets_only_the_emergency(vault, ada) -> None:
-    from haven.contracts import Emergency
+    from medika.contracts import Emergency
 
     c = vault.create_conversation(ConversationCreate(member_id=ada.id))
     m = vault.add_message(MessageIn(conversation_id=c.id, role="user", content="chest pain"))

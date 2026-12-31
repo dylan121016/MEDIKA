@@ -159,7 +159,7 @@ curl -fsSL https://raw.githubusercontent.com/dylan121016/MEDIKA/main/install.sh 
 
 想连模型一起装，去掉上面命令里的 `-s -- --no-models`；想要精简版，把 `--no-models` 换成 `--small`。[测量数据](docs/brain-eval.md)来自一台 64 GB 的 Mac，可用内存、其他应用和模型选择都会影响速度。
 
-MEDIKA 用 [llama.cpp](https://github.com/ggml-org/llama.cpp) 运行公开的医疗模型，在代码里取记录、算对比、核对部分答案，**不会用你家人的数据重新训练模型**。详见[模型目录](server/haven/config.py)、[Google 模型卡](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card)、[OpenMed 与可选辅助模型](docs/specialists.md)和[依赖许可](docs/dependencies.md)。下载的模型另有发布方条款，包括 MedGemma 的 Google Health AI Developer Foundations 条款。
+MEDIKA 用 [llama.cpp](https://github.com/ggml-org/llama.cpp) 运行公开的医疗模型，在代码里取记录、算对比、核对部分答案，**不会用你家人的数据重新训练模型**。详见[模型目录](server/medika/config.py)、[Google 模型卡](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card)、[OpenMed 与可选辅助模型](docs/specialists.md)和[依赖许可](docs/dependencies.md)。下载的模型另有发布方条款，包括 MedGemma 的 Google Health AI Developer Foundations 条款。
 
 公开参考资料包括通过 openFDA 获取的 FDA 说明书和 MedlinePlus 的健康主题。本产品使用美国国家医学图书馆（NLM）的公开数据；NLM 对本产品不负责，也不背书。
 
@@ -182,7 +182,7 @@ make demo
 
 用 `make demo-installed` 配合已下载的模型体验示例；用 `make test`、`make test-review` 和 `make test-companion` 跑服务端、浏览器和传输检查。有 JDK 21 时，`make test-android` 还会跑阅读器和加密文件交换。前置条件和更多命令见[架构与构建指南](docs/architecture.md)。
 
-截图使用的是虚构家庭记录，部分示例扫描件是他人的公有领域图片，[来源与署名见此](server/haven/db/demo_assets/README.md)。
+截图使用的是虚构家庭记录，部分示例扫描件是他人的公有领域图片，[来源与署名见此](server/medika/db/demo_assets/README.md)。
 
 ## 反馈与贡献
 

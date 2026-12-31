@@ -8,7 +8,7 @@ from importlib import resources
 
 import pytest
 
-from haven.knowledge.growth import (
+from medika.knowledge.growth import (
     bmi_category_child,
     bmi_percentile,
     bmi_zscore,
@@ -17,7 +17,7 @@ from haven.knowledge.growth import (
 
 
 def _rows() -> list[dict[str, str]]:
-    raw = resources.files("haven.knowledge").joinpath("data", "cdc_bmiagerev.csv").read_text()
+    raw = resources.files("medika.knowledge").joinpath("data", "cdc_bmiagerev.csv").read_text()
     return [r for r in csv.DictReader(io.StringIO(raw)) if r["Sex"] in ("1", "2")]
 
 

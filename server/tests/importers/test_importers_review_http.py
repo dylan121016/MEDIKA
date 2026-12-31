@@ -9,7 +9,7 @@ import pytest
 from imp_helpers import GEN
 from test_importers_api import _wait, member  # noqa: F401
 
-from haven.testing import FakeModelClient, FakeModelManager
+from medika.testing import FakeModelClient, FakeModelManager
 
 ANS = {"document_type": "lab_report", "title": "Lab results", "summary": "Blood test.", "date": "",
        "results": [], "medicines": [], "conditions": [], "vaccinations": [], "allergies": [], "procedures": []}
@@ -51,7 +51,7 @@ def test_leave_everything_out_keeps_the_document(client, member):
                     json={"accept": [], "reject": [i["id"] for i in items], "member_id": member["id"]})
     assert r.status_code == 200
     out = client.get(f"/api/imports/{row['id']}").json()
-    assert out["status"] == "done" and out["message"] == "You left out all 17 items Haven read. The document is kept."
+    assert out["status"] == "done" and out["message"] == "You left out all 17 items MEDIKA read. The document is kept."
     recs = _mine(client, member)
     assert [r["kind"] for r in recs] == ["document"]
     orig = _original_opens(client, recs)
@@ -91,10 +91,10 @@ def test_review_in_two_steps_is_described_whole(client, member):
     assert orig["summary"].startswith("15 results")
 
 
-def test_a_photo_of_a_report_already_in_haven(client, member):
+def test_a_photo_of_a_report_already_in_medika(client, member):
     _upload(client, member, GEN / "pdf" / "quest_like_lab_report.pdf", "application/pdf")
     row = _upload(client, member, GEN / "images" / "phone_photo_lab_report.jpg", "image/jpeg")
-    assert "already in Haven from the report you added on" in row["message"]
+    assert "already in MEDIKA from the report you added on" in row["message"]
 
 
 async def test_keep_all_on_a_portal_download_is_not_refused(vault, jane):
@@ -102,15 +102,15 @@ async def test_keep_all_on_a_portal_download_is_not_refused(vault, jane):
     the import brought in, visible but unreviewed; "Keep all" sent them all and got 409."""
     from imp_helpers import run
 
-    from haven.contracts import ImportUpdate, ReviewRequest
-    from haven.importers import build_import_queue
+    from medika.contracts import ImportUpdate, ReviewRequest
+    from medika.importers import build_import_queue
 
     q = build_import_queue(vault, FakeModelManager(available=False), [])
     await q.start()
     try:
         [row] = await run(q, GEN / "ccda" / "mychart_style_xdm.zip", jane.id)
         vault.update_import(row.id, ImportUpdate(status="needs_review", needs="review"))  # as with held tagger items
-        listed = [r.id for r in vault.list_records(__import__("haven.contracts", fromlist=["RecordQuery"]).RecordQuery(
+        listed = [r.id for r in vault.list_records(__import__("medika.contracts", fromlist=["RecordQuery"]).RecordQuery(
             import_id=row.id, limit=500)).items]
         out = await q.review(row.id, ReviewRequest(accept=listed))
     finally:
@@ -119,9 +119,9 @@ async def test_keep_all_on_a_portal_download_is_not_refused(vault, jane):
 
 
 def test_the_same_condition_and_medicine_from_two_sources_is_one_record(vault, jane):
-    from haven.contracts import RecordIn
-    from haven.importers.base import JobContext, commit_drafts
-    from haven.importers.common import Draft
+    from medika.contracts import RecordIn
+    from medika.importers.base import JobContext, commit_drafts
+    from medika.importers.common import Draft
 
     vault.upsert_record(RecordIn(member_id=jane.id, kind="condition", title="Asthma", status="active",
                                  occurred_at="2019-03-01", source="apple_health", dedupe_key="c1"))
@@ -129,7 +129,7 @@ def test_the_same_condition_and_medicine_from_two_sources_is_one_record(vault, j
                                  source="apple_health", dedupe_key="m1"))
     vault.upsert_record(RecordIn(member_id=jane.id, kind="condition", title="Diabetes", status="active",
                                  occurred_at="2010-01-01", source="apple_health", dedupe_key="c2"))
-    from haven.contracts import ImportCreate
+    from medika.contracts import ImportCreate
 
     imp = vault.create_import(ImportCreate(member_id=jane.id, source="ccda", label="mychart.zip"))
     ctx = JobContext(import_id=imp.id, path=__import__("pathlib").Path("x"), member_id=jane.id, source="ccda",

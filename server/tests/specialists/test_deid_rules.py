@@ -1,8 +1,8 @@
 """De-identification rules and redaction, with model output simulated."""
 
-from haven.specialists import deid
-from haven.specialists.deidentifier import redact_with
-from haven.specialists.spans import Span
+from medika.specialists import deid
+from medika.specialists.deidentifier import redact_with
+from medika.specialists.spans import Span
 
 
 def test_rules_alone_find_structured_identifiers():

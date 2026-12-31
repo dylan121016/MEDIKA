@@ -1,8 +1,8 @@
 """Hand entry and paste share a bounded, local review. No raw document is saved."""
 import pytest
 
-from haven.contracts import MemberCreate, RecordPatch, RecordQuery
-from haven.errors import BadRequest
+from medika.contracts import MemberCreate, RecordPatch, RecordQuery
+from medika.errors import BadRequest
 
 TABLE = (
     "Test\tResult\tUnit\tRange\tLOINC\n"

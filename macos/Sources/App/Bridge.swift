@@ -1,4 +1,4 @@
-// window.webkit.messageHandlers.haven: the page's way to reach native features (design §13 L7).
+// window.webkit.messageHandlers.medika: the page's way to reach native features (design §13 L7).
 // Every call returns a promise. Calls are accepted only from the main frame of the local server.
 
 import AppKit
@@ -29,7 +29,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                                didReceive message: WKScriptMessage,
                                replyHandler: @escaping @MainActor @Sendable (Any?, String?) -> Void) {
         guard let controller, let origin = controller.ready?.origin else {
-            replyHandler(nil, "Haven isn’t ready yet.")
+            replyHandler(nil, "MEDIKA isn’t ready yet.")
             return
         }
         let frame = message.frameInfo
@@ -84,7 +84,7 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             panel.resolvesAliases = false
             panel.allowsMultipleSelection = false
             panel.prompt = "Check folder"
-            panel.message = "Choose a local folder for incoming reports. You’ll select files before Haven reads them."
+            panel.message = "Choose a local folder for incoming reports. You’ll select files before MEDIKA reads them."
             controller.runPanel(panel) { [weak self, weak controller] urls in
                 guard let self, self.chooser === panel else { replyHandler(nil, nil); return }
                 self.chooser = nil

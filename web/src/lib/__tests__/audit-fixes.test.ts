@@ -8,7 +8,7 @@ import { translate } from "../i18n";
 // whose two sentences live in one JSX text node.
 
 const KEEP = new Set([
-  "MEDIKA", "Haven", "MedlinePlus", "NHS", "CDC", "APAP", "NSAID",
+  "MEDIKA", "MEDIKA", "MedlinePlus", "NHS", "CDC", "APAP", "NSAID",
   "A1c", "LDL", "HDL", "TSH", "T4", "B12", "eGFR", "BMI", "SpO2",
   "D", "C", "F", "PSA", "VO2",
   "PDF", "CSV", "HL7", "LOINC", "UTF", "ASCII", "MB", "zip", "HTML", "JPEG", "HEIC",
@@ -40,7 +40,7 @@ describe("whole-app audit fixes", () => {
 
   it("import error messages surfaced from the backend are Chinese", () => {
     const errors = [
-      "This zip is too large for Haven to read in one go.",
+      "This zip is too large for MEDIKA to read in one go.",
       "That file or folder could not be found.",
       "This Health export looks damaged. Try exporting it again from your iPhone.",
       "This PDF has no pages.",
@@ -48,13 +48,13 @@ describe("whole-app audit fixes", () => {
       "One of these images is too large to read.",
       "We could not read this photo; try a clearer one, or save it as a JPEG.",
       "Split this table into files of at most 1,000 results each.",
-      "Haven could not find a health record in this file.",
+      "MEDIKA could not find a health record in this file.",
       "That file or folder could not be found.",
       "Profiles locked while you were signing in. Enter the passcode to try again.",
       "This profile is locked. Enter the passcode to open it.",
     ];
     errors.forEach(isChinese);
-    expect(translate("This zip is too large for Haven to read in one go.")).toContain("MEDIKA");
+    expect(translate("This zip is too large for MEDIKA to read in one go.")).toContain("MEDIKA");
   });
 
   it("answer-card urgency fallbacks and generic error are Chinese", () => {
@@ -96,7 +96,7 @@ describe("whole-app audit fixes", () => {
   });
 
   it("settings auto-lock paragraph (one JSX text node) is Chinese", () => {
-    isChinese("After this long without activity in Haven, profiles with a passcode lock in all windows.\n        Save changes before stepping away. Unsaved edits and drafts close when profiles lock.");
+    isChinese("After this long without activity in MEDIKA, profiles with a passcode lock in all windows.\n        Save changes before stepping away. Unsaved edits and drafts close when profiles lock.");
   });
 
   it("whole 'For ...' sentences are not mangled into the dose fragment '对象：'", () => {
@@ -128,9 +128,9 @@ describe("whole-app audit fixes", () => {
   });
 
   it("settings connection-count and usage sentences are Chinese", () => {
-    expect(translate("The model downloader has opened 496 connections since Haven opened."))
+    expect(translate("The model downloader has opened 496 connections since MEDIKA opened."))
       .toBe("自 MEDIKA 打开以来，模型下载程序已建立 496 个连接。");
-    expect(translate("The model downloader has opened 1 connection since Haven opened."))
+    expect(translate("The model downloader has opened 1 connection since MEDIKA opened."))
       .toBe("自 MEDIKA 打开以来，模型下载程序已建立 1 个连接。");
     expect(translate("0 records and 0 files, 354 KB")).toBe("0 条记录和 0 个文件，354 KB");
     expect(translate("1,234 records and 5 files, 2 MB")).toBe("1,234 条记录和 5 个文件，2 MB");

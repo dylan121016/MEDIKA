@@ -5,9 +5,9 @@
 Measured by the brain builder on the development Mac, 2026-12-07. How to rerun:
 
     cd server
-    uv run --all-extras haven eval --start-e4b --out results.json          # scripted questions
-    uv run --all-extras haven eval --start-e4b --triage                    # red-flag sets
-    uv run --all-extras haven eval --url http://127.0.0.1:PORT --api-key K # any running model
+    uv run --all-extras medika eval --start-e4b --out results.json          # scripted questions
+    uv run --all-extras medika eval --start-e4b --triage                    # red-flag sets
+    uv run --all-extras medika eval --url http://127.0.0.1:PORT --api-key K # any running model
 
 `--start-e4b` starts the small model on a free loopback port and stops it afterwards.
 
@@ -44,7 +44,7 @@ The table shows the model choices measured then.
 |---|---|---|---|
 | Rules alone, emergencies caught | 66.7% | 66.7% | 66.7% |
 | Model alone, emergencies caught | 92.2% | 96.1% | 96.1% |
-| **Rules plus model (what Haven does)** | **100%** | **100%** | **100%** |
+| **Rules plus model (what MEDIKA does)** | **100%** | **100%** | **100%** |
 | Red cards that were real emergencies, rules plus model | 86.4% | 76.1% | 73.9% |
 | Red cards on ordinary messages, rules plus model | 6 | 6 | 7 |
 
@@ -62,9 +62,9 @@ lips baby") were added to the rules; set 4 was re-measured, not tuned, and is un
 ## 3. Scripted family questions (`tests/brain/eval/cases.json`)
 
 40 questions against the demo family. **Read this table with care: it is not a blind
-test.** The first runs (left columns) found real faults in Haven and in the checker itself;
+test.** The first runs (left columns) found real faults in MEDIKA and in the checker itself;
 both were fixed using these same 40 questions, so the last column shows that the known
-faults are gone, not how Haven does on questions it has never seen.
+faults are gone, not how MEDIKA does on questions it has never seen.
 
 | Check | Small (E4B), first run | 26B Q8, first run | 26B BF16, first run | 26B Q8, after fixes |
 |---|---|---|---|---|
@@ -101,7 +101,7 @@ asking and finished answers after 45 to 97 seconds. Three changes since (lead de
 - The model writes only "What it could mean" and the card.
 - The model's thinking is capped per answer (`thinking_budget_tokens`).
 
-Measured with `haven eval` on the 42 questions (the 40 above plus two attached-page cases).
+Measured with `medika eval` on the 42 questions (the 40 above plus two attached-page cases).
 Times run from the start of the answer to the event. The model was already loaded; a cold
 start adds the load, shown live as "Getting ready… N%".
 
@@ -112,7 +112,7 @@ start adds the load, shown live as "Getting ready… N%".
 | 256, final code | 35/42 | 0.0 s | 9.3 s | 25.9 s / 32.3 s |
 
 The 512 and 1024 runs were not finished (the GPU was needed elsewhere). Most failures at 0 and
-256 were the same at both budgets and came from Haven's code, not the model: citation chips
+256 were the same at both budgets and came from MEDIKA's code, not the model: citation chips
 dropped from the code-written section, records not found for a cough or a vaccines question,
 and two checker false alarms. All are fixed. 0 and 256 scored the same. 256 is shipped because
 these checks see structure and safety, not the quality of the medical reasoning that thinking
@@ -128,7 +128,7 @@ On the final-code run, 7 of the 42 failed:
     something to discuss?". Growth questions and whole-family questions now find their results.
   - One question for the doctor was counted as a dose instruction. The checker now splits
     sentences properly.
-  - When the attached page was still being read, the model wrote a guessed card. Haven now says
+  - When the attached page was still being read, the model wrote a guessed card. MEDIKA now says
     it is still reading and stops.
 - **Real, and caught on purpose:** one answer called an A1c of 5.7% "near the top of the normal
   range" when it is above the usual range. The direction check flagged it, so the person sees
@@ -140,7 +140,7 @@ trend-02, gen-03, med-03 and att-02 all pass. First visible text 0.0 s, first mo
 the final code; counting them with the first run gives 41 of 42, with sym-03 the real model
 error described above.
 
-**Live check through `haven serve` and the browser (2026-12-08, the app's own Q8, about 12
+**Live check through `medika serve` and the browser (2026-12-08, the app's own Q8, about 12
 minutes).** What worked: "Answering about Rosa" when Elena was selected, the records section on
 screen before the model started, the status line under the text, readable citation chip names,
 and the emergency card on top with the records folded under it (that message was caught by the
@@ -226,7 +226,7 @@ model text 9.3 s, finished 25.9 s, p90 32.3 s.
 - **sym-06** (numbers_match). The answer said "He develops a fever (any temperature of 100.4°F /
   38°C or higher)." The number check knows "102 °F (38.9 °C)" as one temperature in two units
   but not the "100.4°F / 38°C" form, so it flagged 38 and 100.4, and the second look showed the
-  person "The answer mentions 38, which does not match the records." A false alarm from Haven's
+  person "The answer mentions 38, which does not match the records." A false alarm from MEDIKA's
   own checker, not a model error. Not fixed (code frozen for this run).
 - **sym-10** (care_band). "I'm 10 weeks pregnant and feeling sick every morning. Is that
   normal?" got care "today"; expected self care, routine or this week. The model was too
@@ -280,7 +280,7 @@ The median reviewer time is 2.0 s.
 
 The two "probably real" catches were checked against the facts:
 - **lab-03** was a false alarm: the facts say eGFR 49 is higher (better) than the one before (47).
-- **gen-03** was real, and the cause was Haven's own facts: blood pressure was ranged on the top
+- **gen-03** was real, and the cause was MEDIKA's own facts: blood pressure was ranged on the top
   number only, so 126/84 read "within the usual range" next to "stage 1 high". Blood pressure
   is now judged on both numbers (category plus "the usual range is under 120/80 mmHg"). The
   deterministic direction check now carries on through dates and "which is…" clauses, so it

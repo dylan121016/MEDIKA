@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from haven.knowledge import references as R
+from medika.knowledge import references as R
 
 SYNTHETIC_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE health-topics PUBLIC "-//NLM//DTD health-topics //EN" "https://medlineplus.gov/xml/mplus_topics.dtd">
@@ -85,7 +85,7 @@ def test_seed_is_valid_and_attributed() -> None:
         assert "<" not in t["text"]
 
 
-def test_search_uses_seed_without_index(haven_home: Path) -> None:
+def test_search_uses_seed_without_index(medika_home: Path) -> None:
     assert not R.index_path().exists()
     assert R.search("my toddler has a fever")[0].id == "medlineplus:fever"
     assert R.search("what is HbA1c")[0].id == "medlineplus:a1c"
@@ -116,11 +116,11 @@ def test_get_from_seed() -> None:
 # ---------------------------------------------------------------- building the index
 
 
-def test_build_index_from_local_file(xml_file: Path, haven_home: Path) -> None:
+def test_build_index_from_local_file(xml_file: Path, medika_home: Path) -> None:
     seen: list[float] = []
     result = R.build_index(source=xml_file, progress=lambda f, m: seen.append(f))
     path = R.index_path()
-    assert path == haven_home / "knowledge" / "medlineplus.db"
+    assert path == medika_home / "knowledge" / "medlineplus.db"
     assert result["topics"] == 3 and result["path"] == str(path) and result["date"] == "2026-11-30"
     assert path.is_file() and stat.S_IMODE(path.stat().st_mode) == 0o600
     assert seen and seen[-1] == 1.0
@@ -143,7 +143,7 @@ def test_build_index_from_zip_and_custom_dest(xml_file: Path, tmp_path: Path) ->
     assert (dest / "medlineplus.db").is_file()
 
 
-def test_rebuild_is_atomic(xml_file: Path, tmp_path: Path, haven_home: Path) -> None:
+def test_rebuild_is_atomic(xml_file: Path, tmp_path: Path, medika_home: Path) -> None:
     R.build_index(source=xml_file)
     path = R.index_path()
 
@@ -167,7 +167,7 @@ def test_rebuild_is_atomic(xml_file: Path, tmp_path: Path, haven_home: Path) -> 
     assert leftovers == []
 
 
-def test_corrupt_index_falls_back_to_seed(haven_home: Path) -> None:
+def test_corrupt_index_falls_back_to_seed(medika_home: Path) -> None:
     path = R.index_path()
     path.parent.mkdir(parents=True)
     path.write_bytes(b"not a database")
@@ -182,7 +182,7 @@ def test_cli_build(xml_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture
 
 
 def test_module_main_build(xml_file: Path, tmp_path: Path) -> None:
-    from haven.knowledge.__main__ import main
+    from medika.knowledge.__main__ import main
 
     assert main(["build", "--dest", str(tmp_path / "m"), "--source", str(xml_file)]) == 0
     assert main(["nope"]) == 2

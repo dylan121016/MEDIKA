@@ -23,7 +23,7 @@ import { GettingReady } from "../components/GettingReady";
 import { UnlockCard } from "./Family";
 import { unitGap, firstName, flagWords, isDiscuss, seriesForDisplay, slugKey, isLockedNow, pointValue, longDate, parseDate, plural, possessive, rangeText, shortDate, today, monthYearShort, formatValue, monthYearLong } from "../lib/format";
 import { errorWords, toApiError, useResource } from "../lib/hooks";
-import { askHaven, href, navigate, type Route } from "../lib/router";
+import { askMedika, href, navigate, type Route } from "../lib/router";
 
 type Kind = "lab" | "vital";
 
@@ -476,7 +476,7 @@ function HealthDetail({ route }: { route: Route }) {
       <div className="hd-actions">
         {status.sample && !status.ready ? null : current && memberId ? <div className="explain-cta">
           <Button variant="primary" icon="ask" disabled={!status.ready || !current.point.record_id}
-            onClick={() => askHaven(memberId, `请用通俗的话解释我的${s.title}结果？它的历史变化说明了什么？`, readingIds([current]))}>
+            onClick={() => askMedika(memberId, `请用通俗的话解释我的${s.title}结果？它的历史变化说明了什么？`, readingIds([current]))}>
             解释此项
           </Button>
           <GettingReady what="explanations" compact />

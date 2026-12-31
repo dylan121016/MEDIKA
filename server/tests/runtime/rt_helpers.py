@@ -9,9 +9,9 @@ import subprocess
 import time
 from pathlib import Path
 
-from haven import config
-from haven.config import MemoryTier, ModelFile, ModelSpec
-from haven.contracts import Settings
+from medika import config
+from medika.config import MemoryTier, ModelFile, ModelSpec
+from medika.contracts import Settings
 
 FAKE_SERVER = Path(__file__).with_name("fake_llama_server.py")
 

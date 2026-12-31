@@ -59,7 +59,7 @@ import type {
 // The URL contains a directory identifier, never the browser credential.
 // Scope every API call and media URL to the same launch as the interface.
 const root = typeof window === "undefined" ? "" :
-  window.location.pathname.match(/^\/_haven\/[a-zA-Z0-9_-]{32}(?=\/)/)?.[0] ?? "";
+  window.location.pathname.match(/^\/_medika\/[a-zA-Z0-9_-]{32}(?=\/)/)?.[0] ?? "";
 
 /** A failed request, with the server's plain-words message (safe to show). */
 export class ApiError extends Error {
@@ -251,7 +251,7 @@ export const api = {
     });
     if (!res.ok) throw await toError(res);
     const cd = res.headers.get("Content-Disposition") ?? "";
-    const name = /filename="?([^";]+)"?/.exec(cd)?.[1] ?? "Haven backup.havenbackup";
+    const name = /filename="?([^";]+)"?/.exec(cd)?.[1] ?? "MEDIKA backup.medikabackup";
     return { blob: await res.blob(), name };
   },
   restoreVault: (file: File, passphrase: string) => {
@@ -352,20 +352,20 @@ export const api = {
     request<HealthRecord>("PATCH", `/api/records/${enc(id)}`, patch),
   deleteRecord: (id: string) => request<void>("DELETE", `/api/records/${enc(id)}`),
   fileInfo: (id: string, signal?: AbortSignal) => request<FileRef>("GET", `/api/files/${enc(id)}/info`, undefined, { signal }),
-  /** The text Haven read from a stored document (vault). */
+  /** The text MEDIKA read from a stored document (vault). */
   filePage: async (id: string, page: number, password: string, line: string, signal?: AbortSignal, lines?: string[]) => {
     const response = await fetch(`${root}/api/files/${enc(id)}/page`, {
       method: "POST", credentials: "same-origin", headers: headers(undefined, true), signal, cache: "no-store",
       body: JSON.stringify({ page, password: password || undefined, line, lines }),
     });
     if (!response.ok) throw await toError(response);
-    const count = Number(response.headers.get("X-Haven-Pages"));
+    const count = Number(response.headers.get("X-MEDIKA-Pages"));
     if (!Number.isSafeInteger(count) || count < page || response.headers.get("content-type") !== "image/png") {
       throw new ApiError(0, "page", "MEDIKA 无法显示此页面。");
     }
-    const mark = response.headers.get("X-Haven-Mark")?.split(",").map(Number);
+    const mark = response.headers.get("X-MEDIKA-Mark")?.split(",").map(Number);
     let marks: unknown[] = [];
-    const multi = response.headers.get("X-Haven-Marks");
+    const multi = response.headers.get("X-MEDIKA-Marks");
     if (multi && lines?.length) {
       try {
         const boxes: unknown = JSON.parse(multi);

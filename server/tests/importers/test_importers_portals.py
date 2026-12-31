@@ -10,9 +10,9 @@ import zipfile
 import pytest
 from imp_helpers import GEN, PUB, records, run
 
-from haven.contracts import Entity, MemberCreate, SpecialistResult
-from haven.importers import build_import_queue
-from haven.testing import FakeModelManager
+from medika.contracts import Entity, MemberCreate, SpecialistResult
+from medika.importers import build_import_queue
+from medika.testing import FakeModelManager
 
 
 async def test_mychart_xdm_zip_is_one_import_and_the_pdf_is_not_reread(queue, vault, jane):
@@ -35,7 +35,7 @@ async def test_password_protected_zip(queue, vault, jane):
     await queue.drain()
     row = vault.get_import(row.id)
     assert row.needs == "password" and "did not open" in row.message
-    await queue.provide_password(row.id, "Haven123")
+    await queue.provide_password(row.id, "MEDIKA123")
     await queue.drain()
     row = vault.get_import(row.id)
     assert row.status == "done", row.message
@@ -84,7 +84,7 @@ async def test_word_letter(queue, vault, jane):
 
 
 def test_uppercase_xml_is_sniffed_by_content():
-    from haven.importers.registry import pick
+    from medika.importers.registry import pick
 
     imp, _ = pick(PUB / "ccda" / "hl7_CCD_1.XML")
     assert imp.source == "ccda"
@@ -206,7 +206,7 @@ async def test_test_names_in_a_letter_are_not_medicines(vault):
 
 
 def test_import_titles():
-    from haven.importers import labtext, pdf
+    from medika.importers import labtext, pdf
 
     text = "\n\f\n".join(pdf.page_texts(pdf.open_reader(GEN / "pdf" / "quest_like_lab_report.pdf")))
     parsed = labtext.parse_report(text)
@@ -218,7 +218,7 @@ def test_import_titles():
 async def test_stalled_heic_decoder_fails_plainly(queue, vault, jane, monkeypatch):
     import subprocess
 
-    from haven.importers import image
+    from medika.importers import image
 
     def stalled(*a, **kw):
         raise subprocess.TimeoutExpired(cmd="sips", timeout=90)
@@ -234,7 +234,7 @@ async def test_stop_kills_a_stuck_heic_conversion_at_once(queue, vault, jane, mo
     import asyncio
     import time
 
-    from haven.importers import image
+    from medika.importers import image
 
     fake = tmp_path / "sips"
     fake.write_text("#!/bin/sh\nsleep 60\n")

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from haven.contracts import Import, RecordQuery
+from medika.contracts import Import, RecordQuery
 
 REPO = Path(__file__).resolve().parents[3]
 FIX = REPO / "fixtures"
@@ -18,17 +18,17 @@ PUB = FIX / "public"
 
 def load_build():
     """fixtures/build.py as a module (for the Apple Health writer and hostile-zip helpers)."""
-    spec = importlib.util.spec_from_file_location("haven_fixture_build", FIX / "build.py")
+    spec = importlib.util.spec_from_file_location("medika_fixture_build", FIX / "build.py")
     mod = importlib.util.module_from_spec(spec)
-    sys.modules["haven_fixture_build"] = mod
+    sys.modules["medika_fixture_build"] = mod
     spec.loader.exec_module(mod)  # type: ignore[union-attr]
     return mod
 
 
 async def run(q, path: Path, member_id: str | None = None, *, confirm: bool = True, **kw) -> list[Import]:
     """Import ``path`` for ``member_id``. Many public samples name other (synthetic) people,
-    so Haven asks first; ``confirm`` answers "yes, this person" the way the screen would."""
-    from haven.contracts import ReviewRequest
+    so MEDIKA asks first; ``confirm`` answers "yes, this person" the way the screen would."""
+    from medika.contracts import ReviewRequest
 
     rows = await q.submit_path(path, member_id=member_id, **kw)
     await q.drain()
@@ -68,7 +68,7 @@ def records(vault, member_id: str, *, shown_only: bool = False, **kw):
 
 
 def vision_available() -> bool:
-    from haven.importers import ocr
+    from medika.importers import ocr
 
     return ocr.available()
 

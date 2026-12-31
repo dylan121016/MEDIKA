@@ -1,6 +1,6 @@
-# Haven developer commands. Nothing here installs anything globally.
+# MEDIKA developer commands. Nothing here installs anything globally.
 #   make dev    server on 127.0.0.1:8765 (token "dev", vault .dev-vault) + Vite on 127.0.0.1:5173
-#   make web    build the interface into server/haven/webdist (commit the result)
+#   make web    build the interface into server/medika/webdist (commit the result)
 #   make test   run the server tests
 #   make serve  run the server alone the way the app does (random port and token)
 
@@ -16,19 +16,19 @@ setup:
 
 dev:
 	@echo "Open http://127.0.0.1:5173  (API: http://127.0.0.1:$(DEV_PORT)/?token=$(DEV_TOKEN))"
-	@(cd server && exec uv run --all-extras haven serve --port $(DEV_PORT) --token $(DEV_TOKEN) --vault "$(DEV_VAULT)" --log-level info) & \
+	@(cd server && exec uv run --all-extras medika serve --port $(DEV_PORT) --token $(DEV_TOKEN) --vault "$(DEV_VAULT)" --log-level info) & \
 	server=$$!; \
-	(cd web && HAVEN_API=http://127.0.0.1:$(DEV_PORT) HAVEN_TOKEN=$(DEV_TOKEN) exec pnpm dev) & \
+	(cd web && MEDIKA_API=http://127.0.0.1:$(DEV_PORT) MEDIKA_TOKEN=$(DEV_TOKEN) exec pnpm dev) & \
 	web=$$!; \
 	trap 'kill $$server $$web 2>/dev/null; wait' INT TERM EXIT; \
 	wait
 
-# Open the random HAVEN_READY link. Control-C removes the sample family.
+# Open the random MEDIKA_READY link. Control-C removes the sample family.
 demo:
-	cd server && uv run --all-extras haven demo
+	cd server && uv run --all-extras medika demo
 
 demo-installed:
-	cd server && uv run --all-extras haven demo --installed
+	cd server && uv run --all-extras medika demo --installed
 
 web:
 	cd web && pnpm build
@@ -53,4 +53,4 @@ test-android:
 	cd server && uv run --all-extras python ../android/exchange.py
 
 serve:
-	cd server && uv run --all-extras haven serve
+	cd server && uv run --all-extras medika serve

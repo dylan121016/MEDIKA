@@ -4,7 +4,7 @@ Measured as the growth of the child process's peak RSS during the import (baseli
 after the vault and the importer modules are loaded), so other work on the Mac cannot move
 it; the same bound holds for 60 MB and 520 MB, which is what shows memory is flat.
 
-The default run streams a ~60 MB export.xml. Set ``HAVEN_BIG_TESTS=1`` to stream a 520 MB
+The default run streams a ~60 MB export.xml. Set ``MEDIKA_BIG_TESTS=1`` to stream a 520 MB
 one (the size the importer brief asks to prove); both must stay under the same ceiling,
 which is what shows memory does not grow with the file.
 """
@@ -25,16 +25,16 @@ GROWTH_MB = 150  # how much the import may add to the process's peak memory, wha
 CHILD = textwrap.dedent("""
     import asyncio, json, resource, sys, time
     from pathlib import Path
-    from haven.contracts import MemberCreate, RecordQuery
-    from haven.db.testing import temp_vault
-    from haven.importers import build_import_queue
+    from medika.contracts import MemberCreate, RecordQuery
+    from medika.db.testing import temp_vault
+    from medika.importers import build_import_queue
 
     async def main(path, base):
         v = temp_vault(Path(base))
         m = v.create_member(MemberCreate(name="Jane Doe", birth_date="1984-03-09"))
         q = build_import_queue(v, None, [])
         await q.start()
-        import haven.importers.apple_health, haven.importers.fhir, haven.importers.registry  # noqa
+        import medika.importers.apple_health, medika.importers.fhir, medika.importers.registry  # noqa
         base = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 / 1024  # bytes on macOS
         t = time.time()
         rows = await q.submit_path(Path(path), member_id=m.id)
@@ -56,7 +56,7 @@ def _run(tmp_path, mb: int) -> dict:
     facts = build.write_apple_health(z, target_bytes=mb * 1024 * 1024, hr_every_min=1, rich=False, compresslevel=1)
     assert facts["xml_bytes"] >= mb * 1024 * 1024
     out = subprocess.run([sys.executable, "-P", "-c", CHILD, str(z), str(tmp_path / "v")],
-                         capture_output=True, text=True, timeout=3600, env={**os.environ, "HAVEN_HOME": str(tmp_path / "h")})
+                         capture_output=True, text=True, timeout=3600, env={**os.environ, "MEDIKA_HOME": str(tmp_path / "h")})
     assert out.returncode == 0, out.stderr[-3000:]
     res = json.loads(out.stdout.strip().splitlines()[-1])
     res["xml_mb"] = round(facts["xml_bytes"] / 1024 / 1024)
@@ -73,6 +73,6 @@ def test_stream_60mb_under_ceiling(tmp_path):
     _run(tmp_path, 60)
 
 
-@pytest.mark.skipif(os.environ.get("HAVEN_BIG_TESTS") != "1", reason="set HAVEN_BIG_TESTS=1 for the 520 MB run")
+@pytest.mark.skipif(os.environ.get("MEDIKA_BIG_TESTS") != "1", reason="set MEDIKA_BIG_TESTS=1 for the 520 MB run")
 def test_stream_520mb_under_ceiling(tmp_path):
     _run(tmp_path, 520)

@@ -1,5 +1,5 @@
 // One quiet line-icon set for the whole app: 24-unit grid, 1.6 stroke, round ends.
-// Drawn for Haven; no icon font, nothing remote.
+// Drawn for MEDIKA; no icon font, nothing remote.
 
 import type { SVGProps } from "react";
 

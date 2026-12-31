@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from haven.brain.eval_cli import run_cases, score_case
-from haven.contracts import AnswerCard, MemberCreate, RecordIn, SSEEvent
-from haven.testing import FakeModelClient
+from medika.brain.eval_cli import run_cases, score_case
+from medika.contracts import AnswerCard, MemberCreate, RecordIn, SSEEvent
+from medika.testing import FakeModelClient
 
 
 def test_everyday_fixture_has_resolvable_local_records_and_sources():
@@ -44,7 +44,7 @@ def test_grading_excludes_record_section_and_citations_but_checks_displayed_ques
 
 
 async def test_custom_fixture_keeps_picks_in_the_named_profile_and_restores_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HAVEN_HOME", str(tmp_path))
+    monkeypatch.setenv("MEDIKA_HOME", str(tmp_path))
     cases = [{"id": "grade", "member": "Kim", "pick": ["a"], "question": "What does this result mean?",
               "type": "result", "records": True}]
     people = {name: {"profile": {"name": name}, "records": {
@@ -57,5 +57,5 @@ async def test_custom_fixture_keeps_picks_in_the_named_profile_and_restores_home
     cases[0]["pick"] = ["absent"]
     with pytest.raises(KeyError):
         await run_cases(cases, FakeModelClient(), second_look=False, profiles=people)
-    assert os.environ["HAVEN_HOME"] == str(tmp_path)
+    assert os.environ["MEDIKA_HOME"] == str(tmp_path)
     assert not list(tmp_path.iterdir())

@@ -65,20 +65,20 @@ tasks.withType(JavaCompile).configureEach {
 test {
     dependsOn platform
     maxHeapSize = "1408m"
-    def source = file("../../companion/Haven/LabGlossary.json")
+    def source = file("../../companion/MEDIKA/LabGlossary.json")
     def assets = file("../app/src/main/assets")
     inputs.files(source, assets, file("../app/src/main/AndroidManifest.xml"))
     systemProperty "robolectric.offline", "true"
     systemProperty "robolectric.dependency.dir", layout.buildDirectory.dir("frameworks").get().asFile
-    systemProperty "haven.assets", assets
-    systemProperty "haven.glossary", source
-    systemProperty "haven.android", file("..")
-    if (project.hasProperty("havenExchange")) systemProperty "haven.exchange", file(project.property("havenExchange"))
+    systemProperty "medika.assets", assets
+    systemProperty "medika.glossary", source
+    systemProperty "medika.android", file("..")
+    if (project.hasProperty("medikaExchange")) systemProperty "medika.exchange", file(project.property("medikaExchange"))
     if (project.hasProperty("frames")) {
         def folder = layout.buildDirectory.dir("screens").get().asFile
         outputs.dir folder
         doFirst { folder.mkdirs() }
-        systemProperty "haven.frames", folder
+        systemProperty "medika.frames", folder
     }
     testLogging { events "failed", "skipped" }
     afterSuite { desc, result ->

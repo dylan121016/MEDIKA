@@ -6,7 +6,7 @@ import type { HealthRecord, RecordCreate } from "../api/types";
 import { useApp } from "../app/state";
 import { KIND_WORDS, firstName, flagWords, frequencyWords, present, isDiscuss, longDate, possessive, rangeText, recordValue } from "../lib/format";
 import { errorWords, toApiError, useResource } from "../lib/hooks";
-import { askHaven, navigate } from "../lib/router";
+import { askMedika, navigate } from "../lib/router";
 import { evidenceLine, sourcePage } from "../lib/page";
 import { ReferenceView } from "./ReferenceView";
 import { DocumentViewer } from "./DocumentViewer";
@@ -69,7 +69,7 @@ export function RecordView({ record, onOpenFile }: { record: HealthRecord; onOpe
   const discuss = isDiscuss(record.flag);
   const page = record.source === "pdf" ? sourcePage(record) : null;
   const evidence = record.file_id ? evidenceLine(record) : "";
-  const readByHaven = record.confidence != null && record.confidence < 1 && !record.reviewed;
+  const readByMedika = record.confidence != null && record.confidence < 1 && !record.reviewed;
   return (
     <div className="record-view">
       <div className="record-view-meta">
@@ -116,8 +116,8 @@ export function RecordView({ record, onOpenFile }: { record: HealthRecord; onOpe
       ) : null}
       <DetailList detail={record.detail} />
 
-      {readByHaven ? (
-        <p className="read-by-haven">
+      {readByMedika ? (
+        <p className="read-by-medika">
           <Icon name="info" size={16} />
           这是 MEDIKA 从文档中识别出来的。请先与原件核对，再据此判断。
         </p>
@@ -145,7 +145,7 @@ export function RecordView({ record, onOpenFile }: { record: HealthRecord; onOpe
 
       {record.held ? (
         // The page attached in chat, or anything still waiting for review: open its review.
-        <p className="read-by-haven">
+        <p className="read-by-medika">
           <Icon name="info" size={16} />
           <span>
             尚未加入记录：MEDIKA 已读取此内容，正在等待你核对其读取结果。{" "}
@@ -175,7 +175,7 @@ export function RecordView({ record, onOpenFile }: { record: HealthRecord; onOpe
         {status.ready && !record.held && <Button
           variant="quiet"
           icon="ask"
-          onClick={() => askHaven(record.member_id, `这条${record.kind === "lab" ? "化验结果" : "记录"}「${record.title}」${record.occurred_at ? `（${longDate(record.occurred_at)}）` : ""}是什么意思？`, record.kind === "lab" ? [record.id] : [], record.kind === "lab")}
+          onClick={() => askMedika(record.member_id, `这条${record.kind === "lab" ? "化验结果" : "记录"}「${record.title}」${record.occurred_at ? `（${longDate(record.occurred_at)}）` : ""}是什么意思？`, record.kind === "lab" ? [record.id] : [], record.kind === "lab")}
         >
           询问此事
         </Button>}

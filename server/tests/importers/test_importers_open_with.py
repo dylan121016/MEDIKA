@@ -1,4 +1,4 @@
-"""Files opened with Haven from Mail, Messages or an app's temporary copy are added wherever
+"""Files opened with MEDIKA from Mail, Messages or an app's temporary copy are added wherever
 they are; folders keep the location guard."""
 
 from __future__ import annotations
@@ -35,8 +35,8 @@ def test_a_temporary_copy_is_added_but_not_its_folder(client, member, tmp_path, 
     assert _post(client, tmp, member).status_code == 400
 
 
-def test_never_from_havens_own_storage(client, member, haven_home):
-    inside = haven_home / "stray.txt"
+def test_never_from_medikas_own_storage(client, member, medika_home):
+    inside = medika_home / "stray.txt"
     inside.write_text(REPORT)
     r = _post(client, inside, member)
     assert r.status_code == 400 and "own storage" in r.json()["error"]["message"]

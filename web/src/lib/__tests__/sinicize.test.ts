@@ -18,7 +18,7 @@ describe("proper-noun China localisation", () => {
     [", even without records. When records help, you can open the sources behind the answer.", "，即使没有记录也可以提问。有相关记录时，你可以查看答案所依据的来源。"],
     ["How can I tell a cold from the flu?", "如何区分普通感冒和流感？"],
     ["Lab reports, portal downloads, Apple Health exports and photos of paper all live here, in order, for life.", "化验报告、门户下载文件、Apple Health 导出数据和纸质报告照片都按时间顺序保存在这里，长期留存。"],
-    ["Add an appointment and Haven will put together what the doctor needs to know, with room for your questions.", "添加一次预约后，MEDIKA 会整理出医生需要了解的信息，并留出空间记录您的问题。"],
+    ["Add an appointment and MEDIKA will put together what the doctor needs to know, with room for your questions.", "添加一次预约后，MEDIKA 会整理出医生需要了解的信息，并留出空间记录您的问题。"],
     ["You are not", "你目前没有"],
     ["taking anything that MEDIKA knows of.", "在服用任何 MEDIKA 已知的药物"],
     ["Good evening, Dylan", "晚上好，迪伦"],
@@ -54,7 +54,7 @@ describe("proper-noun China localisation", () => {
     ["Dr. Helen Park, Jan 17, 2027", "赵医生，2027年1月17日"],
     ["Dr. Helen Park, January 17, 2027", "赵医生，2027年1月17日"],
     // things that must NOT change
-    ["Haven", "MEDIKA"],
+    ["MEDIKA", "MEDIKA"],
   ];
   for (const [input, expected] of cases) {
     it(`${input} -> ${expected}`, () => {

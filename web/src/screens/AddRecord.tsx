@@ -1,5 +1,5 @@
 // Add a record: a big drop zone, guides for each place records come from, progress for
-// each import, and the review of items Haven read from a document.
+// each import, and the review of items MEDIKA read from a document.
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type DragEvent } from "react";
 import { api, previewUrl } from "../api/client";
@@ -151,12 +151,12 @@ export function useImports(pollMs = 3000) {
       }
     })();
     const onAdded = () => reload();
-    window.addEventListener("haven:imports-added", onAdded);
+    window.addEventListener("medika:imports-added", onAdded);
     return () => {
       stopped = true;
       ctrl.abort();
       session.current = null;
-      window.removeEventListener("haven:imports-added", onAdded);
+      window.removeEventListener("medika:imports-added", onAdded);
     };
   }, [reload, merge]);
   // Poll rows that have been "waiting" or "reading" for a while with no event.
@@ -197,8 +197,8 @@ export function statusWords(i: Import): string {
       // The server's sentence, never one made up from counts (QA: "Added N" after every
       // item was left out on review), and never the review prompt once it is finished.
       return (i.message ?? "")
-        .replace(/[，,。.]\s*请核对(?:MEDIKA|Haven|它)从中读取的内容[。.]?/g, "。")
-        .replace(/\s*Please check the items Haven read from it\.?/, "")
+        .replace(/[，,。.]\s*请核对(?:MEDIKA|MEDIKA|它)从中读取的内容[。.]?/g, "。")
+        .replace(/\s*Please check the items MEDIKA read from it\.?/, "")
         .trim() || "完成。";
     case "failed":
       return i.message ?? "MEDIKA 无法读取此文件。";
@@ -238,10 +238,10 @@ function PasswordForm({ imp, onDone }: { imp: Import; onDone: () => void }) {
   );
 }
 
-/** The file names someone Haven could not match: ask whose it is. */
+/** The file names someone MEDIKA could not match: ask whose it is. */
 function WhoseForm({ imp, onDone, defaultMember }: { imp: Import; onDone: () => void; defaultMember?: string | null }) {
   const { members, refreshMembers } = useApp();
-  // Start from Haven's suggestion, else the person chosen above the drop zone.
+  // Start from MEDIKA's suggestion, else the person chosen above the drop zone.
   const [who, setWho] = useState(imp.suggested_member_id ?? defaultMember ?? "");
   useEffect(() => {
     if (!who && defaultMember) setWho(defaultMember);
@@ -831,7 +831,7 @@ export function DropZone({
     setError(null);
     try {
       const added = await api.importFiles(files, memberId);
-      window.dispatchEvent(new Event("haven:imports-added"));
+      window.dispatchEvent(new Event("medika:imports-added"));
       onImported?.(added.length);
       toast(files.length === 1 ? `Reading ${files[0]!.name}…` : `Reading ${files.length} files…`);
     } catch (e) {
@@ -851,7 +851,7 @@ export function DropZone({
     // Files the server would not take stay listed with its reason (shell: they vanished).
     setRefused(r.refused);
     if (r.imported) {
-      window.dispatchEvent(new Event("haven:imports-added"));
+      window.dispatchEvent(new Event("medika:imports-added"));
       onImported?.(r.imported);
       toast(r.imported === 1 ? "正在读取 1 个文件…" : `正在读取 ${r.imported} 个文件…`);
     }
@@ -1040,7 +1040,7 @@ export function reviewReason(r: HealthRecord): string | null {
 
 const STOPPED = new Set(["stopped", "completed", "inactive", "discontinued", "ended"]);
 
-/** Whether Haven thinks a medicine is being taken, in plain words. */
+/** Whether MEDIKA thinks a medicine is being taken, in plain words. */
 export function takingWords(r: HealthRecord): string | null {
   if (r.kind !== "medication") return null;
   const st = (r.status ?? "").toLowerCase().replace(/[-\s]/g, "_");
@@ -1513,7 +1513,7 @@ export function Review({ id }: { id: string }) {
     if (imp.data) setWho(imp.data.member_id ?? "");
   }, [imp.data]);
 
-  // Reload what Haven read without blanking the page.
+  // Reload what MEDIKA read without blanking the page.
   const refresh = useCallback(async () => {
     const [t2, r2] = await Promise.all([api.importTagged(id), api.records({ import_id: id, reviewed: false, limit: 200 })]);
     etag.current = t2.etag;
@@ -1525,7 +1525,7 @@ export function Review({ id }: { id: string }) {
     setSelected(null);
   }, [id]);
 
-  // While Haven is still reading the picture carefully, watch for the careful read and load it
+  // While MEDIKA is still reading the picture carefully, watch for the careful read and load it
   // by itself (QA: the first glance stayed on screen and Keep then failed).
   const cur = liveImp ?? imp.data ?? null;
   const careful = !!cur && (cur.status === "queued" || cur.status === "reading");
@@ -2102,7 +2102,7 @@ function ReviewPicture({
 
 // ---------------------------------------------------------------- the screen
 
-/** Files opened with Haven or folders dropped on the window wait in the shell (D57). */
+/** Files opened with MEDIKA or folders dropped on the window wait in the shell (D57). */
 function WaitingFiles({ memberId }: { memberId: string | null }) {
   const { members, toast } = useApp();
   const [paths, setPaths] = useState<string[]>([]);
@@ -2112,8 +2112,8 @@ function WaitingFiles({ memberId }: { memberId: string | null }) {
   useEffect(() => {
     const take = () => void takeOpenedFiles().then((p) => p.length && setPaths((x) => [...x, ...p]));
     take();
-    window.addEventListener("haven:files-waiting", take);
-    return () => window.removeEventListener("haven:files-waiting", take);
+    window.addEventListener("medika:files-waiting", take);
+    return () => window.removeEventListener("medika:files-waiting", take);
   }, []);
   if (!paths.length) return null;
   // Each path on its own: one refused folder (system folders, ~/Library, the whole home
@@ -2131,7 +2131,7 @@ function WaitingFiles({ memberId }: { memberId: string | null }) {
       }
     }
     if (started) {
-      window.dispatchEvent(new Event("haven:imports-added"));
+      window.dispatchEvent(new Event("medika:imports-added"));
       toast(started === 1 ? "正在读取 1 个文件…" : `正在读取 ${started} 个文件…`);
     }
     setPaths(Object.keys(left));
@@ -2173,7 +2173,7 @@ function WaitingFiles({ memberId }: { memberId: string | null }) {
 
 export function AddRecord({ route }: { route: Route }) {
   if (route.path[1] === "review" && route.path[2]) return <Review key={route.path[2]} id={route.path[2]} />;
-  // Only a person chosen on purpose: otherwise Haven works it out from the file and asks
+  // Only a person chosen on purpose: otherwise MEDIKA works it out from the file and asks
   // when it cannot (QA: a file naming someone else landed on "me" silently).
   const member = route.query.get("member");
   return <AddRecordPage key={member} initial={member} />;
@@ -2202,7 +2202,7 @@ function LocalConnections({ memberId }: { memberId: string | null }) {
       if (error) toast(error);
       if (message) {
         dataChanged();
-        window.dispatchEvent(new Event("haven:imports-added"));
+        window.dispatchEvent(new Event("medika:imports-added"));
         toast(message);
       }
     } finally {

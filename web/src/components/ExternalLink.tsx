@@ -1,4 +1,4 @@
-// The one place a click leaves Haven: a source page (MedlinePlus, DailyMed). Never opened
+// The one place a click leaves MEDIKA: a source page (MedlinePlus, DailyMed). Never opened
 // automatically; the first time in a session it says what opening it means.
 
 import { useState } from "react";

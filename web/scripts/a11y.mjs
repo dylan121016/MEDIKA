@@ -3,7 +3,7 @@
 import { violations } from "./accessibility.mjs";
 import { launch } from "./browser.mjs";
 
-const BASE = process.env.HAVEN_WEB ?? "http://127.0.0.1:5181";
+const BASE = process.env.MEDIKA_WEB ?? "http://127.0.0.1:5181";
 const PAGES = [
   ["fresh", "#/"], ["full", "#/today"], ["full", "#/ask/c_cough"], ["full", "#/health?member=m_maya"],
   ["full", "#/health/13457-7?member=m_maya"], ["full", "#/family"], ["full", "#/family/m_nani"], ["full", "#/records"],

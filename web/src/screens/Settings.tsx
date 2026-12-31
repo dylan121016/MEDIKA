@@ -159,7 +159,7 @@ export function RestoreBackup({ label = "选择备份", variant = "secondary" }:
         <span>{label}</span>
         <input
           type="file"
-          accept=".havenbackup,.zip"
+          accept=".medikabackup,.zip"
           className="sr-only"
           onChange={(e) => {
             // A new file starts clean: no passphrase or error from the last one (QA).
@@ -237,7 +237,7 @@ function Backup() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = name || `MEDIKA-backup-${isoDate(new Date())}.havenbackup`;
+      a.download = name || `MEDIKA-backup-${isoDate(new Date())}.medikabackup`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       setMaking(false);
@@ -587,7 +587,7 @@ function Passcodes() {
 }
 
 const LICENCES: [string, string][] = [
-  ["Haven 开源项目", "MIT 许可"],
+  ["MEDIKA 开源项目", "MIT 许可"],
   ["Fraunces 与 Inter 字体", "SIL 开放字体许可 1.1"],
   ["React", "MIT 许可"],
   ["Python 库", "宽松许可证（MIT、BSD、Apache 2.0）；清单见 docs/dependencies.md"],
@@ -761,7 +761,7 @@ function Followups() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const list = models.filter((m) => m.optional_followup && m.state !== "ready" && m.state !== "loaded");
-  // Only once Haven can answer: until then the main download is what matters.
+  // Only once MEDIKA can answer: until then the main download is what matters.
   if (!status.ready || !list.length) return null;
   const act = async (id: string, f: () => Promise<unknown>) => {
     setBusy(id);
@@ -843,7 +843,7 @@ function Advanced() {
   const [starting, setStarting] = useState(false);
   // Every level, names, notes and sizes from the server (L10), largest first.
   const doctors = (models as Extra[]).filter((m) => m.role === "doctor").sort((a, b) => b.size_gb - a.size_gb);
-  // What Haven uses now: the loaded main model, else an installed recommended one.
+  // What MEDIKA uses now: the loaded main model, else an installed recommended one.
   const inUse = doctors.find((m) => m.state === "loaded") ?? doctors.find((m) => m.recommended && m.state === "ready");
   const switched = doctors.find((m) => m.message && (m.state === "ready" || m.state === "loaded") && /memory|lighter/i.test(m.message));
   const choose = async (id: string) => {

@@ -2,7 +2,7 @@ import type { LabSeries } from "../api/types";
 import { useApp } from "../app/state";
 import { longDate } from "../lib/format";
 import { measured, sameDay, type Reading } from "../lib/labs";
-import { askHaven } from "../lib/router";
+import { askMedika } from "../lib/router";
 import { Icon } from "./Icon";
 
 export function ReadingGuide({ reading, memberId, list, compact = false }: {
@@ -41,7 +41,7 @@ export function ReadingGuide({ reading, memberId, list, compact = false }: {
             <Icon name="chevronRight" size={14} />
           </button>)}
         {status.ready && reading.point.record_id &&
-          <button type="button" className="trend-link" onClick={() => askHaven(memberId,
+          <button type="button" className="trend-link" onClick={() => askMedika(memberId,
             "同一天的这些结果综合起来说明了什么？还缺少哪些背景信息？", ids)}>
             <Icon name="ask" size={16} /> 一并询问这些问题
           </button>}

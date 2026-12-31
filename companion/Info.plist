@@ -24,7 +24,7 @@
 	<string>public.app-category.healthcare-fitness</string>
 	<key>NSBonjourServices</key>
 	<array>
-		<string>_haven-link._tcp</string>
+		<string>_medika-link._tcp</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Look up a test name, scan a paper report or pair with your Mac. Only report pages you approve can be sent.</string>

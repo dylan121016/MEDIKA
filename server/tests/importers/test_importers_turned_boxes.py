@@ -9,8 +9,8 @@ import io
 import pytest
 from imp_helpers import needs_vision, records
 
-from haven.importers import build_import_queue
-from haven.testing import FakeModelClient, FakeModelManager
+from medika.importers import build_import_queue
+from medika.testing import FakeModelClient, FakeModelManager
 
 VALUE_XY = (760, 520)  # where "5.4" is printed on the upright page (pixels)
 SIZE = (1240, 1600)
@@ -46,7 +46,7 @@ READ = {"document_type": "lab_report", "title": "Results", "summary": "", "date"
 async def test_the_box_lands_on_the_value_in_the_upright_preview(vault, tmp_path, turn):
     from PIL import Image
 
-    from haven.contracts import MemberCreate
+    from medika.contracts import MemberCreate
 
     harriet = vault.create_member(MemberCreate(name="Harriet Osei"))
     p = tmp_path / f"turned{turn}.jpg"
@@ -83,7 +83,7 @@ SIDEWAYS = ("Reference range   15 - 150   12.0 - 15.5   30 - 100\nUnits   ng/mL 
 
 
 def test_a_label_is_never_a_name():
-    from haven.importers import labtext
+    from medika.importers import labtext
 
     assert labtext.parse_header(SIDEWAYS).patient is None
     for label in ("Date of birth", "DOB", "Sex", "Collected", "Ordered by", "Patient", "Name", "Date of birth Sex"):
@@ -117,7 +117,7 @@ def _two_column_page():
 def test_the_first_pass_names_the_patient_on_a_turned_photo(tmp_path, turn):
     from pathlib import Path
 
-    from haven.importers.image import ImageImporter
+    from medika.importers.image import ImageImporter
 
     p = tmp_path / f"two-col-{turn}.jpg"
     (_two_column_page().rotate(turn, expand=True) if turn else _two_column_page()).save(p, "JPEG", quality=92)

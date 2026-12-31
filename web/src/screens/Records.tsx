@@ -157,8 +157,8 @@ function RecordTimeline({ route }: { route: Route }) {
       const all = await fetchAllRecords(memberId);
       const stamp = new Date().toISOString().slice(0, 10);
       const who = member?.name?.replace(/[^\p{L}\p{N}]+/gu, "_") || "family";
-      saveTextFile(toChineseCsv(all), `Haven-${who}-记录-${stamp}.csv`, "text/csv;charset=utf-8");
-      saveTextFile(toChineseSummary(all, member), `Haven-${who}-摘要-${stamp}.txt`);
+      saveTextFile(toChineseCsv(all), `MEDIKA-${who}-记录-${stamp}.csv`, "text/csv;charset=utf-8");
+      saveTextFile(toChineseSummary(all, member), `MEDIKA-${who}-摘要-${stamp}.txt`);
     } finally {
       setExporting(false);
     }

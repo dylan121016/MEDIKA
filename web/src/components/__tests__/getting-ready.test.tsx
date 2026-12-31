@@ -30,7 +30,7 @@ describe("getting ready", () => {
     const { el } = await mount(<GettingReady what="explanations" />, notReady);
     expect(el.textContent).toContain("解读需要 MEDIKA 的一次性下载（28 GB），目前尚未开始。");
     expect(calls.some((c) => c.method === "POST")).toBe(false);
-    await click(button(el, /Get Haven ready \(28 GB\)/));
+    await click(button(el, /Get MEDIKA ready \(28 GB\)/));
     expect(calls.filter((c) => c.method === "POST").map((c) => c.path)).toEqual(["/api/models/main/download"]);
   });
 
@@ -41,7 +41,7 @@ describe("getting ready", () => {
     expect(el.querySelector(".progress")).not.toBeNull();
   });
 
-  it("is silent once Haven is ready", async () => {
+  it("is silent once MEDIKA is ready", async () => {
     withModels(main({ state: "ready", progress: 1 }));
     const { el } = await mount(<GettingReady what="answers" />);
     expect(el.textContent).toBe("");

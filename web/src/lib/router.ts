@@ -14,9 +14,9 @@ export interface Route {
 // A hash can survive in history, screenshots and copied links. Keep question
 // text, medicine details and selected results only in the current window.
 let askSession = 0;
-const direct = Symbol("Haven question");
+const direct = Symbol("MEDIKA question");
 
-export function askHaven(member: string | null, text: string, labIds: string[] = [], send = true, attachments?: ChatAttachment[]) {
+export function askMedika(member: string | null, text: string, labIds: string[] = [], send = true, attachments?: ChatAttachment[]) {
   const hash = href("/ask", { member });
   if (window.location.hash !== hash) window.history.pushState(null, "", hash);
   // Deliver synchronously to the mounted router. With no router (for example

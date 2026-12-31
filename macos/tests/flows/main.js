@@ -1,5 +1,5 @@
 // Phase "main": a consented demo vault. Every bridge flow the interface uses.
-// Env given by flows.sh: HAVEN_SELFTEST_PICK = a lab PDF and a chest X-ray PNG.
+// Env given by flows.sh: MEDIKA_SELFTEST_PICK = a lab PDF and a chest X-ray PNG.
 const FIX = window.__fixtures; // set by flows.sh
 const step = async (name, fn) => {
   try { out[name] = await fn(); } catch (e) { out[name] = "error: " + (e && e.message); }
@@ -30,7 +30,7 @@ await step("openFilesFromAddRecord", async () => {
   await snap("flows-openfiles-add");
   return { button: btn.textContent.trim(), before, after,
            refusedShown: /not added/i.test(text) && text.includes("in-temp-folder.pdf"),
-           refusedReasonShown: text.includes("Haven only adds files from your own folders") };
+           refusedReasonShown: text.includes("MEDIKA only adds files from your own folders") };
 });
 
 await step("openFilesBridgeReply", async () => {
@@ -153,11 +153,11 @@ await step("openWithWhileRunning", async () => {
   await go("#/today", 1500);
   let seen = 0;
   const on = () => seen++;
-  window.addEventListener("haven:files-waiting", on);
-  await snap("openwith-ready"); // flows.sh then runs `open -a Haven.app sample-lab.pdf`
+  window.addEventListener("medika:files-waiting", on);
+  await snap("openwith-ready"); // flows.sh then runs `open -a MEDIKA.app sample-lab.pdf`
   await waitFor(() => seen > 0, 30000);
   await sleep(2500);
-  window.removeEventListener("haven:files-waiting", on);
+  window.removeEventListener("medika:files-waiting", on);
   const text = document.querySelector("#main")?.innerText || "";
   await snap("flows-openwith-running");
   return { event: seen, hash: location.hash, listed: text.includes("sample-lab"),

@@ -1,4 +1,4 @@
-// Range bar, sparkline and the full trend chart. Hand-drawn SVG so they look like Haven,
+// Range bar, sparkline and the full trend chart. Hand-drawn SVG so they look like MEDIKA,
 // not a dashboard: one series, a soft usual-range band, a 2 px line, ringed dots, and
 // "something to discuss" in --discuss (never red). Numbers come from the records.
 

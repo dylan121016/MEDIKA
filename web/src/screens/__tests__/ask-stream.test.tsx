@@ -210,7 +210,7 @@ describe("再次提问", () => {
     ])} />);
     await settle(1300);
     expect(sent).toHaveLength(1);
-    await live[0]!.send("token", { text: "Haven is waiting for you to say whose page this is." });
+    await live[0]!.send("token", { text: "MEDIKA is waiting for you to say whose page this is." });
     await live[0]!.send("done", {});
     await live[0]!.end();
     await click(button(el, "再次提问"));

@@ -338,7 +338,7 @@ MVP 的定义：**只解决"成年子女管理父母健康档案并在就诊时�
 
 ### 7.5 已知技术债（顺带发现）
 
-首页存在少量未中文化的遗留文案（如 `Start … health record`、`If you just opened Haven, give it a moment.`），位于 `Today.tsx` 与 `App.tsx`。本方案聚焦产品结构，但这些应在 2.0 首页改造时一并收口，避免新旧界面语言不一致。
+首页存在少量未中文化的遗留文案（如 `Start … health record`、`If you just opened MEDIKA, give it a moment.`），位于 `Today.tsx` 与 `App.tsx`。本方案聚焦产品结构，但这些应在 2.0 首页改造时一并收口，避免新旧界面语言不一致。
 
 ---
 

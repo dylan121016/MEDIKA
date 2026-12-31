@@ -1,6 +1,6 @@
 // Shared helpers for the flow checks (macos/tests/flows.sh prepends this to each phase).
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const bridge = window.webkit.messageHandlers.haven;
+const bridge = window.webkit.messageHandlers.medika;
 const call = (msg) => bridge.postMessage(msg).then((v) => v, (e) => "rejected: " + e.message);
 const finishAnimations = () => document.getAnimations().forEach((a) => { try { a.finish(); } catch { /* infinite */ } });
 const snap = async (name) => { finishAnimations(); await sleep(150); return call({ type: "debugSnapshot", name }); };

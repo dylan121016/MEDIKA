@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { clearTransfers } from "./shell";
 
 // Re-mount the app after a profile closes. This clears panels, import rows,
-// conversation caches, drafts and requests in every open Haven window.
+// conversation caches, drafts and requests in every open MEDIKA window.
 // The signal has no patient id and never goes to storage.
-const channelName = "haven-privacy";
+const channelName = "medika-privacy";
 let channel: BroadcastChannel | null = null;
-const refreshEvent = "haven:clear-private-views";
+const refreshEvent = "medika:clear-private-views";
 
 export function clearPrivateViews() {
   window.dispatchEvent(new Event(refreshEvent));

@@ -3,7 +3,7 @@ import { translate } from "../i18n";
 
 // Medical abbreviations / brands intentionally preserved inside Chinese text.
 const KEEP = new Set([
-  "MEDIKA", "Haven", "MedlinePlus", "National", "Library", "Medicine",
+  "MEDIKA", "MEDIKA", "MedlinePlus", "National", "Library", "Medicine",
   "NHS", "CDC", "APAP", "NSAID", "A1c", "LDL", "HDL", "TSH", "T4",
   "B12", "eGFR", "homocysteine", "D", "C", "F",
 ]);
@@ -11,7 +11,7 @@ const latinLeaks = (out: string) =>
   (out.match(/[A-Za-z]{4,}/g) ?? []).filter((w) => !KEEP.has(w));
 const noResidual = (src: string) => expect(latinLeaks(translate(src))).toEqual([]);
 
-// Representative bodies from the 22 reading guides (server/haven/knowledge/guides.py).
+// Representative bodies from the 22 reading guides (server/medika/knowledge/guides.py).
 const GUIDE_TEXTS = [
   "The pattern across enzymes, proteins and bilirubin helps a clinician work out what to check next. One result rarely explains the cause.",
   "Liver tests cover different processes. Some measure proteins made by the liver, while others measure enzymes that can rise with injury. Medicines and conditions outside the liver can affect the results.",
@@ -28,7 +28,7 @@ const GUIDE_QUESTIONS = [
   "Which form was tested and what result are we aiming for in my situation?",
 ];
 
-// Bodies from the 11 care notes (server/haven/knowledge/care.py).
+// Bodies from the 11 care notes (server/medika/knowledge/care.py).
 const CARE_TEXTS = [
   "Acetaminophen is also called paracetamol. It can be in more than one product, including cold medicines. Check all the active ingredients, the strength and the child’s current weight with a pharmacist or doctor before giving it.",
   "With a fever, get emergency help for trouble breathing, difficulty waking or a rash that doesn’t fade under pressure. Get urgent advice if the child seems dehydrated. Ibuprofen can be unsuitable with dehydration or chickenpox. For a child with asthma, a doctor should confirm it’s appropriate first.",

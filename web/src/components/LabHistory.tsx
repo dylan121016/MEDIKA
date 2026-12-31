@@ -3,7 +3,7 @@ import type { LabPoint, LabSeries } from "../api/types";
 import { useApp } from "../app/state";
 import { isDiscuss, longDate, plural, pointValue, shortDate } from "../lib/format";
 import { flagLabel, historyCaution, matchLab, measured, reference, revisionLabel, varyingRanges } from "../lib/labs";
-import { askHaven, COMPARE_READINGS, href } from "../lib/router";
+import { askMedika, COMPARE_READINGS, href } from "../lib/router";
 import { useWidth } from "./Charts";
 import { Icon } from "./Icon";
 import { LabReport } from "./LabReport";
@@ -90,14 +90,14 @@ function Selection({ items, memberId, remove, clear }: {
     <div className="matrix-chosen-head">
       <h2>已选择 {plural(items.length, "reading")}</h2>
       <button type="button" className="trend-link" onClick={clear}>清除选择</button>
-      {ids.length > 1 && <Button size="sm" icon="health" onClick={() => askHaven(memberId, COMPARE_READINGS, ids)}>
+      {ids.length > 1 && <Button size="sm" icon="health" onClick={() => askMedika(memberId, COMPARE_READINGS, ids)}>
         比较读数
       </Button>}
       <Button icon="print" size="sm" onClick={() => setReport(true)}>准备报告</Button>
     </div>
     {status.ready && <form onSubmit={e => {
       e.preventDefault();
-      askHaven(memberId, question.trim() || "这些结果有什么变化？请解释每一项检查，并告诉我下次就诊时该问些什么。", ids);
+      askMedika(memberId, question.trim() || "这些结果有什么变化？请解释每一项检查，并告诉我下次就诊时该问些什么。", ids);
     }}>
       <input aria-label="关于所选结果的问题" value={question} onChange={e => setQuestion(e.target.value)}
         placeholder="这些读数合在一起是什么意思？" />

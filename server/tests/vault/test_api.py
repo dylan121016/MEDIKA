@@ -1,5 +1,5 @@
 """Vault HTTP API: status, settings, members, passcodes, records, labs, timeline, files,
-export / restore / erase. Uses the real vault on the test's temporary HAVEN_HOME."""
+export / restore / erase. Uses the real vault on the test's temporary MEDIKA_HOME."""
 
 from __future__ import annotations
 
@@ -9,10 +9,10 @@ import zipfile
 import pytest
 from fastapi.testclient import TestClient
 
-from haven import config
-from haven.app import create_app
-from haven.contracts import ImportCreate, MemberCreate, RecordIn
-from haven.testing import TEST_TOKEN
+from medika import config
+from medika.app import create_app
+from medika.contracts import ImportCreate, MemberCreate, RecordIn
+from medika.testing import TEST_TOKEN
 
 
 def _err(r, status: int, code: str) -> None:
@@ -109,8 +109,8 @@ def test_files_api(client: TestClient, svc, ada: dict) -> None:
     r = client.get(f"/api/files/{pdf.id}/preview")
     assert r.status_code == 200 and r.content == b"\x89PNG fake" and r.headers["content-type"] == "image/png"
     r = client.get(f"/api/files/{html.id}/preview")
-    assert r.status_code == 204 and r.headers["x-haven-preview"] == "none"
-    _err(client.get("/api/files/..%2F..%2Fhaven.db"), 404, "not_found")
+    assert r.status_code == 204 and r.headers["x-medika-preview"] == "none"
+    _err(client.get("/api/files/..%2F..%2Fmedika.db"), 404, "not_found")
     _err(client.get("/api/files/nope"), 404, "not_found")
 
 
@@ -154,17 +154,17 @@ def test_export_restore_erase(client: TestClient, svc, ada: dict) -> None:
     r = client.post("/api/vault/export", json={"passphrase": "correct horse battery"})
     assert r.status_code == 200
     blob = r.content
-    assert blob.startswith(b"HAVENBK1\n") and b"Ferritin" not in blob and b"%PDF" not in blob
-    assert ".havenbackup" in r.headers["content-disposition"]
-    assert not any((v.home / "run" / "transfer").rglob("*.havenbackup"))  # cleaned up
+    assert blob.startswith(b"MEDIKABK1\n") and b"Ferritin" not in blob and b"%PDF" not in blob
+    assert ".medikabackup" in r.headers["content-disposition"]
+    assert not any((v.home / "run" / "transfer").rglob("*.medikabackup"))  # cleaned up
 
     _err(client.post("/api/vault/erase", json={"confirm": "yes"}), 422, "invalid_request")
     assert client.post("/api/vault/erase", json={"confirm": "erase"}).status_code == 204
     assert client.get("/api/status").json()["consent_accepted"] is False
-    # A fresh Haven: only the agreement and a first-run restore are open (consent gate).
+    # A fresh MEDIKA: only the agreement and a first-run restore are open (consent gate).
     _err(client.get("/api/members"), 403, "consent_required")
     _err(client.post("/api/vault/erase", json={"confirm": "erase"}), 403, "consent_required")
-    files = {"file": ("b.havenbackup", blob, "application/octet-stream")}
+    files = {"file": ("b.medikabackup", blob, "application/octet-stream")}
     _err(client.post("/api/vault/restore", files=files, data={"passphrase": "wrong passphrase"}), 400, "wrong_passphrase")
     _err(client.post("/api/vault/restore", files=files), 400, "wrong_passphrase")
     r = client.post("/api/vault/restore", files=files, data={"passphrase": "correct horse battery"})
@@ -193,16 +193,16 @@ def test_plain_zip_backup_round_trip(tmp_path, svc, ada: dict) -> None:
     assert v.search_records("hello")[0].title == "Hello"
 
 
-def test_restore_survives_app_restart(haven_home, svc, ada: dict) -> None:
+def test_restore_survives_app_restart(medika_home, svc, ada: dict) -> None:
     app = create_app(token=TEST_TOKEN)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         assert [m["name"] for m in c.get("/api/members").json()] == ["Ada"]
         assert c.get("/api/status").json()["vault"]["encrypted"] is True
     app.state.services.vault.close()
 
 
 def test_fhir_export(client: TestClient, svc) -> None:
-    from haven.db.demo import seed
+    from medika.db.demo import seed
 
     seed(svc.vault, quiet=True)
     rosa = next(m for m in client.get("/api/members").json() if m["name"] == "Rosa Delgado")
@@ -228,8 +228,8 @@ def test_fhir_export(client: TestClient, svc) -> None:
 def test_demo_seed_is_idempotent_and_consistent(svc) -> None:
     from datetime import date
 
-    from haven.db.demo import seed, whole_years
-    from haven.knowledge.calculators import egfr_ckd_epi_2021
+    from medika.db.demo import seed, whole_years
+    from medika.knowledge.calculators import egfr_ckd_epi_2021
 
     v = svc.vault
     first = seed(v, quiet=True)
@@ -261,11 +261,11 @@ def test_demo_seed_is_idempotent_and_consistent(svc) -> None:
 def test_restore_refuses_crafted_paths(tmp_path, svc) -> None:
     import json as _json
 
-    from haven.errors import BadRequest
+    from medika.errors import BadRequest
 
     evil = tmp_path / "evil.zip"
     with zipfile.ZipFile(evil, "w") as zf:
-        zf.writestr("manifest.json", _json.dumps({"format": "haven-backup", "schema_version": 1}))
+        zf.writestr("manifest.json", _json.dumps({"format": "medika-backup", "schema_version": 1}))
         row = {"id": "../../../escape", "sha256": "../../outside", "kind": "pdf", "created_at": "t"}
         zf.writestr("db/files.jsonl", _json.dumps(row) + "\n")
         zf.writestr("files/../../outside", b"x")
@@ -313,7 +313,7 @@ def test_display_fields_over_http(client: TestClient, ada: dict) -> None:
 
 
 def test_possibility_common_can_be_unknown() -> None:
-    from haven.contracts import AnswerCard, Possibility
+    from medika.contracts import AnswerCard, Possibility
 
     assert Possibility(name="Cold").common is None
     card = AnswerCard.model_validate({"kind": "symptom", "care": "self_care", "care_reason": "x",
@@ -322,25 +322,25 @@ def test_possibility_common_can_be_unknown() -> None:
     assert [p.common for p in card.possibilities] == [None, True]
 
 
-def test_first_run_restore_rules(haven_home, tmp_path) -> None:
+def test_first_run_restore_rules(medika_home, tmp_path) -> None:
     """Restore is open before the agreement only on a fresh vault; a backup without consent
     still leads to Welcome's agreement step."""
-    from haven.db.testing import accept_consent
+    from medika.db.testing import accept_consent
 
     # a backup made from a vault that never accepted the agreement
     src = create_app(token=TEST_TOKEN, vault_dir=tmp_path / "other")
     sv = src.state.services.vault
     sv.create_member(MemberCreate(name="Zoe"))
-    plain_backup = sv.export_zip(tmp_path / "noconsent.havenbackup", passphrase="a passphrase here")
+    plain_backup = sv.export_zip(tmp_path / "noconsent.medikabackup", passphrase="a passphrase here")
     accept_consent(sv)
-    consented = sv.export_zip(tmp_path / "consent.havenbackup", passphrase="a passphrase here")
+    consented = sv.export_zip(tmp_path / "consent.medikabackup", passphrase="a passphrase here")
     sv.close()
 
     app = create_app(token=TEST_TOKEN)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         def restore(path):
             return c.post("/api/vault/restore", data={"passphrase": "a passphrase here"},
-                          files={"file": ("b.havenbackup", path.read_bytes(), "application/octet-stream")})
+                          files={"file": ("b.medikabackup", path.read_bytes(), "application/octet-stream")})
 
         assert restore(plain_backup).status_code == 204  # fresh: allowed before consent
         status = c.get("/api/status").json()
@@ -368,7 +368,7 @@ def test_numbers_find_measurements(client: TestClient, ada: dict) -> None:
 
 
 def test_index_is_rebuilt_once_when_its_contents_change(tmp_path) -> None:
-    from haven.db.testing import temp_vault
+    from medika.db.testing import temp_vault
 
     v = temp_vault(tmp_path)
     m = v.create_member(MemberCreate(name="Ada"))

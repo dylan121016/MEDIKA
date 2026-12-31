@@ -186,7 +186,7 @@ export function Progress({ value, label, tone = "forest" }: { value: number; lab
 }
 
 /** A quiet "working on it" line: a breathing dot and words. */
-/** A line while Haven works. After a while it says how long it has been, so a slow first
+/** A line while MEDIKA works. After a while it says how long it has been, so a slow first
  *  answer (the helper starting up) never looks stuck (QA: 48 s of "Thinking it through…").
  *  `progress` (0..1), when the server sends one, shows as a bar. */
 export function Working({ children, progress }: { children: ReactNode; progress?: number | null }) {

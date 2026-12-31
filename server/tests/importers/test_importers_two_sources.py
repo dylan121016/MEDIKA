@@ -75,11 +75,11 @@ async def test_kept_through_review_like_written_directly(vault, coded):
     "Keep all": two asthma lines and no "Same?" hint."""
     from imp_helpers import records, run
 
-    from haven.contracts import ImportCreate, ImportUpdate, MemberCreate, ReviewRequest
-    from haven.importers import build_import_queue
-    from haven.importers.base import JobContext, commit_drafts
-    from haven.importers.common import Draft, fact_key
-    from haven.testing import FakeModelManager
+    from medika.contracts import ImportCreate, ImportUpdate, MemberCreate, ReviewRequest
+    from medika.importers import build_import_queue
+    from medika.importers.base import JobContext, commit_drafts
+    from medika.importers.common import Draft, fact_key
+    from medika.testing import FakeModelManager
 
     daniel = vault.create_member(MemberCreate(name="Daniel Rivera", birth_date="1985-04-10", sex="male"))
     q = build_import_queue(vault, FakeModelManager(available=False), [])

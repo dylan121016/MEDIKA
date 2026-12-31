@@ -1,5 +1,5 @@
-// What a control that needs Haven's helper says while the one-time download is not finished
-// (QA: "Explain this" was greyed out with only "Available once Haven has finished getting
+// What a control that needs MEDIKA's helper says while the one-time download is not finished
+// (QA: "Explain this" was greyed out with only "Available once MEDIKA has finished getting
 // ready"). It says what is happening and how long, with live progress, and offers to start
 // the download right there when it was never started. Nothing downloads without that click.
 

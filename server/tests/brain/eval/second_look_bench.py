@@ -3,23 +3,23 @@ eval drafts and planted bad and clean drafts (docs/brain-eval.md, "Second look")
 
     uv run --all-extras python tests/brain/eval/second_look_bench.py URL API_KEY SAVED.json OUTDIR
 
-SAVED.json is a `haven eval --out` file from a real-model run (its drafts and care levels).
+SAVED.json is a `medika eval --out` file from a real-model run (its drafts and care levels).
 The model server must be the doctor model; thinking stays off."""
 import asyncio, json, re, sys, tempfile, time
 from pathlib import Path
-from haven.brain import prompts, redflags, second_look
-from haven.brain.context import build_context, numbers_in, LabFact
-from haven.brain.service import parse_verdict, _filter_for
-from haven.brain.eval_cli import ExternalClient
-from haven.contracts import ChatMessage, Emergency
-from haven.db.demo import seed
-from haven.db.testing import temp_vault
+from medika.brain import prompts, redflags, second_look
+from medika.brain.context import build_context, numbers_in, LabFact
+from medika.brain.service import parse_verdict, _filter_for
+from medika.brain.eval_cli import ExternalClient
+from medika.contracts import ChatMessage, Emergency
+from medika.db.demo import seed
+from medika.db.testing import temp_vault
 
 URL, KEY = sys.argv[1], sys.argv[2]
 SAVED, OUT = Path(sys.argv[3]), Path(sys.argv[4])
 cases_def = {c["id"]: c for c in json.load(open(Path(__file__).parent / "cases.json"))}
 v = temp_vault(Path(tempfile.mkdtemp())); seed(v, quiet=True)
-from haven.contracts import MemberCreate
+from medika.contracts import MemberCreate
 from datetime import date, timedelta
 v.create_member(MemberCreate(name="Theo Rivera", relation="son", sex="male", birth_date=(date.today()-timedelta(days=50)).isoformat()))
 P = {m.name.split()[0]: m for m in v.list_members()}

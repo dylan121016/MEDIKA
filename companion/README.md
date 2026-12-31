@@ -10,7 +10,7 @@
 
 ## 无需健康数据即可体验
 
-1. 用 Xcode 打开 [Haven.xcodeproj](Haven.xcodeproj)，选择 **Haven** scheme 和 iPhone 模拟器。共享 Swift 源码和授权字体都在本仓库中，请在完整检出目录中打开工程。
+1. 用 Xcode 打开 [MEDIKA.xcodeproj](MEDIKA.xcodeproj)，选择 **MEDIKA** scheme 和 iPhone 模拟器。共享 Swift 源码和授权字体都在本仓库中，请在完整检出目录中打开工程。
 2. 运行应用，点 **体验示例**。打开糖化血红蛋白，切换日期并展开读数指南。注意它会保留每个日期自己的参考范围，并用百分点表示变化。
 3. 返回后选择 **查询检测**，试试“铁”、“A1c”或“4548-4”。受支持的手机可用相机识别报告上的检测名称；只有本地词典明确匹配时才会打开说明，不会因此新增读数。
 4. 打开 **带去就诊**，选择 **体验就诊示例**。勾选一个问题，关闭后重新打开；勾选状态只在当前会话保留。
@@ -19,7 +19,7 @@
 
 需要支持 Swift 6 的 Xcode 版本，以及与手机兼容的 SDK。Xcode 工程已随仓库提供；只有修改 [project.yml](project.yml) 后才需要 XcodeGen 重新生成。
 
-- 在 **Signing & Capabilities** 中选择你的开发团队和你控制的 Bundle Identifier。保留 **HealthKit** 能力及 **Clinical Health Records**。使用包含相应权限的描述文件；个人团队可能不支持。权限配置见 [Haven.entitlements](Haven.entitlements)。
+- 在 **Signing & Capabilities** 中选择你的开发团队和你控制的 Bundle Identifier。保留 **HealthKit** 能力及 **Clinical Health Records**。使用包含相应权限的描述文件；个人团队可能不支持。权限配置见 [MEDIKA.entitlements](MEDIKA.entitlements)。
 - 选择已连接的 iPhone 作为运行目标，并按 Xcode 的设备设置提示操作。[Apple 的健康记录指南](https://developer.apple.com/documentation/healthkit/accessing-health-records)说明了额外访问要求。
 - Mac 上请从同一份源码安装 [MEDIKA 原生版](../README.md#安装)。浏览器版可用 Apple 导出的 ZIP；本地传输按钮需要原生 Mac 应用。
 - 使用可信的局域网。两台设备都允许本地网络访问，手机被询问时允许相机访问。访客网络、客户端隔离或 VPN 可能导致无法发现设备。这里没有中继服务，可阅读 [Apple 的本地网络隐私说明](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)。
@@ -30,7 +30,7 @@
 
 点 **使用我的健康数据**，选择从今天到一年的时间范围和要读取的类别，再点 **在 iPhone 上核对**。苹果健康会请求读取权限；应用不请求写入权限。结果取决于已连接的机构、它们支持的记录以及你允许的内容。空列表不代表从未做过某项检测。
 
-MEDIKA 支持化验结果、成对血压、静息心率、体重、步数、睡眠、运动、步行与跑步距离、血氧饱和度、呼吸频率、心率变异性和血糖。[读取器](Haven/HealthReader.swift)和[日期规则](Haven/ReadingWindow.swift)说明了单项读数与每日汇总的处理方式。数值可能与苹果的汇总不同。化验结果使用受支持的 FHIR Observation 值和组件；已修订或已更正的结果可能与旧版本同时存在。
+MEDIKA 支持化验结果、成对血压、静息心率、体重、步数、睡眠、运动、步行与跑步距离、血氧饱和度、呼吸频率、心率变异性和血糖。[读取器](MEDIKA/HealthReader.swift)和[日期规则](MEDIKA/ReadingWindow.swift)说明了单项读数与每日汇总的处理方式。数值可能与苹果的汇总不同。化验结果使用受支持的 FHIR Observation 值和组件；已修订或已更正的结果可能与旧版本同时存在。
 
 1. 选择要发送的分组或单项读数，核对日期、数值、单位、编码、标注和参考范围。单次传输上限为 5,000 条读数和 2 MiB；必要时缩短时间范围。
 2. 在 Mac 上打开 **添加记录**，选择成员，再选 **从 iPhone 接收** → **苹果健康** → **显示配对编码**。
@@ -57,12 +57,12 @@ MEDIKA 支持化验结果、成对血压、静息心率、体重、步数、睡�
 
 - [HealthSnapshot.swift](Shared/HealthSnapshot.swift) 定义了允许跨设备传输的字段。Mac 写入前会再次验证。检测名称、自由文本结果和扫描内容仍可能敏感。
 - [Pairing.swift](Shared/Pairing.swift) 为每次三分钟的邀请生成新的密钥对和随机秘密。[LocalTransfer.swift](Shared/LocalTransfer.swift) 使用 Bonjour 和 Mac 上的临时 TCP 监听。二维码就是秘密，请不要截图外发。协议与威胁模型见[安全说明](../docs/security.md#iphone-transfers)。
-- 阅读会话在切到后台时清除。保存的就诊副本使用 [VisitStorage.swift](Haven/VisitStorage.swift)、认证加密、绑定设备密码的钥匙串密钥和文件保护，且不进入备份。MEDIKA 不控制苹果健康自己的同步设置，也不控制你在应用外部制作的副本。
+- 阅读会话在切到后台时清除。保存的就诊副本使用 [VisitStorage.swift](MEDIKA/VisitStorage.swift)、认证加密、绑定设备密码的钥匙串密钥和文件保护，且不进入备份。MEDIKA 不控制苹果健康自己的同步设置，也不控制你在应用外部制作的副本。
 - 不需要分析 SDK、账号、持久配对或后台 HealthKit 订阅。本源码树包含离线检测库。可在仓库根目录运行 `cd server && uv run --all-extras python ../companion/glossary.py`，从 Mac 端词库重新生成它。
 
 ## 真机验证
 
-在仓库根目录运行 `make test-companion`，可检查生成的词库、化验投影、日期与图表逻辑、加密、无效数据包、拒绝逻辑、测试密钥下的就诊副本存储、纸质采集样本、回环传输、真实本地 API，以及对虚构页面的 OCR。请在 iPhone 模拟器上运行 **Haven** scheme 的 UI 测试。相机样本只用于调试模拟器构建，不能发送。
+在仓库根目录运行 `make test-companion`，可检查生成的词库、化验投影、日期与图表逻辑、加密、无效数据包、拒绝逻辑、测试密钥下的就诊副本存储、纸质采集样本、回环传输、真实本地 API，以及对虚构页面的 OCR。请在 iPhone 模拟器上运行 **MEDIKA** scheme 的 UI 测试。相机样本只用于调试模拟器构建，不能发送。
 
 模拟器和回环测试无法证明真实机构、权限、描述文件或某个 Wi‑Fi 网络一定正常。分发前请用合成或指定测试数据在真机上确认：
 

@@ -1,4 +1,4 @@
-// Starts `haven serve` as a child in its own process group, reads its HAVEN_READY line, keeps
+// Starts `medika serve` as a child in its own process group, reads its MEDIKA_READY line, keeps
 // a short redacted log for the error view, and stops the whole group on quit.
 
 import AppKit
@@ -64,7 +64,7 @@ final class ServerProcess {
         posix_spawnattr_setsigdefault(&attr, &all)
         posix_spawnattr_setsigmask(&attr, &none)
 
-        let argv = ["/bin/sh", "-c", watchdogScript, "haven-watchdog", spec.workingDirectory] + spec.argv
+        let argv = ["/bin/sh", "-c", watchdogScript, "medika-watchdog", spec.workingDirectory] + spec.argv
         let envp = environment.map { "\($0.key)=\($0.value)" }
         var child: pid_t = 0
         let rc = withCStrings(argv) { cargv in
@@ -90,7 +90,7 @@ final class ServerProcess {
         // arrives while AppKit waits for us during quit (which may itself run inside a
         // main-queue block, where the main queue cannot drain).
         let source = DispatchSource.makeProcessSource(identifier: child, eventMask: .exit,
-                                                      queue: DispatchQueue(label: "haven.server.exit"))
+                                                      queue: DispatchQueue(label: "medika.server.exit"))
         let onExit: @Sendable () -> Void = { [weak self] in
             onMainRunLoop { self?.reap() }
         }

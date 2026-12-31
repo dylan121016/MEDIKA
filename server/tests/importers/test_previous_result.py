@@ -2,8 +2,8 @@
 import pytest
 from imp_helpers import GEN, records, run
 
-from haven.contracts import ReviewRequest
-from haven.importers import labtext
+from medika.contracts import ReviewRequest
+from medika.importers import labtext
 
 HEADER = "Test   Current Result and Flag    Previous Result and Date    Units    Reference Interval"
 LINE = "Glucose 01   102 High   95    05/12/2026   mg/dL   70-99"

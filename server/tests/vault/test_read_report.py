@@ -5,9 +5,9 @@ import json
 import pytest
 from PIL import Image
 
-from haven.contracts import MemberCreate, RecordIn
-from haven.db.demo import _pdf_bytes
-from haven.importers import pdf_pages
+from medika.contracts import MemberCreate, RecordIn
+from medika.db.demo import _pdf_bytes
+from medika.importers import pdf_pages
 from test_file_pages import KEY, LINE, make_pdf
 
 
@@ -116,9 +116,9 @@ def test_marks_only_usable_text_in_one_protected_render(client, example, rotated
     assert client.post(endpoint, json=body).status_code == 400
     response = client.post(endpoint, json={**body, "password": KEY})
     assert response.status_code == 200
-    assert "X-Haven-Mark" not in response.headers and "no-store" in response.headers["Cache-Control"]
+    assert "X-MEDIKA-Mark" not in response.headers and "no-store" in response.headers["Cache-Control"]
     assert LINE not in str(response.headers) and KEY not in str(response.headers)
-    first, empty, missing, last = json.loads(response.headers["X-Haven-Marks"])
+    first, empty, missing, last = json.loads(response.headers["X-MEDIKA-Marks"])
     assert empty is missing is None
     img = Image.open(io.BytesIO(response.content))
     for x, y, w, h in [first, last]:
@@ -132,10 +132,10 @@ def test_no_ambiguous_duplicate_or_unbounded_marks(client, example):
     v, _, file, _ = example
     endpoint = f"/api/files/{file.id}/page"
     response = client.post(endpoint, json={"page": 2, "lines": [LINE, LINE.replace("   ", " ")]})
-    assert json.loads(response.headers["X-Haven-Marks"]) == [None, None]
+    assert json.loads(response.headers["X-MEDIKA-Marks"]) == [None, None]
     repeated = v.add_file(make_pdf(repeat=True), kind="pdf")
     response = client.post(f"/api/files/{repeated.id}/page", json={"page": 2, "lines": [LINE]})
-    assert json.loads(response.headers["X-Haven-Marks"]) == [None]
+    assert json.loads(response.headers["X-MEDIKA-Marks"]) == [None]
     for bad in ({"lines": [LINE] * 49}, {"lines": [KEY * 100]}, {"lines": [True]},
                 {"lines": [LINE], "line": LINE}):
         failure = client.post(endpoint, json={"page": 2, **bad})

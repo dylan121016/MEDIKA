@@ -17,10 +17,10 @@ import epic_narrative
 import pytest
 from imp_helpers import records, run
 
-from haven.contracts import Entity, RecordQuery, SpecialistResult
-from haven.importers import build_import_queue, ccda
-from haven.importers.common import same_condition
-from haven.testing import FakeModelManager
+from medika.contracts import Entity, RecordQuery, SpecialistResult
+from medika.importers import build_import_queue, ccda
+from medika.importers.common import same_condition
+from medika.testing import FakeModelManager
 
 RECORDED = json.loads((Path(__file__).parent / "data" / "epic_narrative_tagger.json").read_text())
 
@@ -104,7 +104,7 @@ async def test_thirty_visit_summaries_finish_with_suggestions(tagging_queue, vau
 
 
 async def test_answering_suggestions_keeps_the_import_done(tagging_queue, vault, jane, tmp_path):
-    from haven.contracts import ReviewRequest
+    from medika.contracts import ReviewRequest
 
     row = await _drop(tagging_queue, tmp_path, jane)
     held = {r.title: r for r in _held_all(vault, jane.id)}
@@ -155,7 +155,7 @@ async def test_a_documents_own_title_is_never_suggested(vault, jane, tmp_path):
 async def test_an_old_note_review_is_settled_on_upgrade(vault, jane):
     """An import from before L13: held document records titled like the download,
     a proposal that is the document's title, and one real mention, waiting for review."""
-    from haven.contracts import ImportCreate, ImportUpdate, RecordIn
+    from medika.contracts import ImportCreate, ImportUpdate, RecordIn
 
     label = "Summary of Care from Riverbend Health"
     imp = vault.create_import(ImportCreate(member_id=jane.id, source="ccda", label=label))

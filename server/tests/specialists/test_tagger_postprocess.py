@@ -1,8 +1,8 @@
 """The tagger's deterministic half: merging the two taggers, lookup, normalisation, assertion."""
 
-from haven.contracts import Entity
-from haven.specialists import tagger
-from haven.specialists.spans import Span
+from medika.contracts import Entity
+from medika.specialists import tagger
+from medika.specialists.spans import Span
 
 
 def _find(text, mention, n=0):

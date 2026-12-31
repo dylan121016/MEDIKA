@@ -1,4 +1,4 @@
-"""Generate the companion's offline glossary from Haven's own lab table."""
+"""Generate the companion's offline glossary from MEDIKA's own lab table."""
 from __future__ import annotations
 
 import argparse
@@ -9,8 +9,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "server"))
 
-from haven.knowledge.guides import BY_KEY, CHECKED  # noqa: E402
-from haven.knowledge.labs import LABS  # noqa: E402
+from medika.knowledge.guides import BY_KEY, CHECKED  # noqa: E402
+from medika.knowledge.labs import LABS  # noqa: E402
 
 
 def glossary():
@@ -31,7 +31,7 @@ def glossary():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
-    target = HERE / "Haven" / "LabGlossary.json"
+    target = HERE / "MEDIKA" / "LabGlossary.json"
     content = glossary()
     if parser.parse_args().check:
         if target.read_text(encoding="utf-8") != content:

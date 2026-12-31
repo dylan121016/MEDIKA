@@ -187,8 +187,8 @@ describe("private Mac sources", () => {
   it("sends only the chosen profile to a supported native sheet", async () => {
     serve("i_kp", false);
     const postMessage = vi.fn(async () => ({}));
-    vi.stubGlobal("webkit", { messageHandlers: { haven: { postMessage } } });
-    vi.stubGlobal("havenShell", { reportFolder: true, receiveHealth: true });
+    vi.stubGlobal("webkit", { messageHandlers: { medika: { postMessage } } });
+    vi.stubGlobal("medikaShell", { reportFolder: true, receiveHealth: true });
     const { el } = await mount(<AddRecord route={parseHash("#/add?member=m_maya")} />);
     expect(el.textContent).toContain("私人连接，用于 Maya Rivera");
     await click(button(el, "查看文件夹"));
@@ -208,8 +208,8 @@ describe("private Mac sources", () => {
     const other = { ...member("m_b", "Bea"), locked: true, unlocked: false };
     fakeServer([maya, other], (c) => c.path === "/api/imports" ? Response.json([]) : undefined);
     const postMessage = vi.fn(async () => ({}));
-    vi.stubGlobal("webkit", { messageHandlers: { haven: { postMessage } } });
-    vi.stubGlobal("havenShell", { reportFolder: true });
+    vi.stubGlobal("webkit", { messageHandlers: { medika: { postMessage } } });
+    vi.stubGlobal("medikaShell", { reportFolder: true });
     const { el } = await mount(<AddRecord route={parseHash("#/add")} />);
     expect(button(el, "查看文件夹").disabled).toBe(true);
     expect(el.textContent).not.toContain("从 iPhone 接收");

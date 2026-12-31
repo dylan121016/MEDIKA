@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from haven.knowledge import calculators as c
+from medika.knowledge import calculators as c
 
 
 def test_age_words_and_months() -> None:

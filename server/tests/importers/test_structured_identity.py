@@ -5,8 +5,8 @@ import zipfile
 import pytest
 from imp_helpers import records, run
 
-from haven.importers import fhir
-from haven.importers.base import ImportProblem
+from medika.importers import fhir
+from medika.importers.base import ImportProblem
 
 
 def person(pid="pt1", given="Jordan", dob="1985-09-25"):

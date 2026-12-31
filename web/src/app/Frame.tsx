@@ -28,12 +28,12 @@ export const SECTIONS: { path: string; label: string; icon: IconName }[] = [
   { path: "scenarios", label: "健康场景", icon: "leaf" },
 ];
 
-export const FOCUS_ASK_EVENT = "haven:focus-ask";
+export const FOCUS_ASK_EVENT = "medika:focus-ask";
 /** ⌘N, from the keyboard or the Mac app's menu: open the sidebar add menu, wherever you are. */
-export const OPEN_ADD_MENU = "haven:open-add-menu";
+export const OPEN_ADD_MENU = "medika:open-add-menu";
 
 export function useShortcuts(section: string) {
-  // The Mac app's menus send ⌘K, ⌘N and ⌘, as a cancelable `haven:command` event (D57).
+  // The Mac app's menus send ⌘K, ⌘N and ⌘, as a cancelable `medika:command` event (D57).
   useEffect(() => {
     const on = (e: Event) => {
       const cmd = (e as CustomEvent<{ command?: string }>).detail?.command;
@@ -48,8 +48,8 @@ export function useShortcuts(section: string) {
         navigate("/settings");
       }
     };
-    window.addEventListener("haven:command", on);
-    return () => window.removeEventListener("haven:command", on);
+    window.addEventListener("medika:command", on);
+    return () => window.removeEventListener("medika:command", on);
   }, [section]);
 
   useEffect(() => {
@@ -75,7 +75,7 @@ export function useShortcuts(section: string) {
 function DownloadMini() {
   const { download, status } = useApp();
   if (!download || download.state === "done") return null;
-  // Once Haven can answer, only a running download is worth a place in the sidebar.
+  // Once MEDIKA can answer, only a running download is worth a place in the sidebar.
   if (status.ready && download.state !== "downloading") return null;
   const pct = Math.round(download.progress * 100);
   const words =
@@ -96,7 +96,7 @@ function DownloadMini() {
   );
 }
 
-/** Optional extras, offered once Haven can answer. Downloads only on "Download". */
+/** Optional extras, offered once MEDIKA can answer. Downloads only on "Download". */
 function ExtrasCard() {
   const { models, status, download, refreshModels, toast } = useApp();
   const [notNow, setNotNow] = useState(readNotNow);
@@ -239,8 +239,8 @@ export function Frame({ section, children }: { section: string; children: ReactN
       if (session !== "closed") lockProtectedProfiles();
       else toast("没有打开的受保护档案");
     };
-    window.addEventListener("haven:command", command);
-    return () => window.removeEventListener("haven:command", command);
+    window.addEventListener("medika:command", command);
+    return () => window.removeEventListener("medika:command", command);
   }, [session, toast]);
   useShortcuts(section);
   const links = useRef<HTMLElement>(null);

@@ -3,10 +3,10 @@ import { api } from "../api/client";
 import { clearPrivateViews } from "./privacy";
 import { clearTransfers } from "./shell";
 
-const refresh = "haven:profile-session";
-const close = "haven:lock-profiles";
-const keep = "haven:keep-profiles";
-const signals = "haven-session";
+const refresh = "medika:profile-session";
+const close = "medika:lock-profiles";
+const keep = "medika:keep-profiles";
+const signals = "medika-session";
 const warningMs = 30_000;
 
 export function profileOpened() {
@@ -134,7 +134,7 @@ export function useProfileSession(knownOpen: boolean, minutes: number) {
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener(refresh, opened);
     window.addEventListener(close, protect);
-    window.addEventListener("haven:screen-sleep", sleep);
+    window.addEventListener("medika:screen-sleep", sleep);
     window.addEventListener(keep, stay);
     check();
     return () => {
@@ -144,7 +144,7 @@ export function useProfileSession(knownOpen: boolean, minutes: number) {
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener(refresh, opened);
       window.removeEventListener(close, protect);
-      window.removeEventListener("haven:screen-sleep", sleep);
+      window.removeEventListener("medika:screen-sleep", sleep);
       window.removeEventListener(keep, stay);
       channel?.close();
       cover(false);

@@ -1,5 +1,5 @@
 /*
- * Haven design tokens. Source of truth for design §2; change values here, not in components.
+ * MEDIKA design tokens. Source of truth for design §2; change values here, not in components.
  * Light and dark follow the system through light-dark(); Settings can pin one with
  * <html data-appearance="light|dark">.
  */

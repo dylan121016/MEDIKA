@@ -5,15 +5,15 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from haven import config
-from haven.cli import main
-from haven.sample import sample_app
+from medika import config
+from medika.cli import main
+from medika.sample import sample_app
 
 
 def test_sample_never_reads_or_modifies_home_and_keeps_consent_separate(tmp_path, monkeypatch):
     home = tmp_path / "existing"
     home.mkdir()
-    (home / "haven.db").write_bytes(b"this must not be opened")
+    (home / "medika.db").write_bytes(b"this must not be opened")
     monkeypatch.setenv(config.ENV_HOME, str(home))
     monkeypatch.setenv(config.ENV_SHELL_SECRET, "private")
     monkeypatch.setenv(config.ENV_MODELS_DIR, str(home / "models"))
@@ -25,7 +25,7 @@ def test_sample_never_reads_or_modifies_home_and_keeps_consent_separate(tmp_path
         assert services.shell_secret is None and config.models_dir() == work / "models"
         with TestClient(app) as client:
             assert client.get("/api/status").status_code == 401
-            client.headers["X-Haven-Token"] = services.token
+            client.headers["X-MEDIKA-Token"] = services.token
             status = client.get("/api/status").json()
             assert status["sample"] and status["onboarding_done"]
             assert not status["ready"] and not status["consent_accepted"]
@@ -44,11 +44,11 @@ def test_sample_never_reads_or_modifies_home_and_keeps_consent_separate(tmp_path
     assert not work.parent.exists()
     assert config.vault_dir() == home and os.environ[config.ENV_SHELL_SECRET] == "private"
     assert config.models_dir() == home / "models"
-    assert list(home.iterdir()) == [home / "haven.db"] and (home / "haven.db").read_bytes() == b"this must not be opened"
+    assert list(home.iterdir()) == [home / "medika.db"] and (home / "medika.db").read_bytes() == b"this must not be opened"
 
 
 def test_only_opted_in_known_local_weights_link_to_the_temporary_directory(tmp_path, monkeypatch):
-    from haven.runtime import catalog
+    from medika.runtime import catalog
 
     monkeypatch.setenv(config.ENV_MODELS_DIR, str(tmp_path))
     spec = next(s for s in config.MODEL_CATALOGUE if s.role == "doctor")

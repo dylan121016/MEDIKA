@@ -7,11 +7,11 @@ import sys
 import tempfile
 from xml.etree import ElementTree
 
-from haven.contracts import LabReportRequest, MemberCreate, RecordIn, RecordQuery, ReviewRequest
-from haven.db.lab_report import lab_report
-from haven.db.testing import temp_vault
-from haven.importers import build_import_queue
-from haven.testing import FakeModelManager
+from medika.contracts import LabReportRequest, MemberCreate, RecordIn, RecordQuery, ReviewRequest
+from medika.db.lab_report import lab_report
+from medika.db.testing import temp_vault
+from medika.importers import build_import_queue
+from medika.testing import FakeModelManager
 
 
 def write_source(path: Path) -> None:
@@ -83,11 +83,11 @@ def manifest() -> None:
 
 def main() -> None:
     manifest()
-    with tempfile.TemporaryDirectory(prefix="haven-android-") as temp:
+    with tempfile.TemporaryDirectory(prefix="medika-android-") as temp:
         path = Path(temp)
         write_source(path)
         # Both the Android plugin and the SDK-free JVM runner accept this fixture.
-        command = sys.argv[1:] or ["./gradlew", "-p", "checks", "test", "-PhavenExchange={folder}"]
+        command = sys.argv[1:] or ["./gradlew", "-p", "checks", "test", "-PmedikaExchange={folder}"]
         subprocess.run([part.replace("{folder}", str(path)) for part in command],
                        cwd=Path(__file__).resolve().parent, check=True)
         asyncio.run(verify(path))

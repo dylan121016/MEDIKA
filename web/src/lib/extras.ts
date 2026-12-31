@@ -1,6 +1,6 @@
 // Optional extras: the lighter fallback and the document reader (`optional_followup`).
-// Haven never downloads these by itself (lead decision L9). The sidebar card offers them
-// once Haven can answer; Settings → Advanced always does.
+// MEDIKA never downloads these by itself (lead decision L9). The sidebar card offers them
+// once MEDIKA can answer; Settings → Advanced always does.
 
 import type { ModelStatus } from "../api/types";
 
@@ -38,7 +38,7 @@ export function levelName(m: Extra): string {
 
 // "Not now" is also kept here so the card hides at once, before the model list refreshes;
 // the server's `skipped` is what makes it last.
-const KEY = "haven.extras.notNow";
+const KEY = "medika.extras.notNow";
 export function readNotNow(): Set<string> {
   try {
     return new Set(JSON.parse(localStorage.getItem(KEY) ?? "[]") as string[]);

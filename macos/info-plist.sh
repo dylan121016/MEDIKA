@@ -1,7 +1,7 @@
 #!/bin/bash
-# Print Haven's Info.plist. Used by build.sh and make-fallback-app.sh.
+# Print MEDIKA's Info.plist. Used by build.sh and make-fallback-app.sh.
 #   info-plist.sh NAME BUNDLE_ID VERSION MIN_MACOS [fallback]
-# Document types are declared with rank Alternate: Haven appears in "Open With" and accepts
+# Document types are declared with rank Alternate: MEDIKA appears in "Open With" and accepts
 # files dropped on its Dock icon, but never becomes the default app for PDFs or pictures.
 set -euo pipefail
 NAME="$1"; BUNDLE_ID="$2"; VERSION="$3"; MIN_MACOS="$4"; MODE="${5:-native}"
@@ -26,7 +26,7 @@ cat <<EOF
 <dict>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleExecutable</key><string>$NAME</string>
-  <key>CFBundleIconFile</key><string>Haven</string>
+  <key>CFBundleIconFile</key><string>MEDIKA</string>
   <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundleName</key><string>$NAME</string>
@@ -47,7 +47,7 @@ cat <<EOF
   <key>NSSupportsSuddenTermination</key><false/>
   <key>NSLocalNetworkUsageDescription</key>
   <string>Pair with your iPhone for one encrypted transfer of selected Apple Health readings, paper scans or a visit report.</string>
-  <key>NSBonjourServices</key><array><string>_haven-link._tcp</string></array>
+  <key>NSBonjourServices</key><array><string>_medika-link._tcp</string></array>
   <key>NSAppTransportSecurity</key>
   <dict>
     <key>NSAllowsLocalNetworking</key><true/>

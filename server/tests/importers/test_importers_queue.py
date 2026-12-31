@@ -10,10 +10,10 @@ import shutil
 import pytest
 from imp_helpers import GEN, PUB, count_records, heic_decoder_answers, load_build, needs_vision, records, run
 
-from haven.contracts import ImportCreate, ImportUpdate, MemberCreate, ReviewRequest
-from haven.importers import build_import_queue
-from haven.importers.queue import PENDING_KEY
-from haven.testing import FakeModelClient, FakeModelManager
+from medika.contracts import ImportCreate, ImportUpdate, MemberCreate, ReviewRequest
+from medika.importers import build_import_queue
+from medika.importers.queue import PENDING_KEY
+from medika.testing import FakeModelClient, FakeModelManager
 
 CASES = [
     # path, source, status, minimum counts
@@ -73,7 +73,7 @@ async def test_photo_of_a_lab_report_is_read_and_needs_a_look(queue, vault, jane
     if not path.exists():
         pytest.skip("no HEIC fixture on this machine")
     if name.endswith(".heic") and not heic_decoder_answers():
-        pytest.skip("macOS's HEIC decoder is not answering on this Mac right now (system service, not Haven)")
+        pytest.skip("macOS's HEIC decoder is not answering on this Mac right now (system service, not MEDIKA)")
     [row] = await run(queue, path, jane.id)
     assert row.status == "needs_review" and row.needs == "review"
     labs = {r.title: r for r in records(vault, jane.id, kinds=["lab"])}
@@ -112,12 +112,12 @@ async def test_password_protected_pdf(queue, vault, jane):
     await queue.drain()
     row = vault.get_import(row.id)
     assert row.needs == "password" and "did not open" in row.message
-    await queue.provide_password(row.id, "Haven123")
+    await queue.provide_password(row.id, "MEDIKA123")
     await queue.drain()
     row = vault.get_import(row.id)
     assert row.status == "done" and row.counts["labs"] == 22
-    assert "Haven123" not in json.dumps(row.model_dump())
-    assert vault.get_meta(PENDING_KEY) is None or "Haven123" not in vault.get_meta(PENDING_KEY)
+    assert "MEDIKA123" not in json.dumps(row.model_dump())
+    assert vault.get_meta(PENDING_KEY) is None or "MEDIKA123" not in vault.get_meta(PENDING_KEY)
 
 
 async def test_member_is_asked_not_guessed(queue, vault, jane):
@@ -153,7 +153,7 @@ async def test_file_naming_someone_else_is_not_filed_silently(queue, vault, jane
     assert row.status == "needs_review" and row.needs == "member"
     assert "Eve Betterhalf" in row.message and "Jane Doe" in row.message
     assert records(vault, jane.id) == []  # nothing written before the answer
-    from haven.contracts import ReviewRequest
+    from medika.contracts import ReviewRequest
 
     await queue.review(row.id, ReviewRequest(member_id=jane.id))  # "yes, file it under Jane"
     await queue.drain()
@@ -167,12 +167,12 @@ async def test_a_different_birth_date_asks_even_with_the_same_name(queue, vault)
 
 
 async def test_one_answer_covers_a_drop(queue, vault):
-    jane = vault.create_member(MemberCreate(name="Jane Doe"))  # no birth date, so Haven asks
+    jane = vault.create_member(MemberCreate(name="Jane Doe"))  # no birth date, so MEDIKA asks
     vault.create_member(MemberCreate(name="Sam Doe", birth_date="2015-06-01"))
     rows = await run(queue, GEN / "mixed" / "family_records.zip", confirm=False)
     asked = [r for r in rows if r.needs == "member"]
     assert len(asked) >= 2
-    from haven.contracts import ReviewRequest
+    from medika.contracts import ReviewRequest
 
     # The CCD names Isabella Jones; the rest name Jane or nobody. Answering one Jane file
     # answers every waiting file that names the same person.
@@ -327,7 +327,7 @@ async def test_model_batch_reads_documents_once(vault, jane, tmp_path):
                 break
             await asyncio.sleep(0.05)
         assert json.loads(vault.get_meta(PENDING_KEY) or "[]") == []
-        from haven.importers.clerk import LOOK_SCHEMA, SCHEMA
+        from medika.importers.clerk import LOOK_SCHEMA, SCHEMA
 
         assert len([c for c in clerk.calls if c["json_schema"] is SCHEMA]) == 2  # one read per document
         assert len([c for c in clerk.calls if c["json_schema"] is LOOK_SCHEMA]) == 2  # and one second look
@@ -409,7 +409,7 @@ async def test_reimport_keeps_what_the_model_read(vault, jane, tmp_path):
         doc2 = records(vault, jane.id, kinds=["document"])[0]
         assert doc2.summary == doc.summary and doc2.detail["reading"] == "done"
         assert len(clerk.calls) == calls  # not read a second time
-        assert "already in Haven" in vault.get_import(row2.id).message
+        assert "already in MEDIKA" in vault.get_import(row2.id).message
     finally:
         await q.aclose()
 
@@ -421,8 +421,8 @@ async def test_children_are_not_flagged_against_adult_ranges(queue, vault):
     assert wbc
     # A newborn's white count of 3.7 is not "low" by an adult's 3.4-10.8: either no flag or
     # the table's age-aware verdict, never the adult one computed without age.
-    from haven.db.labcatalog import compute_flag
-    from haven.importers.common import age_at
+    from medika.db.labcatalog import compute_flag
+    from medika.importers.common import age_at
 
     for r in wbc:
         assert r.flag == compute_flag(r.value_num, r.ref_low, r.ref_high, title=r.title, code=r.code,

@@ -519,7 +519,7 @@
       "date": "",
       "status": null,
       "held": true,
-      "reason": "Haven could not find this date on the page.",
+      "reason": "MEDIKA could not find this date on the page.",
       "verdict": "wrong date (none) (printed 2026-11-16)"
      },
      {
@@ -529,7 +529,7 @@
       "date": "",
       "status": null,
       "held": true,
-      "reason": "Haven could not find this date on the page.",
+      "reason": "MEDIKA could not find this date on the page.",
       "verdict": "wrong date (none) (printed 2026-11-16)"
      },
      {
@@ -539,7 +539,7 @@
       "date": "",
       "status": null,
       "held": true,
-      "reason": "Haven could not find this date on the page.",
+      "reason": "MEDIKA could not find this date on the page.",
       "verdict": "wrong date (none) (printed 2026-11-16)"
      }
     ],
@@ -726,7 +726,7 @@
       "date": "",
       "status": "active",
       "held": true,
-      "reason": "On a second look, Haven read this differently: The type is Sensitivity, not Allergy. The page seems to say: \u201cAdhesive tape Blisters Sensitivity\u201d.",
+      "reason": "On a second look, MEDIKA read this differently: The type is Sensitivity, not Allergy. The page seems to say: \u201cAdhesive tape Blisters Sensitivity\u201d.",
       "verdict": "right"
      },
      {
@@ -746,7 +746,7 @@
       "date": "",
       "status": "active",
       "held": true,
-      "reason": "On a second look, Haven read this differently: The type is Intolerance, not Allergy. The page seems to say: \u201cCodeine Vomiting Intolerance\u201d.",
+      "reason": "On a second look, MEDIKA read this differently: The type is Intolerance, not Allergy. The page seems to say: \u201cCodeine Vomiting Intolerance\u201d.",
       "verdict": "right"
      },
      {
@@ -892,7 +892,7 @@
       "date": "2026-11-10",
       "status": null,
       "held": true,
-      "reason": "Haven does not know this as a test result; check it is one.",
+      "reason": "MEDIKA does not know this as a test result; check it is one.",
       "verdict": "invented"
      },
      {
@@ -902,7 +902,7 @@
       "date": "2026-11-10",
       "status": null,
       "held": true,
-      "reason": "Haven does not know this as a test result; check it is one.",
+      "reason": "MEDIKA does not know this as a test result; check it is one.",
       "verdict": "invented"
      },
      {
@@ -912,7 +912,7 @@
       "date": "2026-11-10",
       "status": null,
       "held": true,
-      "reason": "Haven does not know this as a test result; check it is one. On a second look, Haven read this differently: The unit 'mm' is repeated in the row. The page seems to say: \u201cULTRASOUND KIDNEYS Findings: Incidental 4 mm simple cyst in the left kidney, likely benign.\u201d.",
+      "reason": "MEDIKA does not know this as a test result; check it is one. On a second look, MEDIKA read this differently: The unit 'mm' is repeated in the row. The page seems to say: \u201cULTRASOUND KIDNEYS Findings: Incidental 4 mm simple cyst in the left kidney, likely benign.\u201d.",
       "verdict": "misfiled as lab"
      },
      {
@@ -922,7 +922,7 @@
       "date": "2026-11-10",
       "status": null,
       "held": true,
-      "reason": "Haven does not know this as a test result; check it is one.",
+      "reason": "MEDIKA does not know this as a test result; check it is one.",
       "verdict": "invented"
      },
      {
@@ -961,7 +961,7 @@
       "date": "2026-11-18",
       "status": null,
       "held": true,
-      "reason": "Haven does not know this as a test result; check it is one. On a second look, Haven read this differently: Sp02 is not recorded for this time. The page seems to say: \u201c16:00 136/80 36.9\u201d.",
+      "reason": "MEDIKA does not know this as a test result; check it is one. On a second look, MEDIKA read this differently: Sp02 is not recorded for this time. The page seems to say: \u201c16:00 136/80 36.9\u201d.",
       "verdict": "right (printed, not in the truth)"
      },
      {
@@ -1001,7 +1001,7 @@
       "date": "2026-11-18",
       "status": null,
       "held": true,
-      "reason": "Haven does not know this as a test result; check it is one.",
+      "reason": "MEDIKA does not know this as a test result; check it is one.",
       "verdict": "right (printed, not in the truth)"
      },
      {

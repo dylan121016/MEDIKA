@@ -1,0 +1,6 @@
+{
+  "images": [
+    { "filename": "MEDIKA.png", "idiom": "universal", "platform": "ios", "size": "1024x1024" }
+  ],
+  "info": { "author": "medika", "version": 1 }
+}

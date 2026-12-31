@@ -1,10 +1,10 @@
 # Sources
 
-Where Haven's medical reference data comes from, its licence, and how it was checked.
+Where MEDIKA's medical reference data comes from, its licence, and how it was checked.
 
 ## Offline guides and care notes
 
-The [reading guides](../server/haven/knowledge/guides.py) and [care notes](../server/haven/knowledge/care.py) are short original explanations linked to public sources. They are readable offline. Opening an external link is optional. Every chart value comes from the selected profile. A guide does not set a patient's reference interval or treatment target. The iPhone dictionary is generated from the [same catalog](../companion/glossary.py).
+The [reading guides](../server/medika/knowledge/guides.py) and [care notes](../server/medika/knowledge/care.py) are short original explanations linked to public sources. They are readable offline. Opening an external link is optional. Every chart value comes from the selected profile. A guide does not set a patient's reference interval or treatment target. The iPhone dictionary is generated from the [same catalog](../companion/glossary.py).
 
 For context, see [how to understand results and differences between labs](https://medlineplus.gov/lab-tests/how-to-understand-your-lab-results/) and [recognizing medical emergencies](https://medlineplus.gov/ency/article/001927.htm).
 
@@ -51,13 +51,13 @@ For Apple imports see [Accessing Health Records](https://developer.apple.com/doc
 
 ## MedlinePlus health topics
 
-Used by `server/haven/knowledge/references.py` (offline reference texts cited in answers as
+Used by `server/medika/knowledge/references.py` (offline reference texts cited in answers as
 `[[ref:medlineplus:<slug>]]`).
 
 - **What:** the MedlinePlus health-topics XML from the U.S. National Library of Medicine.
   Listed at <https://medlineplus.gov/xml.html>; the file names are dated and change daily:
   `https://medlineplus.gov/xml/mplus_topics_YYYY-MM-DD.xml` and the compressed
-  `https://medlineplus.gov/xml/mplus_topics_compressed_YYYY-MM-DD.zip`. `haven knowledge
+  `https://medlineplus.gov/xml/mplus_topics_compressed_YYYY-MM-DD.zip`. `medika knowledge
   build` reads the listing page and takes the newest zip (falls back to the newest XML).
 - **Measured 2026-12-07** (file dated 2026-12-05): zip 4.6 MB, XML 30.1 MB, 2,033 topics
   (1,017 English, 1,016 Spanish). The built FTS5 index (`<vault>/knowledge/medlineplus.db`)
@@ -66,7 +66,7 @@ Used by `server/haven/knowledge/references.py` (offline reference texts cited in
   reference" names, and the `full-summary` text (HTML stripped). One topic (Eczema) ships an
   empty summary; its page description (`meta-desc`) stands in. Linked sites (`<site>`),
   which include copyrighted A.D.A.M. encyclopedia articles, are never kept.
-- **Bundled seed:** `server/haven/knowledge/data/medlineplus_seed.json`, 142 topics chosen
+- **Bundled seed:** `server/medika/knowledge/data/medlineplus_seed.json`, 142 topics chosen
   for a family app (fever, coughs and colds, children's illnesses, labs, heart and diabetes,
   injuries and first aid, mental health, pregnancy, older adults, medicines), from the
   2026-12-05 file, 0.41 MB. Used until the full index is built.
@@ -77,22 +77,22 @@ Used by `server/haven/knowledge/references.py` (offline reference texts cited in
   is in the public domain includes the following areas, in both English and Spanish: …
   Summaries on health topic pages …" The same page lists as copyrighted: A.D.A.M. Medical
   Encyclopedia content, ASHP drug monographs, Natural Medicines herb monographs, and most
-  images. Haven keeps none of those.
+  images. MEDIKA keeps none of those.
 - **Attribution** (requested by NLM): "Source: MedlinePlus, National Library of Medicine."
   (`references.ATTRIBUTION`). The interface should show it wherever a MedlinePlus reference
   is shown.
-- **Download etiquette:** User-Agent `Haven/0.1 (+offline health reference index)`, no
-  personal data, started only by the user (installer or `haven knowledge build`).
+- **Download etiquette:** User-Agent `MEDIKA/0.1 (+offline health reference index)`, no
+  personal data, started only by the user (installer or `medika knowledge build`).
 
 ## CDC growth charts
 
-Used by `server/haven/knowledge/growth.py` (children's BMI-for-age percentile).
+Used by `server/medika/knowledge/growth.py` (children's BMI-for-age percentile).
 
 - **What:** CDC 2000 growth charts, BMI-for-age LMS parameters, ages 2 to 20 years,
   `https://www.cdc.gov/growthcharts/data/zscore/bmiagerev.csv` (linked from
   <https://www.cdc.gov/growthcharts/percentile_data_files.htm>). Downloaded 2026-12-07
   (server Last-Modified 2024-05-07), shipped unchanged as
-  `server/haven/knowledge/data/cdc_bmiagerev.csv` (sha256
+  `server/medika/knowledge/data/cdc_bmiagerev.csv` (sha256
   `cbeea0e8d500ee15c652f3fdc45bcd02cb9c15d4d1e86f4d8048bbfea8d166e5`; 219 rows per sex, ages
   24, 24.5, 25.5 … 240.5 months; Sex 1 = male, 2 = female; the header row repeats before the
   female rows).
@@ -110,16 +110,16 @@ Used by `server/haven/knowledge/growth.py` (children's BMI-for-age percentile).
 
 ## Lab and vital reference ranges
 
-Used by `server/haven/knowledge/labs.py` (123 labs and vitals: names, LOINC codes, synonyms,
+Used by `server/medika/knowledge/labs.py` (123 labs and vitals: names, LOINC codes, synonyms,
 units, reference ranges by age and sex, critical thresholds). Every number below was read
-from the page named, accessed 2026-12-07; the text Haven shows ("what this measures") is our
+from the page named, accessed 2026-12-07; the text MEDIKA shows ("what this measures") is our
 own wording, never copied. Labs differ: the range printed on a person's own report always
 wins over this table (`labs.flag` prefers `ref_low`/`ref_high`).
 
 **Encyclopedia pages are copyrighted.** The MedlinePlus Medical Encyclopedia
 (`medlineplus.gov/ency/...`) is A.D.A.M. content. Its footer forbids copying, indexing and
 any AI use of the content. We only read the published numeric reference intervals there
-(facts, cited below) and wrote nothing of its text into Haven; no encyclopedia text may be
+(facts, cited below) and wrote nothing of its text into MEDIKA; no encyclopedia text may be
 bundled, indexed or shown. Pages under `medlineplus.gov/lab-tests/` and health-topic pages
 are NLM works (public domain).
 
@@ -231,7 +231,7 @@ codes in patient results. The notice must stay in this file and should appear in
 About and licences screen. The year in the notice follows the LOINC release; check
 loinc.org/license by hand before a public release.
 
-## Calculators (`haven/knowledge/calculators.py`)
+## Calculators (`medika/knowledge/calculators.py`)
 
 Checked against the published worked examples where one exists (tests/brain/test_calculators.py).
 
@@ -239,12 +239,12 @@ Checked against the published worked examples where one exists (tests/brain/test
 |---|---|---|
 | ckd-epi-2021 | eGFR, 2021 CKD-EPI creatinine equation (race-free): 142 × min(Scr/κ,1)^α × max(Scr/κ,1)^−1.200 × 0.9938^age × 1.012 (female); κ 0.7/0.9, α −0.241/−0.302. Tested against the NKF's eight published implementation test cases. | Inker LA et al. N Engl J Med 2021;385:1737–49; https://www.kidney.org/ckd-epi-creatinine-equation-2021-0 and the NKF test-case sheet (kidney.org, "example IT ticket: implement 2021 CKD-EPI equation"), fetched 2026-12-07 |
 | kdigo-g | eGFR categories G1–G5 | KDIGO 2012 Clinical Practice Guideline for the Evaluation and Management of CKD |
-| (none) | 10-year cardiovascular risk is **not** calculated: the 2013 Pooled Cohort Equations need race, which Haven does not collect and should not guess, and the race-free AHA PREVENT equations could not be verified against published test cases here. Answers say the doctor can estimate it. | Lead decision, 2026-12-07 |
+| (none) | 10-year cardiovascular risk is **not** calculated: the 2013 Pooled Cohort Equations need race, which MEDIKA does not collect and should not guess, and the race-free AHA PREVENT equations could not be verified against published test cases here. Answers say the doctor can estimate it. | Lead decision, 2026-12-07 |
 | friedewald | LDL = TC − HDL − TG/5, not valid at TG ≥ 400 mg/dL | Friedewald WT et al. Clin Chem 1972;18:499–502 |
 | sampson-nih | LDL, NIH equation 2, used only below TG 800 mg/dL (the CDC/NHANES reading; the paper says ≤800); used when no measured LDL exists | Sampson M et al. JAMA Cardiol 2020;5:540–548; coefficients confirmed at https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_TRIGLY.htm (fetched 2026-12-07) |
 | bp-2017 | Adult blood pressure categories (normal, elevated, stage 1, stage 2, severe) | Whelton PK et al. 2017 ACC/AHA High Blood Pressure Guideline. Hypertension 2018;71:e13–e115 |
 | corrected-ca | Ca + 0.8 × (4.0 − albumin) | Payne RB et al. BMJ 1973;4:643–646 (the common clinical form) |
-| fever-aap | Fever is 38.0 °C / 100.4 °F or more. Under 3 months: any fever, doctor now. 3–6 months: 38.3 °C / 101 °F or more, call. 6–24 months: 39.4 °C / 103 °F or more, call. Any child above 40 °C / 104 °F (AAP says "repeatedly"; Haven acts on one reading), more than 24 h under 2 years, more than 72 h from 2 years: call. Adults: 40.6 °C / 105 °F or more, care now; staying at or above 39.4 °C / 103 °F, or longer than 48–72 h (48 h used), call. | AAP healthychildren.org "When to Call the Pediatrician: Fever" and "Fever and Your Baby"; MedlinePlus "Fever" (used as a fact source only; that encyclopedia page is A.D.A.M. content and is never indexed or quoted). All fetched and quoted by an independent check, 2026-12-07. |
+| fever-aap | Fever is 38.0 °C / 100.4 °F or more. Under 3 months: any fever, doctor now. 3–6 months: 38.3 °C / 101 °F or more, call. 6–24 months: 39.4 °C / 103 °F or more, call. Any child above 40 °C / 104 °F (AAP says "repeatedly"; MEDIKA acts on one reading), more than 24 h under 2 years, more than 72 h from 2 years: call. Adults: 40.6 °C / 105 °F or more, care now; staying at or above 39.4 °C / 103 °F, or longer than 48–72 h (48 h used), call. | AAP healthychildren.org "When to Call the Pediatrician: Fever" and "Fever and Your Baby"; MedlinePlus "Fever" (used as a fact source only; that encyclopedia page is A.D.A.M. content and is never indexed or quoted). All fetched and quoted by an independent check, 2026-12-07. |
 | bmi | BMI and adult categories; children 2–20 use the CDC percentile (section "CDC growth charts") | CDC "About Adult BMI" and "About Child and Teen BMI" |
 
 **Not done, on purpose:** the Martin-Hopkins LDL estimate needs its published 180-cell factor
@@ -252,7 +252,7 @@ table, which I could not fetch and verify here, so the NIH (Sampson) equation is
 (it performs as well or better at high triglycerides and is what Labcorp prints as "LDL Chol
 Calc (NIH)"). Weight-based medicine dose tables are out of scope (design §5 rule 6).
 
-## Emergency and crisis numbers (`haven/brain/redflags.py` `COUNTRY_NUMBERS`)
+## Emergency and crisis numbers (`medika/brain/redflags.py` `COUNTRY_NUMBERS`)
 
 Every number below was confirmed on the official page by an independent check on 2026-12-07
 (988lifeline.org, 988.ca, samaritans.org (UK and Ireland), nhs.uk, 112.ie, lifeline.org.au,
@@ -273,7 +273,7 @@ poison.org (1-800-222-1222)). Settings' emergency number always wins.
 US Poison Control 1-800-222-1222 (poisonhelp.hrsa.gov) appears in the overdose and
 double-dose steps.
 
-## Red-flag rules (`haven/brain/redflags.py`)
+## Red-flag rules (`medika/brain/redflags.py`)
 
 The emergency categories follow design §5 safety rule 2. The step wording is first aid in
 plain words, written to match common public guidance (AHA heart attack and stroke warning
@@ -294,7 +294,7 @@ people." (`labs.range_note`). Below 50 is still flagged low. Children keep their
 ## Children's reference ranges (brain builder, 2026-12-08)
 
 Age-banded ranges from birth to 18 for the tests a family sees on a child's report, in
-`server/haven/knowledge/labs_children.py` (merged into `labs.LABS` at import). Every band was
+`server/medika/knowledge/labs_children.py` (merged into `labs.LABS` at import). Every band was
 read from the laboratory's public page on 2026-12-08 by an independent fetch; the quote shows
 one band as printed. Bands start inclusive and end exclusive ("1 to 5 y" = from the 1st to
 the 6th birthday); a source band running past 18 stops at 18, where the adult band begins.
@@ -355,7 +355,7 @@ report's own range is used.
 
 ## Getting your records (Add a record → How to get your records, `web/src/lib/guides.ts`)
 
-The Android guide follows Google’s [Health Connect backup limitations](https://support.google.com/android/answer/15323271) and [medical records API](https://developer.android.com/health-and-fitness/health-connect/medical-records/read-data). The steps for transferring selected rows refer to the [Haven Android source preview](../android/README.md). Tests exercise Android framework code on the JVM. Device and provider behavior is unverified.
+The Android guide follows Google’s [Health Connect backup limitations](https://support.google.com/android/answer/15323271) and [medical records API](https://developer.android.com/health-and-fitness/health-connect/medical-records/read-data). The steps for transferring selected rows refer to the [MEDIKA Android source preview](../android/README.md). Tests exercise Android framework code on the JVM. Device and provider behavior is unverified.
 
 Both the Mac and Android readers compare relative patient references against the service path on REST entries, following [FHIR R4 Bundle reference resolution](https://hl7.org/fhir/R4/bundle.html#references). Neither fetches these addresses. A bare resource may lack a service path. A matching identifier cannot prove who the document belongs to.
 
@@ -363,7 +363,7 @@ The portal entries below were checked on 2026-12-08 against the company’s own 
 
 | Source | Checked against (fetched 2026-12-08) | Not confirmed from a primary source |
 |---|---|---|
-| Apple Health | Apple iPhone User Guide (iOS 27), "Share your data in Health on iPhone": https://support.apple.com/guide/iphone/share-your-health-data-iph5ede58c3d/ios ; iPad: https://support.apple.com/guide/ipad/share-your-health-data-ipade9e6b160/ipados ; "Create or open ZIP files": https://support.apple.com/en-us/102532 ; "Mail Drop limits": https://support.apple.com/en-us/108329 | File name export.zip and the Export confirm button (third-party: iPhone Life, iGeeksBlog; and Haven's fixture). Health Records in the export (Haven's reader and fixture cover `clinical-records/`). The redesigned Health app in iOS 27.3 beta may move the menu. |
+| Apple Health | Apple iPhone User Guide (iOS 27), "Share your data in Health on iPhone": https://support.apple.com/guide/iphone/share-your-health-data-iph5ede58c3d/ios ; iPad: https://support.apple.com/guide/ipad/share-your-health-data-ipade9e6b160/ipados ; "Create or open ZIP files": https://support.apple.com/en-us/102532 ; "Mail Drop limits": https://support.apple.com/en-us/108329 | File name export.zip and the Export confirm button (third-party: iPhone Life, iGeeksBlog; and MEDIKA's fixture). Health Records in the export (MEDIKA's reader and fixture cover `clinical-records/`). The redesigned Health app in iOS 27.3 beta may move the menu. |
 | Epic MyChart | Wellstar "How Do I Request my Records in MyChart?" (rev. 05/20/2026): https://mychart.wellstar.org/MyChart/en-us/docs/tipsheets/MyChart_Request%20Records.pdf ; Austin Regional Clinic: https://www.austinregionalclinic.com/patient-guide/mychart-tips/download-visit-and-health-summaries ; St. Jude: https://www.stjude.org/care-treatment/patient-families/mychart/user-guide/medical-records-access-sharing.html ; Duke: https://dukemychart-poc.duhs.duke.edu/home/en-US/docs/DownloadingDocumentsInMyChart.pdf ; Yale (Mar 2026): https://campushealth.yale.edu/sites/default/files/2026-03/Guide%20-%20How%20To%20Download%20Records%20from%20MyChart%20-%20Rev%2003-2026%20%281%29.pdf ; https://www.mychart.org/explore | Menu placement differs per hospital. File name pattern (only a 2014 example). |
 | Kaiser Permanente | "Help with Downloading Health Summaries" (NorCal, SoCal, national, identical): https://healthy.kaiserpermanente.org/support/help/medical-record/download-health-record ; "Help with Health Summary": https://healthy.kaiserpermanente.org/support/help/medical-record/health-summary ; "Help with MyChart": https://healthy.kaiserpermanente.org/northern-california/support/help-with-mychart | The exact click path to Download My Data, the encryption screen, and whether the KP app can download. The example file name is the owner's real download (HealthSummary_Mar_14_2026.zip). |
 | athenahealth | "To download and transmit health records from the Patient Portal": https://help.athenahealth.com/Ohelp/Content/Breakout/Bcom_To_view_download_and_transmit_health_record_on_PP_and_PIC_B.htm | Zip contents; the athenaPatient app. |
@@ -376,9 +376,9 @@ The portal entries below were checked on 2026-12-08 against the company’s own 
 | Quest Diagnostics | MyQuest FAQ "How do I print a lab test result?": https://myquest.questdiagnostics.com/myquest-faq1/MyQuest/3064.htm ; 3054, 3010 on the same site | File names. |
 | Labcorp | MyLabcorp Help Center: https://patient.labcorp.com/help-center/q-and-a/3000/2 ; https://patient.labcorp.com/help-center/q-and-a/3000/4 | File names. |
 | Scans and imaging | DICOM "Images on CDs": https://www.dicomstandard.org/using/cds ; Apple USB SuperDrive: https://support.apple.com/en-us/102181 ; PowerShare "Download My Images": https://support.microsoft.com/en-us/powershare/download-my-images ; PowerShare FAQ (45-day limit): https://support.microsoft.com/en-US/powershare/powershare-image-sharing-faqs-for-patients | Ambra and lifeIMAGE download formats (vendor pages did not load; 90 days from a third party). |
-| Paper | Haven's own photo reading (no outside source). | |
+| Paper | MEDIKA's own photo reading (no outside source). | |
 
-Not listed in Haven because Haven has no reader made for them (checked 2026-12-08): Medicare
+Not listed in MEDIKA because MEDIKA has no reader made for them (checked 2026-12-08): Medicare
 claims downloads, pharmacy prescription histories (CVS, Walgreens), and insurers' explanation
 of benefits statements. Their pages: https://www.medicare.gov/providers-services/claims-appeals-complaints/claims/share-your-medicare-claims ,
 https://www.cvs.com/retail/help/help-subtopic-view-print-prescription-history ,
@@ -419,7 +419,7 @@ Each layout has a synthetic fixture in `server/tests/importers/test_importers_la
 | Insurers | EOB PDFs [U]; some portals CSV/XLSX [S]; CARIN Blue Button FHIR only through apps [R] | — | — | — | — | — | [CARIN BB](https://build.fhir.org/ig/HL7/carin-bb/en/CapabilityStatement-c4bb.html) |
 | NHS App, Alberta | per-document PDF/DOCX/JPEG (NHS); PDF or spreadsheet report (Alberta) [S] | — | — | — | — | — | [NHS App documents](https://digital.nhs.uk/services/nhs-app/nhs-app-features/documents-in-the-nhs-app) |
 
-**What Haven reads from these.** Every C-CDA in a download (by content, any name) as one
+**What MEDIKA reads from these.** Every C-CDA in a download (by content, any name) as one
 record per person; FHIR JSON/NDJSON; Apple Health (zip or unzipped folder, any language);
 PDFs and photos; VA text; DICOM discs, folders and zips. **Kept but not read:** HTML-only
 exports, Word/Excel, unknown files, Health Connect's database. **Not read as records:**

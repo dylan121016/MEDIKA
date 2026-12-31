@@ -3,12 +3,12 @@ from datetime import date
 
 import pytest
 
-from haven.brain import build_brain, care, intent, records_section
-from haven.brain.context import build_context
-from haven.brain.redflags import screen
-from haven.contracts import ConversationCreate, MemberCreate, RecordIn
-from haven.db.testing import temp_vault
-from haven.testing import FakeModelClient, FakeModelManager
+from medika.brain import build_brain, care, intent, records_section
+from medika.brain.context import build_context
+from medika.brain.redflags import screen
+from medika.contracts import ConversationCreate, MemberCreate, RecordIn
+from medika.db.testing import temp_vault
+from medika.testing import FakeModelClient, FakeModelManager
 
 
 @pytest.fixture
@@ -158,14 +158,14 @@ async def test_medicine_overview_uses_name_without_asking_the_model_to_repeat_st
     "If you are unable to keep down even water, wait and see.",
 ])
 async def test_pregnancy_warnings_are_conditional_and_never_add_a_delay(profiles, line):
-    from haven.contracts import AnswerCard, Possibility
+    from medika.contracts import AnswerCard, Possibility
 
     v, _, adult, _ = profiles
     c = v.create_conversation(ConversationCreate(member_id=adult.id))
     card = AnswerCard(kind="symptom", care="today", care_reason=line, at_home=[line], watch_for=[line],
                       possibilities=[Possibility(name="Example", why_it_fits=line)])
     fake = FakeModelClient(answer="## What it could mean\n\n" + line + " Another sentence.\n\n"
-                           + "\x60\x60\x60haven-card\n" + card.model_dump_json() + "\n\x60\x60\x60\n", chunk_size=1)
+                           + "\x60\x60\x60medika-card\n" + card.model_dump_json() + "\n\x60\x60\x60\n", chunk_size=1)
     q = "I feel nauseous in early pregnancy."
     events = [e async for e in build_brain(v, FakeModelManager(doctor=fake)).answer(c.id, q)]
     text = "".join(e.data.text for e in events if e.event == "token")
@@ -218,7 +218,7 @@ async def test_missed_medicine_never_blocks_emergency_screen(profiles, level):
 
 
 async def test_evaluation_checks_facts_even_when_a_model_review_is_unnecessary(monkeypatch):
-    from haven.brain.eval_cli import run_cases
+    from medika.brain.eval_cli import run_cases
 
     case = dict(id="example", member="Rosa", type="medicine", records=True,
                 question="She forgot her blood pressure pill this morning. What should she do?")

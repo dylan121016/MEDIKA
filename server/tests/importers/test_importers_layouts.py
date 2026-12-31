@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from imp_helpers import GEN, PUB, records, run
 
-from haven.contracts import ImportCreate  # noqa: F401  (kept for readers following the fixtures)
+from medika.contracts import ImportCreate  # noqa: F401  (kept for readers following the fixtures)
 
 CCD = (GEN / "ccda" / "epic_style_quirks.xml").read_bytes()  # a synthetic C-CDA "Summary of Care"
 CCD2 = (PUB / "ccda" / "hl7_CCD_1.XML").read_bytes()  # another vendor's CCD (public HL7 sample)
@@ -78,7 +78,7 @@ async def test_epic_xdm_zip(queue, vault, jane, tmp_path, name):
 async def test_epic_download_unzipped_or_dragged_out_is_the_same(queue, vault, jane, tmp_path):
     [z] = await run(queue, _zip(tmp_path / "HealthSummary.zip", EPIC), jane.id)
     want = sorted((r.kind, r.title) for r in _facts(vault, jane.id))
-    from haven.contracts import MemberCreate
+    from medika.contracts import MemberCreate
 
     for i, how in enumerate(("folder",)):
         other = vault.create_member(MemberCreate(name=f"Jane Doe {i}", birth_date="1984-03-09", sex="female"))
@@ -106,7 +106,7 @@ def test_epic_files_dragged_out_and_dropped_together_over_http(client, tmp_path)
 async def test_epic_with_a_password_asks_once(queue, vault, jane):
     [row] = await run(queue, GEN / "ccda" / "mychart_xdm_password.zip", jane.id)
     assert row.needs == "password"
-    await queue.provide_password(row.id, "Haven123")
+    await queue.provide_password(row.id, "MEDIKA123")
     await queue.drain()
     row = vault.get_import(row.id)
     assert row.status in ("done", "needs_review") and row.needs != "password"

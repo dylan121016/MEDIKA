@@ -9,11 +9,11 @@ from pathlib import Path
 
 import uvicorn
 
-from haven.app import create_app
-from haven.cli import _bind
-from haven.db.demo import seed
-from haven.db.testing import accept_consent, temp_vault
-from haven.testing import FakeModelManager
+from medika.app import create_app
+from medika.cli import _bind
+from medika.db.demo import seed
+from medika.db.testing import accept_consent, temp_vault
+from medika.testing import FakeModelManager
 
 
 @contextmanager
@@ -38,7 +38,7 @@ def run_ui(app, script, **extra):
 
 
 def main():
-    from haven.sample import sample_app
+    from medika.sample import sample_app
 
     # Pin the fictional collection dates asserted in sample.mjs. Normal tours roll forward.
     with sample_app(today=date(2026, 12, 12)) as app, temp_vault(encrypted=True) as empty:
@@ -46,7 +46,7 @@ def main():
         with running(other, "NEIGHBOR") as env:
             run_ui(app, "sample.mjs", **env)
     with temp_vault() as vault:
-        os.environ["HAVEN_HOME"] = str(vault.home)
+        os.environ["MEDIKA_HOME"] = str(vault.home)
         accept_consent(vault)
         vault.set_meta("onboarding_done", "1")
         seed(vault)

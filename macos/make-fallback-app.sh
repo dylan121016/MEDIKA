@@ -1,13 +1,13 @@
 #!/bin/bash
-# Build a minimal Haven.app for Macs without Swift: its executable is a shell script that
-# starts Haven's local server and opens it in the default browser. Same icon and name.
+# Build a minimal MEDIKA.app for Macs without Swift: its executable is a shell script that
+# starts MEDIKA's local server and opens it in the default browser. Same icon and name.
 #
 #   macos/make-fallback-app.sh [--out DIR] [--launcher PATH]
 #
 # Same flags as build.sh. Prints the path of the app on the last line.
 # Limits compared with the native app: no Touch ID passcode reset, no native menus or print
 # dialog (the browser's are used), and the server keeps running after the browser tab is
-# closed; opening Haven again reuses it.
+# closed; opening MEDIKA again reuses it.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -27,23 +27,23 @@ done
 APP_NAME="MEDIKA"
 BUNDLE_ID="com.medika.app"
 VAULT_NAME="MEDIKA"
-VERSION="$(grep -E '^__version__' "$REPO/server/haven/__init__.py" 2>/dev/null | head -1 | cut -d'"' -f2)"
+VERSION="$(grep -E '^__version__' "$REPO/server/medika/__init__.py" 2>/dev/null | head -1 | cut -d'"' -f2)"
 VERSION="${VERSION:-0.1.0}"
 
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/haven-fallback.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/medika-fallback.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 APP="$WORK/$APP_NAME.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-cp "$HERE/icon/Haven.icns" "$APP/Contents/Resources/Haven.icns"
+cp "$HERE/icon/MEDIKA.icns" "$APP/Contents/Resources/MEDIKA.icns"
 if [ -n "$LAUNCHER" ]; then
   case "$LAUNCHER" in /*) ;; *) echo "$(basename "$0"): --launcher needs an absolute path" >&2; exit 2 ;; esac
   {
     echo "# Written by macos/$(basename "$0"). Rebuild the app to change it (editing breaks the signature)."
     echo "launcher=$LAUNCHER"
-  } > "$APP/Contents/Resources/haven.conf"
+  } > "$APP/Contents/Resources/medika.conf"
 fi
 "$HERE/info-plist.sh" "$APP_NAME" "$BUNDLE_ID" "$VERSION" "11.0" fallback > "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
@@ -54,14 +54,14 @@ cat > "$APP/Contents/MacOS/$APP_NAME" <<'LAUNCHER'
 # MEDIKA, browser edition: start the local server and open it in the default browser.
 set -u
 CONTENTS="$(cd "$(dirname "$0")/.." && pwd)"
-CONF="$CONTENTS/Resources/haven.conf"
+CONF="$CONTENTS/Resources/medika.conf"
 conf_get() {
   [ -f "$CONF" ] || return 0
   grep -E "^[[:space:]]*$1[[:space:]]*=" "$CONF" | head -1 | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'
 }
 alert() { /usr/bin/osascript -e "display alert \"$1\" message \"$2\" as critical" >/dev/null 2>&1; }
 
-VAULT="${HAVEN_HOME:-$HOME/Library/Application Support/MEDIKA}"
+VAULT="${MEDIKA_HOME:-$HOME/Library/Application Support/MEDIKA}"
 RUN="$VAULT/run"
 LOGS="$VAULT/logs"
 umask 077
@@ -81,12 +81,12 @@ rm -f "$URLFILE" "$PIDFILE"
 PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin"
 export PATH PYTHONUNBUFFERED=1 NO_COLOR=1 UV_NO_PROGRESS=1
 
-if [ -n "${HAVEN_DEV_SERVER_CMD:-}" ]; then
-  CMD=(/bin/sh -c "$HAVEN_DEV_SERVER_CMD")
+if [ -n "${MEDIKA_DEV_SERVER_CMD:-}" ]; then
+  CMD=(/bin/sh -c "$MEDIKA_DEV_SERVER_CMD")
 else
   LAUNCHER="$(conf_get launcher)"
   [ -n "$LAUNCHER" ] || LAUNCHER="$(conf_get server)"
-  [ -n "$LAUNCHER" ] || LAUNCHER="$HOME/Library/Application Support/MEDIKA/bin/haven"
+  [ -n "$LAUNCHER" ] || LAUNCHER="$HOME/Library/Application Support/MEDIKA/bin/medika"
   if [ ! -x "$LAUNCHER" ]; then
     alert "MEDIKA can’t find its files" "Installing MEDIKA again will put them back. Your records are safe."
     exit 1
@@ -103,7 +103,7 @@ echo "$PID" > "$PIDFILE"
 URL=""
 i=0
 while [ $i -lt 1800 ]; do   # up to 180 seconds (the first start can be slow)
-  URL="$(grep -m1 '^HAVEN_READY ' "$OUTFILE" 2>/dev/null | cut -d' ' -f2)"
+  URL="$(grep -m1 '^MEDIKA_READY ' "$OUTFILE" 2>/dev/null | cut -d' ' -f2)"
   [ -n "$URL" ] && break
   kill -0 "$PID" 2>/dev/null || break
   sleep 0.1

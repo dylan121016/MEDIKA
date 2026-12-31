@@ -1,7 +1,7 @@
 import Foundation
 
 func checkReview() throws {
-    let data = try Data(contentsOf: URL(fileURLWithPath: "Haven/LabGlossary.json"))
+    let data = try Data(contentsOf: URL(fileURLWithPath: "MEDIKA/LabGlossary.json"))
     let terms = try JSONDecoder().decode([LabGlossary.Definition].self, from: data)
     require(terms.count == 107 && Set(terms.map(\.title)).count == terms.count, "duplicate term")
     for name in ["A1c", "  4548-4 ", "Average blood sugar"] {

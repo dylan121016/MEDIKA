@@ -1,6 +1,6 @@
-name: Haven
+name: MEDIKA
 options:
-  bundleIdPrefix: org.haven
+  bundleIdPrefix: com.medika
   deploymentTarget:
     iOS: "17.0"
 settings:
@@ -13,13 +13,13 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: 1
 targets:
-  Haven:
+  MEDIKA:
     type: application
     platform: iOS
     sources:
       - Shared
-      - Haven
-      - path: Haven/zh-Hans.lproj
+      - MEDIKA
+      - path: MEDIKA/zh-Hans.lproj
         buildPhase: resources
       - path: ../macos/Resources/Fonts/Fraunces.woff2
         buildPhase: resources
@@ -27,7 +27,7 @@ targets:
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.haven.phone
+        PRODUCT_BUNDLE_IDENTIFIER: com.medika.phone
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_USER_SCRIPT_SANDBOXING: YES
     info:
@@ -51,30 +51,30 @@ targets:
         NSLocalNetworkUsageDescription: Make a private connection to send selected readings or scanned pages, or receive a visit report from MEDIKA on your Mac.
         NSFaceIDUsageDescription: Unlock a visit report you chose to keep on this iPhone.
         NSBonjourServices:
-          - _haven-link._tcp
+          - _medika-link._tcp
     entitlements:
-      path: Haven.entitlements
+      path: MEDIKA.entitlements
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access:
           - health-records
-  HavenUITests:
+  MEDIKAUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
       - UITests
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: org.haven.phone.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.medika.phone.uitests
         GENERATE_INFOPLIST_FILE: YES
     dependencies:
-      - target: Haven
+      - target: MEDIKA
 schemes:
-  Haven:
+  MEDIKA:
     build:
       targets:
-        Haven: all
-        HavenUITests: [test]
+        MEDIKA: all
+        MEDIKAUITests: [test]
     test:
       targets:
-        - HavenUITests
+        - MEDIKAUITests

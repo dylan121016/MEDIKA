@@ -235,21 +235,21 @@ private struct ReceiveHealthView: View {
                     Text("Paper report").tag(true)
                 }.pickerStyle(.segmented).labelsHidden().controlSize(.large)
                 if session.paper {
-                    step("doc.viewfinder", "Scan the paper report", "On the same Wi-Fi, open Scan a report in Haven on iPhone. Review up to four pages for one person.")
+                    step("doc.viewfinder", "Scan the paper report", "On the same Wi-Fi, open Scan a report in MEDIKA on iPhone. Review up to four pages for one person.")
                 } else {
-                    step("iphone", "Choose on iPhone", "Open Haven for iPhone on the same Wi-Fi. Choose which Apple Health readings to share.")
+                    step("iphone", "Choose on iPhone", "Open MEDIKA for iPhone on the same Wi-Fi. Choose which Apple Health readings to share.")
                 }
-                step("qrcode.viewfinder", "Pair once", "Scan the private code here with Haven. Both devices should show the same six digits.")
-                step("lock.shield", "Check before saving", "Haven opens a temporary local connection. You can review or decline every transfer before it goes into this profile.")
+                step("qrcode.viewfinder", "Pair once", "Scan the private code here with MEDIKA. Both devices should show the same six digits.")
+                step("lock.shield", "Check before saving", "MEDIKA opens a temporary local connection. You can review or decline every transfer before it goes into this profile.")
             }
         case .pair(let qr, let number, let expiry):
             HStack(spacing: 24) {
                 Image(decorative: qr, scale: 1).interpolation(.none).resizable()
                     .frame(width: 202, height: 202).padding(18)
                     .background(.white, in: RoundedRectangle(cornerRadius: 16))
-                    .accessibilityLabel("Private QR code for Haven on iPhone")
+                    .accessibilityLabel("Private QR code for MEDIKA on iPhone")
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Scan in Haven on iPhone").font(.title3.weight(.semibold))
+                    Text("Scan in MEDIKA on iPhone").font(.title3.weight(.semibold))
                     Text("Keep this code private. Send only if these digits match on both devices.").fixedSize(horizontal: false, vertical: true)
                     Text(number).font(.system(size: 26, weight: .medium, design: .monospaced))
                     Text("Expires in \(expiry, style: .timer)").monospacedDigit().foregroundStyle(.secondary)
@@ -260,7 +260,7 @@ private struct ReceiveHealthView: View {
                 Text("Check the readings and the code \(number) before saving. Existing daily totals from this iPhone app may be updated.")
                     .fixedSize(horizontal: false, vertical: true)
                 if snapshot.readings.contains(where: { $0.revision != nil }) {
-                    Text("Some results were amended or corrected. Older versions may still be in Haven. Compare them with the lab’s report.")
+                    Text("Some results were amended or corrected. Older versions may still be in MEDIKA. Compare them with the lab’s report.")
                         .font(.callout.weight(.medium)).fixedSize(horizontal: false, vertical: true)
                 }
                 ScrollView {
@@ -293,7 +293,7 @@ private struct ReceiveHealthView: View {
             }
         case .pages(_, let images, let number):
             VStack(alignment: .leading, spacing: 10) {
-                Text("Check the code \(number), name and dates on every page. Haven will save this scan to the selected profile as a PDF. Review the results after import.")
+                Text("Check the code \(number), name and dates on every page. MEDIKA will save this scan to the selected profile as a PDF. Review the results after import.")
                     .fixedSize(horizontal: false, vertical: true)
                 ScrollView {
                     LazyVStack(spacing: 12) {

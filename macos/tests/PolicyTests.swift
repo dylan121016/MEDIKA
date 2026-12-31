@@ -16,7 +16,7 @@ let origin = ServerOrigin(host: "127.0.0.1", port: 51234)
 // A folder selection grants no access to nested, linked or replaced files.
 do {
     let fm = FileManager.default
-    let tmp = fm.temporaryDirectory.appendingPathComponent("haven-folder-\(UUID().uuidString)")
+    let tmp = fm.temporaryDirectory.appendingPathComponent("medika-folder-\(UUID().uuidString)")
     let chosen = tmp.appendingPathComponent("Inbox")
     try fm.createDirectory(at: chosen, withIntermediateDirectories: true)
     defer { try? fm.removeItem(at: tmp) }
@@ -57,14 +57,14 @@ do {
     check(false, "inbox fixture \(error)")
 }
 
-// HAVEN_READY parsing
-let ready = parseReadyLine("HAVEN_READY http://127.0.0.1:51234/?token=abcDEF123_-")
+// MEDIKA_READY parsing
+let ready = parseReadyLine("MEDIKA_READY http://127.0.0.1:51234/?token=abcDEF123_-")
 check(ready?.origin == origin && ready?.token == "abcDEF123_-", "ready line parsed")
-check(parseReadyLine("HAVEN_READY http://0.0.0.0:51234/?token=x") == nil, "ready line: non-loopback host refused")
-check(parseReadyLine("HAVEN_READY http://localhost:51234/?token=x") == nil, "ready line: hostname refused")
-check(parseReadyLine("HAVEN_READY https://127.0.0.1:51234/?token=x") == nil, "ready line: https refused")
-check(parseReadyLine("HAVEN_READY http://127.0.0.1:51234/") == nil, "ready line: no token refused")
-check(parseReadyLine("INFO: HAVEN_READY http://127.0.0.1:1/?token=x") == nil, "ready line: must start the line")
+check(parseReadyLine("MEDIKA_READY http://0.0.0.0:51234/?token=x") == nil, "ready line: non-loopback host refused")
+check(parseReadyLine("MEDIKA_READY http://localhost:51234/?token=x") == nil, "ready line: hostname refused")
+check(parseReadyLine("MEDIKA_READY https://127.0.0.1:51234/?token=x") == nil, "ready line: https refused")
+check(parseReadyLine("MEDIKA_READY http://127.0.0.1:51234/") == nil, "ready line: no token refused")
+check(parseReadyLine("INFO: MEDIKA_READY http://127.0.0.1:1/?token=x") == nil, "ready line: must start the line")
 
 // Origin
 check(origin.contains(URL(string: "http://127.0.0.1:51234/records?x=1")!), "origin: same origin")
@@ -140,27 +140,27 @@ check(cleanReason(nil, fallback: "fallback") == "fallback", "reason: fallback")
 check(cleanReason(String(repeating: "a", count: 500), fallback: "").count == 161, "reason: capped")
 
 // Config and launch
-let conf = parseConf("# c\nlauncher = /Apps/MEDIKA/bin/haven\nbad line\n=nokey\n")
-check(conf == ["launcher": "/Apps/MEDIKA/bin/haven"], "conf parsed")
-let exes: Set<String> = ["/Apps/MEDIKA/bin/haven", "/home/Library/Application Support/MEDIKA/bin/haven"]
+let conf = parseConf("# c\nlauncher = /Apps/MEDIKA/bin/medika\nbad line\n=nokey\n")
+check(conf == ["launcher": "/Apps/MEDIKA/bin/medika"], "conf parsed")
+let exes: Set<String> = ["/Apps/MEDIKA/bin/medika", "/home/Library/Application Support/MEDIKA/bin/medika"]
 func launch(_ env: [String: String], _ conf: [String: String], _ exe: Set<String> = exes) -> Result<LaunchSpec, LaunchProblem> {
     resolveLaunch(env: env, conf: conf, home: "/home", isExecutable: { exe.contains($0) }, parentPid: 4242)
 }
-check(launch([:], conf).map(\.argv) == .success(["/Apps/MEDIKA/bin/haven", "serve", "--parent-pid", "4242"]),
-      "launch: launcher from haven.conf")
-check(launch([:], ["server": "/Apps/MEDIKA/bin/haven"]).map(\.argv).map { $0[0] } == .success("/Apps/MEDIKA/bin/haven"),
+check(launch([:], conf).map(\.argv) == .success(["/Apps/MEDIKA/bin/medika", "serve", "--parent-pid", "4242"]),
+      "launch: launcher from medika.conf")
+check(launch([:], ["server": "/Apps/MEDIKA/bin/medika"]).map(\.argv).map { $0[0] } == .success("/Apps/MEDIKA/bin/medika"),
       "launch: server= accepted as launcher")
-check(launch([:], [:]).map(\.argv).map { $0[0] } == .success("/home/Library/Application Support/MEDIKA/bin/haven"),
+check(launch([:], [:]).map(\.argv).map { $0[0] } == .success("/home/Library/Application Support/MEDIKA/bin/medika"),
       "launch: default launcher")
-check(launch([:], [:], []) == .failure(.launcherMissing("/home/Library/Application Support/MEDIKA/bin/haven")),
+check(launch([:], [:], []) == .failure(.launcherMissing("/home/Library/Application Support/MEDIKA/bin/medika")),
       "launch: missing launcher")
-check(launch([:], ["launcher": "relative/haven"], ["relative/haven"]) == .failure(.launcherMissing("relative/haven")),
+check(launch([:], ["launcher": "relative/medika"], ["relative/medika"]) == .failure(.launcherMissing("relative/medika")),
       "launch: relative launcher refused")
-check(launch(["HAVEN_DEV_SERVER_CMD": "make serve"], conf).map(\.argv) == .success(["/bin/sh", "-c", "make serve"]),
+check(launch(["MEDIKA_DEV_SERVER_CMD": "make serve"], conf).map(\.argv) == .success(["/bin/sh", "-c", "make serve"]),
       "launch: dev command first")
-check(resolveLaunch(env: ["HAVEN_DEV_SERVER_CMD": "make serve"], conf: conf, home: "/home",
+check(resolveLaunch(env: ["MEDIKA_DEV_SERVER_CMD": "make serve"], conf: conf, home: "/home",
                     isExecutable: { exes.contains($0) }, parentPid: 4242, sample: true).map(\.argv) ==
-      .success(["/Apps/MEDIKA/bin/haven", "demo", "--parent-pid", "4242"]),
+      .success(["/Apps/MEDIKA/bin/medika", "demo", "--parent-pid", "4242"]),
       "launch: sample always uses the isolated launcher without installed models")
 check((try? launch([:], conf).get().argv.contains { $0.hasSuffix("/uv") || $0 == "uv" }) == false, "launch: no uv anywhere")
 
@@ -170,26 +170,26 @@ check(dropNeedsNativeHandling([URL(fileURLWithPath: "/x/a.pdf"), URL(fileURLWith
       "drop: any folder means native")
 check(!dropNeedsNativeHandling([URL(fileURLWithPath: "/x/a.pdf")], isDirectory: isDir), "drop: files go to the page")
 
-let env = serverEnvironment(base: ["PATH": "/usr/bin:/bin", "HAVEN_DEV_SERVER_CMD": "x", "HAVEN_HOME": "/v"], home: "/home", shellSecret: "S")
+let env = serverEnvironment(base: ["PATH": "/usr/bin:/bin", "MEDIKA_DEV_SERVER_CMD": "x", "MEDIKA_HOME": "/v"], home: "/home", shellSecret: "S")
 check(env["PATH"] == "/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin:/home/.local/bin", "env: PATH extended")
-check(env["HAVEN_SHELL_SECRET"] == "S" && env["HAVEN_HOME"] == "/v" && env["HAVEN_DEV_SERVER_CMD"] == nil, "env: secret in, shell switches out")
-check(serverEnvironment(base: [:], home: "/h", shellSecret: "S", docRead: "/A/haven-docread")["HAVEN_DOCREAD"] == "/A/haven-docread",
-      "env: bundled haven-docread passed as HAVEN_DOCREAD")
-check(serverEnvironment(base: ["HAVEN_DOCREAD": "/dev/x"], home: "/h", shellSecret: "S", docRead: "/A/haven-docread")["HAVEN_DOCREAD"] == "/dev/x",
-      "env: an explicit HAVEN_DOCREAD wins")
-check(serverEnvironment(base: [:], home: "/h", shellSecret: "S")["HAVEN_DOCREAD"] == nil, "env: no helper, no variable")
+check(env["MEDIKA_SHELL_SECRET"] == "S" && env["MEDIKA_HOME"] == "/v" && env["MEDIKA_DEV_SERVER_CMD"] == nil, "env: secret in, shell switches out")
+check(serverEnvironment(base: [:], home: "/h", shellSecret: "S", docRead: "/A/medika-docread")["MEDIKA_DOCREAD"] == "/A/medika-docread",
+      "env: bundled medika-docread passed as MEDIKA_DOCREAD")
+check(serverEnvironment(base: ["MEDIKA_DOCREAD": "/dev/x"], home: "/h", shellSecret: "S", docRead: "/A/medika-docread")["MEDIKA_DOCREAD"] == "/dev/x",
+      "env: an explicit MEDIKA_DOCREAD wins")
+check(serverEnvironment(base: [:], home: "/h", shellSecret: "S")["MEDIKA_DOCREAD"] == nil, "env: no helper, no variable")
 
 // Nonce request shape
 let lockRequest = NonceClient.lockProfilesRequest(origin: origin, token: "T")
 check(lockRequest?.url?.absoluteString == "http://127.0.0.1:51234/api/profile-session"
       && lockRequest?.httpMethod == "POST"
-      && lockRequest?.value(forHTTPHeaderField: "X-Haven-Token") == "T", "sleep: authenticated local session")
+      && lockRequest?.value(forHTTPHeaderField: "X-MEDIKA-Token") == "T", "sleep: authenticated local session")
 let lockBody = lockRequest?.httpBody.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: String] }
 check(lockBody == ["action": "lock"], "sleep: lock without sending any identifiers")
 let req = NonceClient.request(origin: origin, token: "T", shellSecret: "S", memberId: "01ABC")
 check(req?.url?.absoluteString == "http://127.0.0.1:51234/api/members/01ABC/lock/reset-nonce", "nonce: URL")
-check(req?.httpMethod == "POST" && req?.value(forHTTPHeaderField: "X-Haven-Shell") == "S"
-      && req?.value(forHTTPHeaderField: "X-Haven-Token") == "T", "nonce: method and headers")
+check(req?.httpMethod == "POST" && req?.value(forHTTPHeaderField: "X-MEDIKA-Shell") == "S"
+      && req?.value(forHTTPHeaderField: "X-MEDIKA-Token") == "T", "nonce: method and headers")
 check(NonceClient.request(origin: origin, token: "T", shellSecret: "S", memberId: "../x") == nil, "nonce: bad id refused")
 check(NonceClient.parse(Data(#"{"reset_nonce":"abc"}"#.utf8)) == "abc", "nonce: parse reset_nonce")
 let del = NonceClient.removeLockRequest(origin: origin, token: "T", memberId: "01ABC", nonce: "N")
@@ -206,7 +206,7 @@ check(NonceClient.parse(Data("[]".utf8)) == nil, "nonce: parse junk")
 check(NonceClient.errorMessage(Data(#"{"error":{"code":"bad_request","message":"Choose another one."}}"#.utf8)) == "Choose another one.",
       "import: server reason read from the error body")
 
-// Against the stub server (it checks X-Haven-Shell against its HAVEN_SHELL_SECRET).
+// Against the stub server (it checks X-MEDIKA-Shell against its MEDIKA_SHELL_SECRET).
 let e = ProcessInfo.processInfo.environment
 if let raw = e["STUB_READY"], let info = parseReadyLine(raw), let secret = e["STUB_SECRET"] {
     let sem = DispatchSemaphore(value: 0)

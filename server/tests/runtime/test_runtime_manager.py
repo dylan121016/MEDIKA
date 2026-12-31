@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from haven.db.testing import accept_consent
+from medika.db.testing import accept_consent
 
 import asyncio
 import os
@@ -17,12 +17,12 @@ from pathlib import Path
 import pytest
 from rt_helpers import StubVault, await_for, install, pid_alive, wait_for
 
-from haven import config
-from haven.contracts import ChatMessage, ModelClient, ModelManager, ToolSpec
-from haven.errors import BadRequest, ModelUnavailable
-from haven.runtime import build_model_manager
-from haven.runtime.manager import META_FALLBACK, META_OVERRIDE, LlamaModelManager
-from haven.runtime.memory import MemorySample, PressurePolicy
+from medika import config
+from medika.contracts import ChatMessage, ModelClient, ModelManager, ToolSpec
+from medika.errors import BadRequest, ModelUnavailable
+from medika.runtime import build_model_manager
+from medika.runtime.manager import META_FALLBACK, META_OVERRIDE, LlamaModelManager
+from medika.runtime.memory import MemorySample, PressurePolicy
 
 USER = [ChatMessage(role="user", content="How are my results?")]
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 32
@@ -42,16 +42,16 @@ def xl(catalogue, models_dir):
     return models_dir
 
 
-async def test_factory_is_cheap_and_satisfies_protocol(haven_home, vault):
-    m = build_model_manager(haven_home, vault)
+async def test_factory_is_cheap_and_satisfies_protocol(medika_home, vault):
+    m = build_model_manager(medika_home, vault)
     assert isinstance(m, ModelManager)
     assert m._monitor_task is None and m._current is None
-    assert not config.run_dir(haven_home).exists()
+    assert not config.run_dir(medika_home).exists()
     await m.aclose()
 
 
-async def test_spawn_args_health_wait_and_chat(haven_home, vault, xl, fake_llama):
-    m = make(haven_home, vault)
+async def test_spawn_args_health_wait_and_chat(medika_home, vault, xl, fake_llama):
+    m = make(medika_home, vault)
     statuses = []
     sub = asyncio.create_task(_collect(m, statuses))
     await asyncio.sleep(0)
@@ -75,7 +75,7 @@ async def test_spawn_args_health_wait_and_chat(haven_home, vault, xl, fake_llama
         assert {s.state for s in statuses if s.id == "fam-bf16"} >= {"loading", "loaded"}
         assert next(s for s in m.status() if s.id == "fam-bf16").state == "loaded"
         assert {s.id for s in m.status() if s.recommended} == {"fam-bf16", "helper-x", "helper-y"}
-        from haven.events import network
+        from medika.events import network
         assert m._current.address in network.listening  # offline proof lists it
 
         r = await client.chat(USER)
@@ -96,7 +96,7 @@ async def test_spawn_args_health_wait_and_chat(haven_home, vault, xl, fake_llama
         await m.aclose()
         sub.cancel()
     assert not key_file.exists()
-    from haven.events import network
+    from medika.events import network
     assert addr not in network.listening
     assert await await_for(lambda: not pid_alive(start["pid"]))
 
@@ -106,8 +106,8 @@ async def _collect(m, out):
         out.append(s)
 
 
-async def test_json_schema_forces_thinking_off(haven_home, vault, xl, fake_llama):
-    m = make(haven_home, vault)
+async def test_json_schema_forces_thinking_off(medika_home, vault, xl, fake_llama):
+    m = make(medika_home, vault)
     try:
         client = await m.ensure_loaded("doctor")
         r = await client.chat(USER, json_schema={"type": "object"}, thinking=True)
@@ -119,8 +119,8 @@ async def test_json_schema_forces_thinking_off(haven_home, vault, xl, fake_llama
         await m.aclose()
 
 
-async def test_tools_images_and_streaming(haven_home, vault, xl, fake_llama):
-    m = make(haven_home, vault)
+async def test_tools_images_and_streaming(medika_home, vault, xl, fake_llama):
+    m = make(medika_home, vault)
     try:
         client = await m.ensure_loaded("doctor")
         tool = ToolSpec(name="search_records", description="Search", parameters={"type": "object"})
@@ -141,9 +141,9 @@ async def test_tools_images_and_streaming(haven_home, vault, xl, fake_llama):
 
 
 async def test_reasoning_that_eats_the_budget_is_retried_without_thinking(
-    haven_home, vault, xl, fake_llama
+    medika_home, vault, xl, fake_llama
 ):
-    m = make(haven_home, vault)
+    m = make(medika_home, vault)
     try:
         client = await m.ensure_loaded("doctor")
         r = await client.chat([ChatMessage(role="user", content="__length__")])
@@ -154,8 +154,8 @@ async def test_reasoning_that_eats_the_budget_is_retried_without_thinking(
         await m.aclose()
 
 
-async def test_closing_a_stream_stops_generation(haven_home, vault, xl, fake_llama):
-    m = make(haven_home, vault)
+async def test_closing_a_stream_stops_generation(medika_home, vault, xl, fake_llama):
+    m = make(medika_home, vault)
     try:
         client = await m.ensure_loaded("doctor")
         stream = client.stream([ChatMessage(role="user", content="__slow__")], thinking=False)
@@ -175,8 +175,8 @@ async def test_closing_a_stream_stops_generation(haven_home, vault, xl, fake_lla
         await m.aclose()
 
 
-async def test_one_request_at_a_time_in_arrival_order(haven_home, vault, xl, fake_llama):
-    m = make(haven_home, vault)
+async def test_one_request_at_a_time_in_arrival_order(medika_home, vault, xl, fake_llama):
+    m = make(medika_home, vault)
     try:
         client = await m.ensure_loaded("doctor")
         order: list[str] = []
@@ -199,8 +199,8 @@ async def test_one_request_at_a_time_in_arrival_order(haven_home, vault, xl, fak
         await m.aclose()
 
 
-async def test_crash_restarts_once_then_reports(haven_home, vault, xl, fake_llama):
-    m = make(haven_home, vault, restart_window=600)
+async def test_crash_restarts_once_then_reports(medika_home, vault, xl, fake_llama):
+    m = make(medika_home, vault, restart_window=600)
     try:
         await m.ensure_loaded("doctor")
         pid1 = fake_llama.last_pid()
@@ -222,11 +222,11 @@ async def test_crash_restarts_once_then_reports(haven_home, vault, xl, fake_llam
         await m.aclose()
 
 
-async def test_crash_during_a_request_is_retried(haven_home, vault, xl, fake_llama, tmp_path, monkeypatch):
+async def test_crash_during_a_request_is_retried(medika_home, vault, xl, fake_llama, tmp_path, monkeypatch):
     flag = tmp_path / "crash-once"
     flag.write_text("1")
     monkeypatch.setenv("FAKE_LLAMA_CRASH_ONCE", str(flag))
-    m = make(haven_home, vault)
+    m = make(medika_home, vault)
     try:
         client = await m.ensure_loaded("doctor")
         r = await client.chat(USER)
@@ -236,9 +236,9 @@ async def test_crash_during_a_request_is_retried(haven_home, vault, xl, fake_lla
         await m.aclose()
 
 
-async def test_start_failure_is_plain_and_retryable(haven_home, vault, xl, fake_llama, monkeypatch):
+async def test_start_failure_is_plain_and_retryable(medika_home, vault, xl, fake_llama, monkeypatch):
     monkeypatch.setenv("FAKE_LLAMA_FAIL_START", "1")
-    m = make(haven_home, vault)
+    m = make(medika_home, vault)
     try:
         with pytest.raises(ModelUnavailable) as exc:
             await m.ensure_loaded("doctor")
@@ -252,12 +252,12 @@ async def test_start_failure_is_plain_and_retryable(haven_home, vault, xl, fake_
         await m.aclose()
 
 
-async def test_nothing_installed_or_no_binary(haven_home, vault, catalogue, models_dir, monkeypatch):
-    m = make(haven_home, vault)
+async def test_nothing_installed_or_no_binary(medika_home, vault, catalogue, models_dir, monkeypatch):
+    m = make(medika_home, vault)
     with pytest.raises(ModelUnavailable, match="getting ready"):
         await m.ensure_loaded("doctor")
     install("fam-q8_0")
-    monkeypatch.setenv("HAVEN_LLAMA_SERVER", str(models_dir / "nope"))
+    monkeypatch.setenv("MEDIKA_LLAMA_SERVER", str(models_dir / "nope"))
     with pytest.raises(ModelUnavailable, match="installer"):
         await m.ensure_loaded("doctor")
     with pytest.raises(ModelUnavailable):
@@ -265,9 +265,9 @@ async def test_nothing_installed_or_no_binary(haven_home, vault, catalogue, mode
     await m.aclose()
 
 
-async def test_idle_unload_and_transparent_reload(haven_home, xl, fake_llama):
+async def test_idle_unload_and_transparent_reload(medika_home, xl, fake_llama):
     vault = StubVault(keep_loaded_minutes=0)
-    m = make(haven_home, vault)
+    m = make(medika_home, vault)
     try:
         client = await m.ensure_loaded("doctor")
         await client.chat(USER)
@@ -282,9 +282,9 @@ async def test_idle_unload_and_transparent_reload(haven_home, xl, fake_llama):
         await m.aclose()
 
 
-async def test_idle_unload_waits_for_settings_time(haven_home, xl, fake_llama):
+async def test_idle_unload_waits_for_settings_time(medika_home, xl, fake_llama):
     vault = StubVault(keep_loaded_minutes=30)
-    m = make(haven_home, vault)
+    m = make(medika_home, vault)
     try:
         await m.ensure_loaded("doctor")
         await asyncio.sleep(0.4)
@@ -296,9 +296,9 @@ async def test_idle_unload_waits_for_settings_time(haven_home, xl, fake_llama):
 
 
 async def test_shutdown_during_idle_unload_finishes_closing_the_supervisor(
-    haven_home, xl, fake_llama, monkeypatch
+    medika_home, xl, fake_llama, monkeypatch
 ):
-    m = make(haven_home, StubVault(keep_loaded_minutes=30))
+    m = make(medika_home, StubVault(keep_loaded_minutes=30))
     proc = None
     try:
         await m.ensure_loaded("doctor")
@@ -326,10 +326,10 @@ async def test_shutdown_during_idle_unload_finishes_closing_the_supervisor(
             await stop()
 
 
-async def test_clerk_swaps_with_the_doctor(haven_home, vault, xl, fake_llama):
+async def test_clerk_swaps_with_the_doctor(medika_home, vault, xl, fake_llama):
     install("clerk-q4_k_m")
     vault.meta["use_document_reader"] = "1"  # L11: only when the person turned it on
-    m = make(haven_home, vault, clerk_hold=0.0)
+    m = make(medika_home, vault, clerk_hold=0.0)
     try:
         doctor = await m.ensure_loaded("doctor")
         await doctor.chat(USER)
@@ -347,8 +347,8 @@ async def test_clerk_swaps_with_the_doctor(haven_home, vault, xl, fake_llama):
         await m.aclose()
 
 
-async def test_clerk_without_clerk_model_uses_the_doctor(haven_home, vault, xl, fake_llama):
-    m = make(haven_home, vault)
+async def test_clerk_without_clerk_model_uses_the_doctor(medika_home, vault, xl, fake_llama):
+    m = make(medika_home, vault)
     try:
         clerk = await m.ensure_loaded("clerk")
         assert clerk.model_id == "fam-bf16"
@@ -358,14 +358,14 @@ async def test_clerk_without_clerk_model_uses_the_doctor(haven_home, vault, xl, 
         await m.aclose()
 
 
-async def test_people_go_ahead_of_clerk_work(haven_home, vault, xl, fake_llama):
+async def test_people_go_ahead_of_clerk_work(medika_home, vault, xl, fake_llama):
     install("clerk-q4_k_m")
     vault.meta["use_document_reader"] = "1"  # L11
-    m = make(haven_home, vault, clerk_hold=0.6)
+    m = make(medika_home, vault, clerk_hold=0.6)
     try:
         doctor = await m.ensure_loaded("doctor")
         clerk_handle = m  # noqa: F841
-        from haven.runtime.client import LlamaClient
+        from medika.runtime.client import LlamaClient
 
         clerk = LlamaClient(m, "clerk")
         order = []
@@ -399,9 +399,9 @@ class FakeSampler:
         return MemorySample(t=now, level=self.level, swap_used=self.swap)
 
 
-async def test_pressure_falls_back_to_the_lighter_model(haven_home, vault, xl, fake_llama):
+async def test_pressure_falls_back_to_the_lighter_model(medika_home, vault, xl, fake_llama):
     sampler = FakeSampler()
-    m = make(haven_home, vault, sampler=sampler, pressure_interval=0.05,
+    m = make(medika_home, vault, sampler=sampler, pressure_interval=0.05,
              policy=PressurePolicy(warn_seconds=0.3))
     try:
         client = await m.ensure_loaded("doctor")
@@ -435,12 +435,12 @@ async def test_pressure_falls_back_to_the_lighter_model(haven_home, vault, xl, f
 
 
 async def test_pressure_never_overrides_a_choice_or_without_a_lighter_copy(
-    haven_home, vault, catalogue, models_dir, fake_llama
+    medika_home, vault, catalogue, models_dir, fake_llama
 ):
     install("fam-bf16")
     sampler = FakeSampler()
     sampler.level = 4
-    m = make(haven_home, vault, sampler=sampler, pressure_interval=0.05,
+    m = make(medika_home, vault, sampler=sampler, pressure_interval=0.05,
              policy=PressurePolicy(critical_samples=1))
     try:
         await m.ensure_loaded("doctor")  # no Q8_0 on disk: nothing to fall back to
@@ -456,8 +456,8 @@ async def test_pressure_never_overrides_a_choice_or_without_a_lighter_copy(
         await m.aclose()
 
 
-async def test_preference_switches_model_on_next_use(haven_home, vault, xl, fake_llama):
-    m = make(haven_home, vault)
+async def test_preference_switches_model_on_next_use(medika_home, vault, xl, fake_llama):
+    m = make(medika_home, vault)
     try:
         client = await m.ensure_loaded("doctor")
         vault.meta[META_OVERRIDE] = "fam-q8_0"  # Settings.doctor_model
@@ -476,17 +476,17 @@ async def test_preference_switches_model_on_next_use(haven_home, vault, xl, fake
 # ---------------------------------------------------------------- processes
 
 
-async def test_never_touches_a_llama_server_it_did_not_start(haven_home, vault, xl, fake_llama, tmp_path):
+async def test_never_touches_a_llama_server_it_did_not_start(medika_home, vault, xl, fake_llama, tmp_path):
     foreign = subprocess.Popen(
         [str(fake_llama.path), "--port", "0", "-m", "other.gguf"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     try:
         assert wait_for(lambda: len(fake_llama.starts()) == 1)
-        run = config.run_dir(haven_home)
+        run = config.run_dir(medika_home)
         run.mkdir(parents=True)
         (run / "fam-bf16.pid").write_text(f'{{"pid": {foreign.pid}}}')  # stale, pointing at it
-        m = make(haven_home, vault)
+        m = make(medika_home, vault)
         await m.ensure_loaded("doctor")
         await m.unload("doctor")
         await m.aclose()
@@ -499,11 +499,11 @@ async def test_never_touches_a_llama_server_it_did_not_start(haven_home, vault, 
 HOLDER = textwrap.dedent("""
     import asyncio, sys
     sys.path.insert(0, {tests!r})
-    from haven import config
+    from medika import config
     from rt_helpers import CATALOGUE, TIERS, StubVault
     config.MODEL_CATALOGUE = CATALOGUE
     config.MEMORY_TIERS = TIERS
-    from haven.runtime.manager import LlamaModelManager
+    from medika.runtime.manager import LlamaModelManager
     async def main():
         m = LlamaModelManager(config.vault_dir(), StubVault(), memory_gb=64)
         await m.ensure_loaded("doctor")
@@ -513,14 +513,14 @@ HOLDER = textwrap.dedent("""
 """)
 
 
-def test_no_orphans_when_haven_is_killed(haven_home, xl, fake_llama):
+def test_no_orphans_when_medika_is_killed(medika_home, xl, fake_llama):
     script = HOLDER.format(tests=str(Path(__file__).parent))
     proc = subprocess.Popen([sys.executable, "-c", script], stdout=subprocess.PIPE, text=True)
     try:
         assert proc.stdout.readline().strip() == "LOADED"
         llama_pid = fake_llama.last_pid()
         assert pid_alive(llama_pid)
-        proc.send_signal(signal.SIGKILL)  # no cleanup code runs in Haven
+        proc.send_signal(signal.SIGKILL)  # no cleanup code runs in MEDIKA
         proc.wait(5)
         assert wait_for(lambda: not pid_alive(llama_pid), timeout=15), "llama-server orphaned"
         assert fake_llama.events("stop")  # it was asked to stop (SIGTERM), not left running
@@ -532,10 +532,10 @@ def test_no_orphans_when_haven_is_killed(haven_home, xl, fake_llama):
 # ---------------------------------------------------------------- delete safety
 
 
-async def test_delete_keeps_a_shared_projector(haven_home, vault, catalogue, models_dir):
+async def test_delete_keeps_a_shared_projector(medika_home, vault, catalogue, models_dir):
     install("fam-q4_k_m")
     install("fam-q8_0")
-    m = make(haven_home, vault)
+    m = make(medika_home, vault)
     await m.delete("fam-q4_k_m")
     fam = models_dir / "fam"
     assert not (fam / "fam-Q4_K_M.gguf").exists()
@@ -547,8 +547,8 @@ async def test_delete_keeps_a_shared_projector(haven_home, vault, catalogue, mod
     await m.aclose()
 
 
-async def test_delete_unlinks_but_never_follows_links(haven_home, vault, catalogue, models_dir, tmp_path):
-    from haven.runtime import catalog
+async def test_delete_unlinks_but_never_follows_links(medika_home, vault, catalogue, models_dir, tmp_path):
+    from medika.runtime import catalog
 
     src = tmp_path / "other-project"
     src.mkdir()
@@ -556,7 +556,7 @@ async def test_delete_unlinks_but_never_follows_links(haven_home, vault, catalog
     for f in spec.files:
         (src / f.name).write_bytes(b"x" * f.bytes)
     catalog.link_qwen(src, "clerk-q4_k_m")
-    m = make(haven_home, vault)
+    m = make(medika_home, vault)
     await m.delete("clerk-q4_k_m")
     assert not (models_dir / "clerk").exists()
     assert sorted(p.name for p in src.iterdir()) == sorted(f.name for f in spec.files)
@@ -572,8 +572,8 @@ async def test_delete_unlinks_but_never_follows_links(haven_home, vault, catalog
     await m.aclose()
 
 
-async def test_delete_stops_the_running_model_first(haven_home, vault, xl, fake_llama):
-    m = make(haven_home, vault)
+async def test_delete_stops_the_running_model_first(medika_home, vault, xl, fake_llama):
+    m = make(medika_home, vault)
     try:
         await m.ensure_loaded("doctor")
         pid = fake_llama.last_pid()
@@ -584,19 +584,19 @@ async def test_delete_stops_the_running_model_first(haven_home, vault, xl, fake_
         await m.aclose()
 
 
-def test_status_stays_ready_after_a_failed_start(haven_home, catalogue, models_dir, fake_llama, monkeypatch):
+def test_status_stays_ready_after_a_failed_start(medika_home, catalogue, models_dir, fake_llama, monkeypatch):
     """/api/status.ready must not drop to false because one start failed."""
     from fastapi.testclient import TestClient
 
-    from haven.app import create_app
-    from haven.testing import TEST_TOKEN
+    from medika.app import create_app
+    from medika.testing import TEST_TOKEN
 
     install("fam-q8_0")
     monkeypatch.setenv("FAKE_LLAMA_FAIL_START", "1")
-    manager = make(haven_home, StubVault())
+    manager = make(medika_home, StubVault())
     app = create_app(token=TEST_TOKEN, model_manager=manager)
     accept_consent(app)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         assert c.get("/api/status").json()["ready"] is True
         with pytest.raises(ModelUnavailable):
             c.portal.call(manager.ensure_loaded, "doctor")
@@ -609,10 +609,10 @@ def test_status_stays_ready_after_a_failed_start(haven_home, catalogue, models_d
 
 
 async def test_specialists_are_listed_and_managed_but_never_started(
-    haven_home, vault, xl, fake_llama, monkeypatch
+    medika_home, vault, xl, fake_llama, monkeypatch
 ):
     install("helper-x")
-    m = make(haven_home, vault)
+    m = make(medika_home, vault)
     try:
         st = next(s for s in m.status() if s.id == "helper-x")
         assert st.role == "specialist" and st.state == "ready" and st.recommended
@@ -643,14 +643,14 @@ class Recorder:
 
 
 async def test_followups_fallback_then_clerk_skips_removed_and_short_disk(
-    haven_home, vault, catalogue, models_dir, monkeypatch
+    medika_home, vault, catalogue, models_dir, monkeypatch
 ):
-    from haven.runtime import manager as mgr
-    from haven.runtime.manager import META_SKIPPED, NO_SPACE_NOTE, SKIPPED_NOTE
+    from medika.runtime import manager as mgr
+    from medika.runtime.manager import META_SKIPPED, NO_SPACE_NOTE, SKIPPED_NOTE
 
     install("fam-bf16")
     install("helper-x")
-    m = make(haven_home, vault)
+    m = make(medika_home, vault)
     rec = Recorder(m)
     monkeypatch.setattr(m, "download", rec)
     st = await m.start_followups(confirm=True)
@@ -685,18 +685,18 @@ async def test_followups_fallback_then_clerk_skips_removed_and_short_disk(
     monkeypatch.setattr(mgr.shutil, "disk_usage", _sh.disk_usage)
 
     # --lite: never any follow-up
-    from haven.runtime import catalog
+    from medika.runtime import catalog
 
-    catalog.write_install_choice(haven_home, catalog.InstallChoice(lite=True))
+    catalog.write_install_choice(medika_home, catalog.InstallChoice(lite=True))
     assert await m.start_followups(confirm=True) == []
     await m.aclose()
 
 
-async def test_asking_for_a_skipped_followup_unskips_it(haven_home, vault, catalogue, models_dir):
-    from haven.runtime.manager import META_SKIPPED
+async def test_asking_for_a_skipped_followup_unskips_it(medika_home, vault, catalogue, models_dir):
+    from medika.runtime.manager import META_SKIPPED
 
     vault.meta[META_SKIPPED] = "clerk-q4_k_m,fam-q8_0"
-    m = make(haven_home, vault)
+    m = make(medika_home, vault)
     m._download_lock = asyncio.Lock()
     await m._download_lock.acquire()  # keep the real download queued, not running
     try:
@@ -707,14 +707,14 @@ async def test_asking_for_a_skipped_followup_unskips_it(haven_home, vault, catal
         await m.aclose()
 
 
-def test_followups_endpoint(haven_home, catalogue, models_dir, monkeypatch):
+def test_followups_endpoint(medika_home, catalogue, models_dir, monkeypatch):
     from fastapi.testclient import TestClient
 
-    from haven.app import create_app
-    from haven.testing import TEST_TOKEN
+    from medika.app import create_app
+    from medika.testing import TEST_TOKEN
 
     install("fam-bf16")
-    manager = make(haven_home, StubVault())
+    manager = make(medika_home, StubVault())
     calls = []
 
     async def fake_download(model_id):
@@ -723,7 +723,7 @@ def test_followups_endpoint(haven_home, catalogue, models_dir, monkeypatch):
     monkeypatch.setattr(manager, "download", fake_download)
     app = create_app(token=TEST_TOKEN, model_manager=manager)
     accept_consent(app)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         # L9: a stray call cannot fetch anything
         assert c.post("/api/models/followups/start").status_code == 422  # no body
         r = c.post("/api/models/followups/start", json={})
@@ -740,13 +740,13 @@ def test_followups_endpoint(haven_home, catalogue, models_dir, monkeypatch):
     assert calls == ["fam-q8_0", "fam-q8_0"]
 
 
-def test_followups_refused_before_the_main_model(haven_home, catalogue, models_dir, monkeypatch):
+def test_followups_refused_before_the_main_model(medika_home, catalogue, models_dir, monkeypatch):
     from fastapi.testclient import TestClient
 
-    from haven.app import create_app
-    from haven.testing import TEST_TOKEN
+    from medika.app import create_app
+    from medika.testing import TEST_TOKEN
 
-    manager = make(haven_home, StubVault())
+    manager = make(medika_home, StubVault())
     calls = []
 
     async def fake_download(model_id):
@@ -755,28 +755,28 @@ def test_followups_refused_before_the_main_model(haven_home, catalogue, models_d
     monkeypatch.setattr(manager, "download", fake_download)
     app = create_app(token=TEST_TOKEN, model_manager=manager)
     accept_consent(app)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         r = c.post("/api/models/followups/start", json={"confirm": True})
         assert r.status_code == 409 and r.json()["error"]["code"] == "main_model_missing"
     assert calls == []
 
 
 async def test_a_known_existing_clerk_is_linked_not_downloaded(
-    haven_home, vault, catalogue, models_dir, tmp_path, monkeypatch
+    medika_home, vault, catalogue, models_dir, tmp_path, monkeypatch
 ):
-    from haven.events import network
-    from haven.runtime import catalog
+    from medika.events import network
+    from medika.runtime import catalog
 
-    monkeypatch.delenv("HAVEN_QWEN_DIR", raising=False)
+    monkeypatch.delenv("MEDIKA_QWEN_DIR", raising=False)
     src = tmp_path / "other-project" / "clerk"
     src.mkdir(parents=True)
     spec = config.model_spec("clerk-q4_k_m")
     for f in spec.files:
         (src / f.name).write_bytes(b"x" * f.bytes)
-    catalog.write_install_choice(haven_home, catalog.InstallChoice(qwen_dir=str(src)))
-    monkeypatch.setenv("HAVEN_HF_ENDPOINT", "http://127.0.0.1:9")  # would fail if used
+    catalog.write_install_choice(medika_home, catalog.InstallChoice(qwen_dir=str(src)))
+    monkeypatch.setenv("MEDIKA_HF_ENDPOINT", "http://127.0.0.1:9")  # would fail if used
     install("fam-bf16")
-    m = make(haven_home, vault)
+    m = make(medika_home, vault)
     before = network.outbound_since_launch
     await m.download("clerk-q4_k_m")  # chosen in Settings → Advanced (L11)
     assert next(s for s in m.status() if s.id == "clerk-q4_k_m").state == "ready"
@@ -786,16 +786,16 @@ async def test_a_known_existing_clerk_is_linked_not_downloaded(
     await m.aclose()
 
 
-def test_not_now_marks_an_optional_download_skipped(haven_home, catalogue, models_dir, monkeypatch):
+def test_not_now_marks_an_optional_download_skipped(medika_home, catalogue, models_dir, monkeypatch):
     """Web's "Not now" = DELETE on each optional extra; ModelStatus.skipped hides it."""
     from fastapi.testclient import TestClient
 
-    from haven.app import create_app
-    from haven.testing import TEST_TOKEN
+    from medika.app import create_app
+    from medika.testing import TEST_TOKEN
 
     install("fam-bf16")
     vault = StubVault()
-    manager = make(haven_home, vault)
+    manager = make(medika_home, vault)
     started = []
 
     async def fake_run(spec):  # no network: stand in for the real download task
@@ -804,7 +804,7 @@ def test_not_now_marks_an_optional_download_skipped(haven_home, catalogue, model
     monkeypatch.setattr(manager, "_run_download", fake_run)
     app = create_app(token=TEST_TOKEN, model_manager=manager)
     accept_consent(app)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         def flags():
             return {m["id"]: (m["optional_followup"], m["skipped"]) for m in c.get("/api/models").json()}
 
@@ -825,8 +825,8 @@ def test_not_now_marks_an_optional_download_skipped(haven_home, catalogue, model
         assert flags()["fam-q8_0"] == (True, False)
 
 
-async def test_thinking_budget_is_sent_only_when_thinking(haven_home, vault, xl, fake_llama):
-    m = make(haven_home, vault)
+async def test_thinking_budget_is_sent_only_when_thinking(medika_home, vault, xl, fake_llama):
+    m = make(medika_home, vault)
     try:
         client = await m.ensure_loaded("doctor")
         await client.chat(USER, thinking_budget=512)
@@ -843,14 +843,14 @@ async def test_thinking_budget_is_sent_only_when_thinking(haven_home, vault, xl,
         await m.aclose()
 
 
-async def test_import_reads_and_asks_share_one_server(haven_home, vault, xl, fake_llama):
+async def test_import_reads_and_asks_share_one_server(medika_home, vault, xl, fake_llama):
     """QA: four pictures plus an Ask must not reload the model. With the separate reader on
     disk but off (L11), import reads ("clerk") and Asks ("doctor") run on the same server:
     one start, no swap, no unload between them."""
-    from haven.runtime.client import LlamaClient
+    from medika.runtime.client import LlamaClient
 
     install("clerk-q4_k_m")  # on disk, not turned on
-    m = make(haven_home, vault, clerk_hold=0.5)
+    m = make(medika_home, vault, clerk_hold=0.5)
     try:
         doctor, clerk = LlamaClient(m, "doctor"), LlamaClient(m, "clerk")
 
@@ -871,7 +871,7 @@ async def test_import_reads_and_asks_share_one_server(haven_home, vault, xl, fak
 
 
 async def test_fake_client_accepts_thinking_budget():
-    from haven.testing import FakeModelClient
+    from medika.testing import FakeModelClient
 
     fake = FakeModelClient()
     await fake.chat(USER, thinking_budget=512)
@@ -880,7 +880,7 @@ async def test_fake_client_accepts_thinking_budget():
     assert [c["thinking_budget"] for c in fake.calls] == [512, 128, None]
 
 
-async def test_local_health_and_private_prompts_ignore_environment_proxies(haven_home, vault, xl, fake_llama, monkeypatch):
+async def test_local_health_and_private_prompts_ignore_environment_proxies(medika_home, vault, xl, fake_llama, monkeypatch):
     # Even configuration from a developer shell must not send a bearer token
     # or health information to a proxy. The trap only counts connections.
     contacts = []
@@ -896,7 +896,7 @@ async def test_local_health_and_private_prompts_ignore_environment_proxies(haven
             monkeypatch.setenv(var, address)
         for var in ("NO_PROXY", "no_proxy"):
             monkeypatch.delenv(var, raising=False)
-        m = make(haven_home, vault, startup_timeout=4)
+        m = make(medika_home, vault, startup_timeout=4)
         try:
             client = await m.ensure_loaded("doctor")
             reply = await client.chat(USER)

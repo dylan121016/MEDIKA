@@ -211,12 +211,12 @@ private struct SendVisitView: View {
             }
         case .scanning(let image):
             VStack(spacing: 10) {
-                Text("On the same Wi-Fi network, open Haven on your iPhone and choose “Take to a visit”.")
+                Text("On the same Wi-Fi network, open MEDIKA on your iPhone and choose “Take to a visit”.")
                     .multilineTextAlignment(.center)
                 Image(decorative: image, scale: 1).interpolation(.none).resizable().scaledToFit()
                     .frame(width: 218, height: 218).padding(12)
                     .background(.white, in: RoundedRectangle(cornerRadius: 14))
-                    .accessibilityLabel("Private pairing code to scan with Haven on iPhone")
+                    .accessibilityLabel("Private pairing code to scan with MEDIKA on iPhone")
                 Text("Keep the code private. It expires in 3 minutes.").font(.callout).foregroundStyle(.secondary)
             }.frame(maxWidth: .infinity)
         case .comparing(let code):

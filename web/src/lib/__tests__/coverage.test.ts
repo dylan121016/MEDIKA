@@ -5,7 +5,7 @@ import { translate } from "../i18n";
 
 // Tokens that are legitimately kept in Chinese UI (units, abbreviations, brand, tech words).
 const KEEP = new Set([
-  "MEDIKA", "Haven", "PDF", "ESC", "CSV", "Mac", "UACR", "A1c", "ALT", "BUN", "MCV",
+  "MEDIKA", "MEDIKA", "PDF", "ESC", "CSV", "Mac", "UACR", "A1c", "ALT", "BUN", "MCV",
   "TSH", "eGFR", "nmol", "mmol", "mg", "mL", "dL", "ng", "µL", "kg", "mmHg", "bpm",
   "IU", "mcg", "LOINC", "HL7", "FHIR", "Control", "AM", "PM", "non", "REM",
   "MedlinePlus", "Apple", "Health", "MCH", "MCHC", "TIBC", "NT", "pro", "BNP",

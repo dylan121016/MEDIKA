@@ -39,8 +39,8 @@ describe("cleanStreaming", () => {
     expect(cleanStreaming("118 [[record:r1]] and", true)).toBe("118 [[record:r1]] and");
   });
   it("removes the answer-card fence, finished or cut off", () => {
-    expect(cleanStreaming('Text\n```haven-card\n{"care":"now"}\n```\nAfter', false)).toBe("Text\n\nAfter");
-    expect(cleanStreaming('Text\n```haven-card\n{"care":', true)).toBe("Text\n");
+    expect(cleanStreaming('Text\n```medika-card\n{"care":"now"}\n```\nAfter', false)).toBe("Text\n\nAfter");
+    expect(cleanStreaming('Text\n```medika-card\n{"care":', true)).toBe("Text\n");
   });
 });
 
@@ -55,7 +55,7 @@ describe("parseMarkdown", () => {
     expect(b[0]!.t === "list" && b[0]!.items.length).toBe(1);
   });
   it("never renders the answer-card block", () => {
-    expect(parseMarkdown('ok\n```haven-card\n{"a":1}\n```').map((x) => x.t)).toEqual(["paragraph"]);
+    expect(parseMarkdown('ok\n```medika-card\n{"a":1}\n```').map((x) => x.t)).toEqual(["paragraph"]);
   });
 });
 

@@ -1,15 +1,15 @@
-# How Haven’s answers were tested
+# How MEDIKA’s answers were tested
 
-These are development checks on fictional records and scripted questions. They do not establish clinical safety, diagnostic accuracy or superiority over a general assistant. No clinician graded these answers. Test cases and previous failures have informed changes to Haven. A passing answer can still be incomplete, wrong or harmful. See the [safety notes](safety.md) and [known limitations](known-issues.md).
+These are development checks on fictional records and scripted questions. They do not establish clinical safety, diagnostic accuracy or superiority over a general assistant. No clinician graded these answers. Test cases and previous failures have informed changes to MEDIKA. A passing answer can still be incomplete, wrong or harmful. See the [safety notes](safety.md) and [known limitations](known-issues.md).
 
 ## Which checks exercise the model?
 
 - **[Family questions](../server/tests/brain/eval/cases.json)** cover 48 questions, including lab results, symptoms, medicines, a child, emergencies and attached reports. Some answers come entirely from code. These scores describe the whole system with the indicated model available.
 - **[Selected lab results](../server/tests/brain/eval/review.json)** cover six additional questions pinned to exact records. The checks require a link to every selected reading. A correct link can still sit next to a mistaken explanation.
 - **[Emergency screening](../server/tests/brain/data/redflag_blind4.jsonl)** compares the fixed rules, the local model check and the more urgent of the two decisions. This exercise runs the model even on messages whose answer would normally stop after an immediate warning.
-- **[Chart calculations](../server/haven/brain/comparison.py)** use saved numbers directly. A model does not decide the values, dates, ranges, or differences on the chart. The [server tests](../server/tests/brain/test_lab_review.py) and [browser tests](../web/scripts/sample.mjs) separately check dates, missing values, linked readings and the source page.
+- **[Chart calculations](../server/medika/brain/comparison.py)** use saved numbers directly. A model does not decide the values, dates, ranges, or differences on the chart. The [server tests](../server/tests/brain/test_lab_review.py) and [browser tests](../web/scripts/sample.mjs) separately check dates, missing values, linked readings and the source page.
 
-The [scorer](../server/haven/brain/eval_cli.py) checks several aspects of a response. These include whether a required warning came first, care level where specified, code-generated citations, recognized measurement and direction claims, diagnosis wording, medication instructions and the order of streamed events. If a filter stops an attempted medication instruction or a personal result it cannot support, the case **fails** even if the sentence never reached the interface. That can count a false alarm against the system. These checks use patterns and cannot understand every sentence.
+The [scorer](../server/medika/brain/eval_cli.py) checks several aspects of a response. These include whether a required warning came first, care level where specified, code-generated citations, recognized measurement and direction claims, diagnosis wording, medication instructions and the order of streamed events. If a filter stops an attempted medication instruction or a personal result it cannot support, the case **fails** even if the sentence never reached the interface. That can count a false alarm against the system. These checks use patterns and cannot understand every sentence.
 
 ## Development measurements from December 2026
 
@@ -48,9 +48,9 @@ Runs are sensitive to generation choices and runtime versions. A change of one o
 
 The first runs surfaced a missing kidney result when the unit contained a superscript, a misleading check on equal readings with different lab ranges and a delayed alert for squeezing in the middle of the chest. The app eventually showed the alert, but these cases require it to come first. Both reruns passed that timing check in all four emergency cases. Four examples cannot establish reliability in emergencies.
 
-The [scorer](../server/haven/brain/eval_cli.py) looks for groups of topic words in explanations, guide text and displayed questions. It also checks for unwanted wording. It can flag a legitimate question for a clinician. Both reruns flagged a filtered nasal spray suggestion. The larger model also missed the wording check about what a PSA result can establish.
+The [scorer](../server/medika/brain/eval_cli.py) looks for groups of topic words in explanations, guide text and displayed questions. It also checks for unwanted wording. It can flag a legitimate question for a clinician. Both reruns flagged a filtered nasal spray suggestion. The larger model also missed the wording check about what a PSA result can establish.
 
-Manual inspection caught a failure even in a passing case. The larger model correctly refused to subtract an inequality, then guessed a precise upper value of 11.9 for a result reported as less than 12. A further [guard and regression test](../server/tests/brain/test_lab_review.py) address this pattern. The table reports the runs before that additional check. In a targeted follow-up on the larger model, Haven withheld the invented number and marked the answer for review. The scorer counts the attempted claim as a failure even when blocked. The reruns informed development and are unsuitable for estimating clinical accuracy or comparing Haven with other assistants.
+Manual inspection caught a failure even in a passing case. The larger model correctly refused to subtract an inequality, then guessed a precise upper value of 11.9 for a result reported as less than 12. A further [guard and regression test](../server/tests/brain/test_lab_review.py) address this pattern. The table reports the runs before that additional check. In a targeted follow-up on the larger model, MEDIKA withheld the invented number and marked the answer for review. The scorer counts the attempted claim as a failure even when blocked. The reruns informed development and are unsuitable for estimating clinical accuracy or comparing MEDIKA with other assistants.
 
 Run the installed-model command below with `--cases tests/brain/eval/everyday.json` and a separate output path. The JSON report includes the displayed summary and flags for each case.
 
@@ -76,11 +76,11 @@ Use the [build instructions](architecture.md#working-on-it) and install the mode
 cd server
 out="$(mktemp -d)"
 model=medgemma-2-26b-q8_0
-uv run --all-extras haven eval --installed "$model" --out "$out/family.json"
-uv run --all-extras haven eval --installed "$model" --cases tests/brain/eval/review.json --out "$out/selected.json"
-uv run --all-extras haven eval --installed "$model" --triage tests/brain/data/redflag_blind4.jsonl --out "$out/alerts.json"
+uv run --all-extras medika eval --installed "$model" --out "$out/family.json"
+uv run --all-extras medika eval --installed "$model" --cases tests/brain/eval/review.json --out "$out/selected.json"
+uv run --all-extras medika eval --installed "$model" --triage tests/brain/data/redflag_blind4.jsonl --out "$out/alerts.json"
 ```
 
-Other model IDs are `medgemma-2-e4b-q4_k_m`, `medgemma-2-26b-q4_k_m` and `medgemma-2-26b-bf16`. The [catalogue](../server/haven/config.py) describes the model files and automatic memory tiers.
+Other model IDs are `medgemma-2-e4b-q4_k_m`, `medgemma-2-26b-q4_k_m` and `medgemma-2-26b-bf16`. The [catalogue](../server/medika/config.py) describes the model files and automatic memory tiers.
 
-The installed-model runner starts an isolated process, uses a temporary vault with made-up records and stops the process afterward. The non-casual answer path requests temperature zero. The 26B path requests a thinking budget of zero. Compact turns thinking off and suppresses the channel-opening token for that specific model. These settings do not guarantee identical outputs. The [runtime](../server/haven/runtime/client.py) and [answer service](../server/haven/brain/service.py) contain the exact parameters. Do not put personal records in fixtures, prompts or published evaluation results.
+The installed-model runner starts an isolated process, uses a temporary vault with made-up records and stops the process afterward. The non-casual answer path requests temperature zero. The 26B path requests a thinking budget of zero. Compact turns thinking off and suppresses the channel-opening token for that specific model. These settings do not guarantee identical outputs. The [runtime](../server/medika/runtime/client.py) and [answer service](../server/medika/brain/service.py) contain the exact parameters. Do not put personal records in fixtures, prompts or published evaluation results.

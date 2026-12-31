@@ -1,12 +1,12 @@
 """A lab question should be reproducible from the actual records, even without a model."""
 import pytest
 
-from haven.brain import build_brain
-from haven.brain.context import build_context
-from haven.brain.records_section import build
-from haven.contracts import ConversationCreate, MemberCreate, RecordIn, SettingsPatch
-from haven.db.testing import temp_vault
-from haven.testing import FakeModelClient, FakeModelManager
+from medika.brain import build_brain
+from medika.brain.context import build_context
+from medika.brain.records_section import build
+from medika.contracts import ConversationCreate, MemberCreate, RecordIn, SettingsPatch
+from medika.db.testing import temp_vault
+from medika.testing import FakeModelClient, FakeModelManager
 
 
 @pytest.fixture
@@ -148,7 +148,7 @@ def test_exact_date_with_same_month_and_uncertain_order(family):
 
 
 def test_symptom_explanation_does_not_use_unrelated_trends(family):
-    from haven.brain.records_section import for_explanation
+    from medika.brain.records_section import for_explanation
 
     v, a, _ = family
     add(v, a, "2026-01-01", 14)
@@ -162,8 +162,8 @@ def test_symptom_explanation_does_not_use_unrelated_trends(family):
 
 
 def test_explanation_for_older_choices_does_not_inject_newer_measurements(family):
-    from haven.brain.records_section import for_explanation
-    from haven.brain.selection import ground_selection
+    from medika.brain.records_section import for_explanation
+    from medika.brain.selection import ground_selection
 
     v, a, _ = family
     first = add(v, a, "2025-04-01", 34)
@@ -182,7 +182,7 @@ def test_explanation_for_older_choices_does_not_inject_newer_measurements(family
     ("Your ferritin was 32.001 ng/mL.", "32.001"),
 ])
 async def test_unsupported_personal_result_is_held_before_first_token_and_summary(family, sentence, number):
-    from haven.testing import CANNED_CARD
+    from medika.testing import CANNED_CARD
 
     v, a, _ = family
     add(v, a, "2023-02-03", 16)
@@ -192,7 +192,7 @@ async def test_unsupported_personal_result_is_held_before_first_token_and_summar
     card = CANNED_CARD.model_copy(update={"care_reason": sentence, "care": "today",
                                          "at_home": [sentence], "ask_the_doctor": [sentence]})
     fake = FakeModelClient(answer="## What it could mean\n\n" + sentence + " Talk to your doctor today."
-                           + "\n\n```haven-card\n" + card.model_dump_json() + "\n```\n", chunk_size=1)
+                           + "\n\n```medika-card\n" + card.model_dump_json() + "\n```\n", chunk_size=1)
     c = v.create_conversation(ConversationCreate(member_id=a.id))
     brain = build_brain(v, FakeModelManager(doctor=fake))
     events = [e async for e in brain.answer(c.id, "How are my ferritin and hemoglobin?", member_id=a.id)]
@@ -232,7 +232,7 @@ async def test_comparator_is_not_turned_into_exact_value(family):
 
 
 def test_guides_resolve_offline_and_only_use_catalogue_keys(client, family):
-    from haven.knowledge import guides, labs
+    from medika.knowledge import guides, labs
 
     v, a, _ = family
     add(v, a, "2024-01-01", 43)
@@ -251,7 +251,7 @@ def test_guides_resolve_offline_and_only_use_catalogue_keys(client, family):
         ref = r.json()
         assert ref["url"] == guide.url and ref["url"].startswith("https://medlineplus.gov/lab-tests/")
         assert guide.insight in ref["summary_md"] and guide.question in ref["summary_md"]
-        assert "Haven" in ref["source"] and ref["updated"] == guides.CHECKED
+        assert "MEDIKA" in ref["source"] and ref["updated"] == guides.CHECKED
     assert client.get("/api/references/guide:unsourced").status_code == 404
 
 
@@ -295,7 +295,7 @@ def test_held_reading_cannot_be_presented_as_confirmed_in_explain(app, client):
 
 
 def test_direct_result_question_scopes_the_explanation_to_relevant_facts(family):
-    from haven.brain.records_section import for_explanation
+    from medika.brain.records_section import for_explanation
     v, a, _ = family
     v.update_settings(SettingsPatch(units="us"))
     add(v, a, "2024-04-01", 42)
@@ -307,7 +307,7 @@ def test_direct_result_question_scopes_the_explanation_to_relevant_facts(family)
     assert "5.5%" in ctx.text  # original context retained for checks
 
 def test_offline_lab_library_is_complete_and_independent_of_the_vault(client, family):
-    from haven.knowledge import guides, labs
+    from medika.knowledge import guides, labs
 
     v, a, _ = family
     original = client.get("/api/lab-library")
@@ -343,12 +343,12 @@ async def test_family_guard_checks_person_and_range_before_stream(family, bad):
     assert good in answer and any(e.event == "second_look" and e.data.verdict == "recheck" for e in events)
 
 async def test_care_timing_and_fixed_source_for_current_persistent_swelling(family, client):
-    from haven.testing import CANNED_CARD
+    from medika.testing import CANNED_CARD
 
     v, a, _ = family
     card = CANNED_CARD.model_copy(update={"care_reason": "Wait until your next annual checkup.", "care": "routine"})
     fake = FakeModelClient(answer="## What it could mean\n\nAsk about possible causes."
-                           + "\n\n```haven-card\n" + card.model_dump_json() + "\n```\n", chunk_size=1)
+                           + "\n\n```medika-card\n" + card.model_dump_json() + "\n```\n", chunk_size=1)
     c = v.create_conversation(ConversationCreate(member_id=a.id))
     brain = build_brain(v, FakeModelManager(doctor=fake))
     events = [e async for e in brain.answer(c.id, "Both my feet have been swollen for days.", member_id=a.id)]
@@ -360,14 +360,14 @@ async def test_care_timing_and_fixed_source_for_current_persistent_swelling(fami
     assert ref.json()["url"] == "https://www.nhs.uk/conditions/oedema/"
 
 async def test_small_model_does_not_publish_a_draft_or_guess_a_card(family):
-    from haven.brain.stream import DRAFT_NOTICE
+    from medika.brain.stream import DRAFT_NOTICE
 
     v, a, _ = family
     add(v, a, "2025-02-01", 34)
     fake = FakeModelClient(model_id="medgemma-2-e4b-q4_k_m", chunk_size=1, answer=(
         "## What it could mean\n\nThe user is asking about two tests.\n"
         "Drafting the answer: hidden material.\n"
-        '```haven-card\n{"care": "routine", "care_reason": "untrusted draft"}\n```\n'))
+        '```medika-card\n{"care": "routine", "care_reason": "untrusted draft"}\n```\n'))
     c = v.create_conversation(ConversationCreate(member_id=a.id))
     brain = build_brain(v, FakeModelManager(doctor=fake))
     events = [e async for e in brain.answer(c.id, "How is my ferritin?", member_id=a.id)]
@@ -383,12 +383,12 @@ async def test_small_model_does_not_publish_a_draft_or_guess_a_card(family):
 
 @pytest.mark.parametrize("raw", ["## What it could mean\n\n", "## What your records show\nMade up.\n", ""])
 async def test_ungrounded_card_without_explanation_is_discarded(family, raw):
-    from haven.brain.stream import DRAFT_NOTICE
+    from medika.brain.stream import DRAFT_NOTICE
 
     v, ada, _ = family
     add(v, ada, "2025-02-01", 34)
     fake = FakeModelClient(chunk_size=1, answer=(
-        raw + '```haven-card\n{"care": "routine", "care_reason": "unverified care"}\n```\n'))
+        raw + '```medika-card\n{"care": "routine", "care_reason": "unverified care"}\n```\n'))
     chat = v.create_conversation(ConversationCreate(member_id=ada.id))
     brain = build_brain(v, FakeModelManager(doctor=fake))
     events = [e async for e in brain.answer(chat.id, "How is my ferritin?", member_id=ada.id)]
@@ -428,7 +428,7 @@ async def test_selected_dates_exclude_current_treatments_and_old_turns_from_mode
 
 @pytest.mark.parametrize("revision", ["corrected", "unknown", "amended"])
 def test_check_the_source_before_comparing_revised_reports(family, revision):
-    from haven.brain.selection import ground_selection
+    from medika.brain.selection import ground_selection
 
     v, a, _ = family
     first = add(v, a, "2024-01-01", 10)
@@ -463,7 +463,7 @@ def test_check_the_source_before_comparing_revised_reports(family, revision):
     ("Compare ferritin, glucose, A1c and cholesterol", []),
 ])
 def test_complete_history_questions_only(question, keys):
-    from haven.brain.comparison import requested
+    from medika.brain.comparison import requested
     assert requested(question) == keys
 
 
@@ -538,7 +538,7 @@ async def test_uncertain_comparison_preserves_readings_without_numeric_change(fa
 
 
 async def test_history_limit_is_visible_and_selection_can_go_farther_back(family):
-    from haven.brain.comparison import SELECTED
+    from medika.brain.comparison import SELECTED
 
     v, a, _ = family
     ids = [add(v, a, f"20{i:02}-03-01", 20+i).id for i in range(10)]
@@ -598,7 +598,7 @@ async def test_history_handles_separate_units_missing_reports_and_critical_flag(
 
 @pytest.mark.parametrize("level", ["self_care", "routine", "this_week", "today", "now"])
 async def test_result_explanations_do_not_offer_a_diagnosis_or_imply_recovery(family, level):
-    from haven.contracts import AnswerCard, Possibility
+    from medika.contracts import AnswerCard, Possibility
 
     v, a, _ = family
     v.update_settings(SettingsPatch(units="us", country="US", emergency_number="911"))
@@ -609,7 +609,7 @@ async def test_result_explanations_do_not_offer_a_diagnosis_or_imply_recovery(fa
                       possibilities=[Possibility(name="Iron deficiency anemia")],
                       at_home=["Keep a daily diary"], watch_for=["New symptoms"], ask_the_doctor=[question])
     fake = FakeModelClient(answer="## What it could mean\n\nFerritin is related to stored iron. "
-                           + claim + "\n\n```haven-card\n" + card.model_dump_json() + "\n```\n", chunk_size=1)
+                           + claim + "\n\n```medika-card\n" + card.model_dump_json() + "\n```\n", chunk_size=1)
     c = v.create_conversation(ConversationCreate(member_id=a.id))
     events = [e async for e in build_brain(v, FakeModelManager(doctor=fake)).answer(
         c.id, "What does my ferritin tell me about iron?", member_id=a.id)]
@@ -649,14 +649,14 @@ async def test_result_explanations_do_not_offer_a_diagnosis_or_imply_recovery(fa
     ("Blood glucose can change during the day.", False),
 ])
 async def test_two_selected_dates_have_a_baseline_and_a_direction(family, line, wrong):
-    from haven.contracts import AnswerCard
+    from medika.contracts import AnswerCard
 
     v, a, _ = family
     first = add(v, a, "2026-03-31", 5.8, "Hemoglobin A1c", "%")
     last = add(v, a, "2026-11-05", 5.7, "Hemoglobin A1c", "%")
     card = AnswerCard(kind="result", care="routine", care_reason="", ask_the_doctor=[line])
     fake = FakeModelClient(answer="## What it could mean\n\n" + line + "\n\n"
-                           + "```haven-card\n" + card.model_dump_json() + "\n```\n", chunk_size=1)
+                           + "```medika-card\n" + card.model_dump_json() + "\n```\n", chunk_size=1)
     chat = v.create_conversation(ConversationCreate(member_id=a.id))
     events = [e async for e in build_brain(v, FakeModelManager(doctor=fake)).answer(
         chat.id, "Explain these two results.", member_id=a.id, lab_ids=[last.id, first.id])]
@@ -671,8 +671,8 @@ async def test_two_selected_dates_have_a_baseline_and_a_direction(family, line, 
 
 
 def test_printed_kidney_unit_and_changing_lab_range(family):
-    from haven.brain.checks import direction_mismatches
-    from haven.brain.selection import ground_selection
+    from medika.brain.checks import direction_mismatches
+    from medika.brain.selection import ground_selection
 
     v, a, _ = family
     v.update_settings(SettingsPatch(units="us"))
@@ -687,8 +687,8 @@ def test_printed_kidney_unit_and_changing_lab_range(family):
 
 
 def test_a_printed_bound_is_not_an_operand(family):
-    from haven.brain.checks import ReadingCheck
-    from haven.brain.selection import ground_selection
+    from medika.brain.checks import ReadingCheck
+    from medika.brain.selection import ground_selection
 
     v, a, _ = family
     first = add(v, a, "2026-01-01", None, value_text="<12")

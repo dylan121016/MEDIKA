@@ -12,7 +12,7 @@ struct ReportFolder: Sendable {
             case .unavailable: "Choose a folder on this Mac. Network volumes and links aren’t supported."
             case .tooMany: "Choose a smaller folder with up to 500 items."
             case .changed: "The file changed or moved. Check the refreshed list before adding it."
-            case .unreadable: "Haven couldn’t read this file. Try adding it directly."
+            case .unreadable: "MEDIKA couldn’t read this file. Try adding it directly."
             }
         }
     }

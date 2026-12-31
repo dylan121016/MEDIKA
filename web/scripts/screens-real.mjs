@@ -1,4 +1,4 @@
-// Screenshots against a real server (for example a `haven demo-seed` vault) at 1280×820 into
+// Screenshots against a real server (for example a `medika demo-seed` vault) at 1280×820 into
 // ../docs/screens/real/. Each state is set up once and photographed in light, then dark, so
 // both pictures show the same thing (answers are not regenerated per mode). Never starts model
 // downloads. When a model is ready it also covers Ask (an answer with its card, a symptom

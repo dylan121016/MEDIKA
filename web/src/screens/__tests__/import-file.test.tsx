@@ -29,7 +29,7 @@ describe("one row per dropped file", () => {
     expect(groupImports(two).map((e) => e.kind)).toEqual(["one", "one"]);
   });
 
-  it("says what the whole file added, once, and only what was there before as already in Haven", () => {
+  it("says what the whole file added, once, and only what was there before as already in MEDIKA", () => {
     expect(countWords({ labs: 140, conditions: 2, immunizations: 37, visits: 12, notes: 5 })).toBe("140 项化验结果、2 项病症、37 项疫苗、12 次就诊和 5 条笔记");
     expect(fileWords(zip())).toBe("已添加 140 项化验结果、2 项病症、37 项疫苗、12 次就诊和 5 条笔记。1 项病症已在 MEDIKA 中。1 份文档有项目待核对。");
     const reading = zip().map((i, n) => (n >= 12 ? { ...i, status: "reading" as const } : i));
@@ -51,7 +51,7 @@ describe("one row per dropped file", () => {
     const file = el.querySelector(".import-file")!;
     expect(file.textContent).toContain("HealthSummary_Mar_14_2026.zip");
     expect(file.textContent).toContain("37 份文档，来自 Riverbend Health");
-    expect(file.textContent).not.toContain("already in Haven from the health summary");
+    expect(file.textContent).not.toContain("already in MEDIKA from the health summary");
     expect(file.querySelector("details")!.open).toBe(false);
     expect(file.querySelectorAll("details li.import-item")).toHaveLength(37);
     expect(file.querySelector("summary")!.textContent).toBe("显示这 37 份文档");

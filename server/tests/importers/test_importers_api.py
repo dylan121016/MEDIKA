@@ -82,14 +82,14 @@ def test_upload_unknown_member(client):
     assert r.status_code == 404
 
 
-def test_path_import_rules(client, member, haven_home, tmp_path, monkeypatch):
-    monkeypatch.setenv("HAVEN_IMPORT_ALLOW", str(tmp_path.parent))  # pytest's folders stand in for ~
+def test_path_import_rules(client, member, medika_home, tmp_path, monkeypatch):
+    monkeypatch.setenv("MEDIKA_IMPORT_ALLOW", str(tmp_path.parent))  # pytest's folders stand in for ~
     r = client.post("/api/imports/path", json={"path": str(GEN / "dicom" / "ct_head_series"), "member_id": member["id"]})
     assert r.status_code == 202, r.text
     [imp] = r.json()
     assert imp["source"] == "dicom"
     assert _wait(client, [imp["id"]])[imp["id"]]["counts"] == {"images": 1}
-    for bad, word in ((str(haven_home), "own storage"), ("relative/path.pdf", "full location"),
+    for bad, word in ((str(medika_home), "own storage"), ("relative/path.pdf", "full location"),
                       ("/no/such/file.pdf", "could not be found")):
         r = client.post("/api/imports/path", json={"path": bad})
         assert r.status_code == 400 and word in r.json()["error"]["message"], (bad, r.text)
@@ -98,7 +98,7 @@ def test_path_import_rules(client, member, haven_home, tmp_path, monkeypatch):
     r = client.post("/api/imports/path", json={"path": str(fifo)})
     assert r.status_code == 400 and "files and folders" in r.json()["error"]["message"]
     link = tmp_path / "into-vault"
-    os.symlink(haven_home, link)
+    os.symlink(medika_home, link)
     r = client.post("/api/imports/path", json={"path": str(link)})
     assert r.status_code == 400 and "own storage" in r.json()["error"]["message"]
 
@@ -108,7 +108,7 @@ def test_password_review_cancel_retry(client, member):
     [imp] = client.post("/api/imports/path", json={"path": path, "member_id": member["id"]}).json()
     row = _wait(client, [imp["id"]])[imp["id"]]
     assert row["needs"] == "password"
-    r = client.post(f"/api/imports/{imp['id']}/password", json={"password": "Haven123"})
+    r = client.post(f"/api/imports/{imp['id']}/password", json={"password": "MEDIKA123"})
     assert r.status_code == 200
     row = _wait(client, [imp["id"]])[imp["id"]]
     assert row["status"] == "done" and row["counts"]["labs"] == 22
@@ -161,7 +161,7 @@ def test_end_to_end_every_fixture(client, member, capsys):
     ids, labels = [], {}
     for p in FIXTURES:
         if not p.exists() or (p.suffix == ".heic" and not heic_decoder_answers()):
-            continue  # HEIC needs macOS's decoder service; when it is down that is the Mac, not Haven
+            continue  # HEIC needs macOS's decoder service; when it is down that is the Mac, not MEDIKA
         r = client.post("/api/imports/path", json={"path": str(p), "member_id": member["id"]})
         assert r.status_code == 202, (p, r.text)
         for imp in r.json():
@@ -174,7 +174,7 @@ def test_end_to_end_every_fixture(client, member, capsys):
     rows.update(_wait(client, asked))
     pw = [i for i, r in rows.items() if r["needs"] == "password"]
     for i in pw:
-        client.post(f"/api/imports/{i}/password", json={"password": "Haven123"})
+        client.post(f"/api/imports/{i}/password", json={"password": "MEDIKA123"})
     rows.update(_wait(client, pw))
     total: dict[str, int] = {}
     lines = []
@@ -194,10 +194,10 @@ def test_end_to_end_every_fixture(client, member, capsys):
     assert total["labs"] > 150 and total["vitals"] > 700 and total["images"] >= 8
 
 
-def test_path_refuses_folders_holding_the_vault(client, haven_home, monkeypatch):
-    monkeypatch.setenv("HAVEN_IMPORT_ALLOW", str(haven_home.parent.parent))
-    r = client.post("/api/imports/path", json={"path": str(haven_home.parent)})
-    assert r.status_code == 400 and "holds Haven's own storage" in r.json()["error"]["message"]
+def test_path_refuses_folders_holding_the_vault(client, medika_home, monkeypatch):
+    monkeypatch.setenv("MEDIKA_IMPORT_ALLOW", str(medika_home.parent.parent))
+    r = client.post("/api/imports/path", json={"path": str(medika_home.parent)})
+    assert r.status_code == 400 and "holds MEDIKA's own storage" in r.json()["error"]["message"]
 
 
 def test_dicom_slices_uploaded_together_are_one_study(client, member):
@@ -231,11 +231,11 @@ def test_path_refuses_system_locations(client, member):
 
 
 def test_path_caps_the_number_of_files(client, member, tmp_path, monkeypatch):
-    from haven.api import imports as api
+    from medika.api import imports as api
 
     folder = tmp_path / "notes"
     folder.mkdir()
-    monkeypatch.setenv("HAVEN_IMPORT_ALLOW", str(folder))
+    monkeypatch.setenv("MEDIKA_IMPORT_ALLOW", str(folder))
     monkeypatch.setattr(api, "MAX_FILES_PER_ADD", 5)
     for i in range(6):
         (folder / f"n{i}.md").write_text("note")
@@ -265,7 +265,7 @@ def test_icloud_and_cloud_storage_folders_are_allowed(client, member, tmp_path, 
 
 
 def test_cloud_placeholders_fail_plainly(client, member, tmp_path, monkeypatch):
-    from haven.importers import safety
+    from medika.importers import safety
 
     home = tmp_path / "home"
     folder = home / "Library" / "Mobile Documents" / "com~apple~CloudDocs" / "Labs"
@@ -290,8 +290,8 @@ def test_cloud_placeholders_fail_plainly(client, member, tmp_path, monkeypatch):
 async def test_a_read_that_never_finishes_answers_plainly(queue, jane, monkeypatch):
     import time
 
-    from haven.errors import BadRequest
-    from haven.importers import queue as qmod
+    from medika.errors import BadRequest
+    from medika.importers import queue as qmod
 
     monkeypatch.setattr(qmod, "READ_SECONDS", 0.3)
     monkeypatch.setattr(queue, "_create_rows", lambda *a, **k: time.sleep(2) or [])

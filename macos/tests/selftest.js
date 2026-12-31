@@ -1,14 +1,14 @@
-// Run inside Haven.app's web view by the debug-only self-test (macos/tests/selftest.sh).
+// Run inside MEDIKA.app's web view by the debug-only self-test (macos/tests/selftest.sh).
 // The body of an async function: its return value becomes "page" in the report.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const bridge = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.haven;
+const bridge = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.medika;
 const call = (msg) => bridge.postMessage(msg).then((v) => v, (e) => "rejected: " + e.message);
 const out = {};
 const commands = [];
-window.addEventListener("haven:command", (e) => commands.push(e.detail && e.detail.command));
+window.addEventListener("medika:command", (e) => commands.push(e.detail && e.detail.command));
 
 out.hasBridge = !!bridge;
-out.havenShell = window.havenShell;
+out.medikaShell = window.medikaShell;
 out.dataShell = document.documentElement.dataset.shell;
 
 // openExternal: only exact https links on the allow-list.
@@ -27,7 +27,7 @@ out.extMedlineSub = await call({ type: "openExternal", url: "https://x.medlinepl
 out.unknownType = await call({ type: "nope" });
 out.noType = await call({});
 out.revealRelative = await call({ type: "revealInFinder", path: "relative/path" });
-out.revealMissing = await call({ type: "revealInFinder", path: "/no/such/haven/file" });
+out.revealMissing = await call({ type: "revealInFinder", path: "/no/such/medika/file" });
 out.printCrossOrigin = await call({ type: "print", url: "https://example.com/" });
 out.printOtherPort = await call({ type: "print", url: "http://127.0.0.1:1/print.html" });
 out.resetBadId = await call({ type: "resetPasscode", member_id: "../../etc", reason: "x" });
@@ -44,7 +44,7 @@ out.visitBadQuestion = await call({ ...selection, questions: ["test\nsplit"] });
 out.visitTooMany = await call({ ...selection, questions: Array(9).fill("question") });
 out.takeOpenedInitially = await call({ type: "takeOpenedFiles" });
 let waiting = 0;
-window.addEventListener("haven:files-waiting", () => waiting++);
+window.addEventListener("medika:files-waiting", () => waiting++);
 
 // Navigation away from the local server is blocked; the page stays put.
 const here = location.href;
@@ -77,7 +77,7 @@ const frame = document.createElement("iframe");
 frame.src = "/frame.html";
 document.body.appendChild(frame);
 await new Promise((r) => (frame.onload = r));
-const fb = frame.contentWindow.webkit && frame.contentWindow.webkit.messageHandlers.haven;
+const fb = frame.contentWindow.webkit && frame.contentWindow.webkit.messageHandlers.medika;
 out.iframeBridge = fb
   ? await fb.postMessage({ type: "takeOpenedFiles" }).then((v) => v, (e) => "rejected: " + e.message)
   : "no bridge in frame";
@@ -95,14 +95,14 @@ out.stillHereAfterDownload = location.href === here;
 const blobUrl = URL.createObjectURL(new Blob(["synthetic backup"], { type: "application/zip" }));
 const b = document.createElement("a");
 b.href = blobUrl;
-b.download = "Haven backup test.zip";
+b.download = "MEDIKA backup test.zip";
 document.body.appendChild(b);
 b.click();
 await sleep(1500);
 out.stillHereAfterBlobDownload = location.href.split("#")[0] === here.split("#")[0];
 
-// Files opened with Haven (selftest.sh runs `open -a Haven.app FILE` once it sees the
-// download): the shell queues them and fires the cancelable haven:files-waiting; this page
+// Files opened with MEDIKA (selftest.sh runs `open -a MEDIKA.app FILE` once it sees the
+// download): the shell queues them and fires the cancelable medika:files-waiting; this page
 // doesn't take it, so the shell opens #/add itself; the page takes the paths.
 await new Promise((resolve) => {
   if (location.hash === "#/add") return resolve();

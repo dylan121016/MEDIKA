@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// QA pass 4: with people already in Haven (seeded or restored), Welcome does not open an
+// QA pass 4: with people already in MEDIKA (seeded or restored), Welcome does not open an
 // empty "add someone" form, and Continue works at once.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

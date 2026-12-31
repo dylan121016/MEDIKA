@@ -1,5 +1,5 @@
-// Ask Haven: the conversation. Who it is about, attachments (drag and drop too), the
-// emergency card first, a status line while Haven reads, the answer streamed in two parts
+// Ask MEDIKA: the conversation. Who it is about, attachments (drag and drop too), the
+// emergency card first, a status line while MEDIKA reads, the answer streamed in two parts
 // with source chips, the answer card, and the second-look mark.
 
 import { useCallback, useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
@@ -15,7 +15,7 @@ import { Icon, type IconName } from "../components/Icon";
 import { Button, IconButton, Notice, Working } from "../components/ui";
 import { firstName, whenShort } from "../lib/format";
 import { errorWords, toApiError, useResource } from "../lib/hooks";
-import { askHaven, COMPARE_READINGS, href, navigate, type Route } from "../lib/router";
+import { askMedika, COMPARE_READINGS, href, navigate, type Route } from "../lib/router";
 import { UnlockCard } from "./Family";
 import { GettingReady } from "../components/GettingReady";
 
@@ -39,11 +39,11 @@ interface LiveAnswer {
   error: string | null;
   /** "locked": the person's profile is locked; offer Unlock instead of Try again. */
   errorCode?: string | null;
-  /** Who the question was sent about (member_id), to notice when Haven answers about someone else. */
+  /** Who the question was sent about (member_id), to notice when MEDIKA answers about someone else. */
   askedFor?: string | null;
   /** "Answering about Rosa" / "… the whole family", from brain's status line. */
   switchNote?: string | null;
-  /** A file sent with the question that Haven is still reading before it answers. */
+  /** A file sent with the question that MEDIKA is still reading before it answers. */
   waitingFor?: string | null;
   done: boolean;
   stopped: boolean;
@@ -186,7 +186,7 @@ function AnswerView({
   const m = a.member ?? memberById(memberId) ?? null;
   const immediate = a.emergency?.level === "emergency";
   const showWorking = !immediate && streaming && !a.text && !a.error;
-  // Haven answered about someone other than the person asked about (brain: the first
+  // MEDIKA answered about someone other than the person asked about (brain: the first
   // context's member, and an "Answering about …" status).
   const asked = a.askedFor === undefined ? undefined : memberById(a.askedFor);
   const switched =
@@ -291,7 +291,7 @@ function ChartSuggestions({ memberId }: { memberId: string | null }) {
       "查看每个日期的数值和参考范围。点击任意读数可打开其来源。"}</p>
     {memberId && <ul className="suggestions">
       {choices.map(s => <li key={s.key}>
-        <button type="button" onClick={() => askHaven(memberId, COMPARE_READINGS, s.points.slice(-8).map(p => p.record_id!))}>
+        <button type="button" onClick={() => askMedika(memberId, COMPARE_READINGS, s.points.slice(-8).map(p => p.record_id!))}>
           <Icon name="health" size={17} /> <span>{s.title} · {s.points.length > 8 ? "最近 8 项" : s.points.length} readings</span>
         </button>
       </li>)}
@@ -602,7 +602,7 @@ export function Ask({ route }: { route: Route }) {
             const imports = await api.importFiles([r.draft], memberId, ac.signal);
             if (ctrl.current !== ac || ac.signal.aborted) return;
             if (!imports.length) throw new ApiError(400, "import", "无法添加此文件。");
-            window.dispatchEvent(new Event("haven:imports-added"));
+            window.dispatchEvent(new Event("medika:imports-added"));
             importId = imports[0]!.id;
             patchAttachment(r.key, { import_id: importId, draft: undefined, ...chipFromImport(imports[0]!) });
           }

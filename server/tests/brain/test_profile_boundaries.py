@@ -2,13 +2,13 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from haven import db
-from haven.app import create_app
-from haven.brain import build_brain
-from haven.contracts import ConversationCreate, ImportCreate, ImportUpdate, MemberCreate, MemberPatch, MessageIn, RecordIn
-from haven.db.testing import accept_consent, temp_vault
-from haven.errors import MemberLocked, NotFound
-from haven.testing import FakeModelClient, FakeModelManager, TEST_TOKEN
+from medika import db
+from medika.app import create_app
+from medika.brain import build_brain
+from medika.contracts import ConversationCreate, ImportCreate, ImportUpdate, MemberCreate, MemberPatch, MessageIn, RecordIn
+from medika.db.testing import accept_consent, temp_vault
+from medika.errors import MemberLocked, NotFound
+from medika.testing import FakeModelClient, FakeModelManager, TEST_TOKEN
 
 
 @pytest.fixture
@@ -117,7 +117,7 @@ def test_locked_metadata_is_absent_from_the_api_and_stream(household):
     c = v.create_conversation(ConversationCreate(member_id=a.id))
     v.set_lock(b.id, "1234")
     app = create_app(v.home, token=TEST_TOKEN, vault=v, model_manager=FakeModelManager(), specialists=[])
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as client:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as client:
         for url in ("/api/members", f"/api/members/{b.id}"):
             result = client.get(url)
             assert result.status_code == 200
@@ -146,7 +146,7 @@ async def test_shared_messages_stay_private_after_upgrade_and_encrypted_restore(
         with v._tx() as conn:
             conn.execute("ALTER TABLE messages DROP COLUMN scope_json")
             db.set_meta(conn, "schema_version", "8")
-    backup = v.export_zip(tmp_path / "family.havenbackup", passphrase="only synthetic records")
+    backup = v.export_zip(tmp_path / "family.medikabackup", passphrase="only synthetic records")
     if old:
         assert db.migrate(v._conn()) == db.SCHEMA_VERSION
         assert db.migrate(v._conn()) == db.SCHEMA_VERSION
@@ -179,7 +179,7 @@ def test_import_action_cannot_read_or_change_a_locked_import(household, action):
     v.update_import(job.id, ImportUpdate(status="needs_review", needs="review"))
     v.set_lock(b.id, "1234")
     app = create_app(v.home, token=TEST_TOKEN, vault=v, model_manager=FakeModelManager(), specialists=[])
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as client:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as client:
         body = {"password": "not a secret"} if action == "password" else {"member_id": a.id}
         response = client.post(f"/api/imports/{job.id}/{action}", json=body)
         assert response.status_code == 423
@@ -194,7 +194,7 @@ def test_cannot_import_or_reassign_to_a_locked_profile(household):
     v.update_import(job.id, ImportUpdate(status="needs_review", needs="member"))
     v.set_lock(b.id, "1234")
     app = create_app(v.home, token=TEST_TOKEN, vault=v, model_manager=FakeModelManager(), specialists=[])
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as client:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as client:
         response = client.post("/api/imports", data={"member_id": b.id},
                                files={"files[]": ("demo.txt", b"Sample lab", "text/plain")})
         assert response.status_code == 423
@@ -210,9 +210,9 @@ def test_whole_vault_actions_require_open_profiles(household, archived):
     if archived:
         v.delete_member(b.id)
     app = create_app(v.home, token=TEST_TOKEN, vault=v, model_manager=FakeModelManager(), specialists=[])
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as client:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as client:
         assert client.post("/api/vault/export", json={"passphrase": "test backup"}).status_code == 423
-        files = {"file": ("demo.havenbackup", b"Sample", "application/octet-stream")}
+        files = {"file": ("demo.medikabackup", b"Sample", "application/octet-stream")}
         assert client.post("/api/vault/restore", files=files).status_code == 423
         assert client.post("/api/vault/erase", json={"confirm": "erase"}).status_code == 423
         assert client.get(f"/api/members/{b.id}/fhir").status_code == 423
@@ -228,7 +228,7 @@ def test_locked_attachment_cannot_be_reused_as_a_photo_or_a_document(household):
     v.add_message(MessageIn(conversation_id=chat.id, role="user", content="Photo", attachments=[attachment.id]))
     v.set_lock(b.id, "1234")
     app = create_app(v.home, token=TEST_TOKEN, vault=v, model_manager=FakeModelManager(), specialists=[])
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as client:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as client:
         assert client.get(f"/api/files/{attachment.id}").status_code == 423
         photo = {"photo_file_id": attachment.id}
         assert client.post("/api/members", json={"name": "Test", **photo}).status_code == 423
@@ -243,7 +243,7 @@ def test_rules_run_before_attachment_wait_without_storing_content_or_touching_a_
     v.set_lock(b.id, "1234")
     app = create_app(v.home, token=TEST_TOKEN, vault=v,
                      model_manager=FakeModelManager(doctor=doctor), specialists=[])
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as client:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as client:
         for who in [a.id, b.id, None]:
             data = {"content": "I can't breathe", "member_id": who}
             response = client.post("/api/ask/screen", json=data)
@@ -275,7 +275,7 @@ def test_private_profile_photo_never_leaks_and_can_be_removed(household):
     v.update_member(a.id, MemberPatch(photo_file_id=photo.id))
     v.set_lock(a.id, "4567")
     app = create_app(v.home, token=TEST_TOKEN, vault=v, model_manager=FakeModelManager(), specialists=[])
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as client:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as client:
         assert photo.id not in client.get("/api/members").text
         assert photo.id not in client.get(f"/api/members/{a.id}").text
         for suffix in ("", "/info", "/text", "/preview"):
@@ -327,8 +327,8 @@ def test_old_cleanup_must_not_unlink_a_concurrent_reimport(household, monkeypatc
 
 
 def test_rejected_or_unreviewed_lines_stay_out_of_ordinary_answers_and_tool_results(household):
-    from haven.brain.context import build_context
-    from haven.brain.tools import Toolbox
+    from medika.brain.context import build_context
+    from medika.brain.tools import Toolbox
     v, a, _ = household
     secret = "Ferritin 998 on the discarded line"
     original = v.add_file(b"fictional report", original_name="Lab report.pdf", kind="pdf")
@@ -351,8 +351,8 @@ def test_rejected_or_unreviewed_lines_stay_out_of_ordinary_answers_and_tool_resu
 
 @pytest.mark.parametrize("photos", [False, True])
 async def test_mixed_people_on_multiple_attached_pages_stop_before_comparison(household, photos):
-    from haven.brain.picture_page import PageRead
-    from haven.contracts import PatientHint
+    from medika.brain.picture_page import PageRead
+    from medika.contracts import PatientHint
     v, a, b = household
     doctor = FakeModelClient()
     conv = v.create_conversation(ConversationCreate(member_id=a.id))
@@ -379,8 +379,8 @@ async def test_mixed_people_on_multiple_attached_pages_stop_before_comparison(ho
 
 
 def test_same_birth_date_and_last_name_do_not_make_twins_interchangeable(household):
-    from haven.brain.page_owner import decide
-    from haven.contracts import PatientHint
+    from medika.brain.page_owner import decide
+    from medika.contracts import PatientHint
     v, *_ = household
     a, b = [v.create_member(MemberCreate(name=name, birth_date="2016-03-05"))
             for name in ["Ash Lake", "Sky Lake"]]
@@ -451,7 +451,7 @@ def test_question_screen_checks_recipient_without_disclosing_records(household):
     v, a, b = household
     v.set_lock(b.id, "1234")
     app = create_app(v.home, token=TEST_TOKEN, vault=v, model_manager=FakeModelManager(), specialists=[])
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as client:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as client:
         body = {"content": "Leila can't breathe", "member_id": a.id}
         response = client.post("/api/ask/screen", json=body)
         assert response.json()["emergency"]["level"] == "emergency"

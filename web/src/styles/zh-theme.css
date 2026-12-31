@@ -3,7 +3,7 @@
  *
  *  - A proper CJK font stack so Chinese glyphs render with a native face
  *    instead of falling back to the Latin display font.
- *  - Three optional colour themes layered on top of Haven's design tokens.
+ *  - Three optional colour themes layered on top of MEDIKA's design tokens.
  *    Activation is via <html data-font="cjk"> and <html data-zh-theme="...">.
  *    The preference is stored locally by the Appearance settings screen.
  */
@@ -99,7 +99,7 @@
   box-shadow: none;
 }
 
-/* Ink green (original Haven look, still selectable). No override needed. */
+/* Ink green (original MEDIKA look, still selectable). No override needed. */
 
 /* Warm clay / amber */
 :root[data-zh-theme="clay"] {

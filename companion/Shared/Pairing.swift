@@ -9,9 +9,9 @@ struct Invitation: Sendable {
     // A separate HPKE context and frame limit per purpose. No mode negotiation.
     enum Purpose: String, Sendable {
         case health = "medika-v1"
-        case request = "haven-request-v1"
-        case visit = "haven-visit-v1"
-        case scan = "haven-scan-v1"
+        case request = "medika-request-v1"
+        case visit = "medika-visit-v1"
+        case scan = "medika-scan-v1"
 
         var maxBody: Int {
             switch self {
@@ -63,7 +63,7 @@ struct Invitation: Sendable {
 
     // No device names, profile details or credentials in Bonjour.
     var service: String {
-        "Haven-" + SHA256.hash(data: publicKey.rawRepresentation).prefix(12).map { String(format: "%02x", $0) }.joined()
+        "MEDIKA-" + SHA256.hash(data: publicKey.rawRepresentation).prefix(12).map { String(format: "%02x", $0) }.joined()
     }
 
     // Compare on both screens before sending. This short number is never a key.
@@ -197,7 +197,7 @@ enum LinkFrame {
 enum Receipt: UInt8, Sendable { case saved = 1, declined = 2, failed = 3, reportFollows = 4, opened = 5 }
 
 struct ReceiptKey: Sendable {
-    fileprivate static let context = Data("Haven/receipt/v1".utf8)
+    fileprivate static let context = Data("MEDIKA/receipt/v1".utf8)
     static let size = 33
     fileprivate let key: SymmetricKey
 

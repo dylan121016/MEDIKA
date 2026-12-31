@@ -88,7 +88,7 @@ export function parseDate(value: string | null | undefined): Date | null {
 
 /** The app's idea of today. Mock mode pins it so screenshots are stable. */
 export function today(): Date {
-  const pinned = (globalThis as { __HAVEN_TODAY__?: string }).__HAVEN_TODAY__;
+  const pinned = (globalThis as { __MEDIKA_TODAY__?: string }).__MEDIKA_TODAY__;
   const d = pinned ? parseDate(pinned) : null;
   return d ?? new Date();
 }

@@ -1,7 +1,7 @@
 import { useApp } from "../app/state";
 import { Avatar } from "../components/Avatar";
 import { Icon } from "../components/Icon";
-import { askHaven, href } from "../lib/router";
+import { askMedika, href } from "../lib/router";
 import { closeSample, supportsSource } from "../lib/shell";
 
 export function SampleNotice() {
@@ -43,7 +43,7 @@ export function Sample() {
         </a>
       ))}
       {membersLoaded && elena && (
-        <button type="button" onClick={() => askHaven(elena.id, "我的铁蛋白和血红蛋白是如何一起变化的？")}>
+        <button type="button" onClick={() => askMedika(elena.id, "我的铁蛋白和血红蛋白是如何一起变化的？")}>
           <Icon name="ask" size={28} />
           <span><strong>在问答中比较两项检测</strong><span>一起查看林静的铁蛋白和血红蛋白。选择任意日期即可核对数值。</span></span>
           <Icon name="arrowRight" size={19} />

@@ -1,5 +1,5 @@
 // The native shell bridge (design §13 L7). In the Mac app, WKWebView exposes
-// window.webkit.messageHandlers.haven; in a browser it is absent and every helper falls back
+// window.webkit.messageHandlers.medika; in a browser it is absent and every helper falls back
 // to ordinary browser behaviour.
 
 type ShellMessage =
@@ -19,8 +19,8 @@ interface Handler {
 }
 
 function handler(): Handler | null {
-  const w = window as unknown as { webkit?: { messageHandlers?: { haven?: Handler } } };
-  return w.webkit?.messageHandlers?.haven ?? null;
+  const w = window as unknown as { webkit?: { messageHandlers?: { medika?: Handler } } };
+  return w.webkit?.messageHandlers?.medika ?? null;
 }
 
 export const hasShell = (): boolean => handler() !== null;
@@ -85,7 +85,7 @@ export function closeSample() {
 
 /** Browser-only sessions and older Mac builds may lack these capabilities. */
 export function supportsSource(source: Capability): boolean {
-  const shell = (window as Window & { havenShell?: Partial<Record<Capability, boolean>> }).havenShell;
+  const shell = (window as Window & { medikaShell?: Partial<Record<Capability, boolean>> }).medikaShell;
   return hasShell() && shell?.[source] === true;
 }
 
@@ -98,7 +98,7 @@ export async function chooseSource(type: LocalSource, memberId: string): Promise
     : { error: "MEDIKA 无法打开该来源，请重试。" };
 }
 
-/** Files opened with Haven (Open With, the Dock, folders dropped on the window) waiting for
+/** Files opened with MEDIKA (Open With, the Dock, folders dropped on the window) waiting for
  * the page to import them. Clears the shell's queue. */
 export async function takeOpenedFiles(): Promise<string[]> {
   if (!hasShell()) return [];

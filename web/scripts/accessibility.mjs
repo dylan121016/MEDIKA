@@ -1,4 +1,4 @@
-// Run locally installed axe in the document. This also works with Haven's script-src 'self' policy.
+// Run locally installed axe in the document. This also works with MEDIKA's script-src 'self' policy.
 import { readFileSync } from "node:fs";
 
 const axe = readFileSync(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");

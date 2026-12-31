@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from haven.brain.redflags import care_floor, numbers_for, screen
+from medika.brain.redflags import care_floor, numbers_for, screen
 
 DATA = Path(__file__).parent / "data"
 
@@ -167,7 +167,7 @@ def test_swelling_is_screened_in_context(text, level):
 
 
 def test_followup_is_for_current_swelling_with_duration_or_risk_only():
-    from haven.brain.redflags import swelling_followup
+    from medika.brain.redflags import swelling_followup
 
     assert swelling_followup("My feet have been swollen for a few days.", [])
     assert swelling_followup("Her ankles are swollen.", ["Chronic kidney disease, stage 3"])

@@ -1,4 +1,4 @@
-// Haven's interface. First launch shows Welcome; after that, the frame and its screens.
+// MEDIKA's interface. First launch shows Welcome; after that, the frame and its screens.
 
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { ApiError, api } from "./api/client";
@@ -24,7 +24,7 @@ import "./styles/evidence.css";
 import "./styles/compact.css";
 
 export const APP_NAME = "MEDIKA";
-export const WORDMARK = "haven.";
+export const WORDMARK = "medika.";
 export const TAGLINE = "关爱，从家开始。";
 
 // Load local screens when needed. Keep Today and the shared family controls

@@ -11,10 +11,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from haven import cli, config, db
-from haven.app import WEBDIST, create_app
-from haven.db.testing import accept_consent
-from haven.contracts import (
+from medika import cli, config, db
+from medika.app import WEBDIST, create_app
+from medika.db.testing import accept_consent
+from medika.contracts import (
     ANSWER_CARD_FENCE,
     AnswerCard,
     ChatMessage,
@@ -23,9 +23,9 @@ from haven.contracts import (
     SSEEvent,
     ToolSpec,
 )
-from haven.events import EventHub
-from haven.sse import _frames
-from haven.testing import (
+from medika.events import EventHub
+from medika.sse import _frames
+from medika.testing import (
     CANNED_ANSWER,
     CANNED_CARD,
     TEST_TOKEN,
@@ -43,10 +43,10 @@ def _is_error(body: dict, code: str) -> None:
 # ---------------------------------------------------------------- boot and auth
 
 
-def test_app_boots_on_temp_home(client: TestClient, haven_home: Path) -> None:
-    assert config.vault_dir() == haven_home
-    assert haven_home.is_dir()
-    assert stat.S_IMODE(haven_home.stat().st_mode) == 0o700
+def test_app_boots_on_temp_home(client: TestClient, medika_home: Path) -> None:
+    assert config.vault_dir() == medika_home
+    assert medika_home.is_dir()
+    assert stat.S_IMODE(medika_home.stat().st_mode) == 0o700
     assert client.get("/api/status").status_code == 200
 
 
@@ -56,7 +56,7 @@ def test_401_without_token(anon: TestClient) -> None:
     _is_error(r.json(), "unauthorized")
     assert "default-src 'self'" in r.headers["content-security-policy"]
 
-    assert anon.get("/api/status", headers={"X-Haven-Token": "wrong"}).status_code == 401
+    assert anon.get("/api/status", headers={"X-MEDIKA-Token": "wrong"}).status_code == 401
     assert anon.get("/api/status?token=" + TEST_TOKEN).status_code == 401  # query only for pages
     page = anon.get("/")
     assert page.status_code == 401
@@ -67,7 +67,7 @@ def test_first_page_load_sets_cookie_and_strips_token(anon: TestClient) -> None:
     r = anon.get(f"/timeline?token={TEST_TOKEN}&month=2026-01")
     assert r.status_code == 303
     root, rest = r.headers["location"].split("/timeline")
-    assert root.startswith("/_haven/") and rest == "?month=2026-01"
+    assert root.startswith("/_medika/") and rest == "?month=2026-01"
     assert TEST_TOKEN not in r.headers["location"]
     assert r.headers["cache-control"] == "no-store"
     cookie = r.headers["set-cookie"]
@@ -125,9 +125,9 @@ def test_status(client: TestClient, fake_models: FakeModelManager) -> None:
     assert "models" not in body  # model details live only under /api/models
 
 
-def test_status_without_model_manager(haven_home: Path) -> None:
+def test_status_without_model_manager(medika_home: Path) -> None:
     app = create_app(token=TEST_TOKEN)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         r = c.get("/api/status")
         assert r.status_code == 200 and isinstance(r.json()["ready"], bool)
 
@@ -157,13 +157,13 @@ def test_onboarding_round_trip(client: TestClient) -> None:
     assert client.post("/api/onboarding", json={"done": False}).json()["onboarding_done"] is False
 
 
-def test_consent_survives_restart(haven_home: Path) -> None:
+def test_consent_survives_restart(medika_home: Path) -> None:
     for _ in range(2):
         app = create_app(token=TEST_TOKEN)
-        with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+        with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
             c.post("/api/consent", json={"accepted": True})
     app = create_app(token=TEST_TOKEN)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         assert c.get("/api/status").json()["consent_accepted"] is True
 
 
@@ -176,9 +176,9 @@ EXPECTED_TABLES = {
 }
 
 
-def test_schema_creates(haven_home: Path) -> None:
+def test_schema_creates(medika_home: Path) -> None:
     config.ensure_vault_dir()
-    conn = db.open_db(haven_home)
+    conn = db.open_db(medika_home)
     names = {
         r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
     }
@@ -186,7 +186,7 @@ def test_schema_creates(haven_home: Path) -> None:
     assert db.get_meta(conn, "schema_version") == str(db.SCHEMA_VERSION)
     assert db.migrate(conn) == db.SCHEMA_VERSION  # idempotent
     conn.execute("INSERT INTO meta(key, value) VALUES ('probe', '1')")  # opens -wal/-shm
-    db_file = config.db_path(haven_home)
+    db_file = config.db_path(medika_home)
     for f in (db_file, db_file.with_name(db_file.name + "-wal"), db_file.with_name(db_file.name + "-shm")):
         assert stat.S_IMODE(f.stat().st_mode) == 0o600, f
     assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
@@ -472,9 +472,9 @@ def test_parent_pid_stops_server(tmp_path: Path) -> None:
     import time
 
     parent = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
-    env = {**os.environ, "HAVEN_HOME": str(tmp_path / "v")}
+    env = {**os.environ, "MEDIKA_HOME": str(tmp_path / "v")}
     server = subprocess.Popen(
-        [sys.executable, "-m", "haven.cli", "serve", "--parent-pid", str(parent.pid)],
+        [sys.executable, "-m", "medika.cli", "serve", "--parent-pid", str(parent.pid)],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
     )
     try:
@@ -489,16 +489,16 @@ def test_parent_pid_stops_server(tmp_path: Path) -> None:
         server.kill()
 
     gone = subprocess.run(
-        [sys.executable, "-m", "haven.cli", "serve", "--parent-pid", str(parent.pid)],
+        [sys.executable, "-m", "medika.cli", "serve", "--parent-pid", str(parent.pid)],
         capture_output=True, text=True, env=env, timeout=20,
     )
     assert gone.returncode == 1 and config.READY_PREFIX not in gone.stdout
 
 
-def test_require_shell(haven_home: Path) -> None:
+def test_require_shell(medika_home: Path) -> None:
     from fastapi import Depends
 
-    from haven.api.deps import require_shell
+    from medika.api.deps import require_shell
 
     app = create_app(token=TEST_TOKEN, shell_secret="shell-secret")
     accept_consent(app)
@@ -508,7 +508,7 @@ def test_require_shell(haven_home: Path) -> None:
         return {"ok": True}
 
     app.router.routes.insert(0, app.router.routes.pop())  # ahead of the web catch-all
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         r = c.post("/api/test-shell-only")
         assert r.status_code == 403
         _is_error(r.json(), "forbidden")
@@ -520,7 +520,7 @@ def test_require_shell(haven_home: Path) -> None:
 def test_lock_and_suggestion_shapes() -> None:
     from pydantic import ValidationError
 
-    from haven.contracts import LockRemove, LockSet, Member, Suggestion
+    from medika.contracts import LockRemove, LockSet, Member, Suggestion
 
     with pytest.raises(ValidationError):
         LockSet(passcode="123")  # at least 4
@@ -533,10 +533,10 @@ def test_lock_and_suggestion_shapes() -> None:
         Suggestion(text="x", kind="diagnosis")
 
 
-def test_reset_nonce_is_shell_only(haven_home: Path) -> None:
+def test_reset_nonce_is_shell_only(medika_home: Path) -> None:
     app = create_app(token=TEST_TOKEN, shell_secret="s3")
     accept_consent(app)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         assert c.post("/api/members/m1/lock/reset-nonce").status_code == 403
         shell = {config.SHELL_HEADER: "s3"}
         # Past the gate: an unknown member is 404, not 403.
@@ -572,7 +572,7 @@ def test_models_recommended_follow_the_tier() -> None:
 
 
 def test_network_ledger() -> None:
-    from haven.events import NetworkLedger
+    from medika.events import NetworkLedger
 
     ledger = NetworkLedger()
     ledger.listen("127.0.0.1:5000")
@@ -585,8 +585,8 @@ def test_cli_subcommands_say_kindly_when_missing(capsys: pytest.CaptureFixture[s
     import importlib.util
 
     for argv, module in (
-        (["eval", "--quick"], "haven.brain.eval_cli"),
-        (["knowledge", "build", "--dest", "x"], "haven.knowledge.references"),
+        (["eval", "--quick"], "medika.brain.eval_cli"),
+        (["knowledge", "build", "--dest", "x"], "medika.knowledge.references"),
     ):
         if importlib.util.find_spec(module) is not None:
             continue  # the owner has built it; their tests cover it
@@ -594,7 +594,7 @@ def test_cli_subcommands_say_kindly_when_missing(capsys: pytest.CaptureFixture[s
         assert "does not include" in capsys.readouterr().err
 
 
-def test_startup_resumes_import_queue(haven_home: Path) -> None:
+def test_startup_resumes_import_queue(medika_home: Path) -> None:
     class Queue:
         started = 0
         closed = 0
@@ -607,13 +607,13 @@ def test_startup_resumes_import_queue(haven_home: Path) -> None:
 
     app = create_app(token=TEST_TOKEN, import_queue=Queue())  # type: ignore[arg-type]
     accept_consent(app)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}):
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}):
         assert Queue.started == 1
     assert Queue.closed == 1
 
 
 def test_import_and_settings_shapes() -> None:
-    from haven.contracts import Import, ImportUpdate, LabPoint, PatientHint, ReviewRequest, Settings
+    from medika.contracts import Import, ImportUpdate, LabPoint, PatientHint, ReviewRequest, Settings
 
     imp = Import(id="i", source="pdf", status="needs_review", created_at="t", needs="member",
                  patient=PatientHint(name="Ada Lovelace", birth_date="2015-12-10"))
@@ -624,14 +624,14 @@ def test_import_and_settings_shapes() -> None:
     assert Settings().units == "metric"
 
 
-def test_real_vault_satisfies_protocol(haven_home: Path) -> None:
+def test_real_vault_satisfies_protocol(medika_home: Path) -> None:
     import importlib.util
 
-    from haven.contracts import Vault
+    from medika.contracts import Vault
 
-    if importlib.util.find_spec("haven.db.vault") is None:
+    if importlib.util.find_spec("medika.db.vault") is None:
         pytest.skip("vault not built")
-    from haven.db.vault import open_vault
+    from medika.db.vault import open_vault
 
     v = open_vault(config.ensure_vault_dir())
     missing = [n for n in dir(Vault) if not n.startswith("_") and n != "home" and not hasattr(v, n)]
@@ -639,7 +639,7 @@ def test_real_vault_satisfies_protocol(haven_home: Path) -> None:
 
 
 def test_specialists_in_catalogue_match_their_source() -> None:
-    from haven.specialists.catalogue import ADDONS
+    from medika.specialists.catalogue import ADDONS
 
     repos = {r.id: r for a in ADDONS for r in a.repos}
     specs = {s.id: s for s in config.MODEL_CATALOGUE if s.role == "specialist"}
@@ -656,8 +656,8 @@ def test_specialists_in_catalogue_match_their_source() -> None:
 
 def test_medicine_shapes_match_the_router() -> None:
     """Until brain imports them from contracts, its local copies must have the same fields."""
-    import haven.api.ask as ask
-    from haven import contracts
+    import medika.api.ask as ask
+    from medika import contracts
 
     for name in ("CheckedMedicine", "LabelPassage", "MedicineCheck", "LabelSectionOut", "MedicineLookup"):
         local = getattr(ask, name, None)

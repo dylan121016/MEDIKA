@@ -1,6 +1,6 @@
 // "May be the same as … Same?": a record importers could not safely merge on their own
 // (typed or confirmed by the person, a different start, or another strength). The person
-// decides; Haven never changes the existing record without them.
+// decides; MEDIKA never changes the existing record without them.
 
 import { useState } from "react";
 import { api } from "../api/client";

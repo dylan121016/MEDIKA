@@ -81,7 +81,7 @@ export function toChineseCsv(records: HealthRecord[]): string {
 export function toChineseSummary(records: HealthRecord[], member: Member | undefined): string {
   const name = member?.name ?? "未指定成员";
   const lines: string[] = [];
-  lines.push(`Haven 健康记录摘要`);
+  lines.push(`MEDIKA 健康记录摘要`);
   lines.push(`成员：${name}`);
   lines.push(`导出时间：${new Date().toLocaleString("zh-CN")}`);
   lines.push(`记录总数：${records.length}`);

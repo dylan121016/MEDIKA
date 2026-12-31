@@ -1,4 +1,4 @@
-// Mirrors server/haven/contracts.py (the source of truth). Keep in step by hand:
+// Mirrors server/medika/contracts.py (the source of truth). Keep in step by hand:
 // same names, same fields, same optionality. Times are ISO 8601 UTC; dates YYYY-MM-DD.
 
 // ---------------------------------------------------------------- vocabularies
@@ -72,7 +72,7 @@ export interface Status {
   consent_accepted: boolean;
   onboarding_done: boolean;
   vault: VaultInfo;
-  /** Haven can answer: a main model is downloaded. Model details: GET /api/models only. */
+  /** MEDIKA can answer: a main model is downloaded. Model details: GET /api/models only. */
   ready: boolean;
   memory_gb: number;
 }
@@ -132,7 +132,7 @@ export interface ImportMoveResult {
 }
 
 /**
- * POST /api/vault/export -> one passphrase-sealed `.havenbackup` file (not a zip).
+ * POST /api/vault/export -> one passphrase-sealed `.medikabackup` file (not a zip).
  * Restore: POST /api/vault/restore, multipart `file` + `passphrase`.
  * A wrong passphrase answers 400 "wrong_passphrase".
  */
@@ -169,7 +169,7 @@ export type MemberPatch = Partial<Omit<Member, MemberServerFields>>;
 
 // ---------------------------------------------------------------- files
 
-/** GET /api/files/{id}/text: the text Haven read from a document (404 when none, 423 locked). */
+/** GET /api/files/{id}/text: the text MEDIKA read from a document (404 when none, 423 locked). */
 export interface FileText {
   text: string;
 }
@@ -390,9 +390,9 @@ export interface Visit {
 /** GET /api/visits/{id}/brief-status: warn before "Prepare again" overwrites hand edits. */
 export interface BriefStatus {
   has_brief: boolean;
-  /** Title, date, doctor, reason or questions changed since Haven wrote the brief. */
+  /** Title, date, doctor, reason or questions changed since MEDIKA wrote the brief. */
   stale: boolean;
-  /** The saved brief_md is not the text Haven wrote. */
+  /** The saved brief_md is not the text MEDIKA wrote. */
   edited: boolean;
   generated_at: string | null;
   /** Hand-edited text that a later "Prepare again" replaced, so nothing is lost. */
@@ -587,7 +587,7 @@ export interface Import {
   suggested_member_id?: string | null;
   /** Where the file came from, in words ("family_records.zip", "Family records folder"); null when dropped by itself. */
   origin?: string | null;
-  /** Items Haven already had, same keys as counts ("40 already in Haven"). */
+  /** Items MEDIKA already had, same keys as counts ("40 already in MEDIKA"). */
   already_had: { [kind: string]: number };
   /** Imports from one drop (zip, folder, several files) share this; group by it. */
   batch_id?: string | null;
@@ -620,7 +620,7 @@ export interface ReviewRequest {
 // ---------------------------------------------------------------- ask
 
 /** Info string of the fenced answer-card block (stripped by the server; never rendered). */
-export const ANSWER_CARD_FENCE = "haven-card";
+export const ANSWER_CARD_FENCE = "medika-card";
 /** The two level-2 headings an answer's markdown uses, in order (design §10.3). */
 export const ANSWER_SECTIONS = ["What your records show", "What it could mean"] as const;
 

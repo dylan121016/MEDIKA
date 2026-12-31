@@ -27,10 +27,10 @@ func checkVault() async throws {
         require(result?.0 == expected, "unexpected status \(result?.0 ?? 0)")
     }
     try require(sender.verify(receiver.sign(.saved)) == .saved, "not saved")
-    print("OK   Swift QR → encrypted snapshot → native request → Haven API")
+    print("OK   Swift QR → encrypted snapshot → native request → MEDIKA API")
 
     let directory = FileManager.default.temporaryDirectory
-        .appendingPathComponent("haven-test-\(UUID().uuidString)")
+        .appendingPathComponent("medika-test-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: directory) }
     let folder = try ReportFolder(directory)
@@ -43,7 +43,7 @@ func checkVault() async throws {
     }
     let result = await NonceClient.send(request)
     require(result?.0 == 202, "folder import status \(result?.0 ?? 0)")
-    print("OK   Chosen folder → verified bytes → native multipart request → Haven API")
+    print("OK   Chosen folder → verified bytes → native multipart request → MEDIKA API")
 
     let scan = ReceiveHealthSheet.Package.scan(try sampleScan())
     let info = ReadyInfo(url: origin.baseURL, origin: origin, token: token)

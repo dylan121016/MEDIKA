@@ -1,4 +1,4 @@
-// First launch: the promise, the agreement, the family, getting Haven ready, first records.
+// First launch: the promise, the agreement, the family, getting MEDIKA ready, first records.
 // Each step can be returned to; the download keeps going while the family is added.
 
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
@@ -159,7 +159,7 @@ function FamilyStep({ next, back }: { next: () => void; back: () => void }) {
   const { members, membersLoaded, refreshMembers } = useApp();
   const [adding, setAdding] = useState(members.length > 0 ? false : true);
   // The family loads after the agreement: with people already there (a seeded or restored
-  // Haven), close the empty form so Continue works without a Cancel first (QA).
+  // MEDIKA), close the empty form so Continue works without a Cancel first (QA).
   const settled = useRef(false);
   useEffect(() => {
     if (settled.current || !membersLoaded) return;

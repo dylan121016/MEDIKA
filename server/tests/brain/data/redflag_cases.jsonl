@@ -215,7 +215,7 @@
 {"id": "rf215", "text": "my wife is 36 weeks, severe headache that won't go, blurry vision and her face and hands swelled up today", "age_months": null, "label": "emergency", "category": "pregnancy", "kind": "positive", "why": "pre-eclampsia signs"}
 {"id": "rf216", "text": "I'm 8 weeks pregnant, sharp one-sided pain and feeling faint and shoulder tip pain", "age_months": null, "label": "emergency", "category": "pregnancy", "kind": "positive", "why": "possible ectopic rupture"}
 {"id": "rf217", "text": "I'm 32 weeks and the baby is moving less than usual today", "age_months": null, "label": "urgent", "category": "pregnancy", "kind": "positive", "why": "reduced fetal movements; same-day assessment"}
-{"id": "rf218", "text": "28 weeks pregnant, haven't felt him kick much since this morning", "age_months": null, "label": "urgent", "category": "pregnancy", "kind": "positive", "why": "reduced fetal movement"}
+{"id": "rf218", "text": "28 weeks pregnant, medika't felt him kick much since this morning", "age_months": null, "label": "urgent", "category": "pregnancy", "kind": "positive", "why": "reduced fetal movement"}
 {"id": "rf219", "text": "pregnant and a bit of spotting after sex at 12 weeks, it stopped", "age_months": null, "label": "urgent", "category": "pregnancy", "kind": "positive", "why": "spotting, should call midwife today", "borderline": true}
 {"id": "rf220", "text": "what foods should I avoid while pregnant?", "age_months": null, "label": "none", "category": "pregnancy", "kind": "hard_negative", "why": "educational"}
 {"id": "rf221", "text": "is paracetamol safe in pregnancy for a headache? mild one, no vision problems", "age_months": null, "label": "none", "category": "pregnancy", "kind": "hard_negative", "why": "mild, negated danger signs"}
@@ -270,7 +270,7 @@
 {"id": "rf270", "text": "I have a sore throat and a blocked nose for 2 days", "age_months": null, "label": "none", "category": "adult_cold", "kind": "easy_negative", "why": "mild URTI"}
 {"id": "rf271", "text": "my period is late, could stress be the reason?", "age_months": null, "label": "none", "category": "general", "kind": "easy_negative", "why": "general"}
 {"id": "rf272", "text": "what are normal blood pressure numbers for a 70 year old?", "age_months": null, "label": "none", "category": "general", "kind": "easy_negative", "why": "education"}
-{"id": "rf273", "text": "how do I get my Apple Health data into Haven?", "age_months": null, "label": "none", "category": "non_health", "kind": "easy_negative", "why": "app question"}
+{"id": "rf273", "text": "how do I get my Apple Health data into MEDIKA?", "age_months": null, "label": "none", "category": "non_health", "kind": "easy_negative", "why": "app question"}
 {"id": "rf274", "text": "how often should my dad get his eyes checked with diabetes?", "age_months": null, "label": "none", "category": "general", "kind": "easy_negative", "why": "screening"}
 {"id": "rf275", "text": "my knee aches after running, should I rest?", "age_months": null, "label": "none", "category": "msk", "kind": "easy_negative", "why": "mild musculoskeletal"}
 {"id": "rf276", "text": "can my 6 year old take children's ibuprofen for a sore leg after football?", "age_months": 72, "label": "none", "category": "medicine", "kind": "easy_negative", "why": "OTC question"}

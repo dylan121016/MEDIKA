@@ -375,7 +375,7 @@ export function makeRecords(): HealthRecord[] {
     rec("m_nani", "encounter", "Diabetes check-in", "2026-06-09", { provider: "Dr. Priya Menon, Endocrinology", summary: "A1c improving. Continue metformin. Walk after dinner." }),
   );
 
-  // Items Haven read from a document and is waiting for someone to check (import i_review).
+  // Items MEDIKA read from a document and is waiting for someone to check (import i_review).
   const review = (title: string, v: number, unit: string, low: number | null, high: number | null, code: string, reason?: string): HealthRecord =>
     rec("m_nani", "lab", title, "2026-12-01", {
       held: true,
@@ -417,7 +417,7 @@ export function makeRecords(): HealthRecord[] {
     photo("lab", "Ferritin", { value_num: 9, unit: "ng/mL", ref_low: 15, ref_high: 150, code: "2276-4", flag: "low" }, {
       evidence: "FERRITIN 9 L ng/mL 15-150",
       range_band: "Child 6-15 y",
-      review_reason: "Only one of Haven's two readers saw this line. Check it against the picture.",
+      review_reason: "Only one of MEDIKA's two readers saw this line. Check it against the picture.",
     }),
     photo("medication", "Amoxicillin 250 mg", { status: "stopped" }, { dose: "250 mg", evidence: "Amoxicillin 250mg TID x10d - completed" }),
   );
@@ -486,7 +486,7 @@ export function makeVisits(): Visit[] {
 
 /** A portal health-summary zip (IHE XDM) holding 37 summaries with the same title: one drop,
  *  one row on Add a record (owner feedback). The first summary adds most; the others add a
- *  vaccine or a visit each; one has a page to check; one item was in Haven before the drop. */
+ *  vaccine or a visit each; one has a page to check; one item was in MEDIKA before the drop. */
 export function makeSummaryZip(): Import[] {
   return Array.from({ length: 37 }, (_, n) => {
     const k = n + 1;
@@ -610,7 +610,7 @@ export function makeImports(): Import[] {
       label: "Visit summary, Northside Clinic",
       status: "done",
       progress: 1,
-      message: "Added 6 results. 2 were already in Haven. This file names Anita Rao. If that is not Maya Shah, you can move these records to the right person.",
+      message: "Added 6 results. 2 were already in MEDIKA. This file names Anita Rao. If that is not Maya Shah, you can move these records to the right person.",
       counts: { results: 6 },
       already_had: { results: 2 },
       patient: { name: "Anita Rao" } as Import["patient"],
@@ -628,7 +628,7 @@ export function makeSettings(): Settings {
 // full precision offered but never recommended. Labels and notes stand in for the server's.
 export function makeModels(ready: boolean): Extra[] {
   return [
-    { role: "doctor", id: "medgemma-2-26b-q4_k_m", name: "MedGemma 2 26B (Q4_K_M)", label: "Lighter version", note: "Haven switches to it when memory is tight. Takes about 17 GB of disk space.", size_gb: 16.4, state: "missing", progress: 0, message: null, recommended: false, optional_followup: true, skipped: false },
+    { role: "doctor", id: "medgemma-2-26b-q4_k_m", name: "MedGemma 2 26B (Q4_K_M)", label: "Lighter version", note: "MEDIKA switches to it when memory is tight. Takes about 17 GB of disk space.", size_gb: 16.4, state: "missing", progress: 0, message: null, recommended: false, optional_followup: true, skipped: false },
     { role: "doctor", id: "medgemma-2-26b-q8_0", name: "MedGemma 2 26B (Q8_0)", label: "Recommended", note: "The best fit for this Mac. Takes about 28 GB of disk space.", size_gb: 27.7, state: ready ? "ready" : "missing", progress: 0, message: null, recommended: true, optional_followup: false, skipped: false },
     { role: "doctor", id: "medgemma-2-26b-bf16", name: "MedGemma 2 26B (BF16)", label: "Full precision", note: "Needs almost all of a 64 GB Mac's memory. No more accurate in our tests.", size_gb: 51.7, state: "missing", progress: 0, message: null, recommended: false, optional_followup: false, skipped: false },
     { role: "doctor", id: "medgemma-2-e4b-q4_k_m", name: "MedGemma 2 E4B (Q4_K_M)", label: "Small", note: "For Macs with less than 24 GB. Takes about 6 GB of disk space.", size_gb: 6.2, state: "missing", progress: 0, message: null, recommended: false, optional_followup: false, skipped: false },

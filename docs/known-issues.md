@@ -1,33 +1,33 @@
 # Known issues
 
-Haven is early software. Review the original source before relying on a result. Structured data can arrive without a separate review screen. Incorrect records, dates, names and advice are possible even when the UI shows no warning. See [the safety notes](safety.md) and [development measurements](brain-eval.md).
+MEDIKA is early software. Review the original source before relying on a result. Structured data can arrive without a separate review screen. Incorrect records, dates, names and advice are possible even when the UI shows no warning. See [the safety notes](safety.md) and [development measurements](brain-eval.md).
 
 ## Reading photos and scans
 
 - **Dates are the weakest part.** A handwritten log with the year written once at the top,
-  or a table whose dates sit in an unusual place, can come back with no date. Haven flags
+  or a table whose dates sit in an unusual place, can come back with no date. MEDIKA flags
   these ("No year on the page; check the date") and waits for you.
 - **Report highlights** are navigation aids. The reader lists saved results from the selected file and profile. Lines with repeated text or overlapping positions can lack a marker. A marker can cover more than one value or point to the wrong one. Check the original page and column headings.
-- **Previous result columns** need an unambiguous layout and date. Haven can skip earlier values or mistake a date. Check both columns. Enter missing results by hand after checking the original.
-- **Extra ticks.** Haven flags some correct items out of caution, most often a correct date
+- **Previous result columns** need an unambiguous layout and date. MEDIKA can skip earlier values or mistake a date. Check both columns. Enter missing results by hand after checking the original.
+- **Extra ticks.** MEDIKA flags some correct items out of caution, most often a correct date
   taken from a table header. In our last test 12 of 68 correct items asked for a tick.
 - **Handwriting** is read by the main helper from the picture and is less reliable than
   print. Compare every line.
-- **The table reader needs macOS 26 or later.** On older systems Haven reads pages the
+- **The table reader needs macOS 26 or later.** On older systems MEDIKA reads pages the
   earlier way, which is more likely to mix up multi-date tables.
 - **A pause is not a stop.** "Hold for five days, then restart" can be read as stopped.
-  Haven flags every medicine it thinks was stopped or paused; check it.
+  MEDIKA flags every medicine it thinks was stopped or paused; check it.
 - **Procedures and past operations** can be listed as conditions. Every condition read from
   a picture is flagged for you to confirm.
 
-- **Needless flags on correct lines.** Units Haven does not recognise ("mg/dL (calc)",
+- **Needless flags on correct lines.** Units MEDIKA does not recognise ("mg/dL (calc)",
   "% of total Hgb") and a few correct values can be flagged for a check.
 - **A value can be stored with its unit inside it** ("9.1 x10^3/uL"), so it carries no
   in-range mark. Use Fix to separate them.
 - **A child's page filed under an adult** is judged against the adult's range and flagged.
   File it under the child.
 
-- **A name can be missed on a turned or unusual page.** Haven then asks who the page is for
+- **A name can be missed on a turned or unusual page.** MEDIKA then asks who the page is for
   ("This page names someone born December 1, 1990") or, rarely, does not ask at all. Check
   the person at the top of the review before keeping anything.
 - **"Same?" keeps the fuller record.** When you confirm two records are the same, the one
@@ -57,7 +57,7 @@ Haven is early software. Review the original source before relying on a result. 
 - **Android** is a [source preview](../android/README.md). JVM tests cover the reader, screens and file transfer. There is no published APK. App assembly, Health Connect permissions, actual providers and physical devices remain unverified. Transfers are manual and the ordinary Health Connect database backup omits lab records.
 - **Refreshing records** is user-initiated. Apple Health supports a ZIP export or a selected snapshot. Deletions and corrections on one device do not propagate automatically. Existing portal integrations read downloaded files. The native Mac folder sheet stops checking when closed.
 - **Formats** are partial. An HL7 report must be a supported final ORU message. CSV and TSV use named test and result columns. FHIR and C-CDA readers support a subset of clinical records. Unsupported findings can remain only in an original document. Some mixed files are refused to avoid assigning data to the wrong person.
-- **Privacy** depends on the macOS account and the device. A profile passcode does not create a separate encryption key. An exported PDF, JSON or CSV can be read outside Haven. See [security](security.md).
+- **Privacy** depends on the macOS account and the device. A profile passcode does not create a separate encryption key. An exported PDF, JSON or CSV can be read outside MEDIKA. See [security](security.md).
 - **English only**, United States reference ranges and medicine labels.
 - **The medicine "together" check** shows what FDA labels say about each other. It is not a
   complete interaction checker; a pharmacist is.

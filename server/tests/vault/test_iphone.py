@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from haven import config
-from haven.contracts import RecordPatch, RecordQuery
-from haven.importers import iphone
+from medika import config
+from medika.contracts import RecordPatch, RecordQuery
+from medika.importers import iphone
 
 AUTH = {config.SHELL_HEADER: "only-the-native-app"}
 
@@ -126,7 +126,7 @@ def test_packet_size_and_version_limits(pairing, client):
 
 
 def test_transaction_rolls_back_if_access_changes(pairing, monkeypatch):
-    from haven.errors import MemberLocked
+    from medika.errors import MemberLocked
 
     v, mid = pairing
     changes = []

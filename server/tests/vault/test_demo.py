@@ -8,9 +8,9 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from haven.contracts import RecordQuery
-from haven.db.demo import ASSETS, seed
-from haven.db.testing import temp_vault
+from medika.contracts import RecordQuery
+from medika.db.demo import ASSETS, seed
+from medika.db.testing import temp_vault
 
 
 def test_demo_is_fast_complete_and_nothing_waits(tmp_path: Path) -> None:

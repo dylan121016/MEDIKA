@@ -33,7 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Debug only: SIGUSR1 writes a picture of the window (tests; screencapture may lack
         // Screen Recording permission).
-        if AppEnvironment.debug, let dir = AppEnvironment.env["HAVEN_SNAPSHOT_DIR"] {
+        if AppEnvironment.debug, let dir = AppEnvironment.env["MEDIKA_SNAPSHOT_DIR"] {
             signal(SIGUSR1, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: SIGUSR1, queue: .main)
             source.setEventHandler { [weak self] in self?.controller.writeSnapshot(to: dir) }

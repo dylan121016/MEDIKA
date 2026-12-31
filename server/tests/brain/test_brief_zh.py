@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 
-from haven.brain import prompts
-from haven.brain.brief import BRIEF_CSS, compose_brief, render_html
-from haven.brain.context import build_context
-from haven.contracts import VisitCreate
-from haven.db.demo import seed
-from haven.db.testing import temp_vault
+from medika.brain import prompts
+from medika.brain.brief import BRIEF_CSS, compose_brief, render_html
+from medika.brain.context import build_context
+from medika.contracts import VisitCreate
+from medika.db.demo import seed
+from medika.db.testing import temp_vault
 
 _EN_RUN = re.compile(r"\b[A-Za-z][A-Za-z'’-]{3,}\b")
 

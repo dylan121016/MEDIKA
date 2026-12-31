@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="HavenTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="MEDIKATheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#FFFFFF</item>
         <item name="android:colorAccent">#37352F</item>
         <item name="android:windowLightStatusBar">true</item>

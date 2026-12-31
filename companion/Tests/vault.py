@@ -8,16 +8,16 @@ import time
 
 import uvicorn
 
-from haven.app import create_app
-from haven.cli import _bind
-from haven.contracts import MemberCreate, RecordQuery
-from haven.db.testing import accept_consent, temp_vault
-from haven.testing import FakeModelManager
+from medika.app import create_app
+from medika.cli import _bind
+from medika.contracts import MemberCreate, RecordQuery
+from medika.db.testing import accept_consent, temp_vault
+from medika.testing import FakeModelManager
 
 
 def check_import():
     with temp_vault() as vault, _bind(0) as sock:
-        os.environ["HAVEN_HOME"] = str(vault.home)
+        os.environ["MEDIKA_HOME"] = str(vault.home)
         token, secret = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
         accept_consent(vault)
         member = vault.create_member(MemberCreate(name="River"))

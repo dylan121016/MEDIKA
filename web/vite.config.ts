@@ -8,7 +8,7 @@ import { labPreviewSvg, xrayPreviewSvg } from "./src/mocks/previews.ts";
 // of document previews never go through fetch; this dev-only middleware draws them.
 function mockPreviews(): Plugin {
   return {
-    name: "haven-mock-previews",
+    name: "medika-mock-previews",
     apply: "serve",
     configureServer(server) {
       if (process.env.VITE_MOCK !== "1") return;
@@ -24,15 +24,15 @@ function mockPreviews(): Plugin {
 
 // Dev: `make dev` runs the server on 127.0.0.1:8765 with token "dev"; this proxy adds the
 // token to every /api request, so http://127.0.0.1:5173 just works.
-const backend = process.env.HAVEN_API ?? "http://127.0.0.1:8765";
-const devToken = process.env.HAVEN_TOKEN ?? "dev";
+const backend = process.env.MEDIKA_API ?? "http://127.0.0.1:8765";
+const devToken = process.env.MEDIKA_TOKEN ?? "dev";
 
 export default defineConfig({
   base: "./", // Production runs inside a new cookie directory on every launch.
   plugins: [react(), mockPreviews()],
   build: {
     // The server serves this folder; it is committed so installs need no Node (design §3).
-    outDir: fileURLToPath(new URL("../server/haven/webdist", import.meta.url)),
+    outDir: fileURLToPath(new URL("../server/medika/webdist", import.meta.url)),
     emptyOutDir: true, // outside the Vite root, so it must be explicit
     assetsInlineLimit: 0, // never inline fonts/images as data: URLs (CSP default-src 'self')
     sourcemap: false,
@@ -45,7 +45,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      "/api": { target: backend, headers: { "X-Haven-Token": devToken } },
+      "/api": { target: backend, headers: { "X-MEDIKA-Token": devToken } },
     },
   },
 });

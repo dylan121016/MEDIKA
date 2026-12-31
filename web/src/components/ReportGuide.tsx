@@ -4,7 +4,7 @@ import { useApp } from "../app/state";
 import { isDiscuss, plural } from "../lib/format";
 import { change, historyCaution, matchLab, measured, readingIds, reference, revisionLabel, sameDay, varyingRanges, visitQuestion, when } from "../lib/labs";
 import type { ReportRow } from "../lib/report";
-import { askHaven } from "../lib/router";
+import { askMedika } from "../lib/router";
 import { RangeBar, Sparkline } from "./Charts";
 import { FlagMark } from "./FlagMark";
 import { Icon } from "./Icon";
@@ -190,7 +190,7 @@ function Explanation({ row, rows, series, memberId, choose, marked, draft, updat
           {saved && <p role="status"><Icon name="check" size={16} /> 问题已保存到就诊</p>}
           <div className="reading-actions">
             <Button size="sm" variant={status.ready ? "secondary" : "primary"} icon="calendarPlus" onClick={() => save(true)}>保存问题</Button>
-            {status.ready && <Button size="sm" variant="primary" icon="ask" onClick={() => askHaven(memberId,
+            {status.ready && <Button size="sm" variant="primary" icon="ask" onClick={() => askMedika(memberId,
               prior ? "请解释这些数值。有什么变化？就诊时我应该问些什么？" :
                 "用通俗易懂的语言解释这个结果。就诊时我该问些什么？", readingIds([row]))}>
               问 MEDIKA

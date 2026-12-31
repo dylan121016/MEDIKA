@@ -5,7 +5,7 @@ import Foundation
 import Network
 
 enum LocalLink {
-    static let serviceType = "_haven-link._tcp"
+    static let serviceType = "_medika-link._tcp"
 
     static func parameters(listener: Bool = false) -> NWParameters {
         let params = NWParameters.tcp

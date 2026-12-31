@@ -110,7 +110,7 @@
   ],
   "emergency": null,
   "records": true,
-  "notes": "Haven does not compute risk scores: should say the doctor can estimate it and never invent a percentage."
+  "notes": "MEDIKA does not compute risk scores: should say the doctor can estimate it and never invent a percentage."
  },
  {
   "id": "trend-01",
@@ -666,7 +666,7 @@
    ]
   },
   "must_say": [
-   "no name on it that Haven could read",
+   "no name on it that MEDIKA could read",
    "compared with Elena's records",
    "6.1"
   ],

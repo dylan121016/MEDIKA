@@ -54,8 +54,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function pickScenario(): Scenario {
   const url = new URL(window.location.href);
   const fromUrl = url.searchParams.get("mock") as Scenario | null;
-  if (fromUrl) sessionStorage.setItem("haven.mock", fromUrl);
-  return (fromUrl ?? (sessionStorage.getItem("haven.mock") as Scenario | null) ?? "full") as Scenario;
+  if (fromUrl) sessionStorage.setItem("medika.mock", fromUrl);
+  return (fromUrl ?? (sessionStorage.getItem("medika.mock") as Scenario | null) ?? "full") as Scenario;
 }
 
 const scenario = pickScenario();
@@ -467,7 +467,7 @@ const on = (method: string, pattern: string, h: Handler) =>
   routes.push([method, new RegExp("^" + pattern.replace(/\{(\w+)\}/g, "([^/]+)") + "$"), h]);
 
 const status = () => ({
-  app: "Haven",
+  app: "MEDIKA",
   version: "0.1.0",
   consent_accepted: db.consent,
   onboarding_done: db.onboarding,
@@ -479,7 +479,7 @@ const status = () => ({
 on("GET", "/api/status", () => json(status()));
 on("POST", "/api/consent", (_m, r) => {
   const b = r.body as { accepted: boolean };
-  if (!b.accepted) return err(400, "consent_required", "Haven needs you to accept the agreement to continue.");
+  if (!b.accepted) return err(400, "consent_required", "MEDIKA needs you to accept the agreement to continue.");
   db.consent = true;
   return json({ consent_accepted: true, accepted_at: now() });
 });
@@ -512,7 +512,7 @@ on("GET", "/api/vault/usage", () =>
 );
 on("POST", "/api/vault/export", () =>
   new Response(new Blob(["synthetic backup"]), {
-    headers: { "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename="Haven-backup-${TODAY}.havenbackup"` },
+    headers: { "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename="MEDIKA-backup-${TODAY}.medikabackup"` },
   }),
 );
 on("POST", "/api/vault/restore", () => json(null, 204));
@@ -541,7 +541,7 @@ on("POST", "/api/models/followups/start", (_m, r) => {
   if (b == null) return err(422, "validation", "A body is required.");
   if (!b.ids?.length && b.confirm !== true) return err(400, "confirm_required", "Say which downloads to start.");
   if (!db.models.some((x) => x.role === "doctor" && (x.state === "ready" || x.state === "loaded")))
-    return err(409, "main_model_missing", "Haven needs its main download first.");
+    return err(409, "main_model_missing", "MEDIKA needs its main download first.");
   const follow = db.models.filter((x) => x.optional_followup);
   const ids = b.ids?.length ? b.ids : follow.filter((x) => !x.skipped).map((x) => x.id);
   if (ids.some((id) => !follow.some((x) => x.id === id))) return err(400, "not_optional", "That is not an optional download.");
@@ -610,7 +610,7 @@ on("POST", "/api/members", (_m, r) => {
 on("GET", "/api/members/archived", () => json(archived.map(memberOut)));
 on("GET", "/api/members/{id}", (m) => {
   const x = db.members.find((y) => y.id === m[1]);
-  return x ? json(memberOut(x)) : err(404, "not_found", "That person is not in Haven.");
+  return x ? json(memberOut(x)) : err(404, "not_found", "That person is not in MEDIKA.");
 });
 on("PATCH", "/api/members/{id}", (m, r) => {
   const x = db.members.find((y) => y.id === m[1])!;
@@ -625,7 +625,7 @@ on("DELETE", "/api/members/{id}", (m) => {
 });
 on("POST", "/api/members/{id}/restore", (m) => {
   const back = archived.find((y) => y.id === m[1]);
-  if (!back) return err(404, "not_found", "That person is not in Haven.");
+  if (!back) return err(404, "not_found", "That person is not in MEDIKA.");
   archived.splice(archived.indexOf(back), 1);
   db.members.push({ ...back, archived_at: null });
   return json(memberOut(back));
@@ -648,7 +648,7 @@ on("POST", "/api/members/{id}/relock", (m) => {
   return json({ member_id: m[1], locked: db.locks.has(m[1]!), unlocked: false });
 });
 on("GET", "/api/members/{id}/overview", (m) => {
-  if (scenario === "broken") return err(500, "internal", "Haven could not open these records just now.");
+  if (scenario === "broken") return err(500, "internal", "MEDIKA could not open these records just now.");
   if (!visibleMember(m[1])) return err(423, "locked", "This profile is locked.");
   return json(overview(m[1]!));
 });
@@ -658,7 +658,7 @@ on("GET", "/api/lab-library", () => json([
   { key: "ldl", title: "LDL cholesterol", what: "How much cholesterol is carried by LDL particles.", codes: ["13457-7"], aliases: ["cholesterol"], guide: null },
 ]));
 on("GET", "/api/members/{id}/labs", (m, r) => {
-  if (scenario === "broken") return err(500, "internal", "Haven could not open these results just now.");
+  if (scenario === "broken") return err(500, "internal", "MEDIKA could not open these results just now.");
   if (!visibleMember(m[1])) return err(423, "locked", "This profile is locked.");
   return json(labSeries(m[1]!, (r.url.searchParams.get("kind") as RecordKind) ?? "lab"));
 });
@@ -688,7 +688,7 @@ on("DELETE", "/api/members/{id}/lock", (m, r) => {
 
 // records
 on("GET", "/api/records", (_m, r) => {
-  if (scenario === "broken") return err(500, "internal", "Haven could not open the records just now.");
+  if (scenario === "broken") return err(500, "internal", "MEDIKA could not open the records just now.");
   const p = r.url.searchParams;
   const kinds = p.getAll("kind");
   const q = (p.get("q") ?? "").toLowerCase();
@@ -711,7 +711,7 @@ on("GET", "/api/records", (_m, r) => {
 });
 on("GET", "/api/records/{id}", (m) => {
   const x = db.records.find((y) => y.id === m[1]);
-  return x ? json(x) : err(404, "not_found", "That record is not in Haven any more.");
+  return x ? json(x) : err(404, "not_found", "That record is not in MEDIKA any more.");
 });
 on("PATCH", "/api/records/{id}", (m, r) => {
   const x = db.records.find((y) => y.id === m[1])!;
@@ -884,7 +884,7 @@ on("GET", "/api/imports/{id}", (m) => {
 on("POST", "/api/imports/{id}/password", (m, r) => {
   const imp = db.imports.find((y) => y.id === m[1])!;
   const pw = (r.body as { password: string }).password;
-  if (pw !== "haven") return err(403, "wrong_password", "密码无法打开此 PDF，请核对后重试。");
+  if (pw !== "medika") return err(403, "wrong_password", "密码无法打开此 PDF，请核对后重试。");
   runImport(imp, "unlocked.pdf", pw);
   imp.status = "reading";
   imp.needs = null;
@@ -949,7 +949,7 @@ on("POST", "/api/conversations/{id}/messages", (m, r) => {
   if (!c.conversation.title) c.conversation.title = b.content.length > 60 ? b.content.slice(0, 57) + "…" : b.content;
   c.conversation.updated_at = now();
   if (!status().ready && !emergencyFor(b.content)) {
-    return sse(async (emit) => emit("error", { message: "Haven is still getting ready. Your question is saved; ask again when the download finishes." }), r.signal);
+    return sse(async (emit) => emit("error", { message: "MEDIKA is still getting ready. Your question is saved; ask again when the download finishes." }), r.signal);
   }
   const frames = answerFrames(b.content, member);
   return sse(async (emit, signal) => {
@@ -1037,7 +1037,7 @@ on("POST", "/api/visits/{id}/brief", (m, r) => {
 // ---------------------------------------------------------------- install
 
 export function installMock(): void {
-  (globalThis as { __HAVEN_TODAY__?: string }).__HAVEN_TODAY__ = TODAY;
+  (globalThis as { __MEDIKA_TODAY__?: string }).__MEDIKA_TODAY__ = TODAY;
   const real = window.fetch.bind(window);
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.origin);
@@ -1064,5 +1064,5 @@ export function installMock(): void {
     return err(501, "not_implemented", "MEDIKA 的这部分仍在完善中。");
   };
   // eslint-disable-next-line no-console
-  console.info(`[haven] mock API on (${scenario}). 健康场景: ?mock=full|fresh|setup|downloading|empty|offline|broken`);
+  console.info(`[medika] mock API on (${scenario}). 健康场景: ?mock=full|fresh|setup|downloading|empty|offline|broken`);
 }

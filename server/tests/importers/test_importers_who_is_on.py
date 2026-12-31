@@ -6,7 +6,7 @@ import time
 
 from imp_helpers import GEN, needs_vision
 
-from haven.importers.image import who_is_on
+from medika.importers.image import who_is_on
 
 
 def _page(tmp_path, lines, name="page.png", rotate=0):

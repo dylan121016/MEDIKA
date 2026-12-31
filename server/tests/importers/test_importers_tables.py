@@ -1,4 +1,4 @@
-"""The page reader (haven-docread) as structure: lookup, fallbacks, rows, and what the read
+"""The page reader (medika-docread) as structure: lookup, fallbacks, rows, and what the read
 does with them (D177). A fake helper stands in for the real one."""
 
 from __future__ import annotations
@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 from imp_helpers import GEN, needs_vision, records
 
-from haven.importers import build_import_queue, tables
-from haven.testing import FakeModelClient, FakeModelManager
+from medika.importers import build_import_queue, tables
+from medika.testing import FakeModelClient, FakeModelManager
 
 # boxes below the page, where no real text is, so the cells keep their own text
 PAGE = {"ok": True, "paragraphs": [], "lists": [], "tables": [{"cells": [
@@ -39,7 +39,7 @@ BANDS = {"ok": True, "tables": [{"cells": [
 
 
 def _fake(tmp_path, mode: str, page: dict) -> str:
-    exe = tmp_path / "haven-docread"
+    exe = tmp_path / "medika-docread"
     exe.write_text(f"""#!{sys.executable}
 import sys, json, time
 mode = {mode!r}
@@ -70,25 +70,25 @@ def _fresh():
 def test_lookup_order(tmp_path, monkeypatch):
     home = tmp_path / "home"
     (home / "bin").mkdir(parents=True)
-    monkeypatch.delenv("HAVEN_DOCREAD", raising=False)
-    monkeypatch.setenv("HAVEN_HOME", str(home))
+    monkeypatch.delenv("MEDIKA_DOCREAD", raising=False)
+    monkeypatch.setenv("MEDIKA_HOME", str(home))
     assert tables.locate() is None  # no helper: today's reader
     fallback = _fake(home / "bin", "ok", PAGE)
     assert tables.locate() == fallback
     env = _fake(tmp_path, "ok", PAGE)
-    monkeypatch.setenv("HAVEN_DOCREAD", env)
+    monkeypatch.setenv("MEDIKA_DOCREAD", env)
     assert tables.locate() == env
 
 
 def test_fallbacks(tmp_path, monkeypatch):
-    monkeypatch.setenv("HAVEN_DOCREAD", _fake(tmp_path, "old", PAGE))
+    monkeypatch.setenv("MEDIKA_DOCREAD", _fake(tmp_path, "old", PAGE))
     assert tables.read_page(b"png") is None and tables._unavailable  # macOS before 26: off for the run
     tables._unavailable = False
     (tmp_path / "h").mkdir()
-    monkeypatch.setenv("HAVEN_DOCREAD", _fake(tmp_path / "h", "hang", PAGE))
+    monkeypatch.setenv("MEDIKA_DOCREAD", _fake(tmp_path / "h", "hang", PAGE))
     assert tables.read_page(b"png", timeout=0.5) is None  # too slow: this page as before
     (tmp_path / "o").mkdir()
-    monkeypatch.setenv("HAVEN_DOCREAD", _fake(tmp_path / "o", "ok", PAGE))
+    monkeypatch.setenv("MEDIKA_DOCREAD", _fake(tmp_path / "o", "ok", PAGE))
     assert tables.read_page(b"png")["tables"]
 
 
@@ -115,7 +115,7 @@ READ = {"document_type": "lab_report", "title": "Lab results", "summary": "", "d
 
 @needs_vision
 async def test_the_row_decides_date_range_and_box(vault, jane, tmp_path, monkeypatch):
-    monkeypatch.setenv("HAVEN_DOCREAD", _fake(tmp_path, "ok", PAGE))
+    monkeypatch.setenv("MEDIKA_DOCREAD", _fake(tmp_path, "ok", PAGE))
     q = build_import_queue(vault, FakeModelManager(clerk=FakeModelClient(role="clerk", json_response=READ)), [])
     await q.start()
     try:
@@ -168,7 +168,7 @@ def test_date_columns_bind_each_value_to_its_date():
 
 
 def test_inline_bands_choose_by_age_and_sex():
-    from haven.importers.common import choose_range
+    from medika.importers.common import choose_range
 
     rows = _rows("b08_age_sex_ranges")
     row, _ = tables.bind(rows, "Hemoglobin", "13.1")
@@ -205,7 +205,7 @@ def test_medicine_tables_are_rows_for_the_model():
 
 
 def test_one_long_lived_helper_warmed_before_the_first_page(tmp_path, monkeypatch):
-    monkeypatch.setenv("HAVEN_DOCREAD", _fake(tmp_path, "slowstart", PAGE))
+    monkeypatch.setenv("MEDIKA_DOCREAD", _fake(tmp_path, "slowstart", PAGE))
     monkeypatch.setattr(tables, "PAGE_SECONDS", 0.5)  # once warm, short
     monkeypatch.setattr(tables, "WARM_SECONDS", 5.0)  # while getting ready, longer
     # cold: the first page waits for the warm-up instead of falling back at the short limit
@@ -220,7 +220,7 @@ def test_one_long_lived_helper_warmed_before_the_first_page(tmp_path, monkeypatc
 def test_warm_up_runs_in_the_background(tmp_path, monkeypatch):
     import time
 
-    monkeypatch.setenv("HAVEN_DOCREAD", _fake(tmp_path, "slowstart", PAGE))
+    monkeypatch.setenv("MEDIKA_DOCREAD", _fake(tmp_path, "slowstart", PAGE))
     monkeypatch.setattr(tables, "WARM_SECONDS", 5.0)
     tables.warm()
     assert not tables.is_warm()
@@ -234,7 +234,7 @@ def test_warm_up_runs_in_the_background(tmp_path, monkeypatch):
 
 
 def test_a_dead_helper_is_restarted(tmp_path, monkeypatch):
-    monkeypatch.setenv("HAVEN_DOCREAD", _fake(tmp_path, "ok", PAGE))
+    monkeypatch.setenv("MEDIKA_DOCREAD", _fake(tmp_path, "ok", PAGE))
     assert tables.read_page_outcome(b"png")[1] == "used"
     tables._reader.proc.kill()
     tables._reader.proc.wait()
@@ -242,10 +242,10 @@ def test_a_dead_helper_is_restarted(tmp_path, monkeypatch):
 
 
 def test_outcomes_say_why_structure_was_not_used(tmp_path, monkeypatch):
-    monkeypatch.delenv("HAVEN_DOCREAD", raising=False)
-    monkeypatch.setenv("HAVEN_HOME", str(tmp_path))
+    monkeypatch.delenv("MEDIKA_DOCREAD", raising=False)
+    monkeypatch.setenv("MEDIKA_HOME", str(tmp_path))
     assert tables.read_page_outcome(b"png") == (None, "not installed")
-    monkeypatch.setenv("HAVEN_DOCREAD", _fake(tmp_path, "old", PAGE))
+    monkeypatch.setenv("MEDIKA_DOCREAD", _fake(tmp_path, "old", PAGE))
     assert tables.read_page_outcome(b"png") == (None, "not available (macOS before 26)")
 
 
@@ -257,7 +257,7 @@ def _cell(r, c, text, rs=1, cs=1):
 
 
 def test_structure_never_removes_a_date():
-    from haven.importers.clerk import _structure_date
+    from medika.importers.clerk import _structure_date
 
     # no date of its own in the table: the page's date stays
     assert _structure_date(None, "2026-11-20", None, None, [], "2026-11-20")[0] == "2026-11-20"
@@ -343,14 +343,14 @@ LETTER = {"document_type": "letter", "title": "Letter from nephrology", "summary
 async def test_a_table_free_letter_keeps_its_date_with_the_reader_on_or_off(vault, tmp_path, monkeypatch, reader,
                                                                             nine_docs):
     """QA's final pass: 09_letter_prose with the table reader on lost both results' dates."""
-    from haven.contracts import MemberCreate
+    from medika.contracts import MemberCreate
 
     photo = nine_docs / "09_letter_prose.jpg"
     if reader:
-        monkeypatch.setenv("HAVEN_DOCREAD", _fake(tmp_path, "ok", CACHED["09_letter_prose"]["docread"]))
+        monkeypatch.setenv("MEDIKA_DOCREAD", _fake(tmp_path, "ok", CACHED["09_letter_prose"]["docread"]))
     else:
-        monkeypatch.delenv("HAVEN_DOCREAD", raising=False)
-        monkeypatch.setenv("HAVEN_HOME", str(tmp_path))
+        monkeypatch.delenv("MEDIKA_DOCREAD", raising=False)
+        monkeypatch.setenv("MEDIKA_HOME", str(tmp_path))
     me = vault.create_member(MemberCreate(name="Gideon Mbeki"))
     q = build_import_queue(vault, FakeModelManager(clerk=FakeModelClient(role="clerk", json_response=LETTER)), [])
     await q.start()

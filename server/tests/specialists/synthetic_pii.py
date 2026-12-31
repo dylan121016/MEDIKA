@@ -2,7 +2,7 @@
 
 All people, places and numbers are invented. MUST = identifiers that must disappear from a
 shared summary. KEEP = clinical words that must survive (a redactor that blanks them ruins
-the summary). Clinical dates (visit, result dates) are neither: Haven keeps them by default.
+the summary). Clinical dates (visit, result dates) are neither: MEDIKA keeps them by default.
 """
 
 DOCS = [

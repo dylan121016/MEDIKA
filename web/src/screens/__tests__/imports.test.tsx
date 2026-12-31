@@ -24,7 +24,7 @@ afterEach(() => {
 
 describe("import rows", () => {
   it("say what the server said, and nothing was added when nothing was", () => {
-    expect(statusWords({ ...base, message: "Everything in this file was already in Haven, so nothing new was added." })).toMatch(/already in Haven/);
+    expect(statusWords({ ...base, message: "Everything in this file was already in MEDIKA, so nothing new was added." })).toMatch(/already in MEDIKA/);
     // Never made up from counts: the server's sentence or nothing much.
     expect(statusWords({ ...base, message: null })).toBe("完成。");
     // A finished row never carries the review prompt.
@@ -87,7 +87,7 @@ describe("import rows", () => {
 });
 
 describe("asking whose a file is", () => {
-  it("offers Haven's suggestion, not 'Add …', when one family member matches", async () => {
+  it("offers MEDIKA's suggestion, not 'Add …', when one family member matches", async () => {
     const asking = (suggested: string | null): Import => ({
       ...base, id: "i7", status: "needs_review", needs: "member", counts: {},
       message: "This file names Jane Q Doe (born March 9, 1984). Who is it for?",
@@ -221,7 +221,7 @@ describe("possible conditions on a document", () => {
 });
 
 import { historyLines } from "../../components/Panel";
-describe("proposed updates to what Haven already has", () => {
+describe("proposed updates to what MEDIKA already has", () => {
   const prop = {
     id: "p1", member_id: "m_maya", kind: "medication", title: "Metformin 1000 mg", source: "pdf", reviewed: false, held: true, created_at: "", updated_at: "",
     detail: { updates: "r_old", changes: { "detail.dose": ["500 mg", "1000 mg"], "detail.frequency": ["1 time(s) every 1 d", "2 time(s) every 1 d"] } },
@@ -274,7 +274,7 @@ describe("QA pass 5", () => {
     fakeServer([maya, jane], (c) => {
       if (c.path === "/api/imports/i8" && c.method === "GET") return Response.json({ ...base, id: "i8", source: "fhir", status: "needs_review", needs: "review" });
       if (c.path.startsWith("/api/records")) return Response.json({ items: [rec("a"), rec("b")], next_cursor: null });
-      if (c.path === "/api/imports/i8/review") return Response.json({ error: { code: "conflict", message: "Haven has read this again since the page opened. Please check again." } }, { status: 409 });
+      if (c.path === "/api/imports/i8/review") return Response.json({ error: { code: "conflict", message: "MEDIKA has read this again since the page opened. Please check again." } }, { status: 409 });
       return undefined;
     });
     const { el } = await mount(<AddRecord route={parseHash("#/add/review/i8")} />);

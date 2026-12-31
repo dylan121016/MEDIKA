@@ -1,4 +1,4 @@
-"""L9: Haven never starts a download by itself. Starting the server and reading the model
+"""L9: MEDIKA never starts a download by itself. Starting the server and reading the model
 list, status and events makes zero outbound connections, even with a half-finished
 download on disk."""
 
@@ -10,11 +10,11 @@ import socket
 import pytest
 from fastapi.testclient import TestClient
 
-from haven import config
-from haven.app import create_app
-from haven.db.testing import accept_consent
-from haven.events import network
-from haven.testing import TEST_TOKEN
+from medika import config
+from medika.app import create_app
+from medika.db.testing import accept_consent
+from medika.events import network
+from medika.testing import TEST_TOKEN
 
 
 @pytest.fixture
@@ -42,8 +42,8 @@ def no_sockets(monkeypatch):
     return attempts
 
 
-def test_starting_and_listing_makes_no_outbound_requests(haven_home, no_sockets, monkeypatch):
-    monkeypatch.setenv("HAVEN_HF_ENDPOINT", "http://192.0.2.1")  # TEST-NET: never reachable
+def test_starting_and_listing_makes_no_outbound_requests(medika_home, no_sockets, monkeypatch):
+    monkeypatch.setenv("MEDIKA_HF_ENDPOINT", "http://192.0.2.1")  # TEST-NET: never reachable
     # A download interrupted in an earlier launch: it must not resume by itself.
     spec = next(s for s in config.MODEL_CATALOGUE if s.id == "medgemma-2-e4b-q4_k_m")
     d = config.models_dir() / spec.family
@@ -56,7 +56,7 @@ def test_starting_and_listing_makes_no_outbound_requests(haven_home, no_sockets,
     before = network.outbound_since_launch
     app = create_app(token=TEST_TOKEN)  # the real factories, real ModelManager
     accept_consent(app)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         assert c.get("/api/status").status_code == 200
         models = c.get("/api/models").json()
         assert models and all(m["state"] in ("missing", "ready") for m in models)

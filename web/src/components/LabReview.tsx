@@ -8,7 +8,7 @@ import type { LabPoint, LabSeries } from "../api/types";
 import { useApp } from "../app/state";
 import { isDiscuss, longDate, plural } from "../lib/format";
 import { change, flagLabel, historyCaution, labDates, matchLab, measured, readiness, readingIds, reference, reviewRows, revisionLabel, varyingRanges, visitQuestion, when, type Reading } from "../lib/labs";
-import { askHaven, COMPARE_READINGS, href } from "../lib/router";
+import { askMedika, COMPARE_READINGS, href } from "../lib/router";
 import { RangeBar, Sparkline, TrendChart } from "./Charts";
 import { Icon } from "./Icon";
 import { Button, Notice } from "./ui";
@@ -87,7 +87,7 @@ export function ReadingDetails({ reading: r, memberId, compact = false, list }: 
       <ReadingGuide reading={r} memberId={memberId} list={list} compact={compact} />
       <div className="reading-actions">
         {status.ready && ids.length > 0 && (
-          <Button size="sm" variant="primary" icon="ask" onClick={() => askHaven(memberId,
+          <Button size="sm" variant="primary" icon="ask" onClick={() => askMedika(memberId,
             prior && !r.caution ? `这两次${s.title}结果有什么变化？能看出什么？` :
               prior ? `这两个${s.title}结果可以比较吗？请解释报告显示了什么。` :
                 `请用通俗的话解释这个${s.title}结果意味着什么？`, ids)}>
@@ -237,13 +237,13 @@ export function LabReview({ list, memberId }: { list: LabSeries[]; memberId: str
           <p>{selected.map((r) => r.series.title).join(", ")}</p>
           {status.ready && <form onSubmit={(e) => {
             e.preventDefault();
-            askHaven(memberId, question.trim() || "请综合解读这些选中的检查结果。有什么变化？下次就诊时我应该问些什么？", ids);
+            askMedika(memberId, question.trim() || "请综合解读这些选中的检查结果。有什么变化？下次就诊时我应该问些什么？", ids);
           }}>
             <input aria-label="关于所选结果的问题" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="这些读数合在一起是什么意思？" />
             <Button type="submit" variant="primary" icon="ask">问 MEDIKA</Button>
           </form>}
           <div className="report-action">
-            {ids.length > 1 && <Button size="sm" icon="health" onClick={() => askHaven(memberId, COMPARE_READINGS, ids)}>
+            {ids.length > 1 && <Button size="sm" icon="health" onClick={() => askMedika(memberId, COMPARE_READINGS, ids)}>
               对比读数
             </Button>}
             <Button size="sm" icon="print" onClick={() => setReport(true)}>准备报告</Button>

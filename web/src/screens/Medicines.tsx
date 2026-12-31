@@ -1,5 +1,5 @@
 // Medicines: what each person takes now, what it is for, and what they took before.
-// Haven explains medicines; it never says to start, stop or change one (design §5.6).
+// MEDIKA explains medicines; it never says to start, stop or change one (design §5.6).
 
 import { useState } from "react";
 import { api } from "../api/client";
@@ -13,7 +13,7 @@ import { firstName, isLockedNow, longDate, possessive, present, frequencyWords }
 import { errorWords, useResource } from "../lib/hooks";
 import { dedupeMedicines, foldSameAs, mergeAllergies } from "../lib/merge";
 import { SameAsNote } from "../components/SameAs";
-import { askHaven, navigate, type Route } from "../lib/router";
+import { askMedika, navigate, type Route } from "../lib/router";
 import { ExternalLink } from "../components/ExternalLink";
 import { labelText, looksLikeTable, medName } from "../lib/labels";
 
@@ -172,7 +172,7 @@ function MedCard({ r, member, onLabel, same, onChanged }: { r: HealthRecord; mem
           size="sm"
           variant="quiet"
           icon="ask"
-          onClick={() => askHaven(member.id, `${who}正在服用${r.title}${d.dose ? `（${d.dose}）` : ""}。这个药是做什么用的？需要注意哪些副作用？`)}
+          onClick={() => askMedika(member.id, `${who}正在服用${r.title}${d.dose ? `（${d.dose}）` : ""}。这个药是做什么用的？需要注意哪些副作用？`)}
         >
           就此提问
         </Button>

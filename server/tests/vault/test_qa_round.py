@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from haven import db
-from haven.api.consent import ConsentGate
-from haven.app import create_app
-from haven.contracts import (
+from medika import db
+from medika.api.consent import ConsentGate
+from medika.app import create_app
+from medika.contracts import (
     ImportCreate,
     ImportUpdate,
     MemberCreate,
@@ -21,10 +21,10 @@ from haven.contracts import (
     RecordQuery,
     ReviewRequest,
 )
-from haven.db import crypto
-from haven.db.keys import FileKeyStore
-from haven.db.vault import open_vault
-from haven.testing import TEST_TOKEN
+from medika.db import crypto
+from medika.db.keys import FileKeyStore
+from medika.db.vault import open_vault
+from medika.testing import TEST_TOKEN
 
 
 def _err(r, status: int, code: str) -> dict:
@@ -63,7 +63,7 @@ def test_locked_persons_imports_are_hidden(two) -> None:
     v.set_lock(b.id, "1234")
     assert {i.id for i in v.visible_imports()} == {mine.id, unassigned.id}
     assert v.import_visible(mine) and not v.import_visible(v.get_import(theirs.id))
-    from haven.errors import MemberLocked
+    from medika.errors import MemberLocked
 
     with pytest.raises(MemberLocked):
         v.get_import_checked(theirs.id)
@@ -75,10 +75,10 @@ def test_locked_persons_imports_are_hidden(two) -> None:
 # ---------------------------------------------------------------- 2. consent first
 
 
-def test_consent_gate(haven_home: Path) -> None:
+def test_consent_gate(medika_home: Path) -> None:
     app = create_app(token=TEST_TOKEN)
     app.user_middleware.insert(len(app.user_middleware), _middleware(ConsentGate))
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as c:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as c:
         assert c.get("/api/status").status_code == 200
         assert c.get("/api/settings").status_code == 200
         _err(c.post("/api/members", json={"name": "Ada"}), 403, "consent_required")
@@ -109,7 +109,7 @@ def test_emergency_card_still_shows_for_a_locked_profile(client: TestClient, svc
     v = svc.vault
     m = v.create_member(MemberCreate(name="Ben"))
     v.set_lock(m.id, "1234")
-    conv = v.create_conversation(__import__("haven.contracts", fromlist=["ConversationCreate"])
+    conv = v.create_conversation(__import__("medika.contracts", fromlist=["ConversationCreate"])
                                  .ConversationCreate())
     r = client.post(f"/api/conversations/{conv.id}/messages",
                     json={"content": "He has crushing chest pain and can't breathe", "member_id": m.id})
@@ -154,7 +154,7 @@ def test_visible_record_never_goes_back_into_review(two) -> None:
     again = v.upsert_record(_lab(a.id, "TSH", 2.0, "2025-01-01", "t", confidence=0.6, held=True)).record
     assert again.id == r.id and again.held is False
     patched = v.upsert_record(_lab(a.id, "Glucose", 90, "2025-01-01", "g", confidence=0.6, held=True)).record
-    from haven.contracts import RecordPatch
+    from medika.contracts import RecordPatch
 
     assert v.update_record(patched.id, RecordPatch(reviewed=True)).held is False
 
@@ -164,7 +164,7 @@ def test_v4_vault_gains_held_column(tmp_path: Path) -> None:
     home.mkdir(mode=0o700)
     key = crypto.new_key()
     FileKeyStore(home / "vault.key").set(key)
-    conn = db.connect(home / "haven.db", key)
+    conn = db.connect(home / "medika.db", key)
     db._apply(conn, db._split_sql(db.schema_sql()), 1)
     for n, mig in ((2, db.MIGRATION_2), (3, db.MIGRATION_3), (4, db.MIGRATION_4)):
         db._apply(conn, mig, n)
@@ -220,7 +220,7 @@ def test_no_preview_is_a_204_with_a_header(client: TestClient, svc) -> None:
     v.upsert_record(RecordIn(member_id=a["id"], kind="document", title="Notes", source="text",
                              file_id=f.id, dedupe_key="n"))
     r = client.get(f"/api/files/{f.id}/preview")
-    assert r.status_code == 204 and r.headers["x-haven-preview"] == "none" and r.content == b""
+    assert r.status_code == 204 and r.headers["x-medika-preview"] == "none" and r.content == b""
     info = client.get(f"/api/files/{f.id}/info").json()
     assert info["has_preview"] is False and info["original_name"] == "notes.txt"
 
@@ -312,7 +312,7 @@ def test_v5_vault_gains_import_fields(tmp_path: Path) -> None:
     home.mkdir(mode=0o700)
     key = crypto.new_key()
     FileKeyStore(home / "vault.key").set(key)
-    conn = db.connect(home / "haven.db", key)
+    conn = db.connect(home / "medika.db", key)
     db._apply(conn, db._split_sql(db.schema_sql()), 1)
     for n, mig in ((2, db.MIGRATION_2), (3, db.MIGRATION_3), (4, db.MIGRATION_4), (5, db.MIGRATION_5)):
         db._apply(conn, mig, n)
@@ -449,7 +449,7 @@ def test_document_without_review_is_not_held(two) -> None:
 
 
 def test_duplicate_import_moves_the_records_it_matched(client: TestClient, svc) -> None:
-    from haven.contracts import PatientHint
+    from medika.contracts import PatientHint
 
     v = svc.vault
     a = client.post("/api/members", json={"name": "Maya"}).json()
@@ -472,7 +472,7 @@ def test_duplicate_import_moves_the_records_it_matched(client: TestClient, svc) 
     # with nothing matched and nothing of its own, it says so and names the person
     empty = v.create_import(ImportCreate(source="pdf", member_id=a["id"]))
     body = client.post(f"/api/imports/{empty.id}/move", json={"member_id": b["id"]}).json()
-    assert body["moved"] == 0 and "already in Haven for Maya." in body["message"]
+    assert body["moved"] == 0 and "already in MEDIKA for Maya." in body["message"]
 
 
 def test_v6_vault_gains_matched_ids(tmp_path: Path) -> None:
@@ -480,7 +480,7 @@ def test_v6_vault_gains_matched_ids(tmp_path: Path) -> None:
     home.mkdir(mode=0o700)
     key = crypto.new_key()
     FileKeyStore(home / "vault.key").set(key)
-    conn = db.connect(home / "haven.db", key)
+    conn = db.connect(home / "medika.db", key)
     db._apply(conn, db._split_sql(db.schema_sql()), 1)
     for n, mig in ((2, db.MIGRATION_2), (3, db.MIGRATION_3), (4, db.MIGRATION_4),
                    (5, db.MIGRATION_5), (6, db.MIGRATION_6)):
@@ -496,7 +496,7 @@ def test_v6_vault_gains_matched_ids(tmp_path: Path) -> None:
 
 
 def test_move_never_drags_a_confirmed_record_along(client: TestClient, svc) -> None:
-    from haven.contracts import RecordPatch
+    from medika.contracts import RecordPatch
 
     v = svc.vault
     rosa = client.post("/api/members", json={"name": "Rosa"}).json()["id"]
@@ -513,7 +513,7 @@ def test_move_never_drags_a_confirmed_record_along(client: TestClient, svc) -> N
 
 def test_sex_other_replaces_the_old_stored_value(tmp_path):
     """The third choice for sex is "other"; a vault that stored the old word still opens."""
-    from haven import db
+    from medika import db
 
     conn = db.open_db(tmp_path)
     conn.execute(

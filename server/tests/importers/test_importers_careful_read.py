@@ -9,10 +9,10 @@ import asyncio
 import pytest
 from imp_helpers import GEN, needs_vision, records
 
-from haven.contracts import ReviewRequest
-from haven.errors import Conflict, ModelUnavailable
-from haven.importers import build_import_queue
-from haven.testing import FakeModelClient, FakeModelManager
+from medika.contracts import ReviewRequest
+from medika.errors import Conflict, ModelUnavailable
+from medika.importers import build_import_queue
+from medika.testing import FakeModelClient, FakeModelManager
 
 READ = {"document_type": "lab_report", "title": "Lab results", "summary": "Blood test.", "date": "",
         "results": [{"name": "Glucose", "value": "92", "unit": "mg/dL", "reference_range": "65-99", "date": "",
@@ -129,8 +129,8 @@ async def test_a_stale_review_page_gets_409_over_http(client, tmp_path):
 
 
 def test_word_results_units_and_names():
-    from haven.importers import labtext
-    from haven.importers.clerk import _known_unit, text_flag
+    from medika.importers import labtext
+    from medika.importers.clerk import _known_unit, text_flag
 
     assert text_flag("Positive", "Negative") == "abnormal" and text_flag("Small", "Negative") == "abnormal"
     assert text_flag("Negative", "Negative") == "normal" and text_flag("Yellow", None) is None
@@ -157,8 +157,8 @@ URINE = {"document_type": "lab_report", "title": "Urinalysis", "summary": "Urine
 
 
 async def test_urinalysis_by_specimen(vault, tmp_path, monkeypatch):
-    from haven.contracts import MemberCreate
-    from haven.importers import labtext
+    from medika.contracts import MemberCreate
+    from medika.importers import labtext
 
     jane = vault.create_member(MemberCreate(name="Imani Okeke", birth_date="1990-12-01", sex="female"))
     monkeypatch.setattr(labtext, "parse_rows", lambda text: [])
@@ -248,8 +248,8 @@ def _letter(status, dose, how, evidence):
 
 
 async def test_an_unchecked_read_never_changes_what_the_person_has(vault, tmp_path, monkeypatch):
-    from haven.contracts import MemberCreate
-    from haven.importers import labtext
+    from medika.contracts import MemberCreate
+    from medika.importers import labtext
 
     monkeypatch.setattr(labtext, "parse_lists", lambda text: ([], [], []))
     rosa = vault.create_member(MemberCreate(name="Rosa Diaz", birth_date="1950-01-01"))
@@ -287,7 +287,7 @@ async def test_an_unchecked_read_never_changes_what_the_person_has(vault, tmp_pa
     assert not vault.get_import(b.id).counts.get("medications")  # a proposal is not "added"
     assert prop.held and prop.detail["updates"] == mine.id
     assert prop.detail["review_reason"].startswith(
-        "Haven already has Metformin as on hold, 500 mg, twice daily. This page says being taken, 1000 mg, "
+        "MEDIKA already has Metformin as on hold, 500 mg, twice daily. This page says being taken, 1000 mg, "
         "twice daily. Update it?")
 
 
@@ -334,8 +334,8 @@ async def test_a_scanned_pdf_with_no_first_glance_also_waits_and_the_queue_words
 async def test_a_stranded_read_is_picked_up_again(vault, jane, tmp_path):
     """QA pass 5: a careful read that failed under an older build left a green-tick row with
     nothing in it; after a restart nothing retried it, and adding the file again said
-    "already in Haven"."""
-    from haven.contracts import ImportUpdate
+    "already in MEDIKA"."""
+    from medika.contracts import ImportUpdate
 
     q = await _queue(vault, FakeModelManager(available=False))
     try:
@@ -345,7 +345,7 @@ async def test_a_stranded_read_is_picked_up_again(vault, jane, tmp_path):
         await q.aclose()
     # what an older build left behind: done, nothing read, no longer waiting for a read
     vault.update_import(row.id, ImportUpdate(status="done", needs=None, message="Added 1 document."))
-    vault.set_meta(__import__("haven.importers.queue", fromlist=["PENDING_KEY"]).PENDING_KEY, "[]")
+    vault.set_meta(__import__("medika.importers.queue", fromlist=["PENDING_KEY"]).PENDING_KEY, "[]")
     q = await _queue(vault, FakeModelManager(clerk=FakeModelClient(role="clerk", json_response=READ, delay=0.5)))
     try:
         assert vault.get_import(row.id).status == "reading"  # back in the reading queue at start
@@ -358,17 +358,17 @@ async def test_a_stranded_read_is_picked_up_again(vault, jane, tmp_path):
 
 @needs_vision
 async def test_adding_the_same_unread_file_again_reads_it(vault, jane, tmp_path):
-    from haven.contracts import ImportUpdate
+    from medika.contracts import ImportUpdate
 
     q = await _queue(vault, FakeModelManager(available=False))
     try:
         p = _scanned_letter(tmp_path)
         [row] = await q.submit_path(p, member_id=jane.id)
         await q.drain()
-        vault.update_import(row.id, ImportUpdate(status="failed", message="Haven could not read the picture."))
+        vault.update_import(row.id, ImportUpdate(status="failed", message="MEDIKA could not read the picture."))
         [again] = await q.submit_path(p, member_id=jane.id)
         await q.drain()
     finally:
         await q.aclose()
-    assert again.id == row.id  # the earlier import, read again; not a new "already in Haven" row
-    assert "already in Haven" not in (vault.get_import(row.id).message or "")
+    assert again.id == row.id  # the earlier import, read again; not a new "already in MEDIKA" row
+    assert "already in MEDIKA" not in (vault.get_import(row.id).message or "")

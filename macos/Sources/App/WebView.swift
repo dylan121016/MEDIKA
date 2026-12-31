@@ -5,7 +5,7 @@ import AppKit
 import WebKit
 
 @MainActor
-final class HavenWebView: WKWebView {
+final class MEDIKAWebView: WKWebView {
     /// Context-menu items that would leave the app, open windows, or send text elsewhere.
     private static let removedItems: Set<String> = [
         "WKMenuItemIdentifierReload",
@@ -79,7 +79,7 @@ final class HavenWebView: WKWebView {
         }
     }
 
-    static func make(bridge: Bridge, dataStore: WKWebsiteDataStore, sample: Bool = false) -> HavenWebView {
+    static func make(bridge: Bridge, dataStore: WKWebsiteDataStore, sample: Bool = false) -> MEDIKAWebView {
         let config = WKWebViewConfiguration()
         // Nothing the page shows is cached on disk; the token cookie lives only in memory.
         config.websiteDataStore = dataStore
@@ -94,9 +94,9 @@ final class HavenWebView: WKWebView {
         let ucc = config.userContentController
         ucc.addUserScript(WKUserScript(source: shellScript(sample: sample), injectionTime: .atDocumentStart,
                                        forMainFrameOnly: true))
-        ucc.addScriptMessageHandler(bridge, contentWorld: .page, name: "haven")
+        ucc.addScriptMessageHandler(bridge, contentWorld: .page, name: "medika")
 
-        let view = HavenWebView(frame: .zero, configuration: config)
+        let view = MEDIKAWebView(frame: .zero, configuration: config)
         view.sample = sample
         view.allowsBackForwardNavigationGestures = false
         view.allowsLinkPreview = false
@@ -114,7 +114,7 @@ final class HavenWebView: WKWebView {
         return """
         (() => {
           const shell = Object.freeze({ version: "\(version)", platform: "macos", \(capabilities) });
-          Object.defineProperty(window, "havenShell", { value: shell, enumerable: true });
+          Object.defineProperty(window, "medikaShell", { value: shell, enumerable: true });
           document.documentElement.dataset.shell = "macos";
         })();
         """

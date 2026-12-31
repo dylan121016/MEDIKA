@@ -13,7 +13,7 @@ import pytest
 from imp_helpers import GEN, needs_vision, records
 from test_importers_api import _wait
 
-from haven.testing import FakeModelClient, FakeModelManager
+from medika.testing import FakeModelClient, FakeModelManager
 
 
 class Exploding(FakeModelClient):
@@ -72,7 +72,7 @@ def test_a_failed_read_with_nothing_to_offer_says_so_and_can_be_retried(client, 
     member = _member(client)
     row = _upload(client, member, _letter_photo(tmp_path), "image/png")
     assert row["status"] == "failed", row
-    assert row["message"] == ("Haven could not read the picture carefully. Nothing was added from it. "
+    assert row["message"] == ("MEDIKA could not read the picture carefully. Nothing was added from it. "
                               "You can try again.")
     assert "check each item" not in row["message"]
     assert any("model read of" in r.getMessage() and r.exc_info for r in caplog.records)  # traceback logged
@@ -85,17 +85,17 @@ def test_a_failed_read_offers_the_flagged_first_glance(client):
     member = _member(client)
     row = _upload(client, member, GEN / "pdf" / "scanned_lab_report.pdf", "application/pdf")
     assert row["status"] == "needs_review" and row["needs"] == "review"
-    assert row["message"].startswith("Haven could not read the picture carefully. Check every line")
+    assert row["message"].startswith("MEDIKA could not read the picture carefully. Check every line")
     items = client.get("/api/records", params={"import_id": row["id"], "reviewed": "false"}).json()["items"]
     read = [i for i in items if i["kind"] != "document"]
     assert read and all("simple text reader" in i["detail"]["review_reason"] for i in read)
 
 
 def test_every_importer_module_imports():
-    import haven.importers as pkg
+    import medika.importers as pkg
 
     for m in pkgutil.iter_modules(pkg.__path__):
-        importlib.import_module(f"haven.importers.{m.name}")
+        importlib.import_module(f"medika.importers.{m.name}")
 
 
 READ = {"document_type": "letter", "title": "Letter", "summary": "A clinic letter.", "date": "",
@@ -105,7 +105,7 @@ READ = {"document_type": "letter", "title": "Letter", "summary": "A clinic lette
 
 @needs_vision
 async def test_the_careful_read_runs_end_to_end_on_a_tiny_picture(vault, jane, tmp_path, caplog):
-    from haven.importers import build_import_queue
+    from medika.importers import build_import_queue
 
     caplog.set_level(logging.ERROR)
     q = build_import_queue(vault, FakeModelManager(clerk=FakeModelClient(role="clerk", json_response=READ)), [])

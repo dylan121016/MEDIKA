@@ -4,12 +4,12 @@
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
-        android:icon="@drawable/haven_icon"
+        android:icon="@drawable/medika_icon"
         android:label="MEDIKA"
-        android:theme="@style/HavenTheme"
+        android:theme="@style/MEDIKATheme"
         android:usesCleartextTraffic="false">
         <activity
-            android:name=".HavenActivity"
+            android:name=".MEDIKAActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:windowSoftInputMode="adjustResize">

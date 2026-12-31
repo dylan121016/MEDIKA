@@ -2,8 +2,8 @@
 
 Unit tests use three made-up label records shaped like openFDA's. The real-data tests run
 the 32 interacting and 15 non-interacting pairs in medicine_pairs.py against a reference
-built from openFDA, and skip when none is installed (HAVEN_REAL_MODELS_DIR, default the
-app's models folder; build it with `haven medicines build`)."""
+built from openFDA, and skip when none is installed (MEDIKA_REAL_MODELS_DIR, default the
+app's models folder; build it with `medika medicines build`)."""
 
 import asyncio
 import os
@@ -12,9 +12,9 @@ from pathlib import Path
 import pytest
 from medicine_pairs import HELDOUT_NEGATIVE, HELDOUT_POSITIVE, NEGATIVE, POSITIVE
 
-from haven.contracts import SpecialistInput
-from haven.specialists import load_specialists
-from haven.specialists import medicine_labels as ML
+from medika.contracts import SpecialistInput
+from medika.specialists import load_specialists
+from medika.specialists import medicine_labels as ML
 
 
 def _rec(set_id, generic, kind, brand, **sections):
@@ -83,8 +83,8 @@ def test_unknown_medicines_are_listed_not_guessed(reference):
     assert rep.not_in_reference == ["unobtainium"] and rep.pairs == []
 
 
-async def test_specialist_run_renders_plain_text(reference, haven_home):
-    ref = load_specialists(haven_home)[2]
+async def test_specialist_run_renders_plain_text(reference, medika_home):
+    ref = load_specialists(medika_home)[2]
     assert ref.available() and "medicines" in ref.capabilities
     out = await ref.run("medicines", SpecialistInput(text="warfarin, ibuprofen"))
     assert "What the labels say" in out.text and "NSAIDs" in out.text and ML.ATTRIBUTION in out.text
@@ -92,15 +92,15 @@ async def test_specialist_run_renders_plain_text(reference, haven_home):
     assert "Antihistamine" in one.text
 
 
-def test_unavailable_without_a_reference(haven_home):
-    ref = load_specialists(haven_home)[2]
+def test_unavailable_without_a_reference(medika_home):
+    ref = load_specialists(medika_home)[2]
     assert ref.available() is False
     with pytest.raises(Exception):
         asyncio.run(ref.run("medicines", SpecialistInput(text="warfarin")))
 
 
 def test_shipped_list_maps_to_rxnorm_ingredients():
-    from haven.specialists import medicines
+    from medika.specialists import medicines
 
     rows = ML.read_label_list()
     assert len(rows) > 350
@@ -109,14 +109,14 @@ def test_shipped_list_maps_to_rxnorm_ingredients():
     assert {k for _, k, _ in rows} == {"rx", "otc"}
 
 
-REAL = Path(os.environ.get("HAVEN_REAL_MODELS_DIR", "~/Library/Application Support/MEDIKA/models")).expanduser()
+REAL = Path(os.environ.get("MEDIKA_REAL_MODELS_DIR", "~/Library/Application Support/MEDIKA/models")).expanduser()
 real = pytest.mark.skipif(not (REAL / "specialists" / ML.DB_NAME).exists(), reason="no medicine reference built")
 
 
 @real
 @pytest.mark.parametrize(("a", "b", "why"), POSITIVE + HELDOUT_POSITIVE)
 def test_known_interacting_pairs_have_label_passages(monkeypatch, a, b, why):
-    monkeypatch.setenv("HAVEN_MODELS_DIR", str(REAL))
+    monkeypatch.setenv("MEDIKA_MODELS_DIR", str(REAL))
     rep = ML.interactions_between([a, b])
     assert rep.not_in_reference == []
     real_passages = [p for p in rep.pairs[0].passages if not p.says_no_change]
@@ -126,7 +126,7 @@ def test_known_interacting_pairs_have_label_passages(monkeypatch, a, b, why):
 @real
 @pytest.mark.parametrize(("a", "b"), NEGATIVE + HELDOUT_NEGATIVE)
 def test_pairs_without_a_known_interaction_have_no_warning_passages(monkeypatch, a, b):
-    monkeypatch.setenv("HAVEN_MODELS_DIR", str(REAL))
+    monkeypatch.setenv("MEDIKA_MODELS_DIR", str(REAL))
     rep = ML.interactions_between([a, b])
     assert [p.text for p in rep.pairs[0].passages if not p.says_no_change] == []
 
@@ -330,7 +330,7 @@ def test_no_label_for_the_form_says_so_instead_of_showing_another_form(device_re
     monkeypatch.setattr(st, "labels", lambda ing: [lab for lab in ML.LabelStore.labels(st, ing) if lab.set_id != "auto"])
     info = ML.lookup_medicine("Epinephrine auto-injector 0.15 mg")
     assert info.labels == [] and info.form == "autoinjector"
-    assert info.note.startswith("Haven has no label for this form of epinephrine (auto-injector)")
+    assert info.note.startswith("MEDIKA has no label for this form of epinephrine (auto-injector)")
     assert info.search_url.startswith("https://dailymed.nlm.nih.gov/dailymed/search.cfm?")
     assert "septic shock" not in ML.render(info) and "dailymed" in ML.render(info)
     # and the check of several medicines lists it as not in the reference, rather than reading the vial's label

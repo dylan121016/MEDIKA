@@ -1,9 +1,9 @@
 #!/bin/bash
-# Build haven-docread, the page-structure reader (Apple Vision RecognizeDocumentsRequest; it
+# Build medika-docread, the page-structure reader (Apple Vision RecognizeDocumentsRequest; it
 # needs macOS 26 at run time and exits 3 on older systems).
 #   macos/build-docread.sh OUTFILE [--debug]
-# build.sh uses this for Haven.app/Contents/Helpers/haven-docread. install.sh can use it for
-# ~/Library/Application Support/MEDIKA/bin/haven-docread when there is no app; skip it when
+# build.sh uses this for MEDIKA.app/Contents/Helpers/medika-docread. install.sh can use it for
+# ~/Library/Application Support/MEDIKA/bin/medika-docread when there is no app; skip it when
 # swiftc is missing (the server then uses plain Vision).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -16,6 +16,6 @@ elif command -v swiftc >/dev/null 2>&1; then SWIFTC=(swiftc)
 else echo "build-docread.sh: swiftc not found" >&2; exit 3; fi
 mkdir -p "$(dirname "$OUTFILE")"
 "${SWIFTC[@]}" "${FLAGS[@]}" -swift-version 6 -parse-as-library \
-  -target "$(uname -m)-apple-macos$MIN_MACOS" -module-name HavenDocRead \
-  "$HERE/Sources/DocRead/haven-docread.swift" -o "$OUTFILE"
+  -target "$(uname -m)-apple-macos$MIN_MACOS" -module-name MEDIKADocRead \
+  "$HERE/Sources/DocRead/medika-docread.swift" -o "$OUTFILE"
 echo "$OUTFILE"

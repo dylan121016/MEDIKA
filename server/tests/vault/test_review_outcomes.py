@@ -10,16 +10,16 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from haven.app import create_app
-from haven.db.testing import accept_consent
-from haven.testing import TEST_TOKEN, FakeModelManager
+from medika.app import create_app
+from medika.db.testing import accept_consent
+from medika.testing import TEST_TOKEN, FakeModelManager
 
 PHOTO = Path(__file__).resolve().parents[3] / "fixtures" / "generated" / "images" / "phone_photo_lab_report.jpg"
 
 
 def _vision() -> bool:
     try:
-        from haven.importers import ocr
+        from medika.importers import ocr
 
         return bool(ocr.available()) if hasattr(ocr, "available") else True
     except Exception:  # noqa: BLE001
@@ -33,10 +33,10 @@ pytestmark = [
 
 
 @pytest.fixture
-def c(haven_home: Path):
+def c(medika_home: Path):
     app = create_app(token=TEST_TOKEN, model_manager=FakeModelManager(available=False))
     accept_consent(app)
-    with TestClient(app, headers={"X-Haven-Token": TEST_TOKEN}) as client:
+    with TestClient(app, headers={"X-MEDIKA-Token": TEST_TOKEN}) as client:
         yield client
     app.state.services.vault.close()
 

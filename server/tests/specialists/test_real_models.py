@@ -1,6 +1,6 @@
 """The real add-ons on the synthetic sets. Skipped unless the models and libraries are here.
 
-Point HAVEN_REAL_MODELS_DIR at a models folder holding specialists/openmed-*/ (default: the
+Point MEDIKA_REAL_MODELS_DIR at a models folder holding specialists/openmed-*/ (default: the
 app's own ~/Library/Application Support/MEDIKA/models). The network is blocked for the run.
 """
 
@@ -14,10 +14,10 @@ from synthetic_pii import DOCS as PII_DOCS
 from synthetic_pii import HELDOUT as PII_HELDOUT
 from synthetic_pii import resolve as resolve_pii
 
-from haven.contracts import SpecialistInput
-from haven.specialists import catalogue, load_specialists
+from medika.contracts import SpecialistInput
+from medika.specialists import catalogue, load_specialists
 
-REAL = Path(os.environ.get("HAVEN_REAL_MODELS_DIR", "~/Library/Application Support/MEDIKA/models")).expanduser()
+REAL = Path(os.environ.get("MEDIKA_REAL_MODELS_DIR", "~/Library/Application Support/MEDIKA/models")).expanduser()
 
 
 def _ready() -> bool:
@@ -53,7 +53,7 @@ pytestmark = [
 async def offline_specialists(monkeypatch, tmp_path):
     """Fresh specialists per test, network blocked, models unloaded afterwards even when the
     test fails, so no test sees another's loaded state."""
-    monkeypatch.setenv("HAVEN_MODELS_DIR", str(REAL))
+    monkeypatch.setenv("MEDIKA_MODELS_DIR", str(REAL))
 
     def no_network(*a, **k):
         raise AssertionError("network used")
@@ -74,7 +74,7 @@ def _overlap(a, b):
 def _recall_precision(docs, results, label):
     """Without an assertion field the tagger leaves out negated, family and possible mentions
     (fail closed), so only this person's mentions are expected; the others are ignored."""
-    from haven.contracts import Entity
+    from medika.contracts import Entity
 
     fail_closed = "assertion" not in Entity.model_fields
     tp = fn = fp = 0
@@ -128,7 +128,7 @@ async def test_long_number_dense_text_is_read_to_the_end(offline_specialists):
     text = rows * 4 + "Reviewed by Dr. Abigail Thornton, call 617-555-0143. Impression: iron deficiency anemia."
     from tokenizers import Tokenizer
 
-    from haven.specialists.spans import chunks
+    from medika.specialists.spans import chunks
     tok = Tokenizer.from_file(str(REAL / "specialists" / catalogue.PII_REPO.id / "tokenizer.json"))
     tok.no_truncation()  # the file itself truncates at 512
     assert len(tok.encode(chunks(text)[0][1]).ids) > 512  # the first piece really overflows

@@ -16,11 +16,11 @@ describe("choosing files in the Mac app", () => {
     fakeServer([member("m_maya", "Maya Rivera", "Me")], () => undefined);
     (window as unknown as { webkit: unknown }).webkit = {
       messageHandlers: {
-        haven: {
+        medika: {
           postMessage: async () => ({
             paths: ["/Users/x/Desktop/labs.pdf", "/private/var/tmp/scan.pdf"],
             imported: 1,
-            refused: [{ path: "/private/var/tmp/scan.pdf", message: "Haven only adds files from your own folders or an external drive or disc." }],
+            refused: [{ path: "/private/var/tmp/scan.pdf", message: "MEDIKA only adds files from your own folders or an external drive or disc." }],
           }),
         },
       },
@@ -29,7 +29,7 @@ describe("choosing files in the Mac app", () => {
     await click(button(el, "选择文件"));
     expect(el.textContent).toContain("有 1 个文件未添加");
     expect(el.textContent).toContain("scan.pdf");
-    expect(el.textContent).toContain("Haven only adds files from your own folders or an external drive or disc.");
+    expect(el.textContent).toContain("MEDIKA only adds files from your own folders or an external drive or disc.");
     await click(button(el, "关闭"));
     expect(el.textContent).not.toContain("scan.pdf");
   });

@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { api } from "../../api/client";
 import { keepProfilesOpen, lockProtectedProfiles, useProfileSession } from "../profileSession";
 import { usePrivacyVersion } from "../privacy";
-import { askHaven, useRoute } from "../router";
+import { askMedika, useRoute } from "../router";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -46,7 +46,7 @@ it("checks at 30 seconds, ignores passive events and clears the in-window questi
   }));
   const { el, stop } = await start();
   try {
-    await act(async () => { askHaven("m1", "private question", ["lab-1"]); });
+    await act(async () => { askMedika("m1", "private question", ["lab-1"]); });
     expect(el.textContent).toBe("open|private question");
     expect(location.hash).not.toContain("private");
     expect(location.hash).not.toContain("lab-1");

@@ -83,8 +83,8 @@ func render(_ px: Int, phone: Bool = false) -> Data {
     return rep.representation(using: .png, properties: [:])!
 }
 
-if ProcessInfo.processInfo.environment["HAVEN_PHONE_ICON"] == "1" {
-    try! render(1024, phone: true).write(to: outDir.appendingPathComponent("Haven.png"))
+if ProcessInfo.processInfo.environment["MEDIKA_PHONE_ICON"] == "1" {
+    try! render(1024, phone: true).write(to: outDir.appendingPathComponent("MEDIKA.png"))
     exit(0)
 }
 

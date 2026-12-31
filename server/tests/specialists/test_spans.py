@@ -1,6 +1,6 @@
 """Grouping sub-word tags into whole-word spans, and chunking long text."""
 
-from haven.specialists.spans import Span, Token, chunks, expand_to_words, group_tokens, merge_overlaps
+from medika.specialists.spans import Span, Token, chunks, expand_to_words, group_tokens, merge_overlaps
 
 
 def test_pieces_tagged_b_inside_one_word_join():

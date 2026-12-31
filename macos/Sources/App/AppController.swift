@@ -12,7 +12,7 @@ final class AppController: NSObject {
     var onOpenSample: (() -> Void)?
     private let launchView: LaunchView
     private let dragStrip: TitlebarDragView
-    private(set) var webView: HavenWebView!
+    private(set) var webView: MEDIKAWebView!
     private var bridge: Bridge!
     let dataStore = WKWebsiteDataStore.nonPersistent()
     let printer = Printer()
@@ -49,7 +49,7 @@ final class AppController: NSObject {
         dragStrip = TitlebarDragView(frame: .zero)
         super.init()
         bridge = Bridge(controller: self)
-        webView = HavenWebView.make(bridge: bridge, dataStore: dataStore, sample: sample)
+        webView = MEDIKAWebView.make(bridge: bridge, dataStore: dataStore, sample: sample)
         setUpWindow()
         for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
                      NSWorkspace.sessionDidResignActiveNotification] {
@@ -67,7 +67,7 @@ final class AppController: NSObject {
             Task { _ = await NonceClient.send(request) }
         }
         if pageLoaded {
-            webView.evaluateJavaScript("window.dispatchEvent(new Event('haven:screen-sleep'))",
+            webView.evaluateJavaScript("window.dispatchEvent(new Event('medika:screen-sleep'))",
                                        completionHandler: nil)
         }
     }
@@ -75,7 +75,7 @@ final class AppController: NSObject {
     // MARK: - Window
 
     private func setUpWindow() {
-        window.title = sample ? "Haven · Sample family" : Brand.appName
+        window.title = sample ? "MEDIKA · Sample family" : Brand.appName
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isMovableByWindowBackground = false
@@ -87,7 +87,7 @@ final class AppController: NSObject {
         window.delegate = self
         window.center()
         if sample { window.isRestorable = false }
-        else { window.setFrameAutosaveName("HavenMainWindow") }
+        else { window.setFrameAutosaveName("MEDIKAMainWindow") }
 
         let content = NSView(frame: window.contentLayoutRect)
         content.autoresizingMask = [.width, .height]
@@ -134,7 +134,7 @@ final class AppController: NSObject {
         launchView.showStarting()
 
         let env = AppEnvironment.env
-        let confURL = Bundle.main.url(forResource: "haven", withExtension: "conf")
+        let confURL = Bundle.main.url(forResource: "medika", withExtension: "conf")
         let conf = confURL.flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map(parseConf) ?? [:]
         let fm = FileManager.default
         let spec: LaunchSpec
@@ -144,9 +144,9 @@ final class AppController: NSObject {
         case .success(let s):
             spec = s
         case .failure(.launcherMissing(let path)):
-            lastProblemLog = "Haven’s server launcher was not found at: \(path)"
-            fail(title: "Haven can’t find its files",
-                 message: "Something moved or removed the files Haven runs from. Installing Haven again will put them back. Your records are safe.")
+            lastProblemLog = "MEDIKA’s server launcher was not found at: \(path)"
+            fail(title: "MEDIKA can’t find its files",
+                 message: "Something moved or removed the files MEDIKA runs from. Installing MEDIKA again will put them back. Your records are safe.")
             return
         }
 
@@ -155,13 +155,13 @@ final class AppController: NSObject {
         }
         server = process
         do {
-            let docRead = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/haven-docread").path
+            let docRead = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/medika-docread").path
             try process.start(spec: spec, environment: serverEnvironment(
                 base: env, home: AppEnvironment.home, shellSecret: shellSecret,
                 docRead: fm.isExecutableFile(atPath: docRead) ? docRead : nil))
         } catch {
             lastProblemLog = "Could not start the server: \(error)"
-            fail(title: "Haven couldn’t start", message: Self.genericMessage)
+            fail(title: "MEDIKA couldn’t start", message: Self.genericMessage)
             return
         }
         readyTimeout?.invalidate()
@@ -169,14 +169,14 @@ final class AppController: NSObject {
             MainActor.assumeIsolated {
                 guard let self, self.ready == nil, !self.shuttingDown else { return }
                 self.server?.stop { }
-                self.fail(title: "Haven is taking too long to start",
+                self.fail(title: "MEDIKA is taking too long to start",
                           message: "It usually opens in a few seconds. Try again, and if it keeps happening, copy the details for whoever helps you with your Mac. Your records are safe.")
             }
         }
     }
 
     private static let genericMessage =
-        "Something stopped Haven from opening. Your records are safe. Try again, and if it keeps happening, copy the details for whoever helps you with your Mac."
+        "Something stopped MEDIKA from opening. Your records are safe. Try again, and if it keeps happening, copy the details for whoever helps you with your Mac."
 
     private func serverEvent(_ event: ServerProcess.Event) {
         switch event {
@@ -192,19 +192,19 @@ final class AppController: NSObject {
             let wasRunning = ready != nil
             ready = nil
             if wasRunning {
-                fail(title: "Haven stopped unexpectedly",
-                     message: "Your records are safe. Try again to open Haven where you left off.")
+                fail(title: "MEDIKA stopped unexpectedly",
+                     message: "Your records are safe. Try again to open MEDIKA where you left off.")
             } else if status == 81 {
-                fail(title: "Haven couldn’t access its key",
-                     message: "Unlock your login Keychain and allow Haven to use its vault key. Try again when access is available. Haven won’t open your records without encryption.")
+                fail(title: "MEDIKA couldn’t access its key",
+                     message: "Unlock your login Keychain and allow MEDIKA to use its vault key. Try again when access is available. MEDIKA won’t open your records without encryption.")
             } else if status == 82 {
-                fail(title: "Haven needs encryption support",
-                     message: "Install Haven again to restore its encryption software. Keep your Haven folder in place so your records stay together.")
+                fail(title: "MEDIKA needs encryption support",
+                     message: "Install MEDIKA again to restore its encryption software. Keep your MEDIKA folder in place so your records stay together.")
             } else if status == 83 {
-                fail(title: "Haven couldn’t unlock the vault",
-                     message: "Keep the Haven folder intact. Check that you’re using the original Mac account and its login Keychain. If you moved computers, use a Haven backup on a fresh installation.")
+                fail(title: "MEDIKA couldn’t unlock the vault",
+                     message: "Keep the MEDIKA folder intact. Check that you’re using the original Mac account and its login Keychain. If you moved computers, use a MEDIKA backup on a fresh installation.")
             } else {
-                fail(title: "Haven couldn’t start", message: Self.genericMessage)
+                fail(title: "MEDIKA couldn’t start", message: Self.genericMessage)
             }
         }
     }
@@ -272,12 +272,12 @@ final class AppController: NSObject {
         runSelfTestIfAsked()
     }
 
-    /// ⌘, ⌘N ⌘K: a cancelable `haven:command` event; if the page doesn't take it, a hash route.
+    /// ⌘, ⌘N ⌘K: a cancelable `medika:command` event; if the page doesn't take it, a hash route.
     func sendCommand(_ command: String) {
         guard pageLoaded else { return }
         let fallback = ["settings": "#/settings", "add-record": "#/add", "ask": "#/ask"][command] ?? ""
         let js = """
-        const ev = new CustomEvent("haven:command", { detail: { command }, cancelable: true });
+        const ev = new CustomEvent("medika:command", { detail: { command }, cancelable: true });
         const handled = !window.dispatchEvent(ev);
         if (!handled && fallback) { window.location.hash = fallback; }
         return handled;
@@ -286,9 +286,9 @@ final class AppController: NSObject {
                                     in: nil, in: .page, completionHandler: nil)
     }
 
-    /// Files opened with Haven (Open With, the Dock icon, a folder dropped on the window, a
+    /// Files opened with MEDIKA (Open With, the Dock icon, a folder dropped on the window, a
     /// file dropped outside the page's drop zone) wait here for the page: it hears
-    /// `haven:files-waiting` (and lands on Add a record), and takes them with
+    /// `medika:files-waiting` (and lands on Add a record), and takes them with
     /// `takeOpenedFiles` (then imports them for the person it chooses).
     func enqueueOpened(_ urls: [URL]) {
         let paths = urls.filter(\.isFileURL).map(\.path)
@@ -309,7 +309,7 @@ final class AppController: NSObject {
     private func notifyFilesWaiting() {
         guard !openedFiles.isEmpty else { return }
         let js = """
-        const ev = new CustomEvent("haven:files-waiting", { cancelable: true });
+        const ev = new CustomEvent("medika:files-waiting", { cancelable: true });
         if (window.dispatchEvent(ev) && window.location.hash !== "#/add") { window.location.hash = "#/add"; }
         """
         webView.callAsyncJavaScript(js, arguments: [:], in: nil, in: .page, completionHandler: nil)
@@ -330,7 +330,7 @@ final class AppController: NSObject {
 
     func noteRefused(_ what: String) {
         refused.append(what)
-        if AppEnvironment.debug { NSLog("Haven refused: %@", what) }
+        if AppEnvironment.debug { NSLog("MEDIKA refused: %@", what) }
     }
 
     // MARK: - Menu actions
@@ -352,7 +352,7 @@ final class AppController: NSObject {
 
     /// The README that came with the installed app; the project's page if it isn't there.
     @objc func openHelp(_ sender: Any?) {
-        let appDir = expandTilde(AppEnvironment.env["HAVEN_APP_SRC"]
+        let appDir = expandTilde(AppEnvironment.env["MEDIKA_APP_SRC"]
             ?? "\(AppEnvironment.home)/Library/Application Support/\(Brand.appName)/app", home: AppEnvironment.home)
         let readme = URL(fileURLWithPath: appDir).appendingPathComponent("README.md")
         if FileManager.default.fileExists(atPath: readme.path) {
@@ -375,12 +375,12 @@ final class AppController: NSObject {
         }
     }
 
-    // MARK: - Debug bridge (HAVEN_DEBUG=1 with a snapshot folder or the self-test)
+    // MARK: - Debug bridge (MEDIKA_DEBUG=1 with a snapshot folder or the self-test)
 
     func debugCall(_ type: String, body: [String: Any], reply: @escaping @MainActor (Any?) -> Void) {
         switch type {
         case "debugSnapshot":
-            guard let dir = AppEnvironment.env["HAVEN_SNAPSHOT_DIR"] else { reply(false); return }
+            guard let dir = AppEnvironment.env["MEDIKA_SNAPSHOT_DIR"] else { reply(false); return }
             let raw = body["name"] as? String ?? "snapshot"
             let name = String(raw.filter { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }.prefix(60))
             writeSnapshot(to: dir, name: name.isEmpty ? nil : name) { reply(true) }
@@ -452,7 +452,7 @@ final class AppController: NSObject {
             }
             reply(true)
         case "debugDrop":
-            // The same path a folder dropped on the window takes (HavenWebView.onNativeDrop).
+            // The same path a folder dropped on the window takes (MEDIKAWebView.onNativeDrop).
             let paths = body["paths"] as? [String] ?? []
             enqueueOpened(paths.map { URL(fileURLWithPath: $0) })
             reply(true)
@@ -609,7 +609,7 @@ extension AppController: WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate 
         if ns.domain == "WebKitErrorDomain" && (ns.code == 102 || ns.code == 204) { return }
         guard !pageLoaded, !shuttingDown, ready != nil else { return }
         lastProblemLog = (server?.log ?? "") + "\nThe page did not load: \(ns.domain) \(ns.code)"
-        fail(title: "Haven couldn’t open", message: Self.genericMessage)
+        fail(title: "MEDIKA couldn’t open", message: Self.genericMessage)
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
