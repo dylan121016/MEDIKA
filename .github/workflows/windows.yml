@@ -45,7 +45,7 @@ jobs:
 
           $out = "serve.out.log"
           $err = "serve.err.log"
-          $p = Start-Process -FilePath $py -ArgumentList "-m","medika","serve","--port","8779","--token","ci" `
+          $p = Start-Process -FilePath $py -ArgumentList "-m","medika.cli","serve","--port","8779","--token","ci" `
             -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
           $ready = $false
           for ($i = 0; $i -lt 120; $i++) {
