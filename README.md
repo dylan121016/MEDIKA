@@ -38,6 +38,12 @@ curl -fsSL https://raw.githubusercontent.com/dylan121016/MEDIKA/main/install.sh 
 - **首次打开**若被 macOS 拦截（"无法验证开发者"），在"应用程序"里**按住 Control 点击** MEDIKA → 打开 → 弹窗里再点"打开"；以后直接双击即可。
 - 更新时先备份你的健康库、退出 MEDIKA，再运行一次上面的命令。[卸载脚本](uninstall.sh)可选择保留或删除你的记录（删除应用不会删记录，记录单独放在 `Application Support/MEDIKA`）。
 
+### Windows（10 / 11，64 位）
+
+到 [Releases](https://github.com/dylan121016/MEDIKA/releases/latest) 下载 `MEDIKA-0.1.0-windows-x64.zip`，解压后双击文件夹里的 `MEDIKA.cmd` 即可（内置 Python 3.12 运行时与 llama.cpp CPU 版，不需要安装任何东西）。数据保存在 `%LOCALAPPDATA%\MEDIKA`，数据库密钥由 Windows 凭据保护（DPAPI，仅当前 Windows 账户可解）。停止服务双击 `stop-medika.cmd`。
+
+Windows 便携包由 GitHub Actions 在 `windows-latest` 上构建并做冒烟测试（见 `windows/build_windows.py` 与 `.github/workflows/windows.yml`）：版本号、参考库准备、llama-server 可执行、服务就绪与加密保险库都会验证。暂不支持照片/扫描件 OCR 与 HEIC 照片；专科模型与 Apple Health 同步仅 Mac 版提供。中文使用说明见 [windows/使用说明.txt](windows/使用说明.txt)。
+
 ## 提问
 
 打开 **今天**（Today），不导入任何资料也能开始。
