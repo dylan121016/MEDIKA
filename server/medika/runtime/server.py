@@ -33,6 +33,7 @@ log = logging.getLogger(__name__)
 ENV_LLAMA_SERVER = "MEDIKA_LLAMA_SERVER"  # explicit binary (tests, development)
 ENV_NO_HOMEBREW = "MEDIKA_NO_HOMEBREW"  # ignore Homebrew's copy (installer tests)
 HOMEBREW_PATHS = ("/opt/homebrew/bin/llama-server", "/usr/local/bin/llama-server")
+LLAMA_NAME = "llama-server.exe" if sys.platform == "win32" else "llama-server"
 SUPERVISOR = Path(__file__).with_name("supervisor.py")
 
 STARTUP_TIMEOUT = 600.0  # a 50 GB model from a cold disk can take minutes
@@ -49,13 +50,13 @@ def find_llama_server(home: Path | None = None) -> Path | None:
     if env:
         p = Path(env).expanduser()
         return p if p.is_file() and os.access(p, os.X_OK) else None
-    candidates = [(home or config.vault_dir()) / "runtime" / "llama" / "llama-server"]
-    if not os.environ.get(ENV_NO_HOMEBREW):
+    candidates = [(home or config.vault_dir()) / "runtime" / "llama" / LLAMA_NAME]
+    if sys.platform == "darwin" and not os.environ.get(ENV_NO_HOMEBREW):
         candidates += [Path(p) for p in HOMEBREW_PATHS]
     for c in candidates:
         if c.is_file() and os.access(c, os.X_OK):
             return c
-    found = shutil.which("llama-server")
+    found = shutil.which(LLAMA_NAME)
     if found and not (os.environ.get(ENV_NO_HOMEBREW) and found in HOMEBREW_PATHS):
         return Path(found)
     return None
@@ -179,13 +180,22 @@ class LlamaProcess:
         log_fd = os.open(self.log_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         cmd = self.command()
         log.info("starting %s on port %d", self.spec.id, self.port)
+        # POSIX: own session/process group so stop() can signal the whole tree.
+        # Windows: no console window and a group we can terminate; the supervisor's stdin
+        # pipe is its lifeline there too (closing it is how stop() asks it to shut down).
+        if sys.platform == "win32":
+            extra: dict[str, object] = {
+                "creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW,
+            }
+        else:
+            extra = {"start_new_session": True}
         try:
             self.proc = await asyncio.create_subprocess_exec(
                 sys.executable, "-I", str(SUPERVISOR), "--", *cmd,
                 stdin=asyncio.subprocess.PIPE,  # the supervisor's lifeline (see supervisor.py)
                 stdout=log_fd, stderr=log_fd,
-                start_new_session=True,  # own process group: we can signal it as a whole
                 close_fds=True,
+                **extra,
             )
         finally:
             os.close(log_fd)
@@ -235,17 +245,29 @@ class LlamaProcess:
         network.unlisten(self.address)
         proc = self.proc
         if proc is not None and proc.returncode is None:
-            with contextlib.suppress(ProcessLookupError):
-                proc.send_signal(signal.SIGTERM)  # the supervisor forwards it
-            try:
-                await asyncio.wait_for(proc.wait(), grace + 2)
-            except TimeoutError:
-                # The supervisor is still alive (not reaped), so its pid is still our
-                # process group's id: this can only reach processes we started.
-                with contextlib.suppress(ProcessLookupError, PermissionError):
-                    os.killpg(proc.pid, signal.SIGKILL)
-                with contextlib.suppress(TimeoutError):
-                    await asyncio.wait_for(proc.wait(), 5)
+            if sys.platform == "win32":
+                # Closing the supervisor's stdin is its stop signal; it terminates
+                # llama-server and exits. TerminateProcess is the fallback.
+                await self.close_pipe()
+                try:
+                    await asyncio.wait_for(proc.wait(), grace + 2)
+                except TimeoutError:
+                    with contextlib.suppress(ProcessLookupError, PermissionError):
+                        proc.kill()
+                    with contextlib.suppress(TimeoutError):
+                        await asyncio.wait_for(proc.wait(), 5)
+            else:
+                with contextlib.suppress(ProcessLookupError):
+                    proc.send_signal(signal.SIGTERM)  # the supervisor forwards it
+                try:
+                    await asyncio.wait_for(proc.wait(), grace + 2)
+                except TimeoutError:
+                    # The supervisor is still alive (not reaped), so its pid is still our
+                    # process group's id: this can only reach processes we started.
+                    with contextlib.suppress(ProcessLookupError, PermissionError):
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    with contextlib.suppress(TimeoutError):
+                        await asyncio.wait_for(proc.wait(), 5)
         await self.close_pipe()
         for f in (self.key_file, self.pid_file):
             with contextlib.suppress(OSError):
@@ -254,7 +276,7 @@ class LlamaProcess:
     async def close_pipe(self) -> None:
         """Finish closing the supervisor's lifeline before its event loop goes away."""
         writer = self.proc.stdin if self.proc is not None else None
-        if writer is not None:
+        if writer is not None and not writer.is_closing():
             writer.close()
             with contextlib.suppress(ConnectionError, TimeoutError):
                 await asyncio.wait_for(writer.wait_closed(), timeout=2)

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import sys
 import re
 import shutil
 import stat
@@ -171,6 +172,14 @@ REFUSED = ("/etc", "/System", "/Library", "/private", "/usr", "/bin", "/sbin", "
 
 
 def _allowed_roots() -> list[Path]:
+    if sys.platform == "win32":
+        # Home folder plus any other drive letter (D:\, E:\ …): that is where a Windows
+        # user keeps documents, USB sticks and external disks.
+        drives = [Path(f"{c}:\\") for c in "DEFGHIJKLMNOPQRSTUVWXYZ" if Path(f"{c}:\\").exists()]
+        roots = [Path.home(), *drives]
+        extra = os.environ.get("MEDIKA_IMPORT_ALLOW", "")
+        roots += [Path(x) for x in extra.split(os.pathsep) if x]
+        return [r.resolve() if r.exists() else r for r in roots]
     roots = [Path.home(), Path("/Volumes")]
     extra = os.environ.get("MEDIKA_IMPORT_ALLOW", "")  # tests only: extra allowed folders
     roots += [Path(x) for x in extra.split(os.pathsep) if x]

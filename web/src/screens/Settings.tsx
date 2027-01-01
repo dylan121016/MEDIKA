@@ -86,6 +86,7 @@ function Privacy() {
             {!v.encrypted ? "此开发保险库未加密，请仅使用虚构数据。"
               : v.key_store === "keychain" ? "你的记录已加密，密钥保存在 Mac 登录钥匙串中。"
               : v.key_store === "file" ? "你的记录已加密，但密钥保存在数据库旁。任何取得该文件夹的人都能读取。"
+              : v.key_store === "dpapi" ? "你的记录已加密，密钥由 Windows 凭据保护，只有这个 Windows 账户能解开。"
               : v.key_store === "temporary" ? "此临时保险库已加密，密钥保存在内存中。"
               : "你的记录已加密。"}
           </Check>

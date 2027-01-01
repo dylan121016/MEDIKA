@@ -1,0 +1,84 @@
+name: Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build portable package
+        run: python windows/build_windows.py
+
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $stage = Get-ChildItem dist -Directory -Filter "MEDIKA-*-windows-x64" | Select-Object -First 1
+          if (-not $stage) { throw "package folder missing" }
+          $py = Join-Path $stage.FullName "runtime\python\python.exe"
+
+          & $py -m medika version
+          if ($LASTEXITCODE -ne 0) { throw "medika version failed" }
+
+          & $py -m medika.winlauncher --seed-only
+          if ($LASTEXITCODE -ne 0) { throw "seed failed" }
+          $vault = Join-Path $env:LOCALAPPDATA "MEDIKA"
+          foreach ($f in @("knowledge\medlineplus.db", "models\specialists\medicine-labels.sqlite")) {
+            if (-not (Test-Path (Join-Path $vault $f))) { throw "missing $f" }
+          }
+
+          & (Join-Path $stage.FullName "runtime\llama\llama-server.exe") --version
+          if ($LASTEXITCODE -ne 0) { throw "llama-server does not run" }
+
+          $out = "serve.out.log"
+          $err = "serve.err.log"
+          $p = Start-Process -FilePath $py -ArgumentList "-m","medika","serve","--port","8779","--token","ci" `
+            -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+          $ready = $false
+          for ($i = 0; $i -lt 120; $i++) {
+            Start-Sleep -Milliseconds 500
+            if ((Test-Path $out) -and (Select-String -Path $out -Pattern "MEDIKA_READY" -Quiet)) { $ready = $true; break }
+            if ($p.HasExited) { break }
+          }
+          if (-not $ready) {
+            Get-Content $out -ErrorAction SilentlyContinue
+            Get-Content $err -ErrorAction SilentlyContinue
+            throw "server did not become ready"
+          }
+
+          curl.exe -s -o NUL -w "launch=%{http_code} redirect=%{redirect_url}`n" -c cookies.txt "http://127.0.0.1:8779/?token=ci"
+          curl.exe -s -c cookies.txt -L -o page.html "http://127.0.0.1:8779/?token=ci"
+          if (-not (Select-String -Path page.html -Pattern "MEDIKA" -Quiet)) { throw "page did not render" }
+
+          curl.exe -s -b cookies.txt -o status.json "http://127.0.0.1:8779/api/status"
+          Get-Content status.json
+          if (-not (Select-String -Path status.json -Pattern '"encrypted":true' -Quiet)) { throw "vault is not encrypted" }
+          if (-not (Select-String -Path status.json -Pattern '"key_store":"dpapi"' -Quiet)) { throw "DPAPI key store was not used" }
+
+          taskkill /PID $p.Id /T /F | Out-Null
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MEDIKA-windows-x64
+          path: dist/*.zip
+          if-no-files-found: error
+
+      - name: Attach to release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip

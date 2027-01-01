@@ -27,7 +27,10 @@ def main() -> int:
         print("usage: supervisor.py -- COMMAND [ARGS...]", file=sys.stderr)
         return 2
     cmd = sys.argv[sys.argv.index("--") + 1 :]
-    child = subprocess.Popen(cmd, stdin=subprocess.DEVNULL)  # inherits stdout/stderr (log file)
+    # Windows: no console window for llama-server, and it must inherit our stdout/stderr
+    # (the log file) so nothing pops up on screen.
+    flags = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
+    child = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, **flags)  # inherits stdout/stderr
     stopping = threading.Event()
 
     def stop() -> None:
@@ -47,8 +50,14 @@ def main() -> int:
     def on_signal(signum, frame):  # noqa: ARG001
         threading.Thread(target=stop, daemon=True).start()
 
-    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-        signal.signal(sig, on_signal)
+    sigs = [signal.SIGTERM, signal.SIGINT]
+    if hasattr(signal, "SIGHUP"):  # not on Windows
+        sigs.append(signal.SIGHUP)
+    for sig in sigs:
+        try:
+            signal.signal(sig, on_signal)
+        except (ValueError, OSError):
+            pass
 
     def watch_parent() -> None:
         try:

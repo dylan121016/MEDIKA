@@ -7,6 +7,7 @@ at a temporary directory with ``monkeypatch.setenv`` and every caller follows.
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Literal
@@ -34,7 +35,19 @@ ENV_HOME = "MEDIKA_HOME"
 ENV_MODELS_DIR = "MEDIKA_MODELS_DIR"  # share downloaded models across dev vaults
 ENV_QWEN_DIR = "MEDIKA_QWEN_DIR"  # existing Qwen4 GGUF files; skips that download
 
-DEFAULT_HOME = Path("~/Library/Application Support") / APP_NAME
+def _default_home() -> Path:
+    """Where MEDIKA keeps everything, per platform: Application Support on macOS,
+    %LOCALAPPDATA% on Windows, XDG data home elsewhere."""
+    if sys.platform == "win32":
+        base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+        return Path(base) / APP_NAME
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / APP_NAME
+    base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
+    return Path(base) / APP_NAME
+
+
+DEFAULT_HOME = _default_home()
 
 # Family avatar colours: sage, clay, oat and forest tints, assigned at creation (stored by
 # name in members.color). Hex values live in web/src/styles/tokens.css as --avatar-<name>.
@@ -100,13 +113,33 @@ def run_dir(home: Path | None = None) -> Path:
 
 
 def system_memory_gb() -> float:
-    """Physical memory in the GB Apple advertises (2^30 bytes: a "64 GB" Mac says 64.0).
+    """Physical memory in binary GB (2^30 bytes: a "64 GB" machine says 64.0).
 
     Memory tiers compare against this. Model and download sizes use decimal GB (10^9),
     like Finder."""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            class _Memory(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            status = _Memory()
+            status.dwLength = ctypes.sizeof(status)
+            if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                return 0.0
+            return round(status.ullTotalPhys / 2**30, 1)
+        except Exception:
+            return 0.0
     try:
         total = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
-    except (ValueError, OSError):
+    except (ValueError, OSError, AttributeError):
         return 0.0
     return round(total / 2**30, 1)
 

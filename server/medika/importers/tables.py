@@ -21,6 +21,7 @@ import os
 import re
 import select
 import subprocess
+import sys
 import tempfile
 import threading
 from dataclasses import dataclass, field
@@ -35,6 +36,8 @@ Box = tuple[float, float, float, float]  # x, y, w, h; normalised; top-left orig
 
 
 def locate() -> str | None:
+    if sys.platform != "darwin":
+        return None  # the page reader is a macOS 26+ helper
     exe = os.environ.get("MEDIKA_DOCREAD")
     if exe and os.path.isfile(exe) and os.access(exe, os.X_OK):
         return exe
