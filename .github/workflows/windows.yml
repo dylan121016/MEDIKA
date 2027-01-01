@@ -63,7 +63,7 @@ jobs:
           curl.exe -s -c cookies.txt -L -o page.html "http://127.0.0.1:8779/?token=ci"
           if (-not (Select-String -Path page.html -Pattern "MEDIKA" -Quiet)) { throw "page did not render" }
 
-          curl.exe -s -b cookies.txt -o status.json "http://127.0.0.1:8779/api/status"
+          curl.exe -s -H "X-MEDIKA-Token: ci" -o status.json "http://127.0.0.1:8779/api/status"
           Get-Content status.json
           if (-not (Select-String -Path status.json -Pattern '"encrypted":true' -Quiet)) { throw "vault is not encrypted" }
           if (-not (Select-String -Path status.json -Pattern '"key_store":"dpapi"' -Quiet)) { throw "DPAPI key store was not used" }
