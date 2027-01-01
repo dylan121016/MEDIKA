@@ -149,10 +149,10 @@ def build_references(py: Path, site_package: Path) -> None:
         shutil.rmtree(windata)
     windata.mkdir(parents=True)
     say("  building health topics reference")
-    run([str(py), "-m", "medika", "knowledge", "build", "--dest", str(windata / "knowledge")])
+    run([str(py), "-m", "medika.cli", "knowledge", "build", "--dest", str(windata / "knowledge")])
     say("  building medicine label reference")
     run([
-        str(py), "-m", "medika", "medicines", "build",
+        str(py), "-m", "medika.cli", "medicines", "build",
         "--dest", str(windata / "medicine-labels.sqlite"),
     ])
     for name in ("knowledge/medlineplus.db", "medicine-labels.sqlite"):
@@ -202,7 +202,7 @@ def main() -> int:
     write_docs(out)
 
     say("  smoke check: medika version")
-    run([str(py), "-m", "medika", "version"])
+    run([str(py), "-m", "medika.cli", "version"])
 
     zip_path = args.out.resolve() / f"{name}.zip"
     if zip_path.exists():

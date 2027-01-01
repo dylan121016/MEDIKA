@@ -142,7 +142,7 @@ def start(open_browser: bool = True) -> int:
         err = open(err_path, "ab")
         try:
             proc = subprocess.Popen(
-                [_console_python(), "-m", "medika", "serve", "--port", "0"],
+                [_console_python(), "-m", "medika.cli", "serve", "--port", "0"],
                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err,
                 text=True, encoding="utf-8", errors="replace", bufsize=1,
                 creationflags=flags, cwd=str(home),

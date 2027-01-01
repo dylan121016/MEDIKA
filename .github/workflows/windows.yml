@@ -30,7 +30,7 @@ jobs:
           if (-not $stage) { throw "package folder missing" }
           $py = Join-Path $stage.FullName "runtime\python\python.exe"
 
-          & $py -m medika version
+          & $py -m medika.cli version
           if ($LASTEXITCODE -ne 0) { throw "medika version failed" }
 
           & $py -m medika.winlauncher --seed-only
